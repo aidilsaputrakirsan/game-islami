@@ -58,6 +58,12 @@ npm run dev
 | `npm run uji:e2e` | Memainkan game otomatis di Chrome, ukuran laptop dan HP |
 | `npm run sumber` | Mengunduh ulang teks sumber ke `data/sumber` |
 
+## Menerbitkan
+
+Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/game-islami/`. Kalau ujinya gagal, versi lama tetap tayang.
+
+Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pilih Source **GitHub Actions**, lalu jalankan ulang alurnya dari tab Actions.
+
 ## Batasan tampilan
 
 | Aturan | Dasar |
