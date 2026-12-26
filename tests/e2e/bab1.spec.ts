@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { bab1 } from '../../src/data/bab1'
 import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang } from './bantu'
 
@@ -91,4 +91,24 @@ test('pemain lama tetap melanjutkan Bab 3 dengan kemajuan dan umurnya', async ({
   await expect(page.getByRole('radio', { name: 'Remaja dan dewasa' })).toBeChecked()
   await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
   await expect(page.getByText('Bacaan 4/7')).toBeVisible()
+})
+/** Kitab mana saja yang tulisan namanya terlihat, dan seberapa lengkap tulisannya. */
+const nama = (page: Page) => page.evaluate(() => {
+  const d = (window as any).__dunia
+  return { kitab: d.tulisan.map((t: any, i: number) => !!t && t.visible && d.penanda[i].grup.visible) as boolean[], lengkap: d.tertulis.kini as number }
+})
+test('nama beliau ﷺ baru tertulis di atas kitab setelah hari Senin ditemukan, dan tidak pernah di atas unta', async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 1, 'kecil', 1)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 2' }).click()
+  await dekati(page, 1)
+  await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+  expect((await nama(page)).kitab).toEqual([false, false, false, false, false])
+  await kerjakan(page, j, 'ketuk')
+  await expect.poll(async () => (await nama(page)).lengkap).toBe(1)
+  await lanjut(page, 1)
+  await expect.poll(async () => (await nama(page)).kitab).toEqual([false, true, true, false, false])
+  expect(await page.evaluate(() => { let ada = false; (window as any).__dunia.unta.grup.traverse((o: any) => { ada ||= (window as any).__dunia.tulisan.includes(o) }); return ada })).toBe(false)
+  expect(masalah).toEqual([])
 })

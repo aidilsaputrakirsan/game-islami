@@ -15,6 +15,7 @@ export const INFO_SUMBER: Record<string, { /** Kosong untuk kitab satu jilid. */
   'muslim-2277': { juz: 4, halaman: 1782, url: 'https://shamela.ws/book/1727/5873', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-2276': { juz: 4, halaman: 1782, url: 'https://shamela.ws/book/1727/5872', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-1162': { juz: 2, halaman: 819, url: 'https://shamela.ws/book/1727/2671', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'bukhari-3532': { juz: 4, halaman: 185, url: 'https://shamela.ws/book/1681/5448', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'bukhari-5101': { juz: 7, halaman: 9, url: 'https://shamela.ws/book/1681/7601', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'muslim-162': { juz: 1, halaman: 147, url: 'https://shamela.ws/book/1727/361', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-976': { juz: 2, halaman: 671, url: 'https://shamela.ws/book/1727/2191', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },

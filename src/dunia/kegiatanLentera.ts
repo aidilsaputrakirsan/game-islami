@@ -16,7 +16,8 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
   // Di layar tegak, lenteranya dua baris supaya nama harinya tetap terbaca.
   const kolom = tegak ? 4 : 7, jarak = 1.08, baris = Math.ceil(7 / kolom)
   const nyala = HARI.map(() => false), kini = HARI.map(() => 0)
-  let urut = 0, jeda = 0, usai = false, cari = false
+  let urut = 0, jeda = 0, usai = false, cari = false, lihatKitab = false
+  const kitab = letakPos[1]
   const semua = HARI.map(([nama]) => buatLentera(nama))
   const lapori = () => lapor.maju({ isi: urut, total: 7 })
   const barang = new Barang({
@@ -31,7 +32,7 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
         lapor.ucap(HARI[SENIN][1])
         cari = false
         usai = true
-        jeda = 1.8
+        jeda = 4.4
         return null
       }
       if (nyala[i]) return null
@@ -62,7 +63,8 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
     barang,
     menetap: true,
     parkir: { ...m.letak(-kolom * jarak * 0.5 - 1.7, -1.4), arah: Math.atan2(p.ax, p.az) },
-    bingkai: () => ({ pusat: new T.Vector3(...m.titik(0, 0, 0.45)), dari: new T.Vector3(m.dekat.x, tegak ? 0.95 : 0.5, m.dekat.z), lebar: kolom * jarak + (tegak ? 0.5 : 1.7), tinggi: tegak ? 4.8 : 3.5 }),
+    // Setelah hari Senin ditemukan, pandangan berpindah ke kitab untuk melihat nama beliau ﷺ dituliskan.
+    bingkai: () => (lihatKitab ? { pusat: new T.Vector3(kitab.x, kitab.y + 1.45, kitab.z), dari: new T.Vector3(m.dekat.x * 0.65 + p.ax * 0.75, 0.22, m.dekat.z * 0.65 + p.az * 0.75), lebar: 3.6, tinggi: 3.7 } : { pusat: new T.Vector3(...m.titik(0, 0, 0.45)), dari: new T.Vector3(m.dekat.x, tegak ? 0.95 : 0.5, m.dekat.z), lebar: kolom * jarak + (tegak ? 0.5 : 1.7), tinggi: tegak ? 4.8 : 3.5 }),
     get bantu() { return cari ? ('b1-24-lentera-cari' as const) : ('b1-22-lentera-bantu' as const) },
     perbarui(dt, jam) {
       barang.perbarui(dt, jam, () => false)
@@ -72,6 +74,7 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
         const mau = usai ? (i === SENIN ? 1.6 : 0.12) : cari ? (kecil && i === SENIN ? 1.35 + Math.sin(jam * 4) * 0.25 : 0.55) : nyala[i] ? 1 : 0
         l.terang((kini[i] = campur(kini[i], mau, k)))
       })
+      if (usai && !lihatKitab && jeda < 3.3) { lihatKitab = true; lapor.nama() }
       if (jeda > 0 && (jeda -= dt) <= 0) {
         if (usai) lapor.selesai()
         else { cari = true; lapor.ucap('b1-24-lentera-cari') }

@@ -13,6 +13,12 @@ const tanpaHarakat = (t: string) => rapi(t).replace(/[\u0610-\u061a\u064b-\u065f
 
 for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
   it('sesuai skema, dan setiap pos punya rujukan', () => expect(() => Bab.parse(bab)).not.toThrow())
+  it('nama beliau ﷺ baru muncul di pos yang haditsnya tentang kelahiran, atau sejak awal bab', () => {
+    if (bab.namaDari === undefined) return
+    const p = bab.pos[bab.namaDari]
+    expect(p.kegiatan, 'kegiatan lentera yang memunculkan tulisannya').toBe('lentera')
+    expect(p.kutipan.arab).toContain('وُلِدْتُ')
+  })
   it('id pos tidak ada yang sama', () => expect(new Set(bab.pos.map((p) => p.id)).size).toBe(bab.pos.length))
 
   for (const p of bab.pos) {

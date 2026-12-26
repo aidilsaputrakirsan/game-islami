@@ -44,6 +44,8 @@ export const Bab = z.strictObject({
   /** Kalimat narator di awal dan akhir bab. */
   mulai: narasi,
   tamat: narasi,
+  /** Khusus bab kelahiran: urutan pos (dari 0) yang kegiatannya memunculkan nama beliau ﷺ di atas kitab. Di bab lain namanya ada sejak awal. */
+  namaDari: z.int().min(0).optional(),
   /** Bagian bentang alam yang hanya ilustrasi, ditampilkan di panduan. */
   ilustrasi: z.string().min(10),
   penutup: z.strictObject({

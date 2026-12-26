@@ -18,7 +18,7 @@ import { diJalur, diSamping, letakPos, tinggi } from './medan'
 import type { Bunyi } from './suara'
 
 export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string }
-export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; selesai(): void }
+export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; /** Menuliskan nama beliau ﷺ di atas kitab pos ini. */ nama(): void; selesai(): void }
 export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; lapor: Lapor }
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | null

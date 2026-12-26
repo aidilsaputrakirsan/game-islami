@@ -1,5 +1,5 @@
 import * as T from 'three'
-import type { NomorBab } from '../data/bab'
+import { BAB, type NomorBab } from '../data/bab'
 import type { IdNarasi } from '../data/narasi'
 import type { JenisKegiatan } from '../data/skema'
 import { sedangBicara } from '../narator'
@@ -12,6 +12,7 @@ import { buatKampung, type Kampung } from './kampung'
 import { buatKemah, type Kemah } from './kemah'
 import { Kendali } from './kendali'
 import { buatLangit } from './langit'
+import { buatNama, LEBAR as LEBAR_NAMA } from './nama'
 import { batasi, diJalur, diSamping, kameraJudul, lapang, letakPos, mendaki, pakaiMedan, PANJANG, terdekat, tinggi, waktuLangit } from './medan'
 import { Angin } from './suara'
 
@@ -38,6 +39,12 @@ export class Dunia {
   private langit: ReturnType<typeof buatLangit>
   private penanda: ReturnType<typeof buatPenanda>[]
   private unta = buatUnta({ skala: 0.8 })
+  private nama = buatNama()
+  private tulisan: (T.Mesh<T.PlaneGeometry, T.MeshStandardMaterial> | null)[]
+  /** Pos tempat nama beliau ﷺ mulai dituliskan. -1 = namanya ada sejak awal bab. */
+  private namaDari: number
+  /** Seberapa lengkap tulisannya. Hanya berubah di Bab 1, setelah hari kelahiran beliau ﷺ ditemukan. */
+  private tertulis = { mau: 0, kini: 0 }
   /** Isi khusus tiap bab: perkemahan di Bab 3, perkampungan di Bab 1. */
   private kemah?: Kemah
   private kampung?: Kampung
@@ -112,6 +119,13 @@ export class Dunia {
       const j = diJalur(p.u)
       return buatPenanda(p.x, p.z, p.u === 1 ? Math.atan2(p.x, p.z) : Math.atan2(j.x - p.x, j.z - p.z))
     })
+    this.namaDari = BAB[bab].namaDari ?? -1
+    this.tulisan = this.penanda.map((p, i) => {
+      if (i < this.namaDari) return null
+      const t = this.nama.untuk()
+      p.grup.add(t)
+      return t
+    })
     this.penanda.forEach((p) => this.adegan.add(p.grup))
     this.tujuan = new T.Mesh(new T.RingGeometry(0.55, 0.72, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff1d8', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     this.tujuan.visible = false
@@ -146,6 +160,8 @@ export class Dunia {
     this.main = this.kendali.aktif = main
     this.penanda.forEach((p, i) => { p.grup.visible = i <= selesai; p.cincin.visible = i === selesai })
     if (!this.kegiatan && !this.bekas.length) this.setelIsi()
+    if (selesai > this.namaDari) this.tertulis = { mau: 1, kini: 1 }
+    else if (!this.kegiatan && !this.bekas.length) this.tertulis = { mau: 0, kini: 0 }
   }
 
   /** Mengembalikan perkemahan atau kandang ke keadaan yang sesuai dengan kemajuan. */
@@ -202,6 +218,7 @@ export class Dunia {
         maju: opsi.onMaju, ucap: opsi.onUcap,
         bunyi: (b) => this.angin.ketuk(b),
         waktu: (t) => { this.waktu = t * 0.6 },
+        nama: () => { this.tertulis.mau = 1 },
         selesai: () => opsi.onKegiatanSelesai(),
       },
     })
@@ -209,7 +226,7 @@ export class Dunia {
   }
   akhiriKegiatan(tuntas: boolean) {
     this.buangKegiatan(!tuntas || !this.kegiatan?.menetap)
-    if (!tuntas) this.setelIsi()
+    if (!tuntas) { this.setelIsi(); if (this.selesai <= this.namaDari) this.tertulis = { mau: 0, kini: 0 } }
     this.arahKamera(1, true)
   }
   private buangKegiatan(bersih: boolean) {
@@ -486,6 +503,7 @@ export class Dunia {
       cincin.scale.setScalar(1 + d * 0.12)
       ;(cincin.material as T.MeshBasicMaterial).opacity = 0.95 - d * 0.35
     }
+    this.gerakNama(dt)
     this.tujuan.visible = !!this.sasaran && !this.kegiatan
     if (this.sasaran) {
       const t = diSamping(this.sasaran.u, this.sasaran.sisi)
@@ -493,6 +511,35 @@ export class Dunia {
       this.tujuan.scale.setScalar(0.8 + d * 0.3)
     }
     this.render.render(this.adegan, this.kamera)
+  }
+
+  /**
+   * Tulisannya selalu menghadap pemain, dan ditulis pelan-pelan saat pertama kali muncul.
+   * Unta milik pemain, jadi nama beliau ﷺ tidak boleh tampak di atasnya, walaupun hanya karena kebetulan segaris.
+   */
+  private gerakNama(dt: number) {
+    const t = this.tertulis, k = this.kamera.position
+    t.kini = this.tenang.matches ? t.mau : Math.min(t.mau, t.kini + dt / 2.4)
+    this.nama.tulis(t.kini)
+    this.tulisan.forEach((m, i) => {
+      if (!m) return
+      const p = this.penanda[i].grup, dx = p.position.x - k.x, dz = p.position.z - k.z
+      // Selama kegiatan tulisannya disembunyikan, kecuali di kegiatan yang memang menuliskannya.
+      const tampil = this.kegiatan ? this.jenis === 'lentera' : !this.segarisUnta(dx, dz)
+      m.material.opacity = campur(m.material.opacity, tampil ? 1 : 0, 1 - Math.exp(-dt * 9))
+      m.visible = t.kini > 0 && m.material.opacity > 0.02
+      m.rotation.y = Math.atan2(-dx, -dz) - p.rotation.y
+    })
+  }
+
+  /** Benar kalau tulisan di arah ini bertumpuk dengan unta di layar. */
+  private segarisUnta(dx: number, dz: number) {
+    const ux = this.pos.x - this.kamera.position.x, uz = this.pos.z - this.kamera.position.z, unta = Math.hypot(ux, uz), nama = Math.hypot(dx, dz)
+    const beda = Math.abs(Math.atan2(ux * dz - uz * dx, ux * dx + uz * dz))
+    // Dari belakang unta terlihat sempit, dari samping panjang.
+    const badan = campur(0.7, 1.8, Math.abs(Math.sin(this.hadap - Math.atan2(ux, uz))))
+    // Ditambah sedikit jarak, supaya tulisannya sudah hilang sebelum bersentuhan.
+    return beda < Math.atan(badan / unta) + Math.atan(LEBAR_NAMA / 2 / nama) + 0.09
   }
 
   /** Menurunkan ketajaman, lalu mematikan bayangan, kalau perangkat kewalahan. */

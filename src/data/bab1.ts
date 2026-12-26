@@ -7,6 +7,7 @@ export const bab1: Bab = {
   gambar: 'Diorama lembah Makkah',
   mulai: 'b1-01-mulai',
   tamat: 'b1-80-tamat',
+  namaDari: 1,
   ilustrasi: 'Bentuk lembah, gunung, dan rumah adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
   penutup: {
     ringkasan: 'Kamu sudah mengenal nasab, hari lahir, dan masa kecil Rasulullah ﷺ. Semua haditsnya tersimpan di catatan.',
@@ -52,6 +53,11 @@ export const bab1: Bab = {
         teks: 'Nabi Shallallahu ‘Alaihi wa Sallam pernah ditanya tentang puasa pada hari Senin. Kemudian beliau menjawab, ‘Pada hari itu aku dilahirkan. Pada hari itu aku diutus menjadi nabi (atau diturunkan Al-Qur’an padanya).’',
         sumber: 'islamqa-147601',
       },
+      terkait: {
+        teks: "Beliau ﷺ juga menyebut lima nama beliau: Muhammad, Ahmad, al-Mahi, al-Hasyir, dan al-'Aqib.",
+        arab: 'لِي خَمْسَةُ أَسْمَاءٍ أَنَا مُحَمَّدٌ وَأَحْمَدُ وَأَنَا الْمَاحِي الَّذِي يَمْحُو اللهُ بِي الْكُفْرَ وَأَنَا الْحَاشِرُ الَّذِي يُحْشَرُ النَّاسُ عَلَى قَدَمِي وَأَنَا الْعَاقِبُ',
+        rujukan: { label: 'Shahih al-Bukhari 3532', sumber: 'bukhari-3532' },
+      },
       ulama: [{
         nama: 'an-Nawawi',
         teks: "Ada riwayat yang menyebut hari Senin dan Kamis. Menurut Qadhi 'Iyadh, keterangan tentang kelahiran dan turunnya wahyu kembali ke hari Senin saja. An-Nawawi menyebut pendapat itulah yang tepat.",
@@ -71,7 +77,7 @@ export const bab1: Bab = {
       status: 'shahih',
       kisah: 'b1-26-lentera-kisah',
       kegiatan: 'lentera',
-      catatan: 'Hadits ini menyebut harinya saja. Lentera di dalam game hanya alat bantu mengenal nama hari.',
+      catatan: 'Hadits ini menyebut harinya saja. Lentera di dalam game hanya alat bantu mengenal nama hari. Tulisan nama beliau ﷺ di atas kitab menandai kisahnya, bukan tempat beliau berada.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Hadits ini menjawab pertanyaan tentang puasa di hari apa?',

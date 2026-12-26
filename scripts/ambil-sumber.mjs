@@ -30,6 +30,7 @@ const SHAMELA = [
   // Bab 1
   ['muslim-2276', 1727, 5872, '(٢٢٧٦)'],
   ['muslim-1162', 1727, 2671, 'ذاك يوم ولدت فيه'],
+  ['bukhari-3532', 1681, 5448, '٣٥٣٢ - '],
   ['bukhari-5101', 1681, 7601, '٥١٠١ - '],
   // Nomor di halaman Shamela salah ketik menjadi 161, jadi penandanya memakai isi haditsnya.
   ['muslim-162', 1727, 361, 'يلعب مع الغلمان'],

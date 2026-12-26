@@ -18,6 +18,11 @@ Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, 
 
 Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susunan batu di Makkah bisa disangka berhala, dan nampan yang bertumpuk lebih pas menggambarkan "dipilih dari dalam". Ka'bah tidak ditampilkan, karena bentuknya pada masa itu belum diteliti untuk game ini.
 
+### Nama beliau ﷺ di atas kitab
+
+- **Bab 1:** kitab pertama tanpa nama. Setelah pemain menemukan hari Senin, pandangan berpindah ke kitab dan nama beliau ﷺ ditulis pelan-pelan dari kanan ke kiri. Sejak itu semua kitab berikutnya bertuliskan nama beliau. Rujukan namanya [Shahih al-Bukhari 3532](https://shamela.ws/book/1681/5448).
+- **Bab lain:** namanya ada di semua kitab sejak awal. Pengecualian Bab 1 diatur lewat `namaDari` di data babnya.
+
 ### Kegiatan di Bab 3
 
 | Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
@@ -102,6 +107,7 @@ Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pi
 | Rasulullah ﷺ, para nabi, dan malaikat tidak ditampilkan dalam bentuk apa pun: tubuh, siluet, bayangan, cahaya, atau suara | Majma' Fiqh Rabithah mengharamkan penggambaran para nabi dan sahabat ([teks keputusan](https://islamqa.info/ar/answers/163107)); Darul Ifta Mesir juga mengharamkan pemeranan para nabi ([fatwa 13236](https://dar-alifta.org/ar/fatwa/details/13236)) |
 | Sahabat dan keluarga Nabi juga tidak ditampilkan | Diperselisihkan. Darul Ifta Mesir membolehkan sebagian sahabat dengan syarat, sedangkan Majma' Fiqh melarang. Game memakai pendapat yang lebih hati-hati |
 | Tidak ada manusia sama sekali di dalam adegan pada tahap 1 | Menghindari salah paham bahwa suatu sosok adalah sahabat |
+| Tulisan emas "محمد ﷺ" ada di atas kitab, tidak pernah di atas unta. Tulisannya tidak bercahaya, dan memudar selama kegiatan atau saat segaris dengan unta di layar | Tulisan itu judul kisahnya, bukan penanda tempat beliau berada. Unta digerakkan pemain, jadi nama di atasnya akan memberi kesan pemain menggerakkan beliau ﷺ. Fatwa khusus tentang tulisan nama di game belum ditemukan, jadi ini kehati-hatian dan perlu ditanyakan ke ustaz |
 | Penanda pos berupa kitab di atas rehal, bukan titik cahaya | Cahaya di dalam gua bisa disalahartikan sebagai simbol malaikat atau Nabi ﷺ |
 | Pemain selalu menjadi dirinya sendiri. Untanya milik pemain, bukan unta siapa pun di dalam kisah | Pemain tidak memerankan Nabi ﷺ atau sahabat |
 | Wahyu, ibadah, dan wafatnya Nabi ﷺ tidak dijadikan permainan | Menjaga adab |
@@ -169,11 +175,11 @@ Kemajuan tiap bab disimpan terpisah di `localStorage`, kunci `jejak-sirah`. Simp
 
 ## Hasil uji Bab 1 dan Bab 3
 
-- 101 uji isi, medan, dan narasi lulus.
-- 63 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 104 uji isi, medan, dan narasi lulus.
+- 65 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kedua bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
-- Kode game sekitar 240 kB setelah gzip, belum termasuk font dan rekaman suara.
+- Kode game sekitar 270 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan
