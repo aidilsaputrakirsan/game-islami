@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+import { awasi, dekati, isiSimpanan } from './bantu'
+
+test('kemajuan tersimpan setelah halaman dimuat ulang, dan bisa diulang dari awal', async ({ page }) => {
+  await isiSimpanan(page, 3)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await expect(page.getByText('Bacaan 4/7')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Ulangi dari awal' }).click()
+  await expect(page.getByText('Bacaan 1/7')).toBeVisible()
+})
+test('data simpanan yang rusak tidak membuat game macet', async ({ page }) => {
+  const masalah = awasi(page)
+  await isiSimpanan(page, 'rusak')
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Mulai perjalanan' })).toBeVisible()
+  expect(masalah).toEqual([])
+})
+test('Esc menutup panel tanpa menuntaskan bacaan, dan pemain diam selama membaca', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  await dekati(page, 0)
+  await expect(page.getByRole('button', { name: /^Baca/ })).toBeVisible()
+  await page.keyboard.press('e')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  const letak = () => page.evaluate(() => (window as any).__dunia.pos.toArray())
+  const awal = await letak()
+  await page.keyboard.down('w')
+  await page.waitForTimeout(400)
+  await page.keyboard.up('w')
+  expect(await letak()).toEqual(awal)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByText('Bacaan 1/7')).toBeVisible()
+})
+test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  await page.getByRole('button', { name: /^Baca/ }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Mimpi yang benar' })).toBeVisible()
+})

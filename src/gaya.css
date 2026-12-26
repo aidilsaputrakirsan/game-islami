@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-judul: 'Reem Kufi', system-ui, sans-serif;
+  --font-teks: 'Alegreya Sans', system-ui, sans-serif;
+  --font-arab: 'Amiri', serif;
+  --font-quran: 'Amiri Quran', 'Amiri', serif;
+  --color-lembar: var(--lembar);
+  --color-lapis: var(--lapis);
+  --color-tinta: var(--tinta);
+  --color-samar: var(--samar);
+  --color-garis: var(--garis);
+  --color-fajar: var(--fajar);
+  --color-diatas-fajar: var(--diatas-fajar);
+}
+
+/* Warna antarmuka ikut berganti dari malam ke pagi, seirama dengan langit di dalam game. */
+:root {
+  --lembar: #161d42; --lapis: #222b59; --tinta: #edf0fb; --samar: #b1b9dd; --garis: #3b4579; --fajar: #ffbd7a; --diatas-fajar: #2a1809;
+  color-scheme: dark;
+}
+:root[data-fase='pagi'] {
+  --lembar: #f4f7fa; --lapis: #e2e9f0; --tinta: #1a2445; --samar: #4d5a7d; --garis: #c0ccd9; --fajar: #a5480f; --diatas-fajar: #fff6ec;
+  color-scheme: light;
+}
+html, body, #akar { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--lembar); color: var(--tinta); font-family: var(--font-teks); font-size: 1.125rem; line-height: 1.5; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fajar); outline-offset: 3px; }
+canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+dialog { color: var(--tinta); }
+dialog::backdrop { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: masuk 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  @keyframes masuk { from { opacity: 0; transform: translate(var(--geser-x, 0), var(--geser-y, 28px)); } }
+}
+@media (min-width: 768px) { dialog { --geser-x: 36px; --geser-y: 0; } }

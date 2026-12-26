@@ -1,0 +1,32 @@
+{
+  "arab": "Quran.com (Utsmani)",
+  "terjemah": "Kementerian Agama RI, lewat QuranEnc.com versi 1.0.1",
+  "url": "https://quranenc.com/id/browse/indonesian_affairs/96",
+  "ayat": [
+    {
+      "kunci": "96:1",
+      "arab": "ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ",
+      "arti": "Bacalah dengan (menyebut) nama Tuhanmu yang menciptakan."
+    },
+    {
+      "kunci": "96:2",
+      "arab": "خَلَقَ ٱلْإِنسَـٰنَ مِنْ عَلَقٍ",
+      "arti": "Dia telah menciptakan manusia dari segumpal darah."
+    },
+    {
+      "kunci": "96:3",
+      "arab": "ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ",
+      "arti": "Bacalah, dan Tuhanmulah Yang Mahamulia."
+    },
+    {
+      "kunci": "96:4",
+      "arab": "ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ",
+      "arti": "Yang mengajar (manusia) dengan pena."
+    },
+    {
+      "kunci": "96:5",
+      "arab": "عَلَّمَ ٱلْإِنسَـٰنَ مَا لَمْ يَعْلَمْ",
+      "arti": "Dia mengajarkan manusia apa yang tidak diketahuinya."
+    }
+  ]
+}

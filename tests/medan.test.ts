@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { bab3 } from '../src/data/bab3'
+import { batasi, diJalur, jalur, letakPos, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
+
+describe('medan', () => {
+  it('jalur bisa didaki: tidak ada tanjakan lebih dari 45%', () => {
+    for (let i = 1; i < jalur.length; i++) {
+      const a = jalur[i - 1], b = jalur[i]
+      expect(Math.abs(b.y - a.y) / Math.hypot(b.x - a.x, b.z - a.z)).toBeLessThan(0.45)
+    }
+  })
+  it('panjang jalur masuk akal untuk dijalani', () => {
+    expect(PANJANG).toBeGreaterThan(150)
+    expect(PANJANG).toBeLessThan(320)
+  })
+  it('jalur tidak saling berimpit', () => {
+    for (let i = 0; i < jalur.length; i += 6) for (let j = i + 60; j < jalur.length; j += 6) {
+      expect(Math.hypot(jalur[i].x - jalur[j].x, jalur[i].z - jalur[j].z)).toBeGreaterThan(jalur[i].lebar + jalur[j].lebar)
+    }
+  })
+  it('tanah di jalur rata dengan ketinggian jalur', () => {
+    for (let u = 0; u <= 1; u += 0.02) { const p = diJalur(u); expect(tinggi(p.x, p.z)).toBeCloseTo(p.y, 1) }
+  })
+  it('setiap pos di data punya letak yang bisa didatangi', () => {
+    expect(letakPos).toHaveLength(bab3.pos.length)
+    for (const p of letakPos) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar) }
+  })
+  it('pemain tidak bisa keluar jalur, sejauh apa pun didorong', () => {
+    for (let i = 0; i < 400; i++) {
+      const x = Math.sin(i * 12.9) * 200, z = Math.cos(i * 78.2) * 200
+      const b = batasi(x, z), n = terdekat(b.x, b.z)
+      expect(n.d).toBeLessThanOrEqual(n.lebar + 1.5)
+    }
+  })
+})

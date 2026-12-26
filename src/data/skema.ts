@@ -1,0 +1,32 @@
+// Skema isi game. Hanya dipakai saat uji dan build, jadi Zod tidak ikut terkirim ke pemain.
+import { z } from 'zod'
+
+const nama = z.string().regex(/^[a-z0-9-]+$/)
+export const Rujukan = z.strictObject({
+  label: z.string().min(3),
+  /** Nama berkas di data/sumber. Kutipan diuji terhadap berkas ini. */
+  sumber: nama,
+})
+const Kutipan = z.strictObject({ arab: z.string().min(5), rujukan: Rujukan })
+const Dasar = { tanya: z.string().min(10), penjelasan: z.string().min(10) }
+export const Tantangan = z.discriminatedUnion('jenis', [
+  z.strictObject({ jenis: z.literal('pilih'), ...Dasar, opsi: z.array(z.string()).min(3), benar: z.array(z.int().min(0)).min(1) }),
+  z.strictObject({ jenis: z.literal('urut'), ...Dasar, urutan: z.array(z.string()).min(3), arab: z.boolean().optional() }),
+])
+export const Pos = z.strictObject({
+  id: nama,
+  judul: z.string().min(3),
+  tempat: z.string().min(3),
+  kutipan: Kutipan,
+  terjemah: z.strictObject({ teks: z.string().min(10), sumber: nama }),
+  jugaDi: z.array(z.string()).optional(),
+  ayat: nama.optional(),
+  terkait: z.strictObject({ teks: z.string().min(10), ...Kutipan.shape }).optional(),
+  ulama: z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape }).optional(),
+  status: z.enum(['shahih', 'pendapat-ulama']),
+  tantangan: Tantangan,
+})
+export const Bab = z.strictObject({ nomor: z.int().positive(), judul: z.string(), pos: z.array(Pos).min(1) })
+export type Bab = z.infer<typeof Bab>
+export type Pos = z.infer<typeof Pos>
+export type Tantangan = z.infer<typeof Tantangan>

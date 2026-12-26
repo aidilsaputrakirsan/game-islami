@@ -1,0 +1,34 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+
+/** Panel berbasis <dialog>, jadi fokus papan tombol dan tombol Esc sudah ditangani browser. */
+export function Dialog({ judul, tutup, kaki, children }: { judul: string; tutup: () => void; kaki?: ReactNode; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const isi = useRef<HTMLDivElement>(null)
+  useEffect(() => { ref.current?.showModal(); isi.current?.focus() }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-label={judul}
+      onCancel={(e) => { e.preventDefault(); tutup() }}
+      className="fixed inset-x-0 top-auto bottom-0 m-0 h-[82dvh] max-h-none w-full max-w-none flex-col rounded-t-2xl bg-lembar open:flex md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[34rem] md:rounded-2xl"
+    >
+      <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-8 md:pt-7">
+        <h2 className="font-judul text-[1.75rem] leading-tight text-balance">{judul}</h2>
+        <button type="button" onClick={tutup} aria-label="Tutup" className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-samar hover:bg-lapis hover:text-tinta">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
+      <div ref={isi} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 outline-none md:px-8">{children}</div>
+      {kaki && <footer className="border-t border-garis px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8">{kaki}</footer>}
+    </dialog>
+  )
+}
+
+export function Tombol({ children, onClick, jenis = 'utama', penuh, disabled }: { children: ReactNode; onClick: () => void; jenis?: 'utama' | 'kedua'; penuh?: boolean; disabled?: boolean }) {
+  const gaya = jenis === 'utama' ? 'bg-fajar text-diatas-fajar hover:brightness-110' : 'bg-lapis text-tinta hover:bg-garis'
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl px-6 py-2.5 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-45 ${gaya} ${penuh ? 'w-full' : ''}`}>
+      {children}
+    </button>
+  )
+}

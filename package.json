@@ -1,0 +1,41 @@
+{
+  "name": "jejak-sirah",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "cek": "tsc --noEmit && vitest run",
+    "build": "npm run cek && vite build",
+    "preview": "vite preview",
+    "uji:e2e": "vite build --mode uji --outDir dist-uji && playwright test",
+    "sumber": "node scripts/ambil-sumber.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/amiri": "^6.0.0",
+    "@fontsource/amiri-quran": "^6.0.0",
+    "@fontsource/reem-kufi": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
