@@ -260,5 +260,15 @@ export function buatKambing(warna: string, benih: number) {
   for (const s of [-1, 1]) leher.add(ruas([0.05 * s, 0.33, 0.28], [0.1 * s, 0.52, 0.14], 0.03, 0.012, g))
   grup.add(leher)
   grup.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true })
-  return { grup, gerak: (jam: number) => { leher.rotation.x = 0.55 + 0.6 * Math.sin(jam * 0.5 + benih * 1.7) + 0.05 * Math.sin(jam * 5 + benih) } }
+  let tunduk = 0.55
+  return {
+    grup,
+    /** santai = merumput, tunggu = mendongak menunggu makanan, makan = menunduk ke mangkuk. */
+    sikap: 'santai' as 'santai' | 'tunggu' | 'makan',
+    gerak(jam: number) {
+      const santai = 0.55 + 0.6 * Math.sin(jam * 0.5 + benih * 1.7) + 0.05 * Math.sin(jam * 5 + benih)
+      const mau = this.sikap === 'tunggu' ? -0.12 + 0.12 * Math.sin(jam * 2.2 + benih) : this.sikap === 'makan' ? 1.12 + 0.07 * Math.sin(jam * 6 + benih) : santai
+      leher.rotation.x = tunduk += (mau - tunduk) * 0.12
+    },
+  }
 }

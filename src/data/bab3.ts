@@ -4,6 +4,18 @@ import type { Bab } from './skema'
 export const bab3: Bab = {
   nomor: 3,
   judul: 'Gua Hira',
+  gambar: 'Diorama Jabal Nur dan Gua Hira',
+  mulai: '01-mulai',
+  tamat: '80-tamat',
+  ilustrasi: 'Bentuk gunung, gua, dan lembah adalah ilustrasi, bukan peta. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
+  penutup: {
+    ringkasan: 'Kamu sudah mengikuti awal turunnya wahyu, dari mimpi yang benar sampai perintah untuk memberi peringatan. Semua haditsnya tersimpan di catatan.',
+    takDimuat: {
+      teks: 'Ada cerita bahwa Nabi ﷺ hendak menjatuhkan diri dari puncak gunung ketika wahyu terjeda. Cerita itu memang tercantum di Shahih al-Bukhari 6982, tetapi sebagai tambahan dari az-Zuhri dengan ucapan "menurut yang sampai kepada kami". Ibnu Hajar menjelaskan bahwa tambahan itu tidak bersambung sanadnya.',
+      label: "Fathul Bari 12/359, dinukil al-'Awsyan dalam Ma Sya'a wa Lam Yatsbut",
+      url: 'https://shamela.ws/book/97932/24',
+    },
+  },
   pos: [
     {
       id: 'mimpi-yang-benar',

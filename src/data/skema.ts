@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { NARASI, type IdNarasi } from './narasi'
 
 const nama = z.string().regex(/^[a-z0-9-]+$/)
+const narasi = z.custom<IdNarasi>((v) => typeof v === 'string' && v in NARASI)
 export const Rujukan = z.strictObject({
   label: z.string().min(3),
   /** Nama berkas di data/sumber. Kutipan diuji terhadap berkas ini. */
@@ -26,16 +27,32 @@ export const Pos = z.strictObject({
   ulama: z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
   status: z.enum(['shahih', 'pendapat-ulama']),
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
-  kisah: z.custom<IdNarasi>((v) => typeof v === 'string' && v in NARASI),
+  kisah: narasi,
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
   kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */
   catatan: z.string().min(10).optional(),
   tantangan: Tantangan,
 })
-export const Bab = z.strictObject({ nomor: z.int().positive(), judul: z.string(), pos: z.array(Pos).min(1) })
+export const Bab = z.strictObject({
+  nomor: z.int().positive(),
+  judul: z.string(),
+  /** Keterangan gambar 3D untuk pembaca layar. */
+  gambar: z.string().min(10),
+  /** Kalimat narator di awal dan akhir bab. */
+  mulai: narasi,
+  tamat: narasi,
+  /** Bagian bentang alam yang hanya ilustrasi, ditampilkan di panduan. */
+  ilustrasi: z.string().min(10),
+  penutup: z.strictObject({
+    ringkasan: z.string().min(10),
+    /** Kisah terkenal yang tidak dipakai, beserta alasannya. */
+    takDimuat: z.strictObject({ teks: z.string().min(10), label: z.string().min(3), url: z.url() }),
+  }),
+  pos: z.array(Pos).min(1),
+})
 export type Bab = z.infer<typeof Bab>
 export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>

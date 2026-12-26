@@ -1,4 +1,4 @@
-// Mengunduh teks sumber (edisi cetak di Shamela, terjemahan HadeethEnc, ayat QuranEnc)
+// Mengunduh teks sumber (edisi cetak di Shamela, terjemahan HadeethEnc dan Islam Q&A, ayat QuranEnc)
 // lalu menyimpannya ke data/sumber. Kutipan di game diuji terhadap berkas-berkas ini.
 import { writeFile, mkdir } from 'node:fs/promises'
 
@@ -7,6 +7,8 @@ const EDISI = {
   1681: 'Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)',
   1727: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi",
   1673: 'Fathul Bari, Ibnu Hajar, cetakan Salafiyyah',
+  1711: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)",
+  97932: "Ma Sya'a wa Lam Yatsbut fis Sirah an-Nabawiyyah, Muhammad al-'Awsyan",
 }
 // [nama berkas, id buku Shamela, halaman Shamela, penanda yang wajib ada di teks]
 const SHAMELA = [
@@ -25,12 +27,31 @@ const SHAMELA = [
   ['fath-1-26', 1673, 512, 'الناموس'],
   ['fath-1-28', 1673, 514, 'المدثر'],
   ['fath-8-679', 1673, 5026, 'وثيابك فطهر'],
+  // Bab 1
+  ['muslim-2276', 1727, 5872, '(٢٢٧٦)'],
+  ['muslim-1162', 1727, 2671, 'ذاك يوم ولدت فيه'],
+  ['bukhari-5101', 1681, 7601, '٥١٠١ - '],
+  // Nomor di halaman Shamela salah ketik menjadi 161, jadi penandanya memakai isi haditsnya.
+  ['muslim-162', 1727, 361, 'يلعب مع الغلمان'],
+  ['muslim-976', 1727, 2191, '(٩٧٦)'],
+  ['nawawi-8-52', 1711, 1698, 'الاثنين دون الخميس'],
+  ['nawawi-2-217', 1711, 461, 'المرضعة'],
+  ['nawawi-7-45', 1711, 1456, 'سبب زيارته'],
+  ['fath-9-144', 1673, 5233, 'كانت مولاة لأبي لهب'],
+  ['awsyan-6', 97932, 5, 'لا خلاف أنه ولد بجوف مكة'],
+  ['awsyan-7', 97932, 6, 'ستة أقوال'],
 ]
-const HADEETHENC = [66303, 66304, 10975]
-const SURAH = [[96, 5], [74, 5]]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862]
+// Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
+const ISLAMQA = [
+  [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
+  [11890, 'Shahih Muslim 976', '“Nabi shallallahu ‘alaihi wasallam pernah melakukan ziarah kubur', 'dan Ahmad)'],
+]
+// [nomor surat, ayat pertama, ayat terakhir]
+const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11]]
 
 const ambil = async (url) => {
-  const r = await fetch(url, { signal: AbortSignal.timeout(25_000) })
+  const r = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })
   if (!r.ok) throw new Error(`${r.status} ${url}`)
   return r
 }
@@ -46,14 +67,22 @@ export const tanpaHarakat = (t) => t.replace(/[\u0610-\u061a\u064b-\u065f\u0670\
 const angka = (t) => t.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
 const simpan = (nama, isi) => writeFile(new URL(nama + '.json', DIR), JSON.stringify(isi, null, 2) + '\n')
 
+// Salah ketik di teks digital Shamela. Bentuk yang benar dipastikan dari sumber lain yang disebut di alasannya.
+const RALAT = {
+  'muslim-976': { salah: 'صلى النَّبِيُّ ', benar: '', alasan: 'Kata terulang di Shamela. Teks yang benar ada di Syarh an-Nawawi 7/45.' },
+}
 async function shamela([nama, buku, hal, penanda]) {
   const url = `https://shamela.ws/book/${buku}/${hal}`
   const h = await (await ambil(url)).text()
   const judul = angka(h.match(/<title>(.*?)<\/title>/)?.[1] ?? '')
-  const [, juz, halaman] = judul.match(/ج(\d+) - ص(\d+)/) ?? []
-  const teks = polos(h.match(/<div class="nass[^"]*"[^>]*>([\s\S]*)/)?.[1] ?? '').split('تحميل الصفحة')[0].trim()
-  if (!juz || !tanpaHarakat(teks).includes(penanda)) throw new Error(`Isi ${nama} tidak sesuai penanda (${url})`)
-  await simpan(nama, { edisi: EDISI[buku], juz: +juz, halaman: +halaman, url, teks })
+  const [, juz, halaman] = judul.match(/(?:ج(\d+) - )?ص(\d+)/) ?? []
+  let teks = polos(h.match(/<div class="nass[^"]*"[^>]*>([\s\S]*)/)?.[1] ?? '').split('تحميل الصفحة')[0].trim()
+  if (!halaman || !tanpaHarakat(teks).includes(penanda)) throw new Error(`Isi ${nama} tidak sesuai penanda (${url})`)
+  const ralat = RALAT[nama]
+  if (ralat && !teks.includes(ralat.salah)) throw new Error(`Ralat ${nama} sudah tidak cocok, periksa lagi (${url})`)
+  if (ralat) teks = teks.replace(ralat.salah, ralat.benar)
+  // Kitab satu jilid tidak punya nomor juz.
+  await simpan(nama, { edisi: EDISI[buku], juz: juz ? +juz : undefined, halaman: +halaman, url, ralat, teks })
 }
 async function hadeethenc(id) {
   const d = await (await ambil(`https://hadeethenc.com/api/v1/hadeeths/one/?id=${id}&language=id`)).json()
@@ -62,16 +91,24 @@ async function hadeethenc(id) {
     takhrij: d.attribution, derajat: d.grade, teks: d.hadeeth.replace(/\s+/g, ' ').trim(),
   })
 }
-async function surah([nomor, sampai]) {
+async function islamqa([id, hadits, awal, akhir]) {
+  const url = `https://islamqa.info/id/answers/${id}`
+  const t = polos((await (await ambil(url)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
+  const a = t.indexOf(awal), b = t.indexOf(akhir, a)
+  if (a < 0 || b < 0) throw new Error(`Kutipan ${hadits} tidak ditemukan (${url})`)
+  await simpan(`islamqa-${id}`, { penerbit: 'Islam Q&A (islamqa.info)', url, takhrij: hadits, teks: t.slice(a, b + akhir.length) })
+}
+async function surah([nomor, dari, sampai]) {
   const [arab, enc, daftar] = await Promise.all([
     ambil(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${nomor}`).then((r) => r.json()),
     ambil(`https://quranenc.com/api/v1/translation/sura/indonesian_affairs/${nomor}`).then((r) => r.json()),
     ambil('https://quranenc.com/api/v1/translations/list/id').then((r) => r.json()),
   ])
   const n = (t) => t.replace(/[^\u0621-\u064a\u0671 ]/g, '').replace(/[ىـ]/g, (c) => (c === 'ى' ? 'ي' : '')).trim()
-  const ayat = arab.verses.slice(0, sampai).map((v, i) => {
-    if (n(v.text_uthmani) !== n(enc.result[i].arabic_text)) throw new Error(`Teks ayat ${v.verse_key} berbeda antar sumber`)
-    return { kunci: v.verse_key, arab: v.text_uthmani.trim(), arti: enc.result[i].translation }
+  const ayat = arab.verses.slice(dari - 1, sampai).map((v, i) => {
+    const e = enc.result[dari - 1 + i]
+    if (n(v.text_uthmani) !== n(e.arabic_text)) throw new Error(`Teks ayat ${v.verse_key} berbeda antar sumber`)
+    return { kunci: v.verse_key, arab: v.text_uthmani.trim(), arti: e.translation.replace(/\s*\[\d+\]/g, '').trim() }
   })
   const versi = daftar.translations.find((t) => t.key === 'indonesian_affairs').version
   await simpan(`quran-${nomor}`, {
@@ -80,9 +117,27 @@ async function surah([nomor, sampai]) {
   })
 }
 
+// Dijalankan empat sekaligus, supaya situs sumbernya tidak kewalahan. Yang gagal dicoba sampai tiga kali.
+// `npm run sumber -- muslim-976 quran-93` hanya mengambil berkas yang disebut.
+const minta = process.argv.slice(2)
+const tugas = [
+  ...SHAMELA.map((t) => [t[0], () => shamela(t)]),
+  ...HADEETHENC.map((id) => [`hadeethenc-${id}`, () => hadeethenc(id)]),
+  ...ISLAMQA.map((t) => [`islamqa-${t[0]}`, () => islamqa(t)]),
+  ...SURAH.map((t) => [`quran-${t[0]}`, () => surah(t)]),
+].filter(([nama]) => !minta.length || minta.includes(nama))
+const antrean = [...tugas]
+let gagal = 0
 await mkdir(DIR, { recursive: true })
-const hasil = await Promise.allSettled([...SHAMELA.map(shamela), ...HADEETHENC.map(hadeethenc), ...SURAH.map(surah)])
-const gagal = hasil.filter((h) => h.status === 'rejected')
-gagal.forEach((g) => console.error('GAGAL', g.reason.message))
-console.log(`${hasil.length - gagal.length} dari ${hasil.length} sumber tersimpan`)
-process.exit(gagal.length ? 1 : 0)
+await Promise.all([1, 2, 3, 4].map(async () => {
+  for (let t; (t = antrean.shift()); ) for (let coba = 1; ; coba++) {
+    try { await t[1](); break } catch (e) {
+      if (coba < 3) { await new Promise((r) => setTimeout(r, coba * 1500)); continue }
+      gagal++
+      console.error('GAGAL', t[0], e.message)
+      break
+    }
+  }
+}))
+console.log(`${tugas.length - gagal} dari ${tugas.length} sumber tersimpan`)
+process.exit(gagal ? 1 : 0)

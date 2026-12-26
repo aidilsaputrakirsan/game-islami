@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { bab3 } from '../../src/data/bab3'
+import { BAB, type NomorBab } from '../../src/data/bab'
 import { ayatMenurutKunci } from '../../src/data/ayat'
-import { diJalur, letakPos } from '../../src/dunia/medan'
+import { diJalur, letakPos, pakaiMedan } from '../../src/dunia/medan'
 
 type Titik = { x: number; y: number; tampak: boolean }
 /** Mengumpulkan galat dan permintaan ke luar. Game harus jalan tanpa mengambil apa pun dari situs lain. */
@@ -12,9 +12,10 @@ export function awasi(page: Page) {
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) masalah.push('permintaan luar: ' + r.url()) })
   return masalah
 }
-export const simpanan = (selesai: unknown, tingkat = 'kecil') => ({ name: 'jejak-sirah:bab3', value: JSON.stringify({ state: { selesai, suara: false, tingkat }, version: 1 }) })
-export const isiSimpanan = (page: Page, selesai: unknown, tingkat?: string) =>
-  page.addInitScript((x) => { if (!localStorage.getItem(x.name)) localStorage.setItem(x.name, x.value) }, simpanan(selesai, tingkat))
+export const isiSimpanan = (page: Page, selesai: unknown, tingkat = 'kecil', bab: NomorBab = 3, suara = false) =>
+  page.addInitScript((isi) => { if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi) }, JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat }, version: 1 }))
+/** Bab yang sedang dibuka di halaman. */
+const babnya = async (page: Page) => BAB[(await page.evaluate(() => (window as any).__toko.getState().bab)) as NomorBab]
 
 /** Satu jari di layar: tetikus di laptop, sentuhan sungguhan di HP. */
 export async function jari(page: Page, sentuh: boolean) {
@@ -76,13 +77,13 @@ export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   throw new Error('Kegiatan tidak selesai: ' + JSON.stringify(await keadaan(page)))
 }
 export async function lanjut(page: Page, no: number) {
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('heading', { name: bab3.pos[no].judul, exact: true })).toBeVisible({ timeout: 12_000 })
-  await expect(dialog.getByRole('link', { name: bab3.pos[no].kutipan.rujukan.label }).first(), 'rujukan selalu tampil').toBeAttached()
+  const dialog = page.getByRole('dialog'), p = (await babnya(page)).pos[no]
+  await expect(dialog.getByRole('heading', { name: p.judul, exact: true })).toBeVisible({ timeout: 12_000 })
+  await expect(dialog.getByRole('link', { name: p.kutipan.rujukan.label }).first(), 'rujukan selalu tampil').toBeAttached()
   await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
 }
 export async function jawab(page: Page, no: number) {
-  const p = bab3.pos[no], t = p.tantangan, dialog = page.getByRole('dialog')
+  const p = (await babnya(page)).pos[no], t = p.tantangan, dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Jawab tantangan' }).click()
   await expect(dialog.getByText(t.tanya)).toBeVisible()
@@ -102,6 +103,7 @@ export async function jawab(page: Page, no: number) {
 }
 /** Meletakkan unta beberapa meter dari rehal, lalu membiarkannya sampai sendiri. */
 export async function dekati(page: Page, no: number) {
+  pakaiMedan((await babnya(page)).nomor as NomorBab)
   const p = letakPos[no], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
   await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }

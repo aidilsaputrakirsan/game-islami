@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { bab3 } from '../src/data/bab3'
-import { batasi, diJalur, jalur, letakPos, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { BAB, DAFTAR_BAB } from '../src/data/bab'
+import { batasi, diJalur, jalur, lapang, letakPos, pakaiMedan, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
 
-describe('medan', () => {
+for (const nomor of DAFTAR_BAB) describe(`medan Bab ${nomor}`, () => {
+  beforeAll(() => pakaiMedan(nomor))
   it('jalur bisa didaki: tidak ada tanjakan lebih dari 45%', () => {
     for (let i = 1; i < jalur.length; i++) {
       const a = jalur[i - 1], b = jalur[i]
@@ -22,7 +23,7 @@ describe('medan', () => {
     for (let u = 0; u <= 1; u += 0.02) { const p = diJalur(u); expect(tinggi(p.x, p.z)).toBeCloseTo(p.y, 1) }
   })
   it('setiap pos di data punya letak yang bisa didatangi', () => {
-    expect(letakPos).toHaveLength(bab3.pos.length)
+    expect(letakPos).toHaveLength(BAB[nomor].pos.length)
     for (const p of letakPos) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar) }
   })
   it('pemain tidak bisa keluar jalur, sejauh apa pun didorong', () => {
@@ -30,6 +31,18 @@ describe('medan', () => {
       const x = Math.sin(i * 12.9) * 200, z = Math.cos(i * 78.2) * 200
       const b = batasi(x, z), n = terdekat(b.x, b.z)
       expect(n.d).toBeLessThanOrEqual(n.lebar + 1.5)
+    }
+  })
+  it('rehal tidak berdesakan dan tidak berada di tempat lapang', () => {
+    letakPos.forEach((p, i) => {
+      for (const l of lapang) expect(Math.hypot(p.x - l.x, p.z - l.z), BAB[nomor].pos[i].judul).toBeGreaterThan(l.jari + 1)
+      for (const q of letakPos.slice(i + 1)) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(5)
+    })
+  })
+  it('perkemahan, rumah, dan kandang menyisakan jalan untuk unta', () => {
+    for (const l of lapang) {
+      const n = terdekat(l.x, l.z)
+      expect(n.lebar + Math.min(n.lebar, n.d - l.jari)).toBeGreaterThan(4)
     }
   })
 })

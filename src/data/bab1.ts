@@ -1,0 +1,175 @@
+import type { Bab } from './skema'
+
+/** Teks Arab dan terjemahan dikutip apa adanya dari data/sumber. Jangan diubah tanpa memperbarui sumbernya. */
+export const bab1: Bab = {
+  nomor: 1,
+  judul: 'Kelahiran dan masa kecil',
+  gambar: 'Diorama lembah Makkah',
+  mulai: 'b1-01-mulai',
+  tamat: 'b1-80-tamat',
+  ilustrasi: 'Bentuk lembah, gunung, dan rumah adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
+  penutup: {
+    ringkasan: 'Kamu sudah mengenal nasab, hari lahir, dan masa kecil Rasulullah ﷺ. Semua haditsnya tersimpan di catatan.',
+    takDimuat: {
+      teks: 'Ada cerita bahwa siksa Abu Lahab diringankan karena ia pernah memerdekakan Tsuwaibah. Cerita itu memang tercantum di Shahih al-Bukhari 5101, tetapi sebagai ucapan \'Urwah tentang mimpi seseorang. Ibnu Hajar menjelaskan bahwa \'Urwah tidak menyebut dari siapa ia mendengarnya, dan mimpi tidak bisa menjadi dalil.',
+      label: 'Fathul Bari, juz 9 hlm. 145',
+      url: 'https://shamela.ws/book/1673/5234',
+    },
+  },
+  pos: [
+    {
+      id: 'nasab-pilihan',
+      judul: 'Nasab pilihan',
+      tempat: 'Tepi lembah Makkah',
+      kutipan: {
+        arab: 'إِنَّ اللَّهَ اصْطَفَى كِنَانَةَ مِنْ وَلَدِ إِسْمَاعِيلَ. وَاصْطَفَى قُرَيْشًا مِنْ كِنَانَةَ. وَاصْطَفَى مِنْ قُرَيْشٍ بَنِي هَاشِمٍ. وَاصْطَفَانِي مِنْ بَنِي هَاشِمٍ',
+        rujukan: { label: 'Shahih Muslim 2276', sumber: 'muslim-2276' },
+      },
+      terjemah: {
+        teks: 'Sungguh Allah telah memilih Kinānah di antara anak keturunan Ismail, lalu Allah memilih Quraisy di antara kabilah Kinānah, lalu memilih Bani Hāsyim di antara kabilah Quraisy, lalu memilihku di antara anak keturunan Hāsyim.',
+        sumber: 'hadeethenc-10859',
+      },
+      status: 'shahih',
+      kisah: 'b1-18-nasab-kisah',
+      kegiatan: 'nasab',
+      catatan: 'Nampan yang makin kecil menggambarkan pilihan dari dalam kelompok yang lebih besar. Nama Rasulullah ﷺ sengaja tidak dijadikan barang permainan.',
+      tantangan: {
+        jenis: 'urut',
+        tanya: 'Susun nasab ini, mulai dari yang paling jauh di atas.',
+        urutan: ['Nabi Ismail', 'Kinanah', 'Quraisy', 'Bani Hasyim'],
+        penjelasan: 'Rasulullah ﷺ berasal dari Bani Hasyim, bagian dari Quraisy, bagian dari Kinanah, keturunan Nabi Ismail.',
+      },
+    },
+    {
+      id: 'lahir-hari-senin',
+      judul: 'Lahir pada hari Senin',
+      tempat: 'Dekat rumah-rumah Makkah',
+      kutipan: {
+        arab: 'ذَاكَ يَوْمٌ وُلِدْتُ فِيهِ. وَيَوْمٌ بُعِثْتُ (أَوْ أُنْزِلَ عَلَيَّ فِيهِ)',
+        rujukan: { label: 'Shahih Muslim 1162', sumber: 'muslim-1162' },
+      },
+      terjemah: {
+        teks: 'Nabi Shallallahu ‘Alaihi wa Sallam pernah ditanya tentang puasa pada hari Senin. Kemudian beliau menjawab, ‘Pada hari itu aku dilahirkan. Pada hari itu aku diutus menjadi nabi (atau diturunkan Al-Qur’an padanya).’',
+        sumber: 'islamqa-147601',
+      },
+      ulama: [{
+        nama: 'an-Nawawi',
+        teks: "Ada riwayat yang menyebut hari Senin dan Kamis. Menurut Qadhi 'Iyadh, keterangan tentang kelahiran dan turunnya wahyu kembali ke hari Senin saja. An-Nawawi menyebut pendapat itulah yang tepat.",
+        arab: 'ويرجع الوصف بالولادة والإنزال إلى الاثنين دون الخميس وهذا الذي قاله القاضي متعين',
+        rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-8-52' },
+      }, {
+        nama: 'Ibnul Qayyim',
+        teks: 'Tidak ada perselisihan bahwa beliau ﷺ lahir di Makkah, dan kelahirannya pada Tahun Gajah.',
+        arab: 'لا خلاف أنه ولد بجوف مكة وأن مولده عام الفيل',
+        rujukan: { label: "Zadul Ma'ad, dinukil al-'Awsyan", sumber: 'awsyan-6' },
+      }, {
+        nama: "al-'Awsyan",
+        teks: "Tanggal 12 Rabi'ul Awwal adalah pendapat yang masyhur menurut jumhur ulama. Namun, dari enam pendapat tentang tanggalnya yang disebut Ibnu Katsir, tidak satu pun bersandar pada hadits shahih.",
+        arab: 'فهذه ستة أقوال ذكرها ابن كثير ولا يستند أي قول منها لحديث صحيح',
+        rujukan: { label: "Ma Sya'a wa Lam Yatsbut", sumber: 'awsyan-7' },
+      }],
+      status: 'shahih',
+      kisah: 'b1-26-lentera-kisah',
+      kegiatan: 'lentera',
+      catatan: 'Hadits ini menyebut harinya saja. Lentera di dalam game hanya alat bantu mengenal nama hari.',
+      tantangan: {
+        jenis: 'pilih',
+        tanya: 'Hadits ini menjawab pertanyaan tentang puasa di hari apa?',
+        opsi: ['Kamis', 'Senin', 'Jumat', 'Ahad'],
+        benar: [1],
+        penjelasan: 'Beliau ﷺ ditanya tentang puasa hari Senin, lalu menjawab bahwa itu hari beliau dilahirkan.',
+      },
+    },
+    {
+      id: 'disusui-tsuwaibah',
+      judul: 'Disusui Tsuwaibah',
+      tempat: 'Kandang di pinggir lembah',
+      kutipan: {
+        arab: 'إِنَّهَا لَابْنَةُ أَخِي مِنَ الرَّضَاعَةِ، أَرْضَعَتْنِي وَأَبَا سَلَمَةَ ثُوَيْبَةُ',
+        rujukan: { label: 'Shahih al-Bukhari 5101', sumber: 'bukhari-5101' },
+      },
+      terjemah: {
+        teks: 'ia adalah putri saudaraku sesusuan. Aku dan Abu Salamah pernah disusui oleh Ṡuwaibah.',
+        sumber: 'hadeethenc-6077',
+      },
+      jugaDi: ['Shahih Muslim 1449'],
+      ulama: [{
+        nama: 'Ibnu Hajar',
+        teks: 'Tsuwaibah adalah maulah (bekas hamba sahaya) Abu Lahab bin Abdul Muththalib, paman Nabi ﷺ.',
+        arab: 'كانت مولاة لأبي لهب بن عبد المطلب عم النبي ﷺ',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-9-144' },
+      }],
+      status: 'shahih',
+      kisah: 'b1-34-kambing-kisah',
+      kegiatan: 'kambing',
+      kuisBesar: true,
+      catatan: 'Kata "ia" di awal hadits adalah putri Abu Salamah, yang sedang dibicarakan saat itu. Memberi makan kambing hanya latihan menyayangi yang kecil, bukan bagian dari hadits ini.',
+      tantangan: {
+        jenis: 'pilih',
+        tanya: 'Siapa yang menjadi saudara sesusuan Rasulullah ﷺ karena juga disusui Tsuwaibah?',
+        opsi: ['Abu Thalib', 'Abu Salamah', 'Abu Lahab'],
+        benar: [1],
+        penjelasan: 'Beliau ﷺ menyebut dirinya dan Abu Salamah sama-sama disusui Tsuwaibah.',
+      },
+    },
+    {
+      id: 'hati-dibersihkan',
+      judul: 'Hati yang dibersihkan',
+      tempat: 'Padang di luar rumah-rumah',
+      kutipan: {
+        arab: 'إن رسول الله صلى الله عليه وسلم أتاه جبريل صلى الله عليه وسلم وَهُوَ يَلْعَبُ مَعَ الْغِلْمَانِ. فَأَخَذَهُ فَصَرَعَهُ فَشَقَّ عَنْ قَلْبِهِ. فَاسْتَخْرَجَ الْقَلْبَ. فَاسْتَخْرَجَ مِنْهُ عَلَقَةً. فَقَالَ: هَذَا حَظُّ الشَّيْطَانِ مِنْكَ. ثُمَّ غَسَلَهُ فِي طَسْتٍ مِنْ ذَهَبٍ بِمَاءِ زَمْزَمَ. ثُمَّ لَأَمَهُ. ثُمَّ أَعَادَهُ فِي مَكَانِهِ',
+        rujukan: { label: 'Shahih Muslim 162', sumber: 'muslim-162' },
+      },
+      terjemah: {
+        teks: 'Rasulullah -ṣallallāhu \'alaihi wa sallam- (saat kanak-kanak) didatangi oleh Jibril -ṣallallāhu \'alaihi wa sallam- pada saat beliau bermain dengan anak-anak, lalu Jibril mengambilnya dan menelentangkannya lantas membelah dadanya dan mengeluarkan hatinya lalu mengeluarkan darinya darah yang beku; ia berkata, "Ini adalah jatah setan padamu." Kemudian ia mencucinya di bejana emas dengan air zamzam, kemudian direkatkannya lagi dan dikembalikan ke tempatnya semula.',
+        sumber: 'hadeethenc-10862',
+      },
+      ulama: [{
+        nama: 'an-Nawawi',
+        teks: "Lanjutan hadits ini menyebut anak-anak berlari mengabari \"zhi'r\" beliau. Maksudnya adalah ibu susuan.",
+        arab: 'وهي المرضعة',
+        rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-2-217' },
+      }],
+      status: 'shahih',
+      kisah: 'b1-40-dada-kisah',
+      catatan: 'Peristiwa ini hanya dibacakan. Tidak ada gambar atau permainannya, untuk menjaga adab.',
+      tantangan: {
+        jenis: 'pilih',
+        tanya: 'Dengan air apa hati beliau ﷺ dibersihkan?',
+        opsi: ['Air hujan', 'Air Zamzam', 'Air sungai'],
+        benar: [1],
+        penjelasan: 'Hadits menyebut "bi ma\'i Zamzam", dengan air Zamzam, di bejana dari emas.',
+      },
+    },
+    {
+      id: 'ziarah-makam-ibunda',
+      judul: 'Ziarah ke makam ibunda',
+      tempat: 'Ujung lembah yang sepi',
+      kutipan: {
+        arab: 'زَارَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَبْرَ أُمِّهِ. فَبَكَى وَأَبْكَى مَنْ حَوْلَهُ. فَقَالَ: "اسْتَأْذَنْتُ رَبِّي فِي أَنْ أَسْتَغْفِرَ لَهَا فَلَمْ يُؤْذَنْ لِي. وَاسْتَأْذَنْتُهُ فِي أَنْ أَزُورَ قَبْرَهَا فَأُذِنَ لِي. فَزُورُوا الْقُبُورَ. فَإِنَّهَا تُذَكِّرُ الْمَوْتَ"',
+        rujukan: { label: 'Shahih Muslim 976', sumber: 'muslim-976' },
+      },
+      terjemah: {
+        teks: 'Nabi shallallahu ‘alaihi wasallam pernah melakukan ziarah kubur ke makam ibu-nya, Beliau menangis dan orang-orang disekitar beliau juga ikut menangis. Beliau lalu bersabda, "Aku minta izin kepada Tuhanku untuk memohonkan ampun baginya (ibuku), tetapi Dia tidak mengizinkan aku. Lalu, aku meminta izin kepada-Nya untuk berziarah ke kubur ibuku, maka Dia memberi izin kepadaku. Karenanya, ziarah kuburlah kalian, karena ziarah kubur itu dapat mengingatkan mati."',
+        sumber: 'islamqa-11890',
+      },
+      ayat: 'quran-93',
+      ulama: [{
+        nama: "Qadhi 'Iyadh",
+        teks: 'Beliau ﷺ menziarahi makam ibunya untuk mengambil pelajaran dan pengingat yang kuat dengan melihat makam itu.',
+        arab: 'سبب زيارته صلى الله عليه وسلم قبرها أنه قصد قوة الموعظة والذكرى بمشاهدة قبرها',
+        rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-7-45' },
+      }],
+      status: 'shahih',
+      kisah: 'b1-50-ziarah-kisah',
+      catatan: 'Hadits ini tidak menyebut letak makamnya, jadi makam tidak digambarkan. Bagian tentang izin memohonkan ampun sebaiknya dibaca bersama orang tua atau guru.',
+      tantangan: {
+        jenis: 'pilih',
+        tanya: 'Menurut hadits ini, ziarah kubur mengingatkan kita pada apa?',
+        opsi: ['Harta', 'Kematian', 'Perjalanan jauh'],
+        benar: [1],
+        penjelasan: 'Beliau ﷺ menganjurkan ziarah kubur karena mengingatkan pada kematian.',
+      },
+    },
+  ],
+}

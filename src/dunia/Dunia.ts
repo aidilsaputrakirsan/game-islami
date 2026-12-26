@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { NomorBab } from '../data/bab'
 import type { IdNarasi } from '../data/narasi'
 import type { JenisKegiatan } from '../data/skema'
 import { sedangBicara } from '../narator'
@@ -7,10 +8,11 @@ import { campur, halus, jepit } from './acak'
 import { buatBatu, buatCakrawala, buatGua, buatPenanda, buatTanah, buatTepiJalur, buatTumbuhan } from './bentang'
 import { buatUnta } from './hewan'
 import { buatKegiatan, type Kegiatan, type Maju } from './kegiatan'
-import { buatKemah } from './kemah'
+import { buatKampung, type Kampung } from './kampung'
+import { buatKemah, type Kemah } from './kemah'
 import { Kendali } from './kendali'
 import { buatLangit } from './langit'
-import { batasi, diJalur, diSamping, KEMAH, letakPos, PANJANG, terdekat, tinggi } from './medan'
+import { batasi, diJalur, diSamping, kameraJudul, lapang, letakPos, mendaki, pakaiMedan, PANJANG, terdekat, tinggi, waktuLangit } from './medan'
 import { Angin } from './suara'
 
 export type Pandu = { sudut: number; jarak: number }
@@ -36,10 +38,13 @@ export class Dunia {
   private langit: ReturnType<typeof buatLangit>
   private penanda: ReturnType<typeof buatPenanda>[]
   private unta = buatUnta({ skala: 0.8 })
-  private kemah = buatKemah()
+  /** Isi khusus tiap bab: perkemahan di Bab 3, perkampungan di Bab 1. */
+  private kemah?: Kemah
+  private kampung?: Kampung
   private tujuan: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>
   private kendali: Kendali
   private kegiatan: Kegiatan | null = null
+  private jenis: JenisKegiatan | null = null
   /** Hasil kegiatan yang tetap tinggal di dunia, misalnya batu pijakan dan jemuran. */
   private bekas: T.Group[] = []
 
@@ -84,7 +89,9 @@ export class Dunia {
   private sinar = new T.Raycaster()
   private v = new T.Vector3()
 
-  constructor(private kanvas: HTMLCanvasElement, private opsi: Opsi) {
+  constructor(private kanvas: HTMLCanvasElement, bab: NomorBab, private opsi: Opsi) {
+    // Semua bagian dunia membaca bentang yang aktif, jadi bentangnya dipasang paling dulu.
+    pakaiMedan(bab)
     const kecil = matchMedia('(pointer: coarse)').matches || innerWidth < 700
     this.render = new T.WebGLRenderer({ canvas: kanvas, antialias: true, powerPreference: 'high-performance' })
     this.render.shadowMap.enabled = true
@@ -92,7 +99,15 @@ export class Dunia {
     this.render.toneMappingExposure = 1.12
     this.rasio = Math.min(devicePixelRatio, kecil ? 1.5 : 2)
     this.langit = buatLangit(this.adegan, kecil ? 1024 : 2048)
-    this.adegan.add(buatTanah(kecil ? 150 : 210), buatCakrawala(), buatBatu(kecil ? 120 : 230), buatTumbuhan(), buatTepiJalur(), buatGua(), this.kemah.grup, this.unta.grup)
+    this.adegan.add(buatTanah(kecil ? 150 : 210), buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
+    if (bab === 3) {
+      this.kemah = buatKemah()
+      // Pelataran gua dibiarkan kosong dari batu.
+      this.adegan.add(buatBatu(kecil ? 120 : 230, (u) => u > 0.93), buatGua(), this.kemah.grup)
+    } else {
+      this.kampung = buatKampung()
+      this.adegan.add(buatBatu(kecil ? 120 : 230), this.kampung.grup)
+    }
     this.penanda = letakPos.map((p) => {
       const j = diJalur(p.u)
       return buatPenanda(p.x, p.z, p.u === 1 ? Math.atan2(p.x, p.z) : Math.atan2(j.x - p.x, j.z - p.z))
@@ -107,6 +122,7 @@ export class Dunia {
       lepas: (ketuk) => this.kegiatan?.lepas(ketuk),
       langkah: () => { this.disentuh(); this.kegiatan?.langkah() },
     })
+    this.waktu = this.target = waktuLangit(0)
     this.pindahKe(0)
     this.amati = new ResizeObserver(() => this.ukur())
     this.amati.observe(kanvas)
@@ -123,12 +139,19 @@ export class Dunia {
       if (t && Math.abs(t.u - this.u) * PANJANG > 4) this.arah = Math.sign(t.u - this.u)
     }
     this.selesai = selesai
-    // Pos pertama membawa langit dari malam ke subuh. Pos berikutnya membawanya ke pagi.
-    this.target = selesai ? 0.6 + (0.4 * (selesai - 1)) / (letakPos.length - 1) : 0
+    this.target = waktuLangit(selesai)
+    // Di layar judul langitnya langsung sesuai kemajuan, tanpa peralihan.
+    if (!this.mulai) this.waktu = this.target
     if (this.main !== main) { this.kendali.lepas(); this.sasaran = null; this.disentuh() }
     this.main = this.kendali.aktif = main
     this.penanda.forEach((p, i) => { p.grup.visible = i <= selesai; p.cincin.visible = i === selesai })
-    if (!this.kegiatan && !this.bekas.length) this.kemah.setel(selesai > 4)
+    if (!this.kegiatan && !this.bekas.length) this.setelIsi()
+  }
+
+  /** Mengembalikan perkemahan atau kandang ke keadaan yang sesuai dengan kemajuan. */
+  private setelIsi() {
+    this.kemah?.setel(this.selesai > 4)
+    this.kampung?.setel()
   }
 
   /** Meletakkan unta di jalur, menghadap pos berikutnya. */
@@ -152,14 +175,29 @@ export class Dunia {
     this.lihatDari.copy(this.kamera.position)
   }
 
+  /** Kembali ke layar judul, misalnya untuk memilih bab lain. */
+  keJudul() {
+    this.mulai = false
+    this.aturDekat(false)
+    this.buangKegiatan(true)
+    this.bekas.splice(0).forEach((g) => g.removeFromParent())
+    this.atur(this.selesai, false)
+    this.setelIsi()
+    this.opsi.onTangan(null)
+    this.angkat = 0
+    this.kamera.fov = this.lensa()
+    this.pasangLensa()
+  }
+
   mulaiKegiatan(jenis: JenisKegiatan, tingkat: Tingkat) {
     this.buangKegiatan(true)
+    this.jenis = jenis
     this.sasaran = null
     this.pernah = false
     this.disentuh()
     const { opsi } = this
     this.kegiatan = buatKegiatan[jenis]({
-      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah,
+      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung,
       lapor: {
         maju: opsi.onMaju, ucap: opsi.onUcap,
         bunyi: (b) => this.angin.ketuk(b),
@@ -171,7 +209,7 @@ export class Dunia {
   }
   akhiriKegiatan(tuntas: boolean) {
     this.buangKegiatan(!tuntas || !this.kegiatan?.menetap)
-    if (!tuntas) this.kemah.setel(this.selesai > 4)
+    if (!tuntas) this.setelIsi()
     this.arahKamera(1, true)
   }
   private buangKegiatan(bersih: boolean) {
@@ -251,7 +289,7 @@ export class Dunia {
       if (akhir && d < 0.6) this.sasaran = null
       else {
         // Perjalanan turun gunung sengaja lebih cepat, karena tidak ada pos di lereng.
-        mau = LAJU * (this.u > 0.2 && this.arah < 0 ? 1.7 : 1) * this.cepat * (akhir ? Math.min(1, 0.35 + d / 3) : 1)
+        mau = LAJU * (mendaki(this.u) > 0.5 && this.arah < 0 ? 1.7 : 1) * this.cepat * (akhir ? Math.min(1, 0.35 + d / 3) : 1)
         this.hadap = putarDekat(this.hadap, Math.atan2(dx, dz), 1 - Math.exp(-dt * 7))
         const maju = Math.min(d, this.laju * dt)
         this.pos.x += (dx / d) * maju
@@ -269,7 +307,7 @@ export class Dunia {
       if (lurus < SAMPAI) { this.sasaran = null; this.aturDekat(true) } else if (lurus > SAMPAI + 1.5) this.aturDekat(false)
     } else this.aturDekat(false)
   }
-  /** Unta mengitari rehal dan perkemahan, tidak menembusnya. */
+  /** Unta mengitari rehal, perkemahan, dan rumah, tidak menembusnya. */
   private rintang(dt: number) {
     const dorong = (x: number, z: number, r: number) => {
       const dx = this.pos.x - x, dz = this.pos.z - z, d = Math.hypot(dx, dz) || 0.01
@@ -279,7 +317,7 @@ export class Dunia {
       this.pos.z = z + nz * r - sx * geser * this.laju * dt * 0.8
     }
     for (let i = 0; i < this.selesai && i < letakPos.length; i++) dorong(letakPos[i].x, letakPos[i].z, 1.7)
-    dorong(KEMAH.x, KEMAH.z, KEMAH.jari)
+    for (const l of lapang) dorong(l.x, l.z, l.jari)
   }
   /** Unta berjalan sendiri ke tempat menunggu selama kegiatan. */
   private parkir(dt: number) {
@@ -311,7 +349,7 @@ export class Dunia {
     const tegak = this.kamera.aspect < 0.8, jauh = tegak ? 11 : 9
     const sisa = this.arah > 0 ? jauh : Math.min(jauh, Math.max(1, (1 - this.u) * PANJANG - 3))
     // Di lembah yang lebar, kamera ikut bergeser ke sisi unta supaya untanya tidak terdorong ke tepi layar.
-    const gunung = halus(0.15, 0.26, this.u), p = diJalur(this.u), sisi = (-(this.pos.x - p.x) * p.az + (this.pos.z - p.z) * p.ax) * 0.7 * (1 - gunung)
+    const gunung = mendaki(this.u), p = diJalur(this.u), sisi = (-(this.pos.x - p.x) * p.az + (this.pos.z - p.z) * p.ax) * 0.7 * (1 - gunung)
     const uq = this.u - (this.arah * sisa) / PANJANG, q = diJalur(uq), v = this.v.set(q.x - q.az * sisi, 0, q.z + q.ax * sisi)
     if (uq < 0) { v.x += q.ax * uq * PANJANG; v.z += q.az * uq * PANJANG }
     // Di lereng, kamera digeser ke sisi luar supaya tidak terhalang tebing.
@@ -412,7 +450,8 @@ export class Dunia {
     this.jam += dt
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
     if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
-    if (!(this.kegiatan && this.selesai === 0)) this.waktu += (this.target - this.waktu) * (1 - Math.exp(-dt * 0.7))
+    // Selama kegiatan fajar, langitnya diatur oleh jari pemain.
+    if (!(this.kegiatan && this.jenis === 'fajar')) this.waktu += (this.target - this.waktu) * (1 - Math.exp(-dt * 0.7))
     if (this.kegiatan) {
       // Kegiatan berhenti sejenak selama menu terbuka.
       if (this.main) this.kegiatan.perbarui(dt, this.jam)
@@ -423,13 +462,14 @@ export class Dunia {
     this.unta.grup.position.copy(this.pos)
     this.unta.grup.rotation.y = this.hadap
     this.unta.gerak(dt, this.laju, this.jam)
-    this.kemah.gerak(dt, this.jam)
+    this.kemah?.gerak(dt, this.jam)
+    this.kampung?.gerak(this.jam, this.waktu)
 
     if (!this.mulai) {
-      // Layar judul: kamera bergeser pelan di lembah, memandang gunung.
-      const a = this.tenang.matches ? 0 : Math.sin(this.jam * 0.07) * 0.05
-      this.kamera.position.set(Math.sin(a) * 150 + 9, 9, Math.cos(a) * 146)
-      this.kamera.lookAt(4, 21, 0)
+      // Layar judul: kamera bergeser pelan sambil memandang tempat bab ini.
+      const a = this.tenang.matches ? 0 : Math.sin(this.jam * 0.07) * 0.05, { dari, ke } = kameraJudul()
+      this.kamera.position.set(Math.sin(a) * 150 + dari[0], dari[1], Math.cos(a) * dari[2])
+      this.kamera.lookAt(...ke)
     } else {
       if (this.kegiatan) this.kameraKegiatan()
       else this.arahKamera(1 - Math.exp(-dt * 2.6))
@@ -476,5 +516,7 @@ export class Dunia {
       ;[o.material].flat().forEach((m: T.Material) => { (m as T.MeshStandardMaterial).map?.dispose(); m.dispose() })
     })
     this.render.dispose()
+    // Kanvasnya diganti baru saat bab berganti, jadi konteks yang lama dilepas supaya memorinya kembali.
+    this.render.forceContextLoss()
   }
 }

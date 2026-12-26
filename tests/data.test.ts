@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { bab3 } from '../src/data/bab3'
+import { BAB } from '../src/data/bab'
 import { ayatMenurutKunci } from '../src/data/ayat'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { Bab } from '../src/data/skema'
@@ -11,19 +11,24 @@ const baca = (n: string) => JSON.parse(readFileSync(berkas(n), 'utf8'))
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
 const tanpaHarakat = (t: string) => rapi(t).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, '')
 
-describe('isi Bab 3', () => {
-  it('sesuai skema, dan setiap pos punya rujukan', () => expect(() => Bab.parse(bab3)).not.toThrow())
-  it('id pos tidak ada yang sama', () => expect(new Set(bab3.pos.map((p) => p.id)).size).toBe(bab3.pos.length))
+for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
+  it('sesuai skema, dan setiap pos punya rujukan', () => expect(() => Bab.parse(bab)).not.toThrow())
+  it('id pos tidak ada yang sama', () => expect(new Set(bab.pos.map((p) => p.id)).size).toBe(bab.pos.length))
 
-  for (const p of bab3.pos) {
+  for (const p of bab.pos) {
     describe(p.judul, () => {
       it('kutipan hadits sama persis dengan edisi cetak, termasuk harakat', () => {
         expect(rapi(baca(p.kutipan.rujukan.sumber).teks)).toContain(rapi(p.kutipan.arab))
       })
-      it('terjemahan sama persis dengan HadeethEnc, yang menilainya shahih', () => {
+      it('hadits utamanya dari Shahih al-Bukhari atau Shahih Muslim', () => {
+        expect(p.kutipan.rujukan.sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+      })
+      it('terjemahan sama persis dengan penerbitnya, dan haditsnya shahih', () => {
         const s = baca(p.terjemah.sumber)
         expect(rapi(s.teks)).toContain(rapi(p.terjemah.teks))
-        expect(s.derajat.toLowerCase()).toContain('sahih')
+        // HadeethEnc menilai derajat tiap hadits. Islam Q&A tidak, jadi artikelnya harus mengutip hadits Bukhari atau Muslim yang sama.
+        if (p.terjemah.sumber.startsWith('hadeethenc')) expect(s.derajat.toLowerCase()).toContain('sahih')
+        else expect(s.takhrij).toBe(p.kutipan.rujukan.label)
       })
       for (const k of [p.terkait, ...(p.ulama ?? [])]) {
         if (k) it(`kutipan ${k.rujukan.label} ada di sumbernya`, () => {

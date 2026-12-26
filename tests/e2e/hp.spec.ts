@@ -3,6 +3,7 @@ import { awasi, dekati, isiSimpanan, jalan, jari, kerjakan, lanjut } from './ban
 
 test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bekal', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, true)
+  await isiSimpanan(page, 0)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
   for (const no of [0, 1]) {
@@ -15,6 +16,7 @@ test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bek
   expect(masalah).toEqual([])
 })
 test('di HP: menahan satu jari terus memandu unta', async ({ page }) => {
+  await isiSimpanan(page, 0)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
   const cdp = await page.context().newCDPSession(page), u = () => page.evaluate(() => (window as any).__dunia.u as number)
@@ -44,6 +46,16 @@ for (const [no, nama] of [[2, 'menghitung empat puluh tahun'], [5, 'membersihkan
   await isiSimpanan(page, no)
   await page.goto('/')
   await page.getByRole('button', { name: `Lanjutkan dari bacaan ${no + 1}` }).tap()
+  await dekati(page, no)
+  await kerjakan(page, j, 'ketuk')
+  await lanjut(page, no)
+  expect(masalah).toEqual([])
+})
+for (const [no, nama] of [[0, 'menyusun nampan nasab'], [1, 'menyalakan tujuh lentera'], [2, 'memberi makan kambing']] as const) test(`di HP, Bab 1: ${nama} dengan ketukan`, async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, true)
+  await isiSimpanan(page, no, 'kecil', 1)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).tap()
   await dekati(page, no)
   await kerjakan(page, j, 'ketuk')
   await lanjut(page, no)

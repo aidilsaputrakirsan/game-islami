@@ -1,10 +1,22 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Semua posnya sudah punya kegiatan. Semua kalimat naratornya sudah direkam. Prototipe ini menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 26 Desember 2026: Bab 1 (Kelahiran dan masa kecil) dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator Bab 3 sudah direkam, sedangkan Bab 1 masih memakai suara bawaan perangkat. Keduanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
 Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 47 peristiwa.
+
+### Kegiatan di Bab 1
+
+| Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
+|---|---|---|
+| Nasab pilihan | Menyusun tiga nampan anyaman: Kinanah, Quraisy, Bani Hasyim. 5–7 tahun mengurutkan dari yang paling besar. Yang lebih besar mengurutkan namanya | Tiap kelompok dipilih dari dalam kelompok sebelumnya, jadi nampannya makin kecil |
+| Lahir pada hari Senin | Menyalakan tujuh lentera hari, lalu mengetuk hari Senin. Untuk 8 tahun ke atas, harinya diacak | Beliau ﷺ menyebut Senin sebagai hari kelahirannya |
+| Disusui Tsuwaibah | Memberi susu kepada anak kambing. Untuk 8 tahun ke atas, kambing besar diberi rumput | Hanya latihan menyayangi yang kecil. Game menyebutkan bahwa ini bukan bagian dari hadits |
+| Hati yang dibersihkan | Tidak dimainkan, hanya dibacakan | Malaikat Jibril mendatangi beliau ﷺ |
+| Ziarah ke makam ibunda | Tidak dimainkan, hanya dibacakan. Makam tidak digambarkan | Beliau ﷺ menangis di makam ibunya |
+
+Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susunan batu di Makkah bisa disangka berhala, dan nampan yang bertumpuk lebih pas menggambarkan "dipilih dari dalam". Ka'bah tidak ditampilkan, karena bentuknya pada masa itu belum diteliti untuk game ini.
 
 ### Kegiatan di Bab 3
 
@@ -41,7 +53,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3 dan [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 sudah ada rekamannya, dan 31 kalimat Bab 1 belum. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -95,7 +107,7 @@ Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pi
 | Wahyu, ibadah, dan wafatnya Nabi ﷺ tidak dijadikan permainan | Menjaga adab |
 | Unta dan kambing ditampilkan sederhana, tanpa rincian wajah | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mengecualikan gambar digital dan mainan anak dari larangan menggambar makhluk bernyawa. Tetap perlu ditanyakan ke ustaz |
 | Perang tidak dimainkan. Pemain mempelajari medan dan pelajarannya | Menjaga adab dan menghindari ucapan atau adegan karangan |
-| Tanpa musik. Bab 3 memakai suara angin, ketukan kayu, dan narator | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
+| Tanpa musik. Game memakai suara angin, ketukan kayu, dan narator | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
 
 Fatwa yang khusus membahas game sirah 3D tanpa sosok belum ditemukan. Keputusan Majma' Fiqh juga menolak alasan "demi dakwah" untuk pemeranan, jadi konsep ini sebaiknya ditunjukkan ke ustaz atau MUI sebelum dirilis.
 
@@ -130,7 +142,7 @@ Tahap 1 tidak butuh Laravel, MySQL, atau queue. Di VPS cukup folder `dist` yang 
 
 ## Bentuk data
 
-Isi bab ada di `src/data/bab3.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
+Isi bab ada di `src/data/bab1.ts` dan `src/data/bab3.ts`, daftarnya di `src/data/bab.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
 
 | Bagian | Isi |
 |---|---|
@@ -147,12 +159,20 @@ Isi bab ada di `src/data/bab3.ts`, dan aturannya di `src/data/skema.ts`. Tiap po
 
 Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalankan `npm run sumber`, lalu tulis pos barunya. `npm run cek` akan gagal kalau kutipannya tidak ada di sumber.
 
-## Hasil uji Bab 3
+Untuk menambah bab:
 
-- 53 uji isi dan medan lulus.
-- 42 uji permainan otomatis lulus, 32 di Chrome dan 10 di WebKit. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+1. Tulis datanya di `src/data/babN.ts`, lalu daftarkan di `src/data/bab.ts`.
+2. Tambahkan bentang alamnya di `src/dunia/medan.ts` dengan nomor yang sama: jalur, tinggi tanah, letak pos, arah matahari, dan kamera judul. Hanya satu bentang yang aktif dalam satu waktu, dan dunia 3D dibuat ulang saat bab diganti.
+3. Tulis kalimat naratornya di `src/data/narasi.ts` dengan awalan `bN-`.
+
+Kemajuan tiap bab disimpan terpisah di `localStorage`, kunci `jejak-sirah`. Simpanan lama dari masa ketika game hanya berisi Bab 3 (`jejak-sirah:bab3`) dipindahkan otomatis.
+
+## Hasil uji Bab 1 dan Bab 3
+
+- 101 uji isi, medan, dan narasi lulus.
+- 63 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
-- Sekitar 61 fps di Chrome otomatis (tanpa jendela) pada MacBook Air. Kecepatan di HP sungguhan belum diukur.
+- Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kedua bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
 - Kode game sekitar 240 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
@@ -163,5 +183,6 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
 4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
-6. Delapan bab lainnya dengan pola yang sama.
-7. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
+6. ~~Bab 1 dan pilihan bab.~~ Selesai, tinggal rekaman naratornya.
+7. Tujuh bab lainnya dengan pola yang sama.
+8. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

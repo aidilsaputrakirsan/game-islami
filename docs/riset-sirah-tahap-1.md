@@ -18,8 +18,9 @@ Sunnah.com dan Dorar.net menolak akses otomatis. Penolakan itu tidak diakali. Te
 
 | Sumber | Dipakai untuk | Catatan |
 |---|---|---|
-| Shamela: [Bukhari](https://shamela.ws/book/1681), [Muslim](https://shamela.ws/book/1727), [Fathul Bari](https://shamela.ws/book/1673) | Teks Arab, juz, dan halaman | Teks digital dari edisi cetak |
+| Shamela: [Bukhari](https://shamela.ws/book/1681), [Muslim](https://shamela.ws/book/1727), [Fathul Bari](https://shamela.ws/book/1673), [Syarh an-Nawawi](https://shamela.ws/book/1711) | Teks Arab, juz, dan halaman | Teks digital dari edisi cetak |
 | [HadeethEnc](https://hadeethenc.com) | Terjemahan Indonesia dan derajat hadits | Teks tidak boleh diubah dan nama situs wajib disebut |
+| [Islam Q&A bahasa Indonesia](https://islamqa.info/id) | Terjemahan Muslim 1162 dan 976, yang belum ada di HadeethEnc | Hanya dipakai kalau artikelnya mengutip hadits Bukhari atau Muslim yang sama |
 | [QuranEnc](https://quranenc.com) dan [Quran.com](https://quran.com) | Teks ayat dan terjemah Kemenag | Teks Arab kedua sumber sudah dibandingkan dan sama |
 
 Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya harus diminta sendiri lewat GitHub, dan bisa dipakai sebagai pembanding tambahan.
@@ -32,6 +33,7 @@ Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya h
 | Ibnul Qayyim | Zadul Ma'ad | Tahun kelahiran |
 | Ibnu Katsir | As-Sirah an-Nabawiyyah | Perbandingan pendapat tanggal lahir |
 | Adz-Dzahabi | Tarikhul Islam, Siyar A'lam an-Nubala' | Kritik kisah Bahira |
+| An-Nawawi | Al-Minhaj Syarh Shahih Muslim | Penjelasan hadits Muslim di Bab 1, termasuk nukilan Qadhi 'Iyadh |
 | Ibnu Hajar | Fathul Bari | Tanggal wafat, tambahan az-Zuhri, kritik sanad |
 | Al-Albani | As-Silsilah adh-Dha'ifah, takhrij Fiqhus Sirah | Penilaian sanad kisah populer |
 | Akram Dhiya' al-'Umari | As-Sirah an-Nabawiyyah ash-Shahihah | Sirah dengan kaidah ahli hadits |
@@ -39,7 +41,7 @@ Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya h
 
 Al-'Umari pernah menjadi ketua Program Pascasarjana dan ketua Majelis Ilmiah di Universitas Islam Madinah ([biografi di Shamela](https://shamela.ws/author/1003)).
 
-Untuk Bab 3, penjelasan Ibnu Hajar diambil langsung dari teks Fathul Bari. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
+Untuk Bab 1 dan Bab 3, penjelasan Ibnu Hajar dan an-Nawawi diambil langsung dari teks Fathul Bari dan Syarh Shahih Muslim. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
 
 ## Daftar peristiwa
 
@@ -48,27 +50,27 @@ Untuk Bab 3, penjelasan Ibnu Hajar diambil langsung dari teks Fathul Bari. Penda
 Lokasi: Lembah Makkah
 
 **1. Nasab pilihan** (Muslim 2276, juz 4 hlm. 1782)  
-Allah memilih Kinanah dari keturunan Ismail, Quraisy dari Kinanah, Bani Hasyim dari Quraisy, dan Nabi ﷺ dari Bani Hasyim.
+Allah memilih Kinanah dari keturunan Ismail, Quraisy dari Kinanah, Bani Hasyim dari Quraisy, dan Nabi ﷺ dari Bani Hasyim. Terjemahannya memakai [HadeethEnc 10859](https://hadeethenc.com/id/browse/hadith/10859), yaitu riwayat Ibnu Hibban yang lebih panjang. Game hanya mengutip bagian yang sama dengan riwayat Muslim.
 
 > إن الله اصطفى كنانة من ولد إسماعيل واصطفى قريشا من كنانة واصطفى من قريش بني هاشم واصطفاني من بني هاشم
 
 **2. Lahir hari Senin** (Muslim 1162, juz 2 hlm. 819)  
-Ditanya tentang puasa Senin, beliau ﷺ menjawab bahwa itu hari beliau dilahirkan dan hari beliau diutus.
+Ditanya tentang puasa Senin, beliau ﷺ menjawab bahwa itu hari beliau dilahirkan dan hari beliau diutus. An-Nawawi menguatkan pendapat Qadhi 'Iyadh bahwa keterangan ini kembali ke hari Senin saja, bukan Kamis ([8/52](https://shamela.ws/book/1711/1698)). Ibnul Qayyim menyebut tidak ada perselisihan bahwa beliau ﷺ lahir di Makkah pada Tahun Gajah ([dinukil al-'Awsyan hlm. 6](https://shamela.ws/book/97932/5)).
 
 > ذاك يوم ولدت فيه ويوم بعثت أو أنزل على فيه
 
 **3. Disusui Tsuwaibah** ([Bukhari 5101](https://shamela.ws/book/1681/7601), juz 7 hlm. 9)  
-Beliau ﷺ menyebut Tsuwaibah menyusui beliau dan Abu Salamah.
+Beliau ﷺ menyebut Tsuwaibah menyusui beliau dan Abu Salamah. Di akhir hadits ada ucapan 'Urwah tentang mimpi seseorang mengenai Abu Lahab. Ibnu Hajar menyebutnya mursal ([9/145](https://shamela.ws/book/1673/5234)), jadi bagian itu tidak dipakai.
 
 > أرضعتني وأبا سلمة ثويبة
 
-**4. Pembelahan dada saat kecil** (Muslim 162)  
-Jibril mendatangi beliau ﷺ ketika bermain bersama anak-anak, lalu membersihkan hatinya dengan air Zamzam.
+**4. Pembelahan dada saat kecil** ([Muslim 162](https://shamela.ws/book/1727/361), juz 1 hlm. 147)  
+Jibril mendatangi beliau ﷺ ketika bermain bersama anak-anak, lalu membersihkan hatinya dengan air Zamzam. Nomor di teks Shamela tercetak 161, padahal urutannya 162. Hadits ini menyebut ibu susuan beliau tanpa nama, jadi nama Halimah tidak dipakai.
 
 > أتاه جبريل صلى الله عليه وسلم وهو يلعب مع الغلمان فأخذه فصرعه فشق عن قلبه فاستخرج القلب فاستخرج منه علقة فقال هذا حظ الشيطان منك . ثم غسله في طست من ذهب بماء زمزم
 
-**5. Ziarah ke makam ibunda** (Muslim 976)  
-Beliau ﷺ meminta izin menziarahi makam ibunya dan diizinkan.
+**5. Ziarah ke makam ibunda** ([Muslim 976](https://shamela.ws/book/1727/2191), juz 2 hlm. 671)  
+Beliau ﷺ meminta izin menziarahi makam ibunya dan diizinkan. Beliau menangis, dan orang-orang di sekitarnya ikut menangis. An-Nawawi mencatat riwayat ini tidak ada di sebagian naskah Shahih Muslim, tetapi menegaskan haditsnya shahih tanpa keraguan ([7/46](https://shamela.ws/book/1711/1457)). Hadits ini juga menyebut permohonan ampun yang tidak diizinkan. Game mengutipnya utuh tanpa membahas status ibunda beliau, dan bagian ini perlu diperiksa ustaz.
 
 > واستأذنته أن أزور قبرها فأذن لي
 
@@ -331,7 +333,7 @@ Tiga helai kain putih dari Yaman, dan dimakamkan dalam liang lahad.
 | Masalah | Pendapat ulama | Sikap di game |
 |---|---|---|
 | Tahun lahir | Tahun Gajah. Ibnul Qayyim: tidak ada perselisihan. Ibnu Katsir: masyhur menurut jumhur. Al-'Umari: semua riwayat yang berbeda cacat sanadnya. Hadits Tirmidzi 3619 sendiri dinilai hasan gharib oleh Tirmidzi, tetapi sanadnya dinilai lemah oleh Ahmad Syakir dan al-Albani. | Ditulis "Tahun Gajah, menurut jumhur ulama", tanpa mengutip Tirmidzi 3619 |
-| Tanggal lahir | 2, 8, 10, atau 12 Rabi'ul Awwal. Tanggal 12 masyhur menurut jumhur (Ibnu Katsir). Tanggal 8 dinilai shahih oleh para ahli tarikh (dinukil Ibnu 'Abdil Barr). Tanggal 9 dipilih al-Mubarakfuri berdasarkan hisab. | Hanya "hari Senin" yang dipastikan. Tanggal ditampilkan sebagai perbedaan pendapat |
+| Tanggal lahir | 2, 8, 10, atau 12 Rabi'ul Awwal. Tanggal 12 masyhur menurut jumhur (Ibnu Katsir). Tanggal 8 dinilai shahih oleh para ahli tarikh (dinukil Ibnu 'Abdil Barr). Tanggal 9 dipilih al-Mubarakfuri berdasarkan hisab. Al-'Awsyan: tidak satu pun pendapat itu bersandar pada hadits shahih ([hlm. 7](https://shamela.ws/book/97932/6)). | Hanya "hari Senin" yang dipastikan. Tanggal ditampilkan sebagai perbedaan pendapat |
 | Tanggal wafat | Senin, Rabi'ul Awwal 11 H tidak diperselisihkan. Jumhur: tanggal 12. Ibnu Hajar menguatkan tanggal 2. | "Senin, Rabi'ul Awwal 11 H", dengan catatan pendapat jumhur |
 | Tanggal Isra Mi'raj | Diperselisihkan. Darul Ifta Mesir menyebut 27 Rajab sebagai pendapat masyhur. | Tanggal tidak disebut |
 | Usia Khadijah saat menikah | Riwayat 40 tahun berasal dari al-Waqidi, yang riwayatnya ditinggalkan. Ada juga riwayat 28 tahun tanpa sanad. | Usia tidak disebut |
@@ -343,6 +345,7 @@ Sumber: [Islam Q&A 147601](https://islamqa.info/ar/answers/147601), [Islam Q&A 4
 
 | Kisah | Alasan | Rujukan |
 |---|---|---|
+| Siksa Abu Lahab diringankan karena memerdekakan Tsuwaibah | Ada di Bukhari 5101, tetapi sebagai ucapan 'Urwah yang mursal, dan isinya mimpi (Ibnu Hajar) | [Fathul Bari 9/145](https://shamela.ws/book/1673/5234) |
 | "Thala'al badru 'alaina" saat tiba di Madinah | Sanadnya mu'dhal (terputus lebih dari satu perawi) menurut al-'Iraqi dan Ibnu Hajar | [al-'Awsyan 86](https://shamela.ws/book/97932/86) |
 | Dua merpati di mulut Gua Tsur | Al-'Awsyan tidak menemukan ulama yang menshahihkannya | [80](https://shamela.ws/book/97932/80) |
 | Sarang laba-laba di Gua Tsur | Diperselisihkan: Ibnu Katsir dan Ibnu Hajar menilai hasan, Ahmad Syakir dan al-Albani melemahkan | [79](https://shamela.ws/book/97932/79) |

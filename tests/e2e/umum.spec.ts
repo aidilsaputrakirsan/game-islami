@@ -46,6 +46,7 @@ test('Esc menutup bacaan tanpa menuntaskannya, dan bacaan tidak langsung terbuka
   await expect(page.getByText('Bacaan 4/7')).toBeVisible()
 })
 test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', async ({ page }) => {
+  await isiSimpanan(page, 0)
   await page.goto('/')
   await page.getByText('8–12 tahun').click()
   await page.getByRole('button', { name: 'Mulai perjalanan' }).press('Enter')
@@ -60,6 +61,7 @@ test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', asyn
 })
 test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await isiSimpanan(page, 0)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   await page.getByRole('button', { name: 'Baca', exact: true }).click()
@@ -68,6 +70,7 @@ test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
 test('suara narator tidak dipotong petunjuk atau hadits berikutnya', async ({ page }) => {
   const masalah = awasi(page)
   const suara = () => page.evaluate(() => ((window as any).__suara ?? []) as string[])
+  await isiSimpanan(page, 0, 'kecil', 3, true)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   await expect.poll(suara, { timeout: 16_000 }).toEqual(['mulai 01-mulai', 'selesai 01-mulai', 'mulai 02-ayo-jalan'])

@@ -4,6 +4,7 @@ import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letak
 
 test('umur 5–7: dari lembah sampai bekal hanya dengan mengetuk dan menggeser', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 0)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   await jalan(page, j)

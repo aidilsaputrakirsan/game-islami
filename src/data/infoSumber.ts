@@ -1,5 +1,5 @@
 // Juz, halaman, dan tautan tiap sumber. Diuji agar selalu sama dengan data/sumber.
-export const INFO_SUMBER: Record<string, { juz: number; halaman: number; url: string; edisi: string }> = {
+export const INFO_SUMBER: Record<string, { /** Kosong untuk kitab satu jilid. */ juz?: number; halaman: number; url: string; edisi: string }> = {
   'bukhari-3': { juz: 1, halaman: 7, url: 'https://shamela.ws/book/1681/12', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'bukhari-3902': { juz: 5, halaman: 57, url: 'https://shamela.ws/book/1681/5896', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'bukhari-4': { juz: 1, halaman: 7, url: 'https://shamela.ws/book/1681/13', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
@@ -13,4 +13,15 @@ export const INFO_SUMBER: Record<string, { juz: number; halaman: number; url: st
   'muslim-35': { juz: 1, halaman: 63, url: 'https://shamela.ws/book/1727/120', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-161': { juz: 1, halaman: 144, url: 'https://shamela.ws/book/1727/357', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-2277': { juz: 4, halaman: 1782, url: 'https://shamela.ws/book/1727/5873', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'muslim-2276': { juz: 4, halaman: 1782, url: 'https://shamela.ws/book/1727/5872', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'muslim-1162': { juz: 2, halaman: 819, url: 'https://shamela.ws/book/1727/2671', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'bukhari-5101': { juz: 7, halaman: 9, url: 'https://shamela.ws/book/1681/7601', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'muslim-162': { juz: 1, halaman: 147, url: 'https://shamela.ws/book/1727/361', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'muslim-976': { juz: 2, halaman: 671, url: 'https://shamela.ws/book/1727/2191', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'nawawi-8-52': { juz: 8, halaman: 52, url: 'https://shamela.ws/book/1711/1698', edisi: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)" },
+  'nawawi-2-217': { juz: 2, halaman: 217, url: 'https://shamela.ws/book/1711/461', edisi: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)" },
+  'nawawi-7-45': { juz: 7, halaman: 45, url: 'https://shamela.ws/book/1711/1456', edisi: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)" },
+  'fath-9-144': { juz: 9, halaman: 144, url: 'https://shamela.ws/book/1673/5233', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'awsyan-6': { halaman: 6, url: 'https://shamela.ws/book/97932/5', edisi: "Ma Sya'a wa Lam Yatsbut fis Sirah an-Nabawiyyah, Muhammad al-'Awsyan" },
+  'awsyan-7': { halaman: 7, url: 'https://shamela.ws/book/97932/6', edisi: "Ma Sya'a wa Lam Yatsbut fis Sirah an-Nabawiyyah, Muhammad al-'Awsyan" },
 }

@@ -1,5 +1,7 @@
 /**
  * Semua kalimat narator. Nama kunci = nama berkas rekaman di src/narasi (tanpa .mp3).
+ * Awalan `b1-` menandai Bab 1. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
+ * Angka pertamanya adalah nomor pos, dan dipakai untuk mengunduh rekaman lebih awal.
  * Narator hanya bercerita. Ia tidak memerankan Rasulullah ﷺ, malaikat, keluarga, atau sahabat.
  */
 export const NARASI = {
@@ -52,6 +54,44 @@ export const NARASI = {
   '73-cuci-jemur': 'Sudah bersih! Sekarang, jemur pakaiannya di tali.',
 
   '80-tamat': 'Alhamdulillah, perjalanan kita di Bab Gua Hira sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ.',
+
+  'b1-01-mulai': 'Assalamu\'alaikum. Ayo menyusuri lembah Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika masih kecil. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+
+  'b1-10-nasab-ajak': 'Ada tiga nampan anyaman. Susun dari yang paling besar.',
+  'b1-11-nasab-ajak-nama': 'Dengarkan urutannya: Kinanah, lalu Quraisy, lalu Bani Hasyim. Susun nampannya sesuai urutan itu.',
+  'b1-12-nasab-bantu': 'Ketuk nampannya, atau geser ke dalam lingkaran.',
+  'b1-13-nasab-lain': 'Yang itu nanti. Cari yang lebih besar dulu.',
+  'b1-14-nasab-lain-nama': 'Bukan nama yang itu. Urutannya Kinanah, Quraisy, Bani Hasyim.',
+  'b1-15-kinanah': 'Kinanah.',
+  'b1-16-quraisy': 'Quraisy.',
+  'b1-17-bani-hasyim': 'Bani Hasyim.',
+  'b1-18-nasab-kisah': 'Dari keturunan Nabi Ismail, Allah memilih Kinanah. Dari Kinanah, Allah memilih Quraisy. Dari Quraisy, Allah memilih Bani Hasyim. Dan dari Bani Hasyim, Allah memilih Rasulullah ﷺ.',
+
+  'b1-20-lentera-ajak': 'Ada tujuh lentera, satu untuk setiap hari. Ayo nyalakan semuanya.',
+  'b1-21-lentera-ajak-urut': 'Nyalakan lentera sesuai urutan hari, mulai dari Ahad.',
+  'b1-22-lentera-bantu': 'Ketuk lenteranya, satu per satu.',
+  'b1-23-lentera-lain': 'Bukan hari yang itu. Coba lihat lagi.',
+  'b1-24-lentera-cari': 'Sekarang, ketuk hari kelahiran Rasulullah ﷺ.',
+  'b1-25-ahad': 'Ahad.',
+  'b1-25-senin': 'Senin.',
+  'b1-25-selasa': 'Selasa.',
+  'b1-25-rabu': 'Rabu.',
+  'b1-25-kamis': 'Kamis.',
+  'b1-25-jumat': 'Jumat.',
+  'b1-25-sabtu': 'Sabtu.',
+  'b1-26-lentera-kisah': 'Rasulullah ﷺ dilahirkan di Makkah, pada hari Senin. Beliau sendiri yang menyebut harinya, ketika ditanya tentang puasa Senin.',
+
+  'b1-30-kambing-ajak': 'Anak-anak kambing ini haus. Ayo beri mereka susu.',
+  'b1-31-kambing-ajak-pilih': 'Anak kambing minum susu, dan kambing besar makan rumput. Beri makan yang ditunjuk lingkaran.',
+  'b1-32-kambing-bantu': 'Ketuk makanannya, atau geser ke kambingnya.',
+  'b1-33-kambing-lain': 'Bukan yang itu. Anak kambing minum susu, dan kambing besar makan rumput.',
+  'b1-34-kambing-kisah': 'Ketika masih bayi, Rasulullah ﷺ disusui oleh Tsuwaibah. Tsuwaibah juga menyusui Abu Salamah. Karena itu, Abu Salamah menjadi saudara sesusuan beliau.',
+
+  'b1-40-dada-kisah': 'Suatu hari, Rasulullah ﷺ yang masih kecil sedang bermain bersama anak-anak lain. Malaikat Jibril datang kepada beliau. Hati beliau dibersihkan dengan air Zamzam, lalu dikembalikan ke tempatnya.',
+
+  'b1-50-ziarah-kisah': 'Rasulullah ﷺ tumbuh sebagai anak yatim, dan Allah melindungi beliau. Di kemudian hari, beliau berziarah ke makam ibunya. Beliau menangis, dan orang-orang di sekitar beliau ikut menangis.',
+
+  'b1-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Kecil sudah selesai. Semoga kita semakin mengenal dan mencintai Rasulullah ﷺ.',
 } as const
 export type IdNarasi = keyof typeof NARASI
 /** Bentuk yang dibaca narator: tanda ﷺ diucapkan lengkap. */

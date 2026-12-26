@@ -1,8 +1,6 @@
 import * as T from 'three'
 import { derau, fbm, halus, hash, pengacak } from './acak'
-import { diJalur, JARI, KEMAH, tinggi, tinggiDanJalur } from './medan'
-
-const diKemah = (x: number, z: number, jeda = 0) => Math.hypot(x - KEMAH.x, z - KEMAH.z) < KEMAH.jari + 2 + jeda
+import { batuan, diJalur, diLapang, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c')
@@ -13,7 +11,7 @@ export function buatTanah(ruas: number) {
   for (let i = 0; i < p.count; i++) {
     // Titik digeser supaya pola segitiganya tidak seperti kisi, dan di luar jalur dibuat kasar.
     const x = p.getX(i) + (hash(i, 5) - 0.5) * 0.9, z = p.getZ(i) + (hash(i, 6) - 0.5) * 0.9
-    const { y, d, lebar } = tinggiDanJalur(x, z), gunung = halus(JARI + 6, JARI - 12, Math.hypot(x, z))
+    const { y, d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z)
     p.setXYZ(i, x, y + (hash(i, 8) - 0.5) * (0.35 + 1.15 * gunung) * halus(lebar + 0.4, lebar + 3, d), z)
   }
   // Tiap segitiga punya satu warna, supaya bidang batunya terbaca tegas.
@@ -23,7 +21,7 @@ export function buatTanah(ruas: number) {
   for (let i = 0; i < q.count; i += 3) {
     const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3
     const y0 = q.getY(i), curam = Math.max(Math.abs(y0 - q.getY(i + 1)), Math.abs(y0 - q.getY(i + 2)))
-    const { d, lebar } = tinggiDanJalur(x, z), gunung = halus(JARI + 7, JARI - 14, Math.hypot(x, z))
+    const { d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z, 1)
     c.copy(pasir).lerp(batuMuda, gunung)
     c.lerp(batuKelabu, gunung * halus(-0.1, 0.6, derau(x * 0.07 + 20, z * 0.07)) * 0.8)
     c.lerp(batuTua, gunung * halus(0.7, 2.6, curam) * 0.8)
@@ -86,15 +84,16 @@ function sebar(geo: T.BufferGeometry, mat: T.Material, jumlah: number, benih: nu
   return mesh
 }
 
-export function buatBatu(banyak: number) {
+/** kosong = tempat yang tidak boleh ditumpuki batu, selain jalur dan tempat lapang. */
+export function buatBatu(banyak: number, kosong: (u: number) => boolean = () => false) {
   const grup = new T.Group()
   for (let v = 0; v < 3; v++) {
     const geo = pahat(new T.IcosahedronGeometry(1, 1), 0.42, v + 1)
     grup.add(sebar(geo, matBatu('#ffffff'), banyak, 90 + v, (r, o, w) => {
       const a = r() * Math.PI * 2, j = 8 + Math.pow(r(), 0.7) * 128, x = Math.cos(a) * j, z = Math.sin(a) * j
-      const besar = 0.35 + Math.pow(r(), 3) * (j < JARI ? 2.9 : 1.2)
+      const besar = 0.35 + Math.pow(r(), 3) * (batuan(x, z) > 0.1 ? 2.9 : 1.2)
       const t = tinggiDanJalur(x, z)
-      if (t.d < t.lebar + besar * 1.3 + 0.3 || t.u > 0.93 || diKemah(x, z, besar)) return false
+      if (t.d < t.lebar + besar * 1.3 + 0.3 || kosong(t.u) || diLapang(x, z, besar)) return false
       o.position.set(x, t.y + besar * 0.12, z)
       o.scale.set(besar * (0.8 + r() * 0.6), besar * (0.6 + r() * 0.5), besar * (0.8 + r() * 0.6))
       o.rotation.set(r() * 0.5, r() * 6.3, r() * 0.5)
@@ -139,8 +138,8 @@ export function buatTumbuhan() {
   const letak: { x: number; y: number; z: number; s: number; a: number }[] = []
   const r = pengacak(77)
   for (let i = 0; i < 160 && letak.length < 20; i++) {
-    const a = r() * Math.PI * 2, j = JARI + 8 + r() * 46, x = Math.cos(a) * j, z = Math.sin(a) * j, t = tinggiDanJalur(x, z)
-    if (t.d > t.lebar + 3 && !diKemah(x, z, 3) && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: 0.8 + r() * 0.7, a: r() * 6 })
+    const { x, z } = tumbuh(r, false), t = tinggiDanJalur(x, z)
+    if (t.d > t.lebar + 3 && !diLapang(x, z, 3) && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: 0.8 + r() * 0.7, a: r() * 6 })
   }
   const pasang = (geo: T.BufferGeometry, mat: T.Material, dy: number, dx: number, k: number) => {
     let i = 0
@@ -158,8 +157,8 @@ export function buatTumbuhan() {
   grup.add(pasang(batang, matBatu('#5d4634'), -0.1, 0, 1), pasang(tajuk, hijau, 3.05, 0.2, 1), pasang(tajuk, hijau, 2.6, 1.3, 0.6))
   const semak = pahat(new T.IcosahedronGeometry(0.5, 0), 0.3, 12)
   grup.add(sebar(semak, new T.MeshStandardMaterial({ color: '#8c8a58', flatShading: true, roughness: 1 }), 150, 33, (acak, o, w) => {
-    const a = acak() * Math.PI * 2, j = JARI - 14 + acak() * 66, x = Math.cos(a) * j, z = Math.sin(a) * j, t = tinggiDanJalur(x, z)
-    if (t.d < t.lebar * 0.8 + 0.8 || diKemah(x, z)) return false
+    const { x, z } = tumbuh(acak, true), t = tinggiDanJalur(x, z)
+    if (t.d < t.lebar * 0.8 + 0.8 || diLapang(x, z)) return false
     o.position.set(x, t.y + 0.1, z)
     o.scale.set(0.6 + acak(), 0.5 + acak() * 0.5, 0.6 + acak())
     o.rotation.y = acak() * 6

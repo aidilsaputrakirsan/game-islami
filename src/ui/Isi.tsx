@@ -8,7 +8,7 @@ export function Rujukan({ r }: { r: R }) {
   const s = INFO_SUMBER[r.sumber]
   return (
     <a href={s.url} target="_blank" rel="noreferrer" title={s.edisi} className="underline decoration-garis decoration-2 underline-offset-4 hover:decoration-fajar">
-      {r.label}, juz {s.juz} hlm. {s.halaman}
+      {r.label}, {s.juz && `juz ${s.juz} `}hlm. {s.halaman}
     </a>
   )
 }
@@ -24,7 +24,7 @@ export function KutipanUtama({ p, tanpaArab }: { p: Pos; tanpaArab?: boolean }) 
       <p className="mt-3 text-base text-samar">
         <strong className="text-fajar">{p.status === 'shahih' ? 'Shahih' : 'Pendapat ulama'}</strong>{' · '}
         <Rujukan r={p.kutipan.rujukan} />
-        {p.jugaDi && <>; juga di {p.jugaDi.join(', ')}</>}. Terjemahan: HadeethEnc.com.
+        {p.jugaDi && <>; juga di {p.jugaDi.join(', ')}</>}. Terjemahan: {p.terjemah.sumber.startsWith('islamqa') ? 'Islam Q&A (islamqa.info)' : 'HadeethEnc.com'}.
       </p>
     </>
   )
@@ -67,7 +67,7 @@ export function IsiPos({ p, tanpaAyat }: { p: Pos; tanpaAyat?: boolean }) {
       )}
       {p.ulama && (
         <section className="mt-7">
-          <h3 className="font-judul text-xl">Penjelasan {[...new Set(p.ulama.map((k) => k.nama))].join(' dan ')}</h3>
+          <h3 className="font-judul text-xl">Penjelasan {new Intl.ListFormat('id').format(new Set(p.ulama.map((k) => k.nama)))}</h3>
           {p.ulama.map((k) => (
             <div key={k.arab} className="mt-2 not-first-of-type:mt-6">
               <p>{k.teks}</p>

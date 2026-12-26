@@ -89,6 +89,25 @@ export const benda = {
     new T.Mesh(new T.LatheGeometry([[0, 0], [0.2, 0], [0.32, 0.24], [0.27, 0.46], [0.11, 0.62], [0.15, 0.78], [0.1, 0.78]].map(([x, y]) => new T.Vector2(x, y)), 12), mat('#c37b4c', { side: T.DoubleSide })),
     new T.Mesh(new T.TorusGeometry(0.16, 0.035, 5, 10, Math.PI).rotateZ(-Math.PI / 2).translate(0.2, 0.5, 0), mat('#a5643c')),
   )),
+  /** Mangkuk berisi susu. */
+  susu: () => {
+    const g = benda.mangkuk(), isi = new T.Mesh(new T.CircleGeometry(0.42, 14).rotateX(-Math.PI / 2), mat('#fffaf0', { emissive: '#fff4de', emissiveIntensity: 0.15 }))
+    isi.position.y = 0.22
+    isi.receiveShadow = true
+    return g.add(isi)
+  },
+  /** Seikat rumput. */
+  rumput: () => {
+    const g = new T.Group(), hijau = [mat('#7d9a3f'), mat('#93ab4c'), mat('#6c8636')]
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.4, r = 0.055 * Math.sqrt(i), o = new T.Mesh(new T.ConeGeometry(0.045, 0.72 + (i % 4) * 0.09, 4), hijau[i % 3])
+      o.position.set(Math.cos(a) * r, 0.36, Math.sin(a) * r)
+      o.rotation.set(Math.sin(a) * r * 2.4, 0, -Math.cos(a) * r * 2.4)
+      g.add(o)
+    }
+    g.add(new T.Mesh(new T.TorusGeometry(0.19, 0.035, 5, 12).rotateX(Math.PI / 2).translate(0, 0.26, 0), mat('#b98d4f')))
+    return bayang(g)
+  },
   tikar: (p: number, l: number, dasar = '#a8402f', garis = '#f0d9a4') => {
     const o = new T.Mesh(new T.BoxGeometry(p, 0.05, l), kain(dasar, garis, 6))
     o.receiveShadow = true
@@ -123,4 +142,108 @@ export function tenda(p: number, l: number, t: number, dasar: string, garis: str
     g.add(o)
   }
   return bayang(g)
+}
+
+/** Nampan anyaman. Namanya di tengah selama belum dipasang, lalu pindah ke pinggir supaya tetap terbaca saat ditumpuk. */
+export function nampan(jari: number, dasar: string, tepi: string, nama: string, pinggir: boolean) {
+  const lukis = (melingkar: boolean) => {
+    const k = document.createElement('canvas'), n = 512, c = k.getContext('2d')!, p = n / 2
+    k.width = k.height = n
+    c.fillStyle = dasar
+    c.fillRect(0, 0, n, n)
+    c.lineWidth = 5
+    c.strokeStyle = 'rgba(96, 62, 26, 0.17)'
+    for (let r = 26; r < p; r += 26) { c.beginPath(); c.arc(p, p, r, 0, 7); c.stroke() }
+    for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; c.beginPath(); c.moveTo(p + Math.cos(a) * 30, p + Math.sin(a) * 30); c.lineTo(p + Math.cos(a) * p, p + Math.sin(a) * p); c.stroke() }
+    c.lineWidth = 34
+    c.strokeStyle = tepi
+    c.beginPath(); c.arc(p, p, p - 15, 0, 7); c.stroke()
+    c.fillStyle = '#2f1d10'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    if (!melingkar) {
+      const kata = nama.split(' '), besar = kata.length > 1 ? 118 : 108
+      c.font = `700 ${besar}px "Reem Kufi", sans-serif`
+      kata.forEach((t, i) => c.fillText(t, p, p + (i - (kata.length - 1) / 2) * besar * 0.95, n - 76))
+    } else {
+      c.font = '700 74px "Reem Kufi", sans-serif'
+      const r = p - 72, lebar = [...nama].map((h) => c.measureText(h).width + 5), total = lebar.reduce((a, b) => a + b, 0)
+      let s = -total / 2
+      for (const [i, h] of [...nama].entries()) {
+        const a = (s + lebar[i] / 2) / r
+        c.save(); c.translate(p + r * Math.sin(a), p + r * Math.cos(a)); c.rotate(-a); c.fillText(h, 0, 0); c.restore()
+        s += lebar[i]
+      }
+    }
+    const t = new T.CanvasTexture(k)
+    t.colorSpace = T.SRGBColorSpace
+    t.anisotropy = 4
+    return t
+  }
+  const muka = new T.MeshStandardMaterial({ map: lukis(false), roughness: 1 }), terpasang = pinggir ? lukis(true) : null
+  const g = new T.Group().add(
+    new T.Mesh(new T.CylinderGeometry(jari, jari * 0.94, 0.11, 36, 1, true), mat(tepi)),
+    new T.Mesh(new T.CircleGeometry(jari, 36).rotateX(-Math.PI / 2).translate(0, 0.055, 0), muka),
+  )
+  bayang(g)
+  return { grup: g, pasang() { if (terpasang) { muka.map?.dispose(); muka.map = terpasang } } }
+}
+
+/** Papan nama kecil dengan tulisan di sisi +z. */
+function papanNama(nama: string, l: number, t: number) {
+  const k = document.createElement('canvas'), c = k.getContext('2d')!
+  k.width = 256
+  k.height = Math.round((256 * t) / l)
+  c.fillStyle = '#f3e4c6'
+  c.fillRect(0, 0, k.width, k.height)
+  c.fillStyle = '#2f1d10'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.font = `700 ${Math.round(k.height * 0.86)}px "Alegreya Sans", sans-serif`
+  c.fillText(nama, 128, k.height * 0.53, 244)
+  const peta = new T.CanvasTexture(k)
+  peta.colorSpace = T.SRGBColorSpace
+  peta.anisotropy = 4
+  const kayu = mat('#8a6238')
+  return new T.Mesh(new T.BoxGeometry(l, t, 0.05), [kayu, kayu, kayu, kayu, new T.MeshStandardMaterial({ map: peta, emissiveMap: peta, roughness: 1, emissive: '#fff0d0', emissiveIntensity: 0.3 }), kayu])
+}
+let pendar: T.CanvasTexture | undefined
+/** Lentera di atas tiang pendek, dengan nama hari di depannya. */
+export function lentera(nama: string) {
+  if (!pendar) {
+    const k = document.createElement('canvas'), c = k.getContext('2d')!, g = c.createRadialGradient(64, 64, 4, 64, 64, 64)
+    k.width = k.height = 128
+    g.addColorStop(0, 'rgba(255, 205, 120, 1)')
+    g.addColorStop(0.35, 'rgba(255, 170, 80, 0.42)')
+    g.addColorStop(1, 'rgba(255, 150, 60, 0)')
+    c.fillStyle = g
+    c.fillRect(0, 0, 128, 128)
+    pendar = new T.CanvasTexture(k)
+    pendar.colorSpace = T.SRGBColorSpace
+  }
+  const tembaga = mat('#9a6a34', { metalness: 0.4, roughness: 0.5 }), api = mat('#e8c89a', { emissive: '#ffa63d', emissiveIntensity: 0 })
+  const g = rakit(
+    [new T.CylinderGeometry(0.09, 0.15, 0.5, 6), mat('#6a482d'), 0, 0.25, 0],
+    [new T.CylinderGeometry(0.24, 0.2, 0.07, 8), tembaga, 0, 0.53, 0],
+    [new T.CylinderGeometry(0.17, 0.19, 0.36, 8), api, 0, 0.74, 0],
+    [new T.ConeGeometry(0.26, 0.2, 8), tembaga, 0, 1.02, 0],
+    [new T.TorusGeometry(0.07, 0.018, 5, 10), tembaga, 0, 1.17, 0],
+  )
+  for (let i = 0; i < 4; i++) { const o = new T.Mesh(new T.BoxGeometry(0.025, 0.38, 0.025), tembaga), a = (i / 4) * Math.PI * 2 + 0.39; o.position.set(Math.cos(a) * 0.19, 0.74, Math.sin(a) * 0.19); g.add(o) }
+  const papan = bayang(papanNama(nama, 0.94, 0.31))
+  papan.position.set(0, 0.27, 0.2)
+  papan.rotation.x = -0.22
+  const cahaya = new T.Sprite(new T.SpriteMaterial({ map: pendar, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }))
+  cahaya.position.y = 0.76
+  g.add(papan, cahaya)
+  return {
+    grup: g,
+    /** 0 = padam, 1 = menyala, lebih dari 1 = paling terang. */
+    terang(n: number) {
+      api.emissiveIntensity = n * 2.2
+      cahaya.material.opacity = Math.min(1, n * 0.75)
+      cahaya.visible = n > 0.01
+      cahaya.scale.setScalar(1.1 + n * 0.75)
+    },
+  }
 }

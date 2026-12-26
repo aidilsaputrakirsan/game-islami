@@ -6,8 +6,12 @@ import { jepit } from './acak'
 import { Barang, lingkaran } from './barang'
 import { benda } from './benda'
 import type { Unta } from './hewan'
+import type { Kampung } from './kampung'
 import { cuci } from './kegiatanCuci'
 import { jalan } from './kegiatanJalan'
+import { kambing } from './kegiatanKambing'
+import { lentera } from './kegiatanLentera'
+import { nasab } from './kegiatanNasab'
 import { usia } from './kegiatanUsia'
 import type { Kemah } from './kemah'
 import { diJalur, diSamping, letakPos, tinggi } from './medan'
@@ -15,7 +19,7 @@ import type { Bunyi } from './suara'
 
 export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string }
 export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; selesai(): void }
-export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; kemah: Kemah; lapor: Lapor }
+export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; lapor: Lapor }
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | null
 
@@ -133,8 +137,8 @@ export const KEBAIKAN: { id: IdNarasi; label: string; jumlah: number }[] = [
   { id: '54-tamu', label: 'Memuliakan tamu', jumlah: 2 },
   { id: '55-musibah', label: 'Menolong yang tertimpa musibah', jumlah: 3 },
 ]
-function kebaikan({ tingkat, kemah, lapor }: Ctx): Kegiatan {
-  const kecil = tingkat === 'kecil', { titik } = kemah
+function kebaikan({ tingkat, kemah: ada, lapor }: Ctx): Kegiatan {
+  const kemah = ada!, kecil = tingkat === 'kecil', { titik } = kemah
   let tahap = 0, isi = 0, jeda = 0, usai = false
   kemah.setel(false)
   // Tujuan tiap kebaikan, dan sedikit geseran supaya barangnya tidak bertumpuk.
@@ -237,4 +241,4 @@ function hening({ lapor }: Ctx): Kegiatan {
   }
 }
 
-export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci }
+export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing }

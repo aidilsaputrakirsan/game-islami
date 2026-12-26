@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { bab3 } from './data/bab3'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { BAB, DAFTAR_BAB, type NomorBab } from './data/bab'
 import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import type { Maju } from './dunia/kegiatan'
@@ -9,8 +9,12 @@ export type Panel = 'baca' | 'menu' | 'catatan' | 'tentang' | 'tamat' | null
 /** kecil = 5–7 tahun, sedang = 8–12 tahun, besar = remaja dan dewasa. */
 export type Tingkat = 'kecil' | 'sedang' | 'besar'
 export const TINGKAT: Record<Tingkat, string> = { kecil: '5–7 tahun', sedang: '8–12 tahun', besar: 'Remaja dan dewasa' }
+type Kemajuan = Partial<Record<NomorBab, number>>
 type Toko = {
   mulai: boolean
+  bab: NomorBab
+  /** Jumlah pos yang sudah tuntas di tiap bab. */
+  kemajuan: Kemajuan
   tingkat: Tingkat
   /** Kegiatan 3D yang sedang berlangsung. */
   kegiatan: JenisKegiatan | null
@@ -20,36 +24,60 @@ type Toko = {
   /** Kalimat narator yang sedang tampil sebagai teks. */
   teks: IdNarasi | null
   panel: Panel
-  /** Jumlah pos yang sudah tuntas. Pos dibuka berurutan, jadi satu angka cukup. */
+  /** Kemajuan bab yang sedang dibuka. Pos dibuka berurutan, jadi satu angka cukup. */
   selesai: number
   dekat: boolean
   suara: boolean
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
   tanpa3d: boolean
   masuk: (ulang?: boolean) => void
+  /** Hanya dipanggil dari layar judul. */
+  pilihBab: (bab: NomorBab) => void
+  /** Kembali ke layar judul tanpa mengubah kemajuan. */
+  keluar: () => void
   buka: (p: Panel) => void
   tuntas: () => void
 }
-export const JUMLAH = bab3.pos.length
+/** Bab yang sedang dibuka. */
+export const useBab = () => BAB[useToko((s) => s.bab)]
+export const babKini = () => BAB[useToko.getState().bab]
+
+const NAMA = 'jejak-sirah', NAMA_LAMA = 'jejak-sirah:bab3'
+/** Simpanan dari masa ketika game baru berisi Bab 3. Pemain lama tetap melanjutkan Bab 3. */
+function dariLama(isi: string | null) {
+  try {
+    const s = JSON.parse(isi ?? '').state
+    return JSON.stringify({ state: { bab: s.selesai > 0 ? 3 : 1, kemajuan: { 3: s.selesai }, suara: s.suara, tingkat: s.tingkat }, version: 1 })
+  } catch { return null }
+}
+const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
-      masuk: (ulang) => set((s) => ({ mulai: true, panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, selesai: ulang ? 0 : s.selesai })),
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
+      masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
+      pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
+      keluar: () => set({ ...HENING, mulai: false, teks: null }),
       buka: (panel) => set({ panel }),
       tuntas: () => set((s) => {
-        const selesai = Math.min(s.selesai + 1, JUMLAH)
-        return { selesai, dekat: false, panel: selesai === JUMLAH ? 'tamat' : null }
+        const jumlah = BAB[s.bab].pos.length, selesai = Math.min(s.selesai + 1, jumlah)
+        return { selesai, kemajuan: { ...s.kemajuan, [s.bab]: selesai }, dekat: false, panel: selesai === jumlah ? 'tamat' : null }
       }),
     }),
     {
-      name: 'jejak-sirah:bab3',
+      name: NAMA,
       version: 1,
-      partialize: (s) => ({ selesai: s.selesai, suara: s.suara, tingkat: s.tingkat }),
+      storage: createJSONStorage(() => {
+        const l = localStorage
+        return { getItem: (k) => l.getItem(k) ?? dariLama(l.getItem(NAMA_LAMA)), setItem: (k, v) => l.setItem(k, v), removeItem: (k) => l.removeItem(k) }
+      }),
+      partialize: (s) => ({ bab: s.bab, kemajuan: s.kemajuan, suara: s.suara, tingkat: s.tingkat }),
       merge: (simpan, awal) => {
-        const s = (simpan ?? {}) as Partial<Toko>, n = Number(s.selesai)
-        return { ...awal, suara: s.suara !== false, tingkat: s.tingkat && s.tingkat in TINGKAT ? s.tingkat : 'kecil', selesai: Number.isInteger(n) ? Math.min(Math.max(n, 0), JUMLAH) : 0 }
+        const s = (simpan ?? {}) as Partial<Toko>, bab = DAFTAR_BAB.find((b) => b === s.bab) ?? 1
+        const kemajuan = Object.fromEntries(DAFTAR_BAB.map((b) => [b, sah(b, s.kemajuan?.[b])])) as Kemajuan
+        return { ...awal, bab, kemajuan, suara: s.suara !== false, tingkat: s.tingkat && s.tingkat in TINGKAT ? s.tingkat : 'kecil', selesai: kemajuan[bab] ?? 0 }
       },
     },
   ),

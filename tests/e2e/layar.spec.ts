@@ -1,10 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
+import { BAB, type NomorBab } from '../../src/data/bab'
 import { awasi, dekati, isiSimpanan } from './bantu'
 
 // Dijalankan di dua mesin: Chrome Android dan WebKit, mesin yang dipakai semua browser di iPhone.
 const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, aspek: d.kamera.aspect as number } })
-async function masuk(page: Page, selesai: number, tingkat?: string) {
-  await isiSimpanan(page, selesai, tingkat)
+async function masuk(page: Page, selesai: number, tingkat?: string, bab?: NomorBab) {
+  await isiSimpanan(page, selesai, tingkat, bab)
   await page.goto('/')
   await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).tap()
 }
@@ -54,7 +55,7 @@ test('suara pulih setelah diputus sistem, dan kalimat yang tertunda tetap berbun
       resume() { return performance.now() - sentuh < 60 ? super.resume() : new Promise<void>(() => {}) }
     }
   })
-  await page.addInitScript(() => localStorage.setItem('jejak-sirah:bab3', JSON.stringify({ state: { selesai: 0, suara: true, tingkat: 'kecil' }, version: 1 })))
+  await isiSimpanan(page, 0, 'kecil', 3, true)
   const suara = () => page.evaluate(() => ((window as any).__suara ?? []) as string[]), keadaan = () => page.evaluate(() => (window as any).__ctx.state as string)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
@@ -99,12 +100,13 @@ test('menu di tengah kegiatan tidak membatalkannya', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   await expect(petunjuk).toBeVisible()
 })
-for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
+for (const bab of [1, 3] as const) for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
   const v = page.viewportSize()!
   // Tinggi HP rebah setelah dikurangi bilah browser.
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
-  await masuk(page, 0, tingkat)
-  for (let no = 0; no < 7; no++) {
+  await masuk(page, 0, tingkat, bab)
+  for (const no of BAB[bab].pos.keys()) {
+    if (!BAB[bab].pos[no].kegiatan) continue
     await page.evaluate((no) => { const d = (window as any).__dunia, t = (window as any).__toko; d.akhiriKegiatan(false); t.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: null, panel: null }) }, no)
     await dekati(page, no)
     await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()

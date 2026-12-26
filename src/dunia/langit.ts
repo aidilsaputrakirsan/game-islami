@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { hash, jepit } from './acak'
+import { arahMatahari } from './medan'
 
 // Waktu 0 = malam, 1 = pagi. Cahaya mengikuti kemajuan pemain, bukan keterangan waktu kejadian.
 type Kunci = { t: number; atas: string; ufuk: string; sinar: string; kuat: number; langit: string; tanah: string; redup: number; tinggi: number; pijar: number }
@@ -11,9 +12,9 @@ const KUNCI: Kunci[] = [
   { t: 1, atas: '#4f93cf', ufuk: '#d9e6ea', sinar: '#fff0d6', kuat: 3.1, langit: '#cfe2f3', tanah: '#96785a', redup: 1.45, tinggi: 0.55, pijar: 0.35 },
 ]
 const warna = KUNCI.map((k) => ({ atas: new T.Color(k.atas), ufuk: new T.Color(k.ufuk), sinar: new T.Color(k.sinar), langit: new T.Color(k.langit), tanah: new T.Color(k.tanah) }))
-const AZIMUT = 2.6
 
 export function buatLangit(adegan: T.Scene, bayangan: number) {
+  const AZIMUT = arahMatahari()
   const u = { atas: { value: new T.Color() }, ufuk: { value: new T.Color() }, sinar: { value: new T.Color() }, arah: { value: new T.Vector3(0, 1, 0) }, pijar: { value: 0 }, cakram: { value: 0 } }
   const kubah = new T.Mesh(
     new T.SphereGeometry(700, 32, 20),
