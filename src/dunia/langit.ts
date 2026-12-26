@@ -49,7 +49,7 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
   const surya = new T.DirectionalLight()
   surya.castShadow = bayangan > 0
   surya.shadow.mapSize.set(bayangan || 1, bayangan || 1)
-  Object.assign(surya.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 })
+  Object.assign(surya.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 220 })
   surya.shadow.normalBias = 0.35
   const ambien = new T.HemisphereLight()
   adegan.fog = new T.FogExp2('#000', 0.0043)
@@ -57,7 +57,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
 
   return {
     surya,
-    atur(t: number, pusat: T.Vector3) {
+    /** pusat = tengah daerah bayangan, mata = letak kamera. */
+    atur(t: number, pusat: T.Vector3, mata = pusat) {
       let i = 0
       while (i < KUNCI.length - 2 && t > KUNCI[i + 1].t) i++
       const a = KUNCI[i], b = KUNCI[i + 1], k = jepit((t - a.t) / (b.t - a.t), 0, 1), l = T.MathUtils.lerp
@@ -79,8 +80,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
       ;(adegan.fog as T.FogExp2).color.copy(u.ufuk.value)
       bintangMat.opacity = jepit(1 - t * 2.4, 0, 1)
       bintang.visible = bintangMat.opacity > 0
-      kubah.position.copy(pusat)
-      bintang.position.copy(pusat)
+      kubah.position.copy(mata)
+      bintang.position.copy(mata)
     },
   }
 }

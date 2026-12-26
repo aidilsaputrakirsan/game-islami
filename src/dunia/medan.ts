@@ -90,10 +90,17 @@ export function batasi(x: number, z: number) {
   return { x: n.x + (x - n.x) * k, z: n.z + (z - n.z) * k, u: n.u }
 }
 
-/** Letak tujuh pos: u di jalur, dan sisi (-1 kiri, 1 kanan) agar tidak menghalangi jalan. */
-const LETAK: [number, number][] = [[0.09, 0.45], [0.38, 0.72], [0.66, -0.72], [1, 0], [0.84, 0.72], [0.52, -0.72], [0.17, -0.5]]
+/** Titik di samping jalur. Sisi dalam meter: positif = kanan orang yang mendaki. */
+export function diSamping(u: number, sisi: number) {
+  const p = diJalur(u)
+  return { x: p.x - p.az * sisi, z: p.z + p.ax * sisi }
+}
+/** Pusat perkemahan di lembah, tempat kegiatan lima kebaikan. */
+export const KEMAH = { u: 0.1, sisi: 7.6, jari: 5.6, ...diSamping(0.1, 7.6) }
+
+/** Letak tujuh pos: u di jalur, dan sisi dalam meter agar tidak menghalangi jalan. */
+const LETAK: [number, number][] = [[0.045, -4.5], [0.17, 4.2], [0.52, 2], [1, 0], [0.1, 0.6], [0.035, 5], [0.145, -5]]
 export const letakPos = LETAK.map(([u, sisi]) => {
-  const p = diJalur(u), g = p.lebar * sisi
-  const x = p.x - p.az * g, z = p.z + p.ax * g
+  const { x, z } = diSamping(u, sisi)
   return { u, x, z, y: tinggi(x, z) }
 })

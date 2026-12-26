@@ -3,6 +3,7 @@ import { bab3 } from '../../src/data/bab3'
 import { ayatMenurutKunci } from '../../src/data/ayat'
 import { diJalur, letakPos } from '../../src/dunia/medan'
 
+type Titik = { x: number; y: number; tampak: boolean }
 /** Mengumpulkan galat dan permintaan ke luar. Game harus jalan tanpa mengambil apa pun dari situs lain. */
 export function awasi(page: Page) {
   const masalah: string[] = []
@@ -11,41 +12,96 @@ export function awasi(page: Page) {
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) masalah.push('permintaan luar: ' + r.url()) })
   return masalah
 }
-export async function jawab(page: Page, no: number, tekan: 'click' | 'tap' = 'click') {
+export const simpanan = (selesai: unknown, tingkat = 'kecil') => ({ name: 'jejak-sirah:bab3', value: JSON.stringify({ state: { selesai, suara: false, tingkat }, version: 1 }) })
+export const isiSimpanan = (page: Page, selesai: unknown, tingkat?: string) =>
+  page.addInitScript((x) => { if (!localStorage.getItem(x.name)) localStorage.setItem(x.name, x.value) }, simpanan(selesai, tingkat))
+
+/** Satu jari di layar: tetikus di laptop, sentuhan sungguhan di HP. */
+export async function jari(page: Page, sentuh: boolean) {
+  const cdp = sentuh ? await page.context().newCDPSession(page) : null
+  const kirim = (type: string, p?: { x: number; y: number }) => cdp!.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] } as never)
+  return {
+    async ketuk(p: { x: number; y: number }) {
+      if (cdp) { await kirim('touchStart', p); await kirim('touchEnd') } else await page.mouse.click(p.x, p.y)
+    },
+    async geser(a: { x: number; y: number }, b: { x: number; y: number }) {
+      const n = 8, di = (i: number) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n })
+      if (cdp) await kirim('touchStart', a)
+      else { await page.mouse.move(a.x, a.y); await page.mouse.down() }
+      for (let i = 1; i <= n; i++) { if (cdp) await kirim('touchMove', di(i)); else await page.mouse.move(di(i).x, di(i).y); await page.waitForTimeout(16) }
+      await page.waitForTimeout(120)
+      if (cdp) await kirim('touchEnd')
+      else await page.mouse.up()
+    },
+  }
+}
+type Jari = Awaited<ReturnType<typeof jari>>
+
+const keadaan = (page: Page) => page.evaluate(() => {
+  const s = (window as any).__toko.getState(), d = (window as any).__dunia
+  return { kegiatan: s.kegiatan as string | null, panel: s.panel as string | null, dekat: s.dekat as boolean, maju: s.maju, petunjuk: d.petunjuk() as { dari: Titik; ke?: Titik } | null }
+})
+/** Berjalan hanya dengan mengetuk titik yang ditunjuk gambar tangan, sampai kegiatan atau bacaan terbuka. */
+export async function jalan(page: Page, j: Jari, detik = 25) {
+  await page.evaluate(() => { (window as any).__dunia.cepat = 3 })
+  for (const batas = Date.now() + detik * 1000; Date.now() < batas; ) {
+    const k = await keadaan(page)
+    if (k.kegiatan || k.panel) return
+    if (k.petunjuk?.dari.tampak) await j.ketuk(k.petunjuk.dari)
+    await page.waitForTimeout(260)
+  }
+  throw new Error('Pos berikutnya tidak tercapai: ' + JSON.stringify(await page.evaluate(() => (window as any).__dunia.pos.toArray())))
+}
+/** Menuntaskan kegiatan dengan mengetuk atau menggeser di tempat yang ditunjuk gambar tangan. */
+export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
+  const dialog = page.getByRole('dialog')
+  let lama: Titik | null = null
+  for (const batas = Date.now() + 30_000; Date.now() < batas; ) {
+    if (await dialog.isVisible()) return
+    const p = (await keadaan(page)).petunjuk
+    // Kamera ditunggu sampai diam, seperti pemain yang melihat dulu sebelum menyentuh.
+    const diam = p && lama && Math.hypot(p.dari.x - lama.x, p.dari.y - lama.y) < 6
+    lama = p?.dari ?? null
+    if (!diam) { await page.waitForTimeout(120); continue }
+    if (p) {
+      for (const t of [p.dari, p.ke ?? p.dari]) {
+        const v = page.viewportSize()!
+        expect(t.x > 0 && t.x < v.width && t.y > 60 && t.y < v.height, `titik sentuh harus terlihat: ${JSON.stringify(t)}`).toBe(true)
+      }
+      if (cara === 'geser' && p.ke) await j.geser(p.dari, p.ke)
+      else await j.ketuk(p.dari)
+    }
+    await page.waitForTimeout(200)
+  }
+  throw new Error('Kegiatan tidak selesai: ' + JSON.stringify(await keadaan(page)))
+}
+export async function lanjut(page: Page, no: number) {
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: bab3.pos[no].judul, exact: true })).toBeVisible({ timeout: 12_000 })
+  await expect(dialog.getByRole('link', { name: bab3.pos[no].kutipan.rujukan.label }).first(), 'rujukan selalu tampil').toBeAttached()
+  await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
+}
+export async function jawab(page: Page, no: number) {
   const p = bab3.pos[no], t = p.tantangan, dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Jawab tantangan' })[tekan]()
+  await dialog.getByRole('button', { name: 'Jawab tantangan' }).click()
   await expect(dialog.getByText(t.tanya)).toBeVisible()
   if (t.jenis === 'pilih') {
-    const salah = t.opsi.findIndex((_, i) => !t.benar.includes(i))
     const opsi = (i: number) => dialog.getByRole('button', { name: t.opsi[i], exact: true })
-    await opsi(salah)[tekan]()
-    if (t.benar.length > 1) {
-      await dialog.getByRole('button', { name: 'Periksa jawaban' })[tekan]()
-      await expect(dialog.getByRole('status')).toContainText('tidak disebut')
-      await opsi(salah)[tekan]()
-    } else await expect(dialog.getByRole('status')).toContainText('Belum tepat')
-    for (const i of t.benar) await opsi(i)[tekan]()
-    if (t.benar.length > 1) await dialog.getByRole('button', { name: 'Periksa jawaban' })[tekan]()
+    await opsi(t.opsi.findIndex((_, i) => !t.benar.includes(i))).click()
+    await expect(dialog.getByRole('status')).toContainText('Belum tepat')
+    for (const i of t.benar) await opsi(i).click()
   } else {
     const butir = (k: string) => dialog.getByRole('button').filter({ hasText: t.arab ? ayatMenurutKunci.get(k)!.arti : k })
-    await butir(t.urutan[t.urutan.length - 1])[tekan]()
+    await butir(t.urutan[t.urutan.length - 1]).click()
     await expect(dialog.getByRole('status')).toContainText(t.arab ? 'Bukan ayat berikutnya' : 'lebih dulu')
-    for (const k of t.urutan) await butir(k)[tekan]()
+    for (const k of t.urutan) await butir(k).click()
   }
   await expect(dialog.getByRole('status')).toContainText('Benar.')
-  await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ })[tekan]()
+  await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
 }
-
-export const simpanan = (selesai: unknown) => ({ name: 'jejak-sirah:bab3', value: JSON.stringify({ state: { selesai, suara: false }, version: 1 }) })
-export const isiSimpanan = (page: Page, selesai: unknown) =>
-  page.addInitScript((x) => { if (!localStorage.getItem(x.name)) localStorage.setItem(x.name, x.value) }, simpanan(selesai))
-
-/** Meletakkan pemain dua meter di depan rehal, dari arah jalur. */
+/** Meletakkan unta beberapa meter dari rehal, lalu membiarkannya sampai sendiri. */
 export async function dekati(page: Page, no: number) {
-  const p = letakPos[no], q = diJalur(p.u === 1 ? 0.985 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z)
-  await page.evaluate(([x, z, yaw]) => {
-    const g = (window as any).__dunia
-    g.pos.x = x; g.pos.z = z; g.kendali.yaw = yaw
-  }, [p.x + ((q.x - p.x) / d) * 2, p.z + ((q.z - p.z) / d) * 2, Math.atan2(q.x - p.x, q.z - p.z)])
+  const p = letakPos[no], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
+  await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }

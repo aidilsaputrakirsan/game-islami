@@ -1,12 +1,46 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah bisa dimainkan sampai tamat. Delapan bab lain menunggu hasil tinjauan Bab 3. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Prototipe ini menunggu rekaman narator, uji coba ke anak, dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
-Pemain berjalan di diorama 3D tempat-tempat sirah. Di tiap pos ada kitab terbuka di atas rehal. Pemain membaca haditsnya, melihat rujukan dan penjelasan ulama, lalu menjawab satu tantangan untuk membuka pos berikutnya. Tahap 1 berisi sembilan bab dan 47 peristiwa.
+Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 47 peristiwa.
 
-Di Bab 3, pemain mendaki Jabal Nur pada malam hari, sampai di Gua Hira pada bacaan keempat, lalu turun ke lembah saat pagi. Ada tujuh bacaan. Bentuk gunung dan guanya adalah gambaran, bukan peta yang akurat.
+### Kegiatan di Bab 3
+
+| Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
+|---|---|---|
+| Mimpi yang benar | Menggeser langit dari malam ke subuh sampai lembah terlihat | Mimpi beliau ﷺ "seperti cahaya subuh" |
+| Menyendiri di Hira | Mengisi tas unta dengan bekal | Beliau ﷺ membawa bekal ke Hira |
+| Usia empat puluh | Belum ada kegiatan, hanya kisah | |
+| Bacalah | Tidak dimainkan. Dunia hening sebelum ayat ditampilkan | Turunnya wahyu |
+| Khadijah meneguhkan | Berlatih lima kebaikan di perkemahan | Lima akhlak yang disebut Khadijah |
+| Waraqah dan al-Muddatstsir | Belum ada kegiatan, hanya kisah | |
+
+Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaan.
+
+### Tingkat umur
+
+| Umur | Yang berbeda |
+|---|---|
+| 5–7 tahun | Kisah pendek bersuara, barang yang benar ditandai, tanpa kuis. Hadits lengkap tersedia untuk pendamping |
+| 8–12 tahun | Ditambah terjemahan hadits, bekal tiga malam, mencari sendiri kebaikan yang disebut, dan kuis di pos tanpa kegiatan |
+| Remaja dan dewasa | Ditambah teks Arab, riwayat lain, dan penjelasan ulama |
+
+Rujukan hadits tampil di semua umur.
+
+### Dasar perancangan
+
+- Pelajaran menyatu dengan permainannya. [Riset Habgood](https://eprints.nottingham.ac.uk/10385) dan [Cutting dan Iacovides](https://eprints.whiterose.ac.uk/189921/1/LearningByDoingCuttingAndIacovides090822.pdf) menemukan hasil belajar yang lebih tinggi dengan cara ini.
+- Semua gerakan cukup dengan satu jari, dan setiap barang bisa diketuk atau digeser. [Uji Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) menunjukkan anak 5 tahun kesulitan memakai kontrol dua tangan dan menggeser dengan tepat.
+- Petunjuk disampaikan lewat suara dan gambar tangan, lalu diulang kalau pemain diam. Ini mengikuti [panduan Sesame Workshop](https://joanganzcooneycenter.org/publication/best-practices-designing-touch-tablet-experiences-for-preschoolers/).
+- Tidak ada kalah, waktu habis, atau nilai. Barang yang salah kembali ke tempatnya.
+
+Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langsung ke anak.
+
+### Suara narator
+
+Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 ## Cara menjalankan
 
@@ -32,8 +66,11 @@ npm run dev
 | Sahabat dan keluarga Nabi juga tidak ditampilkan | Diperselisihkan. Darul Ifta Mesir membolehkan sebagian sahabat dengan syarat, sedangkan Majma' Fiqh melarang. Game memakai pendapat yang lebih hati-hati |
 | Tidak ada manusia sama sekali di dalam adegan pada tahap 1 | Menghindari salah paham bahwa suatu sosok adalah sahabat |
 | Penanda pos berupa kitab di atas rehal, bukan titik cahaya | Cahaya di dalam gua bisa disalahartikan sebagai simbol malaikat atau Nabi ﷺ |
+| Pemain selalu menjadi dirinya sendiri. Untanya milik pemain, bukan unta siapa pun di dalam kisah | Pemain tidak memerankan Nabi ﷺ atau sahabat |
+| Wahyu, ibadah, dan wafatnya Nabi ﷺ tidak dijadikan permainan | Menjaga adab |
+| Unta dan kambing ditampilkan sederhana, tanpa rincian wajah | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mengecualikan gambar digital dan mainan anak dari larangan menggambar makhluk bernyawa. Tetap perlu ditanyakan ke ustaz |
 | Perang tidak dimainkan. Pemain mempelajari medan dan pelajarannya | Menjaga adab dan menghindari ucapan atau adegan karangan |
-| Tanpa musik. Bab 3 hanya memakai suara angin | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
+| Tanpa musik. Bab 3 memakai suara angin, ketukan kayu, dan narator | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
 
 Fatwa yang khusus membahas game sirah 3D tanpa sosok belum ditemukan. Keputusan Majma' Fiqh juga menolak alasan "demi dakwah" untuk pemeranan, jadi konsep ini sebaiknya ditunjukkan ke ustaz atau MUI sebelum dirilis.
 
@@ -47,7 +84,7 @@ Fatwa yang khusus membahas game sirah 3D tanpa sosok belum ditemukan. Keputusan 
 | Antarmuka | React 19, Tailwind CSS 4 | Panel hadits dan teks Arab kanan-ke-kiri lebih mudah dibuat di HTML daripada di kanvas 3D |
 | Simpanan | Zustand, localStorage | Progres tersimpan di browser, tanpa login |
 | Data sirah | TypeScript, divalidasi Zod saat uji | Build gagal kalau ada kutipan tanpa rujukan atau berbeda dari sumbernya |
-| Gerak dan medan | Kode sendiri, tanpa mesin fisika | Pemain hanya berjalan di atas medan |
+| Gerak dan medan | Kode sendiri, tanpa mesin fisika | Unta hanya berjalan di jalur, dan barang bergerak ke tujuan yang pasti |
 | Model 3D | Prosedural, dibuat dari kode | Tidak ada masalah lisensi aset |
 | Uji | Vitest dan Playwright | Memeriksa isi dan memastikan bab bisa ditamatkan |
 
@@ -77,21 +114,27 @@ Isi bab ada di `src/data/bab3.ts`, dan aturannya di `src/data/skema.ts`. Tiap po
 | `terkait` | Riwayat shahih lain yang melengkapi (opsional) |
 | `ulama` | Penjelasan ulama beserta teks Arabnya (opsional) |
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
+| `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
+| `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan.ts` |
+| `catatan` | Bagian kegiatan yang hanya contoh (opsional) |
 | `tantangan` | Soal memilih atau mengurutkan, dengan penjelasan jawabannya |
 
 Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalankan `npm run sumber`, lalu tulis pos barunya. `npm run cek` akan gagal kalau kutipannya tidak ada di sumber.
 
 ## Hasil uji Bab 3
 
-- 45 uji isi dan medan lulus, begitu juga 7 uji permainan otomatis di Chrome.
+- 51 uji isi dan medan lulus.
+- 13 uji permainan otomatis di Chrome lulus. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop dan HP.
 - Sekitar 61 fps di Chrome otomatis (tanpa jendela) pada MacBook Air. HP sungguhan dan Safari belum dites.
-- Kode game sekitar 225 kB setelah gzip, belum termasuk font.
+- Kode game sekitar 240 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan
 
 1. ~~Fondasi proyek, skema data, dan validasi rujukan.~~ Selesai.
-2. ~~Bab 3 sebagai contoh utuh.~~ Selesai.
-3. Tinjauan Bab 3 oleh Aidil dan ustaz.
-4. Delapan bab lainnya dengan pola yang sama.
-5. Uji di HP sungguhan dan Safari, lalu rilis.
+2. ~~Bab 3 versi baca.~~ Selesai.
+3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
+4. Rekaman narator, uji coba ke anak, dan tinjauan ustaz.
+5. Kegiatan untuk tiga pos sisanya di Bab 3.
+6. Delapan bab lainnya dengan pola yang sama.
+7. Uji di HP sungguhan dan Safari, lalu rilis.

@@ -1,30 +1,65 @@
 import { useState } from 'react'
 import { bab3 } from '../data/bab3'
+import { NARASI } from '../data/narasi'
+import type { Pos } from '../data/skema'
+import { ucapkan } from '../narator'
 import { JUMLAH, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
-import { IsiPos, KutipanUtama } from './Isi'
+import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
+import { PilihUmur } from './PilihUmur'
 import { Tantangan } from './Tantangan'
+
+const Pengeras = () => <svg viewBox="0 0 24 24" className="size-7 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11" /></svg>
+
+/** Isi bacaan menurut umur. Rujukannya selalu tampil, apa pun umurnya. */
+function IsiMenurutUmur({ p }: { p: Pos }) {
+  const tingkat = useToko((s) => s.tingkat), r = p.kutipan.rujukan
+  return (
+    <>
+      <p className={tingkat === 'kecil' ? 'text-[1.6rem] leading-snug text-pretty' : 'text-xl text-pretty'}>{NARASI[p.kisah]}</p>
+      <button type="button" onClick={() => ucapkan(p.kisah)} className="mt-4 flex min-h-14 items-center gap-3 rounded-xl bg-lapis px-5 text-lg font-bold hover:bg-garis"><Pengeras />Dengarkan lagi</button>
+      {tingkat === 'besar' ? <div className="mt-8"><IsiPos p={p} /></div> : (
+        <>
+          <AyatPos p={p} />
+          {tingkat === 'sedang' ? <div className="mt-7"><h3 className="font-judul text-xl">Terjemahan hadits</h3><KutipanUtama p={p} tanpaArab /></div>
+            : <p className="mt-5 text-base text-samar"><strong className="text-fajar">Shahih</strong>{' · '}<Rujukan r={r} /></p>}
+          <details className="group mt-6 rounded-xl border-2 border-garis">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-bold">
+              {tingkat === 'kecil' ? 'Untuk pendamping: hadits lengkap' : 'Teks Arab dan penjelasan ulama'}
+              <svg viewBox="0 0 24 24" className="size-5 shrink-0 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <div className="px-4 pb-5"><IsiPos p={p} tanpaAyat /></div>
+          </details>
+        </>
+      )}
+      {p.catatan && <p className="mt-6 text-base text-samar">{p.catatan}</p>}
+    </>
+  )
+}
 
 function Baca({ tutup }: { tutup: () => void }) {
   // Pos yang sedang dibaca dikunci sejak panel dibuka.
   const [no] = useState(() => useToko.getState().selesai)
   const [tahap, setTahap] = useState<'isi' | 'tantangan'>('isi')
   const [benar, setBenar] = useState(false)
-  const tuntas = useToko((s) => s.tuntas)
+  const { tuntas, tingkat, tanpa3d } = useToko()
   const p = bab3.pos[no]
   if (!p) return null
+  // Kegiatan sudah menjadi tantangannya. Anak yang belum lancar membaca juga tidak diberi kuis.
+  const kuis = tingkat !== 'kecil' && (!p.kegiatan || tanpa3d)
+  const lanjut = <Tombol penuh onClick={tuntas}>{no + 1 === JUMLAH ? 'Selesaikan bab' : 'Lanjutkan perjalanan'}</Tombol>
   return (
     <Dialog
       key={tahap}
       judul={tahap === 'isi' ? p.judul : 'Tantangan'}
       tutup={benar ? tuntas : tutup}
       kaki={
-        tahap === 'isi' ? <Tombol penuh onClick={() => setTahap('tantangan')}>Jawab tantangan</Tombol>
-        : benar ? <Tombol penuh onClick={tuntas}>{no + 1 === JUMLAH ? 'Selesaikan bab' : 'Lanjutkan perjalanan'}</Tombol>
+        tahap === 'isi' ? (kuis ? <Tombol penuh onClick={() => setTahap('tantangan')}>Jawab tantangan</Tombol> : lanjut)
+        : benar ? lanjut
         : <Tombol penuh jenis="kedua" onClick={() => setTahap('isi')}>Baca haditsnya lagi</Tombol>
       }
     >
-      {tahap === 'isi' ? <IsiPos p={p} /> : <Tantangan t={p.tantangan} tuntas={benar} onBenar={() => setBenar(true)} />}
+      {tahap === 'isi' ? <IsiMenurutUmur p={p} /> : <Tantangan t={p.tantangan} tuntas={benar} onBenar={() => setBenar(true)} />}
     </Dialog>
   )
 }
@@ -68,15 +103,16 @@ function Tentang({ tutup }: { tutup: () => void }) {
   return (
     <Dialog judul="Panduan" tutup={tutup}>
       <h3 className="font-judul text-xl">Cara bermain</h3>
-      <p className="mt-2">Ikuti panah ke rehal berikutnya, baca haditsnya, lalu jawab tantangannya.</p>
+      <p className="mt-2">Antar untamu ke rehal berikutnya, kerjakan kegiatannya, lalu dengarkan haditsnya. Semuanya bisa dengan satu jari.</p>
       <dl className="mt-3">
-        <Baris t="Berjalan" d="W A S D, atau geser jempol di kiri layar" />
-        <Baris t="Melihat sekeliling" d="Seret layar, atau panah kiri dan kanan" />
-        <Baris t="Berlari" d="Tahan Shift, atau dorong jempol sampai tepi" />
-        <Baris t="Membaca" d="Tombol E, atau tombol Baca" />
+        <Baris t="Berjalan" d="Ketuk jalannya, atau tahan jari di sana" />
+        <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
+        <Baris t="Papan tombol" d="Panah untuk berjalan, Enter untuk langkah berikutnya" />
       </dl>
+      <h3 className="mt-7 mb-3 font-judul text-xl">Umur pemain</h3>
+      <PilihUmur />
       <h3 className="mt-7 font-judul text-xl">Adab tampilan</h3>
-      <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Tidak ada sosok di dalam game. Lingkaran bercahaya di tanah hanya penunjuk tempat membaca.</p>
+      <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Tidak ada sosok manusia di dalam game. Pemain selalu menjadi dirinya sendiri, dan untanya adalah unta pemain, bukan unta siapa pun di dalam kisah. Lingkaran di tanah hanya penunjuk tempat.</p>
       <p className="mt-2">Bentuk gunung, gua, dan lembah adalah ilustrasi, bukan peta. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.</p>
       <h3 className="mt-7 font-judul text-xl">Sumber</h3>
       <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>

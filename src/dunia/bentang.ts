@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { derau, fbm, halus, hash, pengacak } from './acak'
-import { diJalur, JARI, tinggi, tinggiDanJalur } from './medan'
+import { diJalur, JARI, KEMAH, tinggi, tinggiDanJalur } from './medan'
+
+const diKemah = (x: number, z: number, jeda = 0) => Math.hypot(x - KEMAH.x, z - KEMAH.z) < KEMAH.jari + 2 + jeda
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c')
@@ -92,7 +94,7 @@ export function buatBatu(banyak: number) {
       const a = r() * Math.PI * 2, j = 8 + Math.pow(r(), 0.7) * 128, x = Math.cos(a) * j, z = Math.sin(a) * j
       const besar = 0.35 + Math.pow(r(), 3) * (j < JARI ? 2.9 : 1.2)
       const t = tinggiDanJalur(x, z)
-      if (t.d < t.lebar + besar * 1.3 + 0.3 || t.u > 0.93) return false
+      if (t.d < t.lebar + besar * 1.3 + 0.3 || t.u > 0.93 || diKemah(x, z, besar)) return false
       o.position.set(x, t.y + besar * 0.12, z)
       o.scale.set(besar * (0.8 + r() * 0.6), besar * (0.6 + r() * 0.5), besar * (0.8 + r() * 0.6))
       o.rotation.set(r() * 0.5, r() * 6.3, r() * 0.5)
@@ -138,7 +140,7 @@ export function buatTumbuhan() {
   const r = pengacak(77)
   for (let i = 0; i < 160 && letak.length < 20; i++) {
     const a = r() * Math.PI * 2, j = JARI + 8 + r() * 46, x = Math.cos(a) * j, z = Math.sin(a) * j, t = tinggiDanJalur(x, z)
-    if (t.d > t.lebar + 3 && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: 0.8 + r() * 0.7, a: r() * 6 })
+    if (t.d > t.lebar + 3 && !diKemah(x, z, 3) && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: 0.8 + r() * 0.7, a: r() * 6 })
   }
   const pasang = (geo: T.BufferGeometry, mat: T.Material, dy: number, dx: number, k: number) => {
     let i = 0
@@ -157,7 +159,7 @@ export function buatTumbuhan() {
   const semak = pahat(new T.IcosahedronGeometry(0.5, 0), 0.3, 12)
   grup.add(sebar(semak, new T.MeshStandardMaterial({ color: '#8c8a58', flatShading: true, roughness: 1 }), 150, 33, (acak, o, w) => {
     const a = acak() * Math.PI * 2, j = JARI - 14 + acak() * 66, x = Math.cos(a) * j, z = Math.sin(a) * j, t = tinggiDanJalur(x, z)
-    if (t.d < t.lebar * 0.8 + 0.8) return false
+    if (t.d < t.lebar * 0.8 + 0.8 || diKemah(x, z)) return false
     o.position.set(x, t.y + 0.1, z)
     o.scale.set(0.6 + acak(), 0.5 + acak() * 0.5, 0.6 + acak())
     o.rotation.y = acak() * 6

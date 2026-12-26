@@ -1,5 +1,6 @@
 // Skema isi game. Hanya dipakai saat uji dan build, jadi Zod tidak ikut terkirim ke pemain.
 import { z } from 'zod'
+import { NARASI, type IdNarasi } from './narasi'
 
 const nama = z.string().regex(/^[a-z0-9-]+$/)
 export const Rujukan = z.strictObject({
@@ -24,9 +25,16 @@ export const Pos = z.strictObject({
   terkait: z.strictObject({ teks: z.string().min(10), ...Kutipan.shape }).optional(),
   ulama: z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape }).optional(),
   status: z.enum(['shahih', 'pendapat-ulama']),
+  /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
+  kisah: z.custom<IdNarasi>((v) => typeof v === 'string' && v in NARASI),
+  /** Kegiatan di dunia 3D. Pos yang punya kegiatan tidak memakai kuis. */
+  kegiatan: z.enum(['fajar', 'bekal', 'hening', 'kebaikan']).optional(),
+  /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */
+  catatan: z.string().min(10).optional(),
   tantangan: Tantangan,
 })
 export const Bab = z.strictObject({ nomor: z.int().positive(), judul: z.string(), pos: z.array(Pos).min(1) })
 export type Bab = z.infer<typeof Bab>
 export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>
+export type JenisKegiatan = NonNullable<Pos['kegiatan']>

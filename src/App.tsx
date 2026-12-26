@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { bab3 } from './data/bab3'
-import { Dunia, type Pandu } from './dunia/Dunia'
+import { type IdNarasi, NARASI } from './data/narasi'
+import type { JenisKegiatan } from './data/skema'
+import { Dunia } from './dunia/Dunia'
+import type { Maju } from './dunia/kegiatan'
+import { diam, ucapkan } from './narator'
 import { JUMLAH, useToko } from './toko'
 import { Tombol } from './ui/Dialog'
 import { Panel } from './ui/Panel'
+import { PilihUmur } from './ui/PilihUmur'
 
 const Ikon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 const TombolIkon = ({ label, d, onClick, tekan }: { label: string; d: string; onClick: () => void; tekan?: boolean }) => (
@@ -14,11 +19,12 @@ function Judul({ mulai }: { mulai: (ulang?: boolean) => void }) {
   const selesai = useToko((s) => s.selesai)
   return (
     <main className="pointer-events-none absolute inset-0 flex flex-col justify-end p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:justify-center md:p-14">
-      <div className="pointer-events-auto max-w-md rounded-2xl bg-lembar p-6 md:p-9">
+      <div className="pointer-events-auto max-w-lg rounded-2xl bg-lembar p-6 md:p-9">
         <h1 className="font-judul text-5xl leading-none md:text-6xl">Jejak Sirah</h1>
         <p className="mt-3 font-judul text-2xl text-fajar">Bab 3: Gua Hira</p>
-        <p className="mt-4 text-pretty">Daki Jabal Nur dan ikuti awal turunnya wahyu lewat tujuh bacaan dari hadits shahih.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <p className="mt-5 mb-3 font-bold">Siapa yang bermain?</p>
+        <PilihUmur />
+        <div className="mt-7 flex flex-wrap gap-3">
           <Tombol onClick={() => mulai()}>{selesai === 0 ? 'Mulai perjalanan' : selesai === JUMLAH ? 'Kunjungi lagi' : `Lanjutkan dari bacaan ${selesai + 1}`}</Tombol>
           {selesai > 0 && <Tombol jenis="kedua" onClick={() => mulai(true)}>Ulangi dari awal</Tombol>}
         </div>
@@ -27,104 +33,194 @@ function Judul({ mulai }: { mulai: (ulang?: boolean) => void }) {
   )
 }
 
+/** Kemajuan kegiatan: hitungan per barang, atau titik-titik. */
+function Kemajuan({ m }: { m: Maju }) {
+  if (m.rincian) return (
+    <ul className="flex flex-wrap justify-center gap-2">
+      {m.rincian.map((r) => (
+        <li key={r.nama} className={`rounded-xl px-4 py-2 font-bold tabular-nums ${r.isi === r.butuh ? 'bg-fajar text-diatas-fajar' : 'bg-lembar'}`}>{r.nama} {r.butuh > 1 ? `${r.isi}/${r.butuh}` : r.isi ? '✓' : ''}</li>
+      ))}
+    </ul>
+  )
+  if (m.total > 5) return null
+  return (
+    <ol className="flex gap-2 rounded-xl bg-lembar px-4 py-3" aria-label={`${m.isi} dari ${m.total} selesai`}>
+      {Array.from({ length: m.total }, (_, i) => <li key={i} className={`size-5 rounded-full border-2 border-fajar ${i < m.isi ? 'bg-fajar' : ''}`} />)}
+    </ol>
+  )
+}
+
 export function App() {
   const kanvas = useRef<HTMLCanvasElement>(null)
   const dunia = useRef<Dunia | null>(null)
   const panah = useRef<SVGSVGElement>(null)
   const jarak = useRef<HTMLSpanElement>(null)
-  const tuas = useRef<HTMLDivElement>(null)
+  const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, tanpa3d, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, masuk, buka } = useToko()
   const pos = bab3.pos[selesai]
 
+  const ucap = useCallback((id: IdNarasi, lalu?: () => void) => {
+    useToko.setState({ teks: id })
+    ucapkan(id, useToko.getState().suara, lalu)
+  }, [])
+
   useEffect(() => {
+    let tunggu = 0
     try {
       const d = (dunia.current = new Dunia(kanvas.current!, {
         onDekat: (dekat) => useToko.setState({ dekat }),
-        // Panah diperbarui langsung tanpa merender ulang React.
-        onPandu: (p: Pandu) => {
+        // Panah dan tangan diperbarui langsung tanpa merender ulang React.
+        onPandu: (p) => {
           if (panah.current) panah.current.style.transform = `rotate(${-p.sudut}rad)`
           if (jarak.current) jarak.current.textContent = `${Math.round(p.jarak)} m`
         },
-        onTuas: (t) => {
-          const el = tuas.current
+        onTangan: (t) => {
+          const el = tangan.current
           if (!el) return
-          el.style.display = t ? 'block' : 'none'
-          if (!t) return
-          el.style.translate = `${t.x - 56}px ${t.y - 56}px`
-          ;(el.firstElementChild as HTMLElement).style.translate = `${t.dx * 36}px ${t.dy * 36}px`
+          el.style.opacity = t ? '1' : '0'
+          if (t) { el.style.translate = `${t.x - 14}px ${t.y - 6}px`; el.style.scale = t.tekan ? '0.86' : '1' }
+        },
+        onUcap: (id) => ucap(id),
+        onMaju: (maju) => useToko.setState((s) => ({
+          maju,
+          // Pemain yang lebih besar mencari sendiri. Petunjuk lama dihapus saat kebaikannya berganti.
+          teks: s.kegiatan === 'kebaikan' && s.tingkat !== 'kecil' && s.maju && s.maju.label !== maju.label ? null : s.teks,
+        })),
+        onKegiatanSelesai: () => {
+          const { kegiatan } = useToko.getState()
+          if (kegiatan !== 'hening') ucap('03-bagus')
+          // Pemain diberi waktu melihat hasil pekerjaannya sebelum haditsnya dibuka.
+          tunggu = window.setTimeout(() => {
+            if (useToko.getState().kegiatan !== kegiatan) return
+            d.akhiriKegiatan(true)
+            useToko.setState({ kegiatan: null, maju: null, panel: 'baca' })
+          }, kegiatan === 'hening' ? 0 : 1900)
         },
       }))
       d.atur(useToko.getState().selesai, false)
       if (import.meta.env.MODE !== 'production') Object.assign(window, { __dunia: d, __toko: useToko })
       setSiap(true)
-      return () => d.buang()
+      return () => { clearTimeout(tunggu); d.buang() }
     } catch (e) {
       console.warn('Tampilan 3D tidak tersedia:', e)
       useToko.setState({ tanpa3d: true })
       setSiap(true)
     }
-  }, [])
+  }, [ucap])
 
   const jelajah = mulai && !panel
-  useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
-  useEffect(() => { if (mulai) dunia.current?.angin.nyala(suara) }, [suara, mulai])
+  // Saat berjalan, teks narator menghilang sendiri supaya layar tetap lega.
   useEffect(() => {
-    const pagi = mulai && selesai / JUMLAH > 0.55
+    if (!teks || kegiatan || panel) return
+    const t = setTimeout(() => useToko.setState({ teks: null }), 3000 + NARASI[teks].length * 75)
+    return () => clearTimeout(t)
+  }, [teks, kegiatan, panel])
+  useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
+  useEffect(() => { if (mulai) dunia.current?.angin.nyala(suara); if (!suara) diam() }, [suara, mulai])
+  useEffect(() => {
+    const pagi = mulai && selesai > 0
     document.documentElement.dataset.fase = pagi ? 'pagi' : 'malam'
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', pagi ? '#f4f7fa' : '#161d42')
   }, [mulai, selesai])
-
-  const bisaBaca = jelajah && !!pos && (dekat || tanpa3d)
+  // Kisah dibacakan saat panel dibuka. Di depan ayat, angin ikut hening.
   useEffect(() => {
-    if (!bisaBaca) return
-    const h = (e: KeyboardEvent) => { if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.metaKey) buka('baca') }
+    const p = bab3.pos[useToko.getState().selesai]
+    if (panel === 'baca' && p) ucap(p.kisah)
+    else if (panel === 'tamat') ucap('80-tamat')
+    else if (panel) diam()
+    if (!panel) return
+    return () => { diam(); useToko.setState({ teks: null }) }
+  }, [panel, ucap])
+  const hening = kegiatan === 'hening' || (panel === 'baca' && !!pos?.ayat)
+  useEffect(() => { if (mulai) dunia.current?.angin.hening(hening) }, [hening, mulai])
+
+  const mulaiPos = useCallback(() => {
+    const s = useToko.getState(), p = bab3.pos[s.selesai], d = dunia.current
+    if (!p || s.kegiatan || s.panel) return
+    if (!p.kegiatan || !d) return s.buka('baca')
+    useToko.setState({ kegiatan: p.kegiatan, maju: null })
+    d.mulaiKegiatan(p.kegiatan, s.tingkat)
+    const ajakan: Record<JenisKegiatan, IdNarasi> = {
+      fajar: '10-fajar-ajak', bekal: s.tingkat === 'kecil' ? '20-bekal-ajak' : '21-bekal-ajak-tiga-malam', hening: '40-iqra-hening', kebaikan: '50-kebaikan-ajak',
+    }
+    ucap(ajakan[p.kegiatan], p.kegiatan !== 'kebaikan' ? undefined : () => {
+      const { kegiatan, maju, tingkat } = useToko.getState()
+      if (kegiatan === 'kebaikan' && maju?.isi === 0) ucap(tingkat === 'kecil' ? '51-silaturahmi' : '56-kebaikan-cari')
+    })
+  }, [ucap])
+  // Kegiatan langsung dimulai saat unta sampai. Kalau dibatalkan, tombolnya muncul selama unta masih di dekat rehal.
+  const [batal, setBatal] = useState(false)
+  useEffect(() => { if (!dekat) setBatal(false) }, [dekat, selesai])
+  const bisaMulai = jelajah && !!pos && !kegiatan && (dekat || tanpa3d)
+  useEffect(() => { if (bisaMulai && !batal && !tanpa3d) { setBatal(true); mulaiPos() } }, [bisaMulai, batal, tanpa3d, mulaiPos])
+  const batalkan = useCallback(() => {
+    dunia.current?.akhiriKegiatan(false)
+    diam()
+    useToko.setState({ kegiatan: null, maju: null, teks: null })
+  }, [])
+  useEffect(() => {
+    if (!kegiatan) return
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') batalkan() }
     addEventListener('keydown', h)
     return () => removeEventListener('keydown', h)
-  }, [bisaBaca, buka])
+  }, [kegiatan, batalkan])
 
-  const mulaiMain = (ulang?: boolean) => { masuk(ulang); dunia.current?.mulaiDari(useToko.getState().selesai) }
+  const mulaiMain = (ulang?: boolean) => {
+    masuk(ulang)
+    const n = useToko.getState().selesai
+    dunia.current?.mulaiDari(n)
+    if (n === 0 && !useToko.getState().tanpa3d) ucap('01-mulai')
+  }
   // "Ulangi dari awal" di panel tamat juga mengembalikan pemain ke lembah.
   const lama = useRef(selesai)
   useEffect(() => { if (mulai && selesai === 0 && lama.current > 0) dunia.current?.mulaiDari(0); lama.current = selesai }, [selesai, mulai])
   const tutup = useCallback(() => buka(null), [buka])
+  // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
+  const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
 
   return (
     <>
       <canvas ref={kanvas} className="absolute inset-0 size-full" aria-label="Diorama Jabal Nur dan Gua Hira" />
-      <div ref={tuas} aria-hidden className="pointer-events-none absolute top-0 left-0 hidden size-28 rounded-full border-2 border-white/60 bg-black/20"><div className="absolute top-8 left-8 size-12 rounded-full bg-white/80" /></div>
       {!siap && <p className="absolute inset-0 grid place-items-center">Menyiapkan medan…</p>}
       {siap && !mulai && <Judul mulai={mulaiMain} />}
       {mulai && (
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3 rounded-xl bg-lembar py-2 pr-5 pl-3">
-              {pos && !tanpa3d && <svg ref={panah} viewBox="0 0 24 24" className="size-9 shrink-0 text-fajar" fill="currentColor" aria-hidden><path d="M12 2.5 19.5 20 12 16 4.5 20z" /></svg>}
-              <div className="min-w-0 leading-tight">
-                <p className="line-clamp-2 font-bold">{pos ? pos.judul : 'Semua bacaan selesai'}</p>
-                <p className="truncate text-base text-samar">{pos ? <>Bacaan {selesai + 1}/{JUMLAH}{!tanpa3d && <> · <span ref={jarak} className="tabular-nums" /></>}</> : 'Silakan berkeliling'}</p>
+            {kegiatan ? (
+              <button type="button" onClick={batalkan} className="pointer-events-auto min-h-12 rounded-xl bg-lembar px-5 font-bold hover:bg-lapis">Nanti dulu</button>
+            ) : (
+              <div className="flex min-w-0 items-center gap-3 rounded-xl bg-lembar py-2 pr-5 pl-3">
+                {pos && !tanpa3d && <svg ref={panah} viewBox="0 0 24 24" className="size-9 shrink-0 text-fajar" fill="currentColor" aria-hidden><path d="M12 2.5 19.5 20 12 16 4.5 20z" /></svg>}
+                <div className="min-w-0 leading-tight">
+                  <p className="line-clamp-2 font-bold">{pos ? pos.judul : 'Semua bacaan selesai'}</p>
+                  <p className="truncate text-base text-samar">{pos ? <>Bacaan {selesai + 1}/{JUMLAH}{!tanpa3d && <> · <span ref={jarak} className="tabular-nums" /></>}</> : 'Silakan berkeliling'}</p>
+                </div>
               </div>
-            </div>
+            )}
             <div className="pointer-events-auto flex gap-2">
-              <TombolIkon label="Catatan" d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14" onClick={() => buka('catatan')} />
-              <TombolIkon label="Suara angin" tekan={suara} d={suara ? 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11' : 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'} onClick={() => useToko.setState({ suara: !suara })} />
-              <TombolIkon label="Panduan" d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" onClick={() => buka('tentang')} />
+              {!kegiatan && <TombolIkon label="Catatan" d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14" onClick={() => buka('catatan')} />}
+              <TombolIkon label="Suara" tekan={suara} d={suara ? 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11' : 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'} onClick={() => useToko.setState({ suara: !suara })} />
+              {!kegiatan && <TombolIkon label="Panduan" d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" onClick={() => buka('tentang')} />}
             </div>
           </div>
-          <div className="flex justify-center">
-            {bisaBaca ? (
-              <button type="button" onClick={() => buka('baca')} className="pointer-events-auto min-h-14 rounded-xl bg-fajar px-7 text-xl font-bold text-diatas-fajar hover:brightness-110">
-                Baca <kbd className="ml-2 hidden rounded-md border-2 border-current px-2 font-teks text-base pointer-fine:inline">E</kbd>
+          <div className="flex flex-col items-center gap-3">
+            {maju && <Kemajuan m={maju} />}
+            {bisaMulai && (batal || tanpa3d) && (
+              <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{pos.kegiatan && !tanpa3d ? 'Mulai kegiatan' : 'Baca'}</button>
+            )}
+            {jelajah && (cari || teks) && (
+              <button type="button" onClick={() => ucapkan(teks ?? '56-kebaikan-cari')} aria-label="Dengarkan lagi" className="pointer-events-auto max-w-xl rounded-xl bg-lembar px-5 py-3 text-center text-xl leading-snug text-balance hover:bg-lapis">
+                {cari && <strong className="block text-fajar">{cari}</strong>}
+                <span aria-live="polite">{cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && NARASI[teks]}</span>
               </button>
-            ) : jelajah && selesai === 0 && !tanpa3d && (
-              <p className="rounded-xl bg-lembar px-5 py-3 text-center">
-                <span className="hidden pointer-fine:inline">Jalan dengan W A S D, seret layar untuk melihat. Ikuti panah.</span>
-                <span className="pointer-fine:hidden">Geser jempol kiri untuk berjalan, kanan untuk melihat. Ikuti panah.</span>
-              </p>
             )}
           </div>
         </div>
       )}
+      <div ref={tangan} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300">
+        <svg viewBox="0 0 24 24" className="size-16 drop-shadow-lg" fill="#fff" stroke="#1a2445" strokeWidth="1.3" strokeLinejoin="round"><path d="M7.2 3.4a1.6 1.6 0 0 1 3.2 0v6.1l.3-.1a1.6 1.6 0 0 1 2.7.6 1.6 1.6 0 0 1 2.7.5 1.6 1.6 0 0 1 2.7 1.2v4.1c0 3.4-2.2 5.7-5.5 5.7h-1c-2 0-3.500-.9-4.600-2.600L4.300 14c-.5-.8-.3-1.700.4-2.200.7-.4 1.500-.300 2.100.300l.4.500z" /></svg>
+      </div>
       {mulai && <Panel tutup={tutup} />}
     </>
   )

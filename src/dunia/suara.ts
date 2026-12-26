@@ -1,9 +1,35 @@
-/** Suara angin yang dibuat langsung di browser. Tanpa berkas audio dan tanpa musik. */
+export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai'
+/** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
+const KETUK: Record<Bunyi, [number, number, number, number][]> = {
+  angkat: [[0, 900, 0.05, 0.5]],
+  taruh: [[0, 420, 0.11, 1]],
+  keliru: [[0, 190, 0.13, 0.7], [0.13, 170, 0.13, 0.5]],
+  selesai: [[0, 520, 0.09, 0.9], [0.12, 520, 0.09, 0.9], [0.24, 640, 0.14, 1]],
+}
+
+/** Suara angin dan ketukan yang dibuat langsung di browser. Tanpa berkas audio dan tanpa musik. */
 export class Angin {
+  private aktif = false
   private ctx?: AudioContext
   private keluar?: GainNode
 
+  /** Bunyi pendek sebagai jawaban atas sentuhan pemain. */
+  ketuk(b: Bunyi) {
+    const c = this.ctx
+    if (!c || !this.aktif) return
+    for (const [jeda, f, lama, kuat] of KETUK[b]) {
+      const t = c.currentTime + jeda, n = Math.ceil(c.sampleRate * lama), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-7 * i) / n)
+      const s = new AudioBufferSourceNode(c, { buffer: buf })
+      s.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: f, Q: 7 })).connect(new GainNode(c, { gain: kuat * 1.6 })).connect(c.destination)
+      s.start(t)
+    }
+  }
+  /** Angin dipelankan saat ayat dibaca. */
+  hening(ya: boolean) { if (this.ctx && this.keluar) this.keluar.gain.setTargetAtTime(ya || !this.aktif ? 0 : 0.16, this.ctx.currentTime, 1.2) }
+
   nyala(ya: boolean) {
+    this.aktif = ya
     if (ya && !this.ctx) this.siapkan()
     if (!this.ctx || !this.keluar) return
     if (ya) void this.ctx.resume()

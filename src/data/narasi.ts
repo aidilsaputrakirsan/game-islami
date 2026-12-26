@@ -1,0 +1,42 @@
+/**
+ * Semua kalimat narator. Nama kunci = nama berkas rekaman di src/narasi (tanpa .mp3).
+ * Narator hanya bercerita. Ia tidak memerankan Rasulullah ﷺ, malaikat, keluarga, atau sahabat.
+ */
+export const NARASI = {
+  '01-mulai': 'Assalamu\'alaikum. Ayo kita mendaki Jabal Nur bersama untamu. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+  '02-ayo-jalan': 'Ketuk jalan di depan untamu.',
+  '03-bagus': 'Masya Allah, bagus sekali!',
+
+  '10-fajar-ajak': 'Langit masih gelap, dan lembah belum terlihat jelas. Geser jarimu ke atas, supaya fajar datang.',
+  '11-fajar-bantu': 'Geser ke atas, pelan-pelan.',
+  '12-fajar-kisah': 'Sekarang semuanya terlihat jelas. Wahyu yang pertama datang kepada Rasulullah ﷺ adalah mimpi yang benar. Setiap mimpi beliau menjadi nyata, sejelas cahaya subuh.',
+
+  '20-bekal-ajak': 'Jalan ke Gua Hira cukup jauh. Masukkan air, kurma, dan roti ke tas untamu.',
+  '21-bekal-ajak-tiga-malam': 'Siapkan bekal untuk tiga malam: tiga air, tiga makanan, dan satu selimut.',
+  '22-bekal-bantu': 'Ketuk barangnya, atau geser ke tas unta.',
+  '23-bekal-berat': 'Yang itu terlalu berat untuk dibawa mendaki.',
+  '24-bekal-cukup': 'Yang itu sudah cukup.',
+  '25-bekal-kisah': 'Rasulullah ﷺ senang menyendiri di Gua Hira untuk beribadah selama beberapa malam. Beliau membawa bekal. Setelah itu beliau pulang kepada Khadijah, dan mengambil bekal lagi.',
+
+  '30-usia-kisah': 'Rasulullah ﷺ diangkat menjadi nabi ketika berusia empat puluh tahun.',
+
+  '40-iqra-hening': 'Kita sudah sampai di Gua Hira. Sekarang, mari tenang sebentar.',
+  '41-iqra-kisah': 'Di Gua Hira, Malaikat Jibril datang membawa wahyu dari Allah, dan berkata, "Bacalah." Rasulullah ﷺ menjawab bahwa beliau tidak bisa membaca. Lalu turunlah ayat-ayat pertama surat Al-\'Alaq.',
+
+  '50-kebaikan-ajak': 'Rasulullah ﷺ pulang dengan hati berdebar. Khadijah meneguhkan beliau, dan menyebut kebaikan-kebaikan beliau. Ayo kita berlatih melakukan kebaikan juga.',
+  '51-silaturahmi': 'Menyambung silaturahmi. Antarkan kurma ke tenda keluarga.',
+  '52-yang-lemah': 'Menolong yang lemah. Unta ini kelelahan. Turunkan bebannya.',
+  '53-yang-tidak-punya': 'Membantu yang tidak punya. Isi mangkuk yang kosong dengan roti.',
+  '54-tamu': 'Memuliakan tamu. Hidangkan makanan dan minuman di atas tikar.',
+  '55-musibah': 'Menolong yang tertimpa musibah. Tenda ini roboh. Ketuk tendanya sampai berdiri lagi.',
+  '56-kebaikan-cari': 'Dengarkan kebaikan yang disebut, lalu cari dan kerjakan yang sesuai.',
+  '57-kebaikan-lain': 'Itu untuk kebaikan yang lain.',
+  '58-kebaikan-kisah': 'Khadijah berkata kepada Rasulullah ﷺ bahwa Allah tidak akan menghinakan beliau selamanya. Sebab beliau menyambung silaturahmi, menolong yang lemah, membantu yang tidak punya, memuliakan tamu, dan menolong orang yang tertimpa musibah.',
+
+  '60-waraqah-kisah': 'Khadijah lalu membawa Rasulullah ﷺ menemui Waraqah bin Naufal. Waraqah berkata bahwa yang datang itu adalah Namus, yang dahulu Allah turunkan kepada Nabi Musa. Yang dimaksud Namus di sini adalah Malaikat Jibril.',
+  '70-bangkit-kisah': 'Setelah itu, wahyu sempat terhenti. Lalu turunlah surat Al-Muddatstsir. Di dalamnya, Allah memerintahkan Rasulullah ﷺ untuk bangun dan memberi peringatan.',
+  '80-tamat': 'Alhamdulillah, perjalanan kita di Bab Gua Hira sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ.',
+} as const
+export type IdNarasi = keyof typeof NARASI
+/** Bentuk yang dibaca narator: tanda ﷺ diucapkan lengkap. */
+export const ucapan = (id: IdNarasi) => NARASI[id].replaceAll('ﷺ', "shallallahu 'alaihi wa sallam")

@@ -30,6 +30,9 @@ export const bab3: Bab = {
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-23' },
       },
       status: 'shahih',
+      kisah: '12-fajar-kisah',
+      kegiatan: 'fajar',
+      catatan: 'Kegiatan menggeser fajar meniru perumpamaan di dalam hadits. Isi mimpi beliau ﷺ tidak digambarkan.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Mimpi beliau ﷺ selalu menjadi nyata. Hadits ini mengumpamakannya dengan apa?',
@@ -41,7 +44,7 @@ export const bab3: Bab = {
     {
       id: 'menyendiri-di-hira',
       judul: 'Menyendiri di Hira',
-      tempat: 'Jalur mendaki',
+      tempat: 'Kaki gunung, sebelum mendaki',
       kutipan: {
         arab: 'ثُمَّ حُبِّبَ إِلَيْهِ الْخَلَاءُ، وَكَانَ يَخْلُو بِغَارِ حِرَاءٍ، فَيَتَحَنَّثُ فِيهِ وَهُوَ التَّعَبُّدُ اللَّيَالِيَ ذَوَاتِ الْعَدَدِ قَبْلَ أَنْ يَنْزِعَ إِلَى أَهْلِهِ، وَيَتَزَوَّدُ لِذَلِكَ، ثُمَّ يَرْجِعُ إِلَى خَدِيجَةَ فَيَتَزَوَّدُ لِمِثْلِهَا',
         rujukan: { label: 'Shahih al-Bukhari 3', sumber: 'bukhari-3' },
@@ -63,6 +66,9 @@ export const bab3: Bab = {
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-23' },
       },
       status: 'shahih',
+      kisah: '25-bekal-kisah',
+      kegiatan: 'bekal',
+      catatan: 'Hadits menyebut bekal dan beberapa malam, tanpa merinci isi dan jumlahnya. Barang dan angka di dalam game hanya contoh.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Ketika bekalnya habis, kepada siapa beliau ﷺ pulang untuk mengambil bekal lagi?',
@@ -84,6 +90,7 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-10975',
       },
       status: 'shahih',
+      kisah: '30-usia-kisah',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Menurut Ibnu Abbas, berapa lama beliau ﷺ menerima wahyu di Makkah sebelum hijrah?',
@@ -112,6 +119,8 @@ export const bab3: Bab = {
         rujukan: { label: 'Shahih al-Bukhari 4953', sumber: 'bukhari-4953' },
       },
       status: 'shahih',
+      kisah: '41-iqra-kisah',
+      kegiatan: 'hening',
       tantangan: {
         jenis: 'urut',
         tanya: "Susun lima ayat pertama surat al-'Alaq.",
@@ -123,7 +132,7 @@ export const bab3: Bab = {
     {
       id: 'khadijah-meneguhkan',
       judul: 'Khadijah meneguhkan',
-      tempat: 'Jalur turun, menghadap lembah Makkah',
+      tempat: 'Perkemahan di lembah',
       kutipan: {
         arab: 'فَقَالَتْ خَدِيجَةُ: كَلَّا وَاللهِ مَا يُخْزِيكَ اللهُ أَبَدًا، إِنَّكَ لَتَصِلُ الرَّحِمَ، وَتَحْمِلُ الْكَلَّ، وَتَكْسِبُ الْمَعْدُومَ، وَتَقْرِي الضَّيْفَ، وَتُعِينُ عَلَى نَوَائِبِ الْحَقِّ',
         rujukan: { label: 'Shahih al-Bukhari 3', sumber: 'bukhari-3' },
@@ -140,6 +149,9 @@ export const bab3: Bab = {
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-24' },
       },
       status: 'shahih',
+      kisah: '58-kebaikan-kisah',
+      kegiatan: 'kebaikan',
+      catatan: 'Tenda, unta, dan barang di dalam game adalah contoh untuk berlatih, bukan gambaran kejadian.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Akhlak mana saja yang disebut Khadijah dalam hadits ini? Pilih semua yang benar.',
@@ -168,6 +180,7 @@ export const bab3: Bab = {
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-26' },
       },
       status: 'shahih',
+      kisah: '60-waraqah-kisah',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Waraqah menyebut an-Namus pernah diturunkan kepada nabi siapa?',
@@ -202,6 +215,7 @@ export const bab3: Bab = {
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-28' },
       },
       status: 'shahih',
+      kisah: '70-bangkit-kisah',
       tantangan: {
         jenis: 'urut',
         tanya: 'Susun perjalanan yang baru saja kamu ikuti, dari yang paling awal.',

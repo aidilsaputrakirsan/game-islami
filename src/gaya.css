@@ -27,6 +27,8 @@ html, body, #akar { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--lembar); color: var(--tinta); font-family: var(--font-teks); font-size: 1.125rem; line-height: 1.5; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--fajar); outline-offset: 3px; }
+/* Isi panel menerima fokus hanya supaya bisa digulir dengan papan tombol. */
+[tabindex='-1']:focus-visible { outline: none; }
 canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
 dialog { color: var(--tinta); }

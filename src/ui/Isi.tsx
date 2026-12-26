@@ -1,6 +1,7 @@
 import { AYAT, NAMA_SURAH } from '../data/ayat'
 import { INFO_SUMBER } from '../data/infoSumber'
 import type { Pos } from '../data/skema'
+import { bacaanAyat, putarAyat } from '../narator'
 
 type R = Pos['kutipan']['rujukan']
 export function Rujukan({ r }: { r: R }) {
@@ -15,10 +16,10 @@ const Arab = ({ children, kecil }: { children: string; kecil?: boolean }) => (
   <p lang="ar" dir="rtl" className={`font-arab ${kecil ? 'text-xl leading-[2]' : 'text-[1.65rem] leading-[2.05]'}`}>{children}</p>
 )
 
-export function KutipanUtama({ p }: { p: Pos }) {
+export function KutipanUtama({ p, tanpaArab }: { p: Pos; tanpaArab?: boolean }) {
   return (
     <>
-      <Arab>{p.kutipan.arab}</Arab>
+      {!tanpaArab && <Arab>{p.kutipan.arab}</Arab>}
       <p className="mt-4 text-pretty">{p.terjemah.teks}</p>
       <p className="mt-3 text-base text-samar">
         <strong className="text-fajar">{p.status === 'shahih' ? 'Shahih' : 'Pendapat ulama'}</strong>{' · '}
@@ -29,26 +30,33 @@ export function KutipanUtama({ p }: { p: Pos }) {
   )
 }
 
-export function IsiPos({ p }: { p: Pos }) {
+export function AyatPos({ p }: { p: Pos }) {
   const ayat = p.ayat ? AYAT[p.ayat] : null
+  if (!ayat) return null
+  return (
+    <section className="mt-7 rounded-xl bg-lapis px-5 py-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-judul text-xl">Surat {NAMA_SURAH[p.ayat!]}</h3>
+        {bacaanAyat(p.ayat!) && <button type="button" onClick={() => putarAyat(p.ayat!)} className="min-h-11 rounded-xl bg-fajar px-4 font-bold text-diatas-fajar">Putar bacaan</button>}
+      </div>
+      <ol className="mt-3 space-y-4">
+        {ayat.ayat.map((a) => (
+          <li key={a.kunci}>
+            <p lang="ar" dir="rtl" className="font-quran text-[1.6rem] leading-[2.3]">{a.arab}</p>
+            <p className="mt-1">{a.arti}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-base text-samar">Terjemahan: {ayat.terjemah}.</p>
+    </section>
+  )
+}
+
+export function IsiPos({ p, tanpaAyat }: { p: Pos; tanpaAyat?: boolean }) {
   return (
     <>
-      <p className="mb-5 text-samar">{p.tempat}</p>
       <KutipanUtama p={p} />
-      {ayat && (
-        <section className="mt-7 rounded-xl bg-lapis px-5 py-5">
-          <h3 className="font-judul text-xl">Surat {NAMA_SURAH[p.ayat!]}</h3>
-          <ol className="mt-3 space-y-4">
-            {ayat.ayat.map((a) => (
-              <li key={a.kunci}>
-                <p lang="ar" dir="rtl" className="font-quran text-[1.6rem] leading-[2.3]">{a.arab}</p>
-                <p className="mt-1">{a.arti}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 text-base text-samar">Terjemahan: {ayat.terjemah}.</p>
-        </section>
-      )}
+      {!tanpaAyat && <AyatPos p={p} />}
       {p.terkait && (
         <section className="mt-7">
           <h3 className="font-judul text-xl">Riwayat lain</h3>

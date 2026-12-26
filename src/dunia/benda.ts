@@ -1,0 +1,112 @@
+import * as T from 'three'
+import { matBatu, pahat } from './bentang'
+
+const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 0.95, ...lain })
+const bayang = <O extends T.Object3D>(o: O) => { o.traverse((m) => { if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true }); return o }
+function rakit(...isi: [T.BufferGeometry, T.Material, number, number, number, number?, number?, number?][]) {
+  const g = new T.Group()
+  for (const [geo, m, x, y, z, rx = 0, ry = 0, rz = 0] of isi) {
+    const o = new T.Mesh(geo, m)
+    o.position.set(x, y, z)
+    o.rotation.set(rx, ry, rz)
+    g.add(o)
+  }
+  return bayang(g)
+}
+
+/** Bahan kain bergaris. Garisnya dihitung dari koordinat permukaan, jadi tidak butuh gambar. */
+export function kain(dasar: string, garis: string, banyak = 5) {
+  const k = document.createElement('canvas')
+  k.width = 128
+  k.height = 8
+  const c = k.getContext('2d')!
+  c.fillStyle = dasar
+  c.fillRect(0, 0, 128, 8)
+  c.fillStyle = garis
+  for (let i = 0; i < banyak; i++) { const x = ((i + 0.5) / banyak) * 128; c.fillRect(x - 5, 0, 3, 8); c.fillRect(x + 1, 0, 6, 8) }
+  const t = new T.CanvasTexture(k)
+  t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  return new T.MeshStandardMaterial({ map: t, roughness: 1, side: T.DoubleSide })
+}
+
+export const benda = {
+  /** Kantong air dari kulit. */
+  air: () => rakit(
+    [pahat(new T.IcosahedronGeometry(0.34, 1).scale(1, 1.05, 0.8), 0.05, 41), mat('#8d5a35'), 0, 0.34, 0],
+    [new T.CylinderGeometry(0.07, 0.13, 0.24, 7), mat('#6d4226'), 0, 0.74, 0],
+    [new T.CylinderGeometry(0.09, 0.09, 0.08, 7), mat('#3f86b5'), 0, 0.88, 0],
+  ),
+  /** Keranjang kurma. */
+  kurma: () => {
+    const g = rakit([new T.CylinderGeometry(0.4, 0.29, 0.36, 10), mat('#c79a55'), 0, 0.18, 0], [new T.TorusGeometry(0.4, 0.045, 5, 12), mat('#9a7038'), 0, 0.36, 0, Math.PI / 2])
+    const k = mat('#5a2c1a')
+    for (let i = 0; i < 13; i++) {
+      const a = i * 2.4, r = 0.075 * Math.sqrt(i), o = new T.Mesh(new T.CapsuleGeometry(0.06, 0.1, 2, 6), k)
+      o.position.set(Math.cos(a) * r, 0.43 - r * 0.2, Math.sin(a) * r)
+      o.rotation.set(1.3, a, 0.4)
+      g.add(o)
+    }
+    return g
+  },
+  /** Tumpukan roti pipih. */
+  roti: () => rakit(...[0, 1, 2].map((i) => [pahat(new T.CylinderGeometry(0.38, 0.4, 0.1, 11), 0.035, 60 + i), mat(['#d9a862', '#e2b56f', '#d3a05a'][i]), 0.03 * (i - 1), 0.06 + i * 0.105, 0.02 * i] as [T.BufferGeometry, T.Material, number, number, number])),
+  /** Selimut tergulung. */
+  selimut: () => rakit([new T.CylinderGeometry(0.24, 0.24, 0.9, 12).rotateZ(Math.PI / 2), kain('#3f6f86', '#f0e2c0', 4), 0, 0.25, 0]),
+  batu: () => rakit([pahat(new T.IcosahedronGeometry(0.52, 1), 0.24, 44), matBatu('#8a7b70'), 0, 0.38, 0]),
+  /** Tempayan besar yang tidak cocok untuk mendaki. */
+  tempayan: () => bayang(new T.Group().add(new T.Mesh(
+    new T.LatheGeometry([[0, 0], [0.28, 0], [0.5, 0.42], [0.52, 0.72], [0.34, 1.04], [0.24, 1.12], [0.33, 1.24], [0.27, 1.24], [0.18, 1.1]].map(([x, y]) => new T.Vector2(x, y)), 12),
+    mat('#b8693f', { side: T.DoubleSide }),
+  ))),
+  /** Buntalan barang di punggung unta. */
+  buntalan: (warna: string) => rakit([pahat(new T.IcosahedronGeometry(0.4, 1).scale(1, 0.85, 1), 0.08, 46), mat(warna), 0, 0.34, 0], [new T.TorusGeometry(0.33, 0.03, 5, 12), mat('#3d2a1c'), 0, 0.36, 0, 0, 0.7], [pahat(new T.IcosahedronGeometry(0.12, 0), 0.05, 47), mat(warna), 0, 0.72, 0]),
+  mangkuk: () => bayang(new T.Group().add(new T.Mesh(new T.LatheGeometry([[0, 0], [0.24, 0], [0.5, 0.24], [0.54, 0.34], [0.47, 0.32], [0.22, 0.08], [0, 0.07]].map(([x, y]) => new T.Vector2(x, y)), 14), mat('#a5643c', { side: T.DoubleSide })))),
+  /** Nampan berisi hidangan. */
+  nampan: () => {
+    const g = rakit([new T.CylinderGeometry(0.52, 0.46, 0.07, 16), mat('#c4924a', { metalness: 0.35, roughness: 0.5 }), 0, 0.05, 0])
+    const r = benda.roti(), k = benda.kurma()
+    r.scale.setScalar(0.55); r.position.set(-0.17, 0.08, 0.04)
+    k.scale.setScalar(0.5); k.position.set(0.23, 0.08, -0.04)
+    return g.add(r, k)
+  },
+  /** Kendi air minum. */
+  kendi: () => bayang(new T.Group().add(
+    new T.Mesh(new T.LatheGeometry([[0, 0], [0.2, 0], [0.32, 0.24], [0.27, 0.46], [0.11, 0.62], [0.15, 0.78], [0.1, 0.78]].map(([x, y]) => new T.Vector2(x, y)), 12), mat('#c37b4c', { side: T.DoubleSide })),
+    new T.Mesh(new T.TorusGeometry(0.16, 0.035, 5, 10, Math.PI).rotateZ(-Math.PI / 2).translate(0.2, 0.5, 0), mat('#a5643c')),
+  )),
+  tikar: (p: number, l: number, dasar = '#a8402f', garis = '#f0d9a4') => {
+    const o = new T.Mesh(new T.BoxGeometry(p, 0.05, l), kain(dasar, garis, 6))
+    o.receiveShadow = true
+    return o
+  },
+}
+
+/** Tenda dengan sisi depan (+z) terbuka. */
+export function tenda(p: number, l: number, t: number, dasar: string, garis: string) {
+  const potong = [[-l / 2, 0], [-l * 0.36, t * 0.66], [-l * 0.06, t], [l * 0.24, t * 0.86], [l / 2, t * 0.68]], n = 6
+  const pos: number[] = [], uv: number[] = [], idx: number[] = []
+  for (let i = 0; i <= n; i++) for (let j = 0; j < potong.length; j++) {
+    const x = (i / n - 0.5) * p, kendur = j ? 0.1 * t * Math.abs(Math.sin((i / n) * Math.PI * 2)) : 0
+    pos.push(x, potong[j][1] - kendur, potong[j][0])
+    uv.push(i / n, j / 4)
+  }
+  const m = potong.length
+  for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; idx.push(a, a + 1, b, b, a + 1, b + 1) }
+  // Dinding samping menutup sampai tanah.
+  for (const i of [0, n]) {
+    const x = (i / n - 0.5) * p, awal = pos.length / 3
+    for (const [z, y] of [...potong, [l * 0.3, 0]]) { pos.push(x, y, z); uv.push(0.02, 0) }
+    for (let j = 1; j < m; j++) idx.push(awal, awal + j, awal + j + 1)
+  }
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setIndex(idx)
+  geo.computeVertexNormals()
+  const g = new T.Group(), kayu = mat('#6a482d')
+  g.add(new T.Mesh(geo, kain(dasar, garis, 5)))
+  for (const x of [-0.47, 0, 0.47]) {
+    const o = new T.Mesh(new T.CylinderGeometry(0.045, 0.055, t * 0.7, 6), kayu)
+    o.position.set(x * p, t * 0.34, l * 0.48)
+    g.add(o)
+  }
+  return bayang(g)
+}
