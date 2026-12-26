@@ -5,6 +5,7 @@ import { bangunkan } from '../audio'
 import { bisaPenuh, layarPenuh, usePenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { useBab, useToko } from '../toko'
+import { Bintang, WARNA_KEPING } from './Bintang'
 import { Dialog, Tombol } from './Dialog'
 import { type GAMBAR, Ikon } from './Ikon'
 import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
@@ -115,7 +116,20 @@ function Tamat({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
         <Tombol jenis="kedua" onClick={() => masuk(true)}>Ulangi dari awal</Tombol>
       </div>
     )}>
+      <Bintang isi={bab.pos.length} total={bab.pos.length} baru="semua" className="mx-auto mb-5 size-52 pendek:size-36" />
       <p>{ringkasan}</p>
+      <h3 className="mt-6 font-judul text-xl">Kisah yang sudah kamu kenal</h3>
+      {/* Anak yang belum lancar membaca bisa mengingat lagi kisahnya lewat suara. */}
+      <ul className="mt-3 grid gap-2">
+        {bab.pos.map((p, i) => (
+          <li key={p.id}>
+            <button type="button" aria-label={`Dengarkan lagi: ${p.judul}`} onClick={() => ucapkan(p.kisah)} className="flex min-h-13 w-full items-center gap-3 rounded-xl bg-lapis px-4 text-left font-bold hover:bg-garis">
+              <span className="size-4 shrink-0 rotate-45 rounded-[3px]" style={{ background: WARNA_KEPING[i % WARNA_KEPING.length] }} />
+              <span className="flex-1">{p.judul}</span><span className="text-fajar"><Ikon g="pengeras" /></span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <section className="mt-7">
         <h3 className="font-judul text-xl">Kisah yang sengaja tidak dimuat</h3>
         <p className="mt-2">{takDimuat.teks}</p>

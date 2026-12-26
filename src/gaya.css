@@ -41,6 +41,12 @@ dialog { color: var(--tinta); }
 dialog::backdrop { background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: masuk 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .keping-baru { animation: pasang 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 0 -22px; }
+  @keyframes pasang { from { opacity: 0; transform: translateY(-26px) scale(1.7); } }
+  .inti-baru { animation: inti 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+  @keyframes inti { from { opacity: 0; transform: scale(0) rotate(-135deg); } to { transform: scale(0.16); } }
+  .muncul-sebentar { animation: sebentar 2.8s ease both; }
+  @keyframes sebentar { 0%, 100% { opacity: 0; transform: scale(0.8); } 10%, 82% { opacity: 1; transform: none; } }
   @keyframes masuk { from { opacity: 0; transform: translate(var(--geser-x, 0), var(--geser-y, 28px)); } }
 }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) { dialog { --geser-x: 36px; --geser-y: 0px; } }

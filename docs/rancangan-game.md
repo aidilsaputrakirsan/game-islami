@@ -173,10 +173,21 @@ Untuk menambah bab:
 
 Kemajuan tiap bab disimpan terpisah di `localStorage`, kunci `jejak-sirah`. Simpanan lama dari masa ketika game hanya berisi Bab 3 (`jejak-sirah:bab3`) dipindahkan otomatis.
 
+## Apresiasi
+
+Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut delapan (khatam), pola geometri yang lazim di seni Islam. Kepingnya tampil sekitar tiga detik di antara dua kegiatan, lalu hilang sendiri. Saat bab tamat, semua keping terpasang berurutan, dan di bawahnya ada daftar kisah yang sudah dikenal. Tiap kisah bisa didengarkan lagi, jadi anak yang belum lancar membaca juga bisa mengulang. Bintang tiap bab tersimpan di layar judul.
+
+| Pilihan | Alasan |
+|---|---|
+| Keping menandai kisah yang sudah dikenal, bukan poin, koin, atau peringkat | Hadiah seperti stiker dan bintang bisa menurunkan minat belajar jangka panjang kalau dipakai sebagai pengendali, terutama pada anak ([tinjauan di Education Sciences, 2023](https://www.mdpi.com/2227-7102/13/7/668)) |
+| Muncul di antara kegiatan, tidak pernah di tengahnya | Suara, permainan, dan hiasan yang menarik perhatian anak di tengah cerita atau kegiatan dinilai paling bermasalah di aplikasi edukasi ([wawancara penelitinya di Association for Psychological Science](https://www.psychologicalscience.org/publications/observer/obsonline/qa-with-pspi-authors.html)) |
+| Tidak disebut pahala, dan jumlahnya tidak bisa ditambah dengan mengulang | Game tidak menilai ibadah atau keimanan pemain |
+| Tanpa kembang api dan sorak | Beberapa bab berakhir dengan kisah yang sedih, seperti ziarah ke makam ibunda |
+
 ## Hasil uji Bab 1 dan Bab 3
 
 - 104 uji isi, medan, dan narasi lulus.
-- 65 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 66 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kedua bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
 - Kode game sekitar 270 kB setelah gzip, belum termasuk font dan rekaman suara.

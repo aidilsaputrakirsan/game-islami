@@ -7,6 +7,7 @@ import type { Maju } from './dunia/kegiatan'
 import { bisaKunciRebah, layarPenuh, layarSentuh, useTegak } from './layar'
 import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
 import { babKini, useBab, useToko } from './toko'
+import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
 import { Ikon } from './ui/Ikon'
 import { Panel } from './ui/Panel'
@@ -209,6 +210,17 @@ export function App() {
   // "Ulangi dari awal" di panel tamat juga mengembalikan pemain ke lembah.
   const lama = useRef(selesai)
   useEffect(() => { if (mulai && selesai === 0 && lama.current > 0) dunia.current?.mulaiDari(0); lama.current = selesai }, [selesai, mulai])
+  // Setiap bacaan yang tuntas memasang satu keping bintang. Tampil sebentar di antara dua kegiatan, tidak pernah di tengahnya.
+  const [keping, setKeping] = useState<number | null>(null)
+  const babLama = useRef({ nomorBab, selesai })
+  useEffect(() => {
+    const l = babLama.current
+    babLama.current = { nomorBab, selesai }
+    if (!mulai || l.nomorBab !== nomorBab || selesai !== l.selesai + 1 || selesai === jumlah) return
+    setKeping(selesai - 1)
+    const bunyi = setTimeout(() => dunia.current?.angin.ketuk('taruh'), 420), hapus = setTimeout(() => setKeping(null), 2800)
+    return () => { clearTimeout(bunyi); clearTimeout(hapus); setKeping(null) }
+  }, [mulai, nomorBab, selesai, jumlah])
   const tutup = useCallback(() => buka(null), [buka])
   const keJudul = useCallback(() => {
     diam()
@@ -261,6 +273,12 @@ export function App() {
               </div>
             )}
           </div>
+        </div>
+      )}
+      {keping !== null && jelajah && !kegiatan && (
+        <div role="status" className="muncul-sebentar pointer-events-none absolute inset-x-0 top-[16%] mx-auto w-fit rounded-full bg-lembar p-4 pendek:top-[8%] pendek:p-2">
+          <Bintang isi={keping + 1} total={jumlah} baru={keping} className="size-36 pendek:size-28" />
+          <span className="sr-only">Keping {keping + 1} dari {jumlah} terpasang</span>
         </div>
       )}
       <div ref={tangan} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300">
