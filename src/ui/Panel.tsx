@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { bab3 } from '../data/bab3'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
-import { bisaPenuh } from '../layar'
+import { bangunkan } from '../audio'
+import { bisaPenuh, layarPenuh, usePenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { JUMLAH, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
+import { type GAMBAR, Ikon } from './Ikon'
 import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
 import { PilihUmur } from './PilihUmur'
 import { Tantangan } from './Tantangan'
-
-const Pengeras = () => <svg viewBox="0 0 24 24" className="size-7 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11" /></svg>
 
 /** Isi bacaan menurut umur. Rujukannya selalu tampil, apa pun umurnya. */
 function IsiMenurutUmur({ p }: { p: Pos }) {
@@ -18,7 +18,7 @@ function IsiMenurutUmur({ p }: { p: Pos }) {
   return (
     <>
       <p className={tingkat === 'kecil' ? 'text-[1.6rem] leading-snug text-pretty' : 'text-xl text-pretty'}>{NARASI[p.kisah]}</p>
-      <button type="button" onClick={() => ucapkan(p.kisah)} className="mt-4 flex min-h-14 items-center gap-3 rounded-xl bg-lapis px-5 text-lg font-bold hover:bg-garis"><Pengeras />Dengarkan lagi</button>
+      <button type="button" onClick={() => ucapkan(p.kisah)} className="mt-4 flex min-h-14 items-center gap-3 rounded-xl bg-lapis px-5 text-lg font-bold hover:bg-garis"><Ikon g="pengeras" />Dengarkan lagi</button>
       {tingkat === 'besar' ? <div className="mt-8"><IsiPos p={p} /></div> : (
         <>
           <AyatPos p={p} />
@@ -61,6 +61,28 @@ function Baca({ tutup }: { tutup: () => void }) {
       }
     >
       {tahap === 'isi' ? <IsiMenurutUmur p={p} /> : <Tantangan t={p.tantangan} tuntas={benar} onBenar={() => setBenar(true)} />}
+    </Dialog>
+  )
+}
+
+const Pilihan = ({ g, nama, ket, tekan, onClick }: { g: keyof typeof GAMBAR; nama: string; ket?: string; tekan?: boolean; onClick: () => void }) => (
+  <button type="button" onClick={onClick} aria-pressed={tekan} className="flex min-h-14 items-center gap-4 rounded-xl bg-lapis px-4 text-left text-lg font-bold hover:bg-garis">
+    <span className="text-fajar"><Ikon g={g} /></span><span className="flex-1">{nama}</span>{ket && <span className="text-base font-normal text-samar">{ket}</span>}
+  </button>
+)
+function Menu({ tutup }: { tutup: () => void }) {
+  const { selesai, suara, buka } = useToko(), penuh = usePenuh(), pos = bab3.pos[selesai]
+  return (
+    <Dialog judul={pos ? pos.judul : 'Semua bacaan selesai'} tutup={tutup} ringkas>
+      <p className="text-samar">{pos ? `Bacaan ${selesai + 1}/${JUMLAH}` : 'Silakan berkeliling'}</p>
+      <div className="mt-2 flex gap-1.5" aria-hidden>{bab3.pos.map((p, i) => <span key={p.id} className={`h-2 flex-1 rounded-full ${i < selesai ? 'bg-fajar' : i === selesai ? 'bg-samar' : 'bg-garis'}`} />)}</div>
+      <div className="mt-5 grid gap-2 pendek:mt-4 pendek:grid-cols-2">
+        <Pilihan g={suara ? 'pengeras' : 'bisu'} nama="Suara" ket={suara ? 'Nyala' : 'Mati'} tekan={suara} onClick={() => { if (!suara) bangunkan(); useToko.setState({ suara: !suara }) }} />
+        <Pilihan g="buku" nama="Catatan" onClick={() => buka('catatan')} />
+        <Pilihan g="tanya" nama="Panduan" onClick={() => buka('tentang')} />
+        {/* Menunya ditutup dulu, karena halaman yang menjadi layar penuh menutupi dialog yang sudah terbuka. */}
+        {bisaPenuh && <Pilihan g={penuh ? 'kecil' : 'penuh'} nama="Layar penuh" tekan={penuh} onClick={() => { tutup(); void layarPenuh(!penuh) }} />}
+      </div>
     </Dialog>
   )
 }
@@ -112,7 +134,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
         <Baris t="Papan tombol" d="Panah untuk berjalan, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
-      <p className="mt-2">{bisaPenuh ? 'Ketuk tombol layar penuh di kanan atas. Di HP, layarnya ikut direbahkan.'
+      <p className="mt-2">{bisaPenuh ? 'Buka menu di kanan atas, lalu pilih Layar penuh. Di HP Android, layarnya ikut direbahkan.'
         : "Putar HP ke samping supaya pandangannya lebih luas. iPhone tidak menyediakan layar penuh untuk halaman web. Supaya bilah browsernya hilang, pilih Bagikan, lalu Tambah ke Layar Utama, dan buka game dari ikonnya. Kemajuan di sana dicatat terpisah."}</p>
       <h3 className="mt-7 mb-3 font-judul text-xl">Umur pemain</h3>
       <PilihUmur />
@@ -128,6 +150,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
 export function Panel({ tutup }: { tutup: () => void }) {
   const panel = useToko((s) => s.panel)
   if (panel === 'baca') return <Baca tutup={tutup} />
+  if (panel === 'menu') return <Menu tutup={tutup} />
   if (panel === 'catatan') return <Catatan tutup={tutup} />
   if (panel === 'tentang') return <Tentang tutup={tutup} />
   if (panel === 'tamat') return <Tamat tutup={tutup} />

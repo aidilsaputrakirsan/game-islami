@@ -414,7 +414,8 @@ export class Dunia {
     if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
     if (!(this.kegiatan && this.selesai === 0)) this.waktu += (this.target - this.waktu) * (1 - Math.exp(-dt * 0.7))
     if (this.kegiatan) {
-      this.kegiatan.perbarui(dt, this.jam)
+      // Kegiatan berhenti sejenak selama menu terbuka.
+      if (this.main) this.kegiatan.perbarui(dt, this.jam)
       this.parkir(dt)
     } else if (this.main) this.jalan(dt)
     else this.laju = 0

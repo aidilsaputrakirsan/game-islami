@@ -65,7 +65,39 @@ test('suara pulih setelah diputus sistem, dan kalimat yang tertunda tetap berbun
   // Menyentuh langit tidak mengerjakan apa pun, tetapi cukup untuk menyalakan suara.
   await page.touchscreen.tap(page.viewportSize()!.width / 2, 130)
   await expect.poll(keadaan).toBe('running')
+  // Untuk umur 5–7 tahun, teksnya tetap utuh selama dibacakan, lalu mengecil menjadi ikon pengeras.
+  const teks = page.getByText('Geser jarimu ke atas'), lebar = async () => (await teks.boundingBox())?.width ?? 0
+  expect(await lebar()).toBeGreaterThan(150)
   await expect.poll(suara, { timeout: 12_000 }).toContain('selesai 10-fajar-ajak')
+  await expect.poll(lebar).toBeLessThan(5)
+  await page.getByRole('button', { name: 'Dengarkan lagi' }).tap()
+  await expect.poll(lebar).toBeGreaterThan(150)
+})
+test('judul bacaan mengecil saat berjalan, dan tetap ada di menu', async ({ page }) => {
+  await masuk(page, 1)
+  const judul = page.getByText('Bacaan 2/7')
+  await expect(judul).toBeVisible()
+  await expect(judul).toHaveCount(0, { timeout: 8_000 })
+  await expect(page.getByText(/^\d+ m$/)).toBeVisible()
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Menyendiri di Hira' })).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Bacaan 2/7')).toBeVisible()
+  await page.getByRole('button', { name: 'Suara' }).tap()
+  expect(await page.evaluate(() => (window as any).__toko.getState().suara)).toBe(true)
+  await page.getByRole('button', { name: 'Catatan' }).tap()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Catatan' })).toBeVisible()
+})
+test('menu di tengah kegiatan tidak membatalkannya', async ({ page }) => {
+  await masuk(page, 1, 'sedang')
+  await dekati(page, 1)
+  const petunjuk = page.getByText('Siapkan bekal untuk tiga malam')
+  await expect(petunjuk).toBeVisible()
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+  await expect(petunjuk).toBeVisible()
 })
 for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
   const v = page.viewportSize()!
@@ -109,6 +141,7 @@ test('layar penuh: Android direbahkan otomatis, iPhone diberi petunjuk memutar H
     await expect(saran).toHaveCount(0)
     await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
     await expect.poll(() => page.evaluate(() => [!!document.fullscreenElement, (window as any).__kunci])).toEqual([true, 'landscape'])
+    await page.getByRole('button', { name: 'Menu' }).tap()
     await page.getByRole('button', { name: 'Layar penuh' }).tap()
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
   } else {

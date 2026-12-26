@@ -63,17 +63,17 @@ async function putar(id: string, usai: () => void, gagal = usai) {
     gagal()
   }
 }
-/** Memutar rekaman. Kalau belum ada, dibacakan suara bahasa Indonesia milik perangkat. */
-export function ucapkan(id: IdNarasi, bersuara = true, lalu?: () => void) {
+/** Memutar rekaman. Kalau belum ada, dibacakan suara bahasa Indonesia milik perangkat. lalu(false) = kalimatnya tidak terdengar. */
+export function ucapkan(id: IdNarasi, bersuara = true, lalu?: (terdengar: boolean) => void) {
   diam()
-  const ini = giliran, usai = () => { if (ini === giliran) { clearTimeout(jeda); lalu?.() } }
+  const ini = giliran, usai = (terdengar: boolean) => { if (ini === giliran) { clearTimeout(jeda); lalu?.(terdengar) } }
   // Tanpa suara, lanjutannya menunggu kira-kira selama waktu membaca teksnya.
-  const baca = () => { if (ini === giliran && lalu) jeda = window.setTimeout(usai, 1500 + ucapan(id).length * 60) }
+  const baca = () => { if (ini === giliran && lalu) jeda = window.setTimeout(() => usai(false), 1500 + ucapan(id).length * 60) }
   if (!bersuara) return baca()
   if (rekaman[id]) {
     // Kalau suara tetap tidak diizinkan, permainan tidak boleh ikut tertahan.
-    if (lalu) jeda = window.setTimeout(() => { if (!berbunyi()) usai() }, 1500 + ucapan(id).length * 60)
-    return void putar(id, usai, baca)
+    if (lalu) jeda = window.setTimeout(() => { if (!berbunyi()) usai(false) }, 1500 + ucapan(id).length * 60)
+    return void putar(id, () => usai(true), baca)
   }
   // Hanya suara yang terpasang di perangkat, supaya teksnya tidak dikirim ke server lain.
   const suara = globalThis.speechSynthesis?.getVoices().find((v) => v.localService && /^(id|in)\b/i.test(v.lang.replace('_', '-')))
@@ -82,7 +82,7 @@ export function ucapkan(id: IdNarasi, bersuara = true, lalu?: () => void) {
   u.voice = suara
   u.lang = 'id-ID'
   u.rate = 0.92
-  u.onend = usai
+  u.onend = () => usai(true)
   speechSynthesis.speak(u)
 }
 export const putarAyat = (surah: string) => { if (bacaanAyat(surah)) { diam(); void putar(`ayat-${surah}`, () => {}) } }

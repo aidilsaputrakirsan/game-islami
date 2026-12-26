@@ -5,7 +5,7 @@ import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import type { Maju } from './dunia/kegiatan'
 
-export type Panel = 'baca' | 'catatan' | 'tentang' | 'tamat' | null
+export type Panel = 'baca' | 'menu' | 'catatan' | 'tentang' | 'tamat' | null
 /** kecil = 5–7 tahun, sedang = 8–12 tahun, besar = remaja dan dewasa. */
 export type Tingkat = 'kecil' | 'sedang' | 'besar'
 export const TINGKAT: Record<Tingkat, string> = { kecil: '5–7 tahun', sedang: '8–12 tahun', besar: 'Remaja dan dewasa' }

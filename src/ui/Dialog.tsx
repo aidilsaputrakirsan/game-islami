@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
 /** Panel berbasis <dialog>, jadi fokus papan tombol dan tombol Esc sudah ditangani browser. */
-export function Dialog({ judul, tutup, kaki, children }: { judul: string; tutup: () => void; kaki?: ReactNode; children: ReactNode }) {
+const BESAR = 'h-[82dvh] md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[34rem] md:rounded-2xl pendek:inset-y-0 pendek:right-0 pendek:left-auto pendek:h-full pendek:w-[36rem] pendek:max-w-full pendek:rounded-none pendek:pr-[env(safe-area-inset-right)]'
+const RINGKAS = 'h-auto md:top-4 md:right-4 md:bottom-auto md:left-auto md:w-96 md:rounded-2xl pendek:top-2 pendek:right-[max(0.5rem,env(safe-area-inset-right))] pendek:bottom-auto pendek:left-auto pendek:w-[27rem] pendek:rounded-2xl'
+export function Dialog({ judul, tutup, kaki, ringkas, children }: { judul: string; tutup: () => void; kaki?: ReactNode; /** Setinggi isinya saja. */ ringkas?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const isi = useRef<HTMLDivElement>(null)
   useEffect(() => { ref.current?.showModal(); isi.current?.focus() }, [])
@@ -10,7 +12,7 @@ export function Dialog({ judul, tutup, kaki, children }: { judul: string; tutup:
       ref={ref}
       aria-label={judul}
       onCancel={(e) => { e.preventDefault(); tutup() }}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 h-[82dvh] max-h-none w-full max-w-none flex-col rounded-t-2xl bg-lembar open:flex md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[34rem] md:rounded-2xl pendek:inset-y-0 pendek:right-0 pendek:left-auto pendek:h-full pendek:w-[36rem] pendek:max-w-full pendek:rounded-none pendek:pr-[env(safe-area-inset-right)]"
+      className={`fixed inset-x-0 top-auto bottom-0 m-0 max-h-none w-full max-w-none flex-col rounded-t-2xl bg-lembar open:flex ${ringkas ? RINGKAS : BESAR}`}
     >
       <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-8 md:pt-7 pendek:px-6 pendek:pt-3 pendek:pb-1">
         <h2 className="font-judul text-[1.75rem] leading-tight text-balance pendek:text-2xl">{judul}</h2>

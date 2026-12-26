@@ -49,13 +49,16 @@ Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safar
 
 | Keadaan | Perilaku |
 |---|---|
-| Chrome Android | Menekan "Mulai" membuka layar penuh dan mengunci layar rebah. Tombol di kanan atas untuk keluar atau masuk lagi |
+| Chrome Android | Menekan "Mulai" membuka layar penuh dan mengunci layar rebah. Pilihan di menu untuk keluar atau masuk lagi |
 | iPhone, Safari maupun Chrome | [Layar penuh](https://developer.mozilla.org/docs/Web/API/Element/requestFullscreen) dan [kunci arah layar](https://developer.mozilla.org/docs/Web/API/ScreenOrientation/lock) tidak tersedia untuk halaman web. Pemain disarankan memutar HP. Bilah browser hilang kalau game dibuka dari ikon di layar utama |
 | Layar tegak | Tetap bisa dimainkan, dengan sudut pandang yang dilebarkan |
 
 - Ketukan di tanah di belakang unta memutar pandangan satu kali. Ketukan beruntun atau jari yang ditahan membuat unta terus maju ke arah barunya.
 - Setelah sebuah bacaan selesai, pandangan otomatis menghadap pos berikutnya, termasuk saat harus turun dari gua.
 - Kotak teks tidak menangkap sentuhan, kecuali ikon pengerasnya.
+- Saat berjalan, hanya ada panah, jarak, dan satu tombol menu. Judul bacaan tampil 5 detik di awal, lalu mengecil. Suara, catatan, panduan, dan layar penuh ada di menu.
+- Untuk umur 5–7 tahun, teks narator mengecil menjadi ikon pengeras setelah kalimatnya terdengar sampai habis. Kalau suara dimatikan, teksnya tetap utuh.
+- Tombol yang tampak kecil tetap punya daerah sentuh minimal 44 piksel, karena jari anak belum tepat.
 - Cubitan untuk memperbesar halaman dimatikan, karena sering tidak sengaja dan membuat layar tersangkut membesar.
 
 ## Cara menjalankan
