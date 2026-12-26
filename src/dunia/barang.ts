@@ -28,6 +28,8 @@ export class Barang {
     sampai: (b: Butir) => void
     sasaran: (b: Butir) => T.Vector3
     angkat: () => void
+    /** Diisi kalau barang yang sudah ditaruh boleh diambil lagi dengan satu ketukan. */
+    ambil?: (b: Butir) => void
   }) {}
 
   tambah(o: T.Object3D, jenis: string, rumah: T.Vector3, jari = 0.75, tetap = false) {
@@ -39,7 +41,7 @@ export class Barang {
   tekan(sinar: T.Ray) {
     let dekat: Butir | null = null, min = Infinity
     for (const b of this.semua) {
-      if (b.keadaan !== 'diam') continue
+      if (b.keadaan !== 'diam' && !(b.keadaan === 'jadi' && this.aturan.ambil)) continue
       const pusat = this.v.copy(b.tetap ? b.rumah : b.o.position).setY((b.tetap ? b.rumah.y : b.o.position.y) + 0.4)
       if (!sinar.intersectsSphere(this.bola.set(pusat, b.jari))) continue
       const d = sinar.distanceSqToPoint(pusat)
@@ -48,6 +50,7 @@ export class Barang {
     this.pegang = dekat
     if (!dekat) return
     this.aturan.angkat()
+    if (dekat.keadaan === 'jadi') { this.pegang = null; return this.kembalikan(dekat) }
     if (!dekat.tetap) dekat.keadaan = 'bawa'
     this.bidang.constant = -(dekat.rumah.y + 0.7)
   }
@@ -76,6 +79,8 @@ export class Barang {
     b.t = 0
     b.keadaan = 'terbang'
   }
+  /** Mengambil lagi barang yang sudah ditaruh. */
+  kembalikan(b: Butir) { this.aturan.ambil?.(b); this.pulang(b) }
   private pulang(b: Butir) { b.dari.copy(b.o.position); b.t = 0; b.keadaan = 'pulang' }
   perbarui(dt: number, jam: number, sorot: (b: Butir) => boolean) {
     for (const b of this.semua) {

@@ -100,7 +100,7 @@ test('menu di tengah kegiatan tidak membatalkannya', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   await expect(petunjuk).toBeVisible()
 })
-for (const bab of [1, 3] as const) for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
+for (const bab of [1, 2, 3] as const) for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
   const v = page.viewportSize()!
   // Tinggi HP rebah setelah dikurangi bilah browser.
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })

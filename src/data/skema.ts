@@ -29,7 +29,7 @@ export const Pos = z.strictObject({
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
   kisah: narasi,
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
   kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */

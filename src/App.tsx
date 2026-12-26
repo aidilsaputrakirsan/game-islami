@@ -174,6 +174,7 @@ export function App() {
       fajar: '10-fajar-ajak', bekal: kecil ? '20-bekal-ajak' : '21-bekal-ajak-tiga-malam', hening: '40-iqra-hening', kebaikan: '50-kebaikan-ajak',
       usia: kecil ? '31-usia-ajak' : '32-usia-ajak-urutan', jalan: '61-jalan-ajak', cuci: '71-cuci-ajak',
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
+      giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
     }
     ucap(ajakan[p.kegiatan], p.kegiatan !== 'kebaikan' ? undefined : () => {
       const { kegiatan, maju, tingkat } = useToko.getState()

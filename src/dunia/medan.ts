@@ -12,6 +12,8 @@ type Bentang = {
   lebar: (u: number) => number
   /** Tinggi tanah asli, sebelum diratakan untuk jalur. */
   alam: (x: number, z: number) => number
+  /** Seberapa hijau tanahnya, 0 sampai 1. Kosong = tandus. */
+  hijau?: (x: number, z: number) => number
   /** Lebar peralihan dari jalur ke tanah asli. */
   lereng: (u: number) => number
   /** Jenis tanah: 0 = pasir, 1 = batu gunung. */
@@ -105,14 +107,44 @@ const lembahMakkah: Bentang = {
   waktu: (selesai, jumlah) => 0.64 + (0.36 * selesai) / jumlah,
 }
 
-const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 3: jabalNur }
+// Bab 2: padang gembala. Tanahnya terbuka dan bergelombang, ditumbuhi rumput, dengan bukit batu rendah di kejauhan.
+const belok = (z: number) => 20 * Math.sin(z * 0.043 + 0.9)
+const dariJalan = (x: number, z: number) => Math.abs(x - belok(z)) + 10 * fbm(x * 0.024 - 3, z * 0.024 + 8)
+const gelombang = (z: number) => 1.7 * Math.sin(z * 0.034 + 1)
+const padangGembala: Bentang = {
+  jalur(k) { const z = campur(100, -100, k); return { x: belok(z), y: gelombang(z), z } },
+  lebar: () => 7,
+  alam(x, z) {
+    const d = dariJalan(x, z), naik = halus(36, 105, d)
+    const bukit = (14 + 13 * fbm(x * 0.02 + 6, z * 0.02 - 1)) * Math.pow(naik, 1.3)
+    const batu = Math.pow(1 - Math.abs(derau(x * 0.06 - 2, z * 0.06)), 2) * 6 * halus(50, 80, d)
+    return gelombang(z) + 1.5 * fbm(x * 0.035 + 1, z * 0.035) * halus(8, 24, d) + bukit + batu
+  },
+  hijau: (x, z) => halus(-0.35, 0.45, fbm(x * 0.045 + 12, z * 0.045)) * halus(80, 40, dariJalan(x, z)),
+  lereng: () => 10,
+  batuan: (x, z, longgar = 0) => halus(50 - longgar, 76 + longgar, dariJalan(x, z)),
+  mendaki: () => 0,
+  tumbuh(r, semak) {
+    const z = campur(-140, 140, r()), s = r() < 0.5 ? -1 : 1
+    return { x: belok(z) + s * (semak ? 9 + r() * 40 : 16 + r() * 34), z }
+  },
+  pos: [[0.075, 4.2], [0.31, 4.2], [0.52, 4.2], [0.76, -4], [0.97, 3.6]],
+  // Kandang, timbangan, dinding, dan sumur, lalu dua kelompok rumah.
+  lapang: [{ u: 0.11, sisi: -15.5, jari: 5.6 }, { u: 0.335, sisi: -5.6, jari: 1.7 }, { u: 0.545, sisi: -11.6, jari: 3.8 }, { u: 0.21, sisi: 9.5, jari: 1.7 }, { u: 0.56, sisi: -25.5, jari: 9 }, { u: 0.9, sisi: -21, jari: 9 }],
+  judul: { dari: [0, 11, 118], ke: [-60, 1, 74] },
+  // Sinarnya datang dari sisi jalan, supaya bagian depan kandang, timbangan, dan dinding tidak gelap.
+  matahari: 0.85,
+  waktu: (selesai, jumlah) => 0.72 + (0.28 * selesai) / jumlah,
+}
+
+const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 2: padangGembala, 3: jabalNur }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
-/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. */
+/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts. */
 export let lapang: { u: number; sisi: number; jari: number; x: number; z: number }[] = []
 
 export function pakaiMedan(nomor: NomorBab) {
@@ -132,6 +164,7 @@ export function pakaiMedan(nomor: NomorBab) {
   })
 }
 export const batuan = (x: number, z: number, longgar?: number) => b.batuan(x, z, longgar)
+export const hijau = (x: number, z: number) => b.hijau?.(x, z) ?? 0
 export const mendaki = (u: number) => b.mendaki(u)
 export const tumbuh = (r: () => number, semak: boolean) => b.tumbuh(r, semak)
 export const waktuLangit = (selesai: number) => b.waktu(selesai, letakPos.length)

@@ -5,7 +5,7 @@ import type { JenisKegiatan } from '../data/skema'
 import { sedangBicara } from '../narator'
 import type { Tingkat } from '../toko'
 import { campur, halus, jepit } from './acak'
-import { buatBatu, buatCakrawala, buatGua, buatPenanda, buatTanah, buatTepiJalur, buatTumbuhan } from './bentang'
+import { buatBatu, buatCakrawala, buatGua, buatPenanda, buatRumput, buatTanah, buatTepiJalur, buatTumbuhan } from './bentang'
 import { buatUnta } from './hewan'
 import { buatKegiatan, type Kegiatan, type Maju } from './kegiatan'
 import { buatKampung, type Kampung } from './kampung'
@@ -14,6 +14,7 @@ import { Kendali } from './kendali'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA } from './nama'
 import { batasi, diJalur, diSamping, kameraJudul, lapang, letakPos, mendaki, pakaiMedan, PANJANG, terdekat, tinggi, waktuLangit } from './medan'
+import { buatPadang, type Padang } from './padang'
 import { Angin } from './suara'
 
 export type Pandu = { sudut: number; jarak: number }
@@ -45,8 +46,9 @@ export class Dunia {
   private namaDari: number
   /** Seberapa lengkap tulisannya. Hanya berubah di Bab 1, setelah hari kelahiran beliau ﷺ ditemukan. */
   private tertulis = { mau: 0, kini: 0 }
-  /** Isi khusus tiap bab: perkemahan di Bab 3, perkampungan di Bab 1. */
+  /** Isi khusus tiap bab: perkampungan di Bab 1, padang gembala di Bab 2, perkemahan di Bab 3. */
   private kemah?: Kemah
+  private padang?: Padang
   private kampung?: Kampung
   private tujuan: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>
   private kendali: Kendali
@@ -54,6 +56,8 @@ export class Dunia {
   private jenis: JenisKegiatan | null = null
   /** Hasil kegiatan yang tetap tinggal di dunia, misalnya batu pijakan dan jemuran. */
   private bekas: T.Group[] = []
+  /** Bacaan yang kegiatannya sudah tuntas, walau kuisnya belum dijawab. Tanpa ini, hasil kerja pemain tampak batal di belakang panel. */
+  private beres = 0
 
   private pos = new T.Vector3()
   private u = 0
@@ -111,6 +115,9 @@ export class Dunia {
       this.kemah = buatKemah()
       // Pelataran gua dibiarkan kosong dari batu.
       this.adegan.add(buatBatu(kecil ? 120 : 230, (u) => u > 0.93), buatGua(), this.kemah.grup)
+    } else if (bab === 2) {
+      this.padang = buatPadang()
+      this.adegan.add(buatBatu(kecil ? 90 : 170), buatRumput(kecil ? 260 : 520), this.padang.grup)
     } else {
       this.kampung = buatKampung()
       this.adegan.add(buatBatu(kecil ? 120 : 230), this.kampung.grup)
@@ -164,10 +171,12 @@ export class Dunia {
     else if (!this.kegiatan && !this.bekas.length) this.tertulis = { mau: 0, kini: 0 }
   }
 
-  /** Mengembalikan perkemahan atau kandang ke keadaan yang sesuai dengan kemajuan. */
+  /** Mengembalikan isi bab ke keadaan yang sesuai dengan kemajuan. */
   private setelIsi() {
-    this.kemah?.setel(this.selesai > 4)
+    const n = Math.max(this.selesai, this.beres)
+    this.kemah?.setel(n > 4)
     this.kampung?.setel()
+    this.padang?.setel(n)
   }
 
   /** Meletakkan unta di jalur, menghadap pos berikutnya. */
@@ -183,6 +192,7 @@ export class Dunia {
   }
   mulaiDari(selesai: number) {
     this.mulai = true
+    this.beres = 0
     this.buangKegiatan(true)
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
     this.atur(selesai, true)
@@ -194,6 +204,7 @@ export class Dunia {
   /** Kembali ke layar judul, misalnya untuk memilih bab lain. */
   keJudul() {
     this.mulai = false
+    this.beres = 0
     this.aturDekat(false)
     this.buangKegiatan(true)
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
@@ -207,13 +218,15 @@ export class Dunia {
 
   mulaiKegiatan(jenis: JenisKegiatan, tingkat: Tingkat) {
     this.buangKegiatan(true)
+    // Kegiatan yang diulang sebelum kuisnya dijawab dimulai lagi dari awal.
+    if (this.beres > this.selesai) { this.beres = 0; this.setelIsi() }
     this.jenis = jenis
     this.sasaran = null
     this.pernah = false
     this.disentuh()
     const { opsi } = this
     this.kegiatan = buatKegiatan[jenis]({
-      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung,
+      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung, padang: this.padang,
       lapor: {
         maju: opsi.onMaju, ucap: opsi.onUcap,
         bunyi: (b) => this.angin.ketuk(b),
@@ -225,12 +238,16 @@ export class Dunia {
     this.adegan.add(this.kegiatan.grup)
   }
   akhiriKegiatan(tuntas: boolean) {
-    this.buangKegiatan(!tuntas || !this.kegiatan?.menetap)
+    const menetap = tuntas && !!this.kegiatan?.menetap
+    this.buangKegiatan(!menetap)
+    if (tuntas) this.beres = this.selesai + 1
+    if (tuntas && !menetap && !this.bekas.length) this.setelIsi()
     if (!tuntas) { this.setelIsi(); if (this.selesai <= this.namaDari) this.tertulis = { mau: 0, kini: 0 } }
     this.arahKamera(1, true)
   }
   private buangKegiatan(bersih: boolean) {
     const g = this.kegiatan?.grup
+    this.kegiatan?.buang?.()
     this.kegiatan = null
     if (!g) return
     if (bersih) g.removeFromParent()
@@ -481,6 +498,7 @@ export class Dunia {
     this.unta.gerak(dt, this.laju, this.jam)
     this.kemah?.gerak(dt, this.jam)
     this.kampung?.gerak(this.jam, this.waktu)
+    this.padang?.gerak(dt, this.jam, this.waktu)
 
     if (!this.mulai) {
       // Layar judul: kamera bergeser pelan sambil memandang tempat bab ini.

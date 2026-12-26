@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { derau, fbm, halus, hash, pengacak } from './acak'
-import { batuan, diJalur, diLapang, tinggi, tinggiDanJalur, tumbuh } from './medan'
+import { batuan, diJalur, diLapang, hijau, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
-const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c')
+const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
 
 export function buatTanah(ruas: number) {
   const halusGeo = new T.PlaneGeometry(330, 330, ruas, ruas).rotateX(-Math.PI / 2)
@@ -22,7 +23,7 @@ export function buatTanah(ruas: number) {
     const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3
     const y0 = q.getY(i), curam = Math.max(Math.abs(y0 - q.getY(i + 1)), Math.abs(y0 - q.getY(i + 2)))
     const { d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z, 1)
-    c.copy(pasir).lerp(batuMuda, gunung)
+    c.copy(pasir).lerp(padang, hijau(x, z) * 0.75).lerp(batuMuda, gunung)
     c.lerp(batuKelabu, gunung * halus(-0.1, 0.6, derau(x * 0.07 + 20, z * 0.07)) * 0.8)
     c.lerp(batuTua, gunung * halus(0.7, 2.6, curam) * 0.8)
     c.lerp(tapak, (1 - halus(lebar * 0.55, lebar + 0.9, d)) * 0.85)
@@ -166,6 +167,26 @@ export function buatTumbuhan() {
     return true
   }))
   return grup
+}
+
+/** Rumpun rumput di padang. Di bentang yang tandus tidak ada yang tumbuh. */
+export function buatRumput(banyak: number) {
+  const helai = mergeGeometries(Array.from({ length: 7 }, (_, i) => {
+    const a = i * 2.4, r = 0.05 * Math.sqrt(i)
+    return new T.ConeGeometry(0.045, 0.42 + (i % 3) * 0.12, 3).translate(0, 0.24, 0).rotateX(Math.sin(a) * r * 3.4).rotateZ(-Math.cos(a) * r * 3.4).translate(Math.cos(a) * r, 0, Math.sin(a) * r)
+  }))
+  const mesh = sebar(helai, new T.MeshStandardMaterial({ color: '#8f9c4a', flatShading: true, roughness: 1 }), banyak, 71, (r, o, w) => {
+    const { x, z } = tumbuh(r, true), t = tinggiDanJalur(x, z)
+    if (t.d < t.lebar + 0.4 || hijau(x, z) < 0.25 + r() * 0.5 || diLapang(x, z, -1.2)) return false
+    o.position.set(x, t.y - 0.02, z)
+    o.scale.setScalar(0.6 + r() * 0.6)
+    o.rotation.y = r() * 6
+    w.setHSL(0.17 + r() * 0.06, 0.35, 0.72 + r() * 0.2)
+    return true
+  })
+  // Bayangan rumput terlalu kecil untuk terlihat, tetapi berat untuk HP.
+  mesh.castShadow = false
+  return mesh
 }
 
 /** Gua dari bongkah batu yang saling bersandar. Bagian dalamnya sengaja kosong. */

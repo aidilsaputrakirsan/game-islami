@@ -253,7 +253,12 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
 export function buatKambing(warna: string, benih: number) {
   const grup = new T.Group(), b = mat(warna), g = mat('#4b3a30')
   grup.add(gumpal(0.42, [0.72, 0.75, 1.15], [0, 0.66, 0], b, benih))
-  for (const s of [-1, 1]) for (const d of [-1, 1]) grup.add(ruas([0.15 * s, 0.5, 0.28 * d], [0.15 * s, 0, 0.28 * d], 0.055, 0.04, g))
+  const kaki = [-1, 1].flatMap((s) => [-1, 1].map((d) => {
+    const k = new T.Group().add(ruas([0, 0, 0], [0, -0.5, 0], 0.055, 0.04, g))
+    k.position.set(0.15 * s, 0.5, 0.28 * d)
+    grup.add(k)
+    return { k, beda: s * d > 0 ? 0 : Math.PI }
+  }))
   const leher = new T.Group()
   leher.position.set(0, 0.78, 0.36)
   leher.add(ruas([0, -0.05, -0.05], [0, 0.2, 0.24], 0.13, 0.09, b), gumpal(0.15, [0.75, 0.8, 1.3], [0, 0.25, 0.34], b, benih + 1))
@@ -265,7 +270,11 @@ export function buatKambing(warna: string, benih: number) {
     grup,
     /** santai = merumput, tunggu = mendongak menunggu makanan, makan = menunduk ke mangkuk. */
     sikap: 'santai' as 'santai' | 'tunggu' | 'makan',
+    /** Kecepatan jalan dalam meter per detik. */
+    laju: 0,
     gerak(jam: number) {
+      const ayun = Math.min(1, this.laju / 2) * 0.55
+      for (const { k, beda } of kaki) k.rotation.x = Math.sin(jam * 13 + benih + beda) * ayun
       const santai = 0.55 + 0.6 * Math.sin(jam * 0.5 + benih * 1.7) + 0.05 * Math.sin(jam * 5 + benih)
       const mau = this.sikap === 'tunggu' ? -0.12 + 0.12 * Math.sin(jam * 2.2 + benih) : this.sikap === 'makan' ? 1.12 + 0.07 * Math.sin(jam * 6 + benih) : santai
       leher.rotation.x = tunduk += (mau - tunduk) * 0.12

@@ -16,6 +16,9 @@ const Arab = ({ children, kecil }: { children: string; kecil?: boolean }) => (
   <p lang="ar" dir="rtl" className={`font-arab ${kecil ? 'text-xl leading-[2]' : 'text-[1.65rem] leading-[2.05]'}`}>{children}</p>
 )
 
+/** Nama penerbit terjemahan menurut awalan nama berkas sumbernya. */
+const PENERBIT: Record<string, string> = { hadeethenc: 'HadeethEnc.com', islamqa: 'Islam Q&A (islamqa.info)', hadithprophet: 'hadithprophet.com' }
+
 export function KutipanUtama({ p, tanpaArab }: { p: Pos; tanpaArab?: boolean }) {
   return (
     <>
@@ -24,7 +27,7 @@ export function KutipanUtama({ p, tanpaArab }: { p: Pos; tanpaArab?: boolean }) 
       <p className="mt-3 text-base text-samar">
         <strong className="text-fajar">{p.status === 'shahih' ? 'Shahih' : 'Pendapat ulama'}</strong>{' · '}
         <Rujukan r={p.kutipan.rujukan} />
-        {p.jugaDi && <>; juga di {p.jugaDi.join(', ')}</>}. Terjemahan: {p.terjemah.sumber.startsWith('islamqa') ? 'Islam Q&A (islamqa.info)' : 'HadeethEnc.com'}.
+        {p.jugaDi && <>; juga di {p.jugaDi.join(', ')}</>}. Terjemahan: {PENERBIT[p.terjemah.sumber.split('-')[0]]}.
       </p>
     </>
   )

@@ -10,7 +10,7 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4392', actionTimeout: 5_000 },
   webServer: { command: 'npx vite preview --outDir dist-uji --port 4392 --strictPort', url: 'http://localhost:4392', reuseExistingServer: false },
   projects: [
-    { name: 'laptop', use: { ...devices['Desktop Chrome'], ...gpu, viewport: { width: 1280, height: 760 } }, testMatch: /laptop|umum|bab1/ },
+    { name: 'laptop', use: { ...devices['Desktop Chrome'], ...gpu, viewport: { width: 1280, height: 760 } }, testMatch: /laptop|umum|bab\d/ },
     { name: 'hp', use: { ...devices['Pixel 7'], ...gpu }, testMatch: /hp|layar/ },
     // WebKit adalah mesin Safari dan semua browser di iPhone. Pasang sekali dengan: npx playwright install webkit
     { name: 'iphone', use: { ...devices['iPhone 15'] }, testMatch: /layar/ },

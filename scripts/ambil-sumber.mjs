@@ -1,4 +1,4 @@
-// Mengunduh teks sumber (edisi cetak di Shamela, terjemahan HadeethEnc dan Islam Q&A, ayat QuranEnc)
+// Mengunduh teks sumber (edisi cetak di Shamela, terjemahan HadeethEnc, Islam Q&A, dan hadithprophet.com, ayat QuranEnc)
 // lalu menyimpannya ke data/sumber. Kutipan di game diuji terhadap berkas-berkas ini.
 import { writeFile, mkdir } from 'node:fs/promises'
 
@@ -41,13 +41,31 @@ const SHAMELA = [
   ['fath-9-144', 1673, 5233, 'كانت مولاة لأبي لهب'],
   ['awsyan-6', 97932, 5, 'لا خلاف أنه ولد بجوف مكة'],
   ['awsyan-7', 97932, 6, 'ستة أقوال'],
+  // Bab 2
+  ['bukhari-2262', 1681, 3586, '٢٢٦٢ - '],
+  ['bukhari-7', 1681, 16, '٧ - '],
+  ['bukhari-364', 1681, 618, '٣٦٤ - '],
+  ['bukhari-1664', 1681, 2669, '١٦٦٤ - '],
+  ['bukhari-3820', 1681, 5790, '٣٨٢٠ - '],
+  ['muslim-2436', 1727, 6215, '(٢٤٣٦)'],
+  ['fath-4-441', 1673, 2731, 'الحكمة في إلهام الأنبياء'],
+  ['fath-1-35', 1673, 521, 'تقريرا لهم على صدقه'],
+  ['fath-1-474', 1673, 960, 'لما بنوا الكعبة'],
+  ['fath-1-475', 1673, 961, 'مصونا عما يستقبح'],
+  ['fath-3-516', 1673, 2183, 'الحمس يعني قريشا'],
+  ['fath-3-517', 1673, 2184, 'وقفة بعرفة قبل الهجرة'],
+  ['fath-7-137', 1673, 3965, 'لا اختلاف فيه بين أهل العلم'],
+  ['fath-7-138', 1673, 3966, 'لؤلؤة مجوفة'],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
   [11890, 'Shahih Muslim 976', '“Nabi shallallahu ‘alaihi wasallam pernah melakukan ziarah kubur', 'dan Ahmad)'],
 ]
+// Untuk hadits Bukhari yang belum ada di HadeethEnc dan Islam Q&A. Situs ini tidak menyebut nama penerjemahnya,
+// jadi penggalan yang dipakai dibandingkan dulu dengan teks Arabnya. [nomor halaman, nomor hadits di Shahih al-Bukhari]
+const HADITHPROPHET = [[30959, 7], [31304, 364], [32506, 1664]]
 // [nomor surat, ayat pertama, ayat terakhir]
 const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11]]
 
@@ -71,6 +89,7 @@ const simpan = (nama, isi) => writeFile(new URL(nama + '.json', DIR), JSON.strin
 // Salah ketik di teks digital Shamela. Bentuk yang benar dipastikan dari sumber lain yang disebut di alasannya.
 const RALAT = {
   'muslim-976': { salah: 'صلى النَّبِيُّ ', benar: '', alasan: 'Kata terulang di Shamela. Teks yang benar ada di Syarh an-Nawawi 7/45.' },
+  'bukhari-3820': { salah: '﵍', benar: 'عَلَيْهَا السَّلَامَ', alasan: 'Shamela mengganti kata ini dengan satu simbol yang tidak ada di huruf game. Teks lengkapnya ada di Shahih Muslim, juz 4 hlm. 1887.' },
 }
 async function shamela([nama, buku, hal, penanda]) {
   const url = `https://shamela.ws/book/${buku}/${hal}`
@@ -99,6 +118,13 @@ async function islamqa([id, hadits, awal, akhir]) {
   if (a < 0 || b < 0) throw new Error(`Kutipan ${hadits} tidak ditemukan (${url})`)
   await simpan(`islamqa-${id}`, { penerbit: 'Islam Q&A (islamqa.info)', url, takhrij: hadits, teks: t.slice(a, b + akhir.length) })
 }
+async function hadithprophet([id, nomor]) {
+  const url = `https://hadithprophet.com/Hadith-translation-${id}.html`
+  const t = polos((await (await ambil(url)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
+  const isi = t.split('ترجمة الحديث باللغة الإندونيسية')[1]?.split('ترجمة الحديث باللغة')[0].trim()
+  if (!isi || !t.includes(`صحيح البخاري › حديث رقم ${nomor} مترجم`)) throw new Error(`Bukan Shahih al-Bukhari ${nomor} (${url})`)
+  await simpan(`hadithprophet-${id}`, { penerbit: 'hadithprophet.com', url, takhrij: `Shahih al-Bukhari ${nomor}`, teks: isi })
+}
 async function surah([nomor, dari, sampai]) {
   const [arab, enc, daftar] = await Promise.all([
     ambil(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${nomor}`).then((r) => r.json()),
@@ -125,6 +151,7 @@ const tugas = [
   ...SHAMELA.map((t) => [t[0], () => shamela(t)]),
   ...HADEETHENC.map((id) => [`hadeethenc-${id}`, () => hadeethenc(id)]),
   ...ISLAMQA.map((t) => [`islamqa-${t[0]}`, () => islamqa(t)]),
+  ...HADITHPROPHET.map((t) => [`hadithprophet-${t[0]}`, () => hadithprophet(t)]),
   ...SURAH.map((t) => [`quran-${t[0]}`, () => surah(t)]),
 ].filter(([nama]) => !minta.length || minta.includes(nama))
 const antrean = [...tugas]

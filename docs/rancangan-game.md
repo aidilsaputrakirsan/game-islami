@@ -1,10 +1,10 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 1 (Kelahiran dan masa kecil) dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator kedua bab sudah direkam. Keduanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator Bab 1 dan Bab 3 sudah direkam, sedangkan Bab 2 belum. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
-Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 47 peristiwa.
+Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 49 peristiwa.
 
 ### Kegiatan di Bab 1
 
@@ -17,6 +17,18 @@ Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, 
 | Ziarah ke makam ibunda | Tidak dimainkan, hanya dibacakan. Makam tidak digambarkan | Beliau ﷺ menangis di makam ibunya |
 
 Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susunan batu di Makkah bisa disangka berhala, dan nampan yang bertumpuk lebih pas menggambarkan "dipilih dari dalam". Ka'bah tidak ditampilkan, karena bentuknya pada masa itu belum diteliti untuk game ini.
+
+### Kegiatan di Bab 2
+
+| Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
+|---|---|---|
+| Menggembala kambing | Menggiring lima kambing ke kandang. Untuk 8 tahun ke atas, ada kambing yang keluar lagi: satu kali, atau dua kali untuk remaja dan dewasa | Ibnu Hajar: kambing dipilih karena lemah dan mudah terpencar, jadi menggembala melatih kesabaran |
+| Dikenal jujur | Menimbang kurma sampai pas dengan pemberatnya. 5–7 tahun menghitung sampai tiga, yang lebih besar menjumlahkan dua pemberat | Hanya latihan jujur. Haditsnya tentang beliau ﷺ yang tidak pernah dituduh berdusta |
+| Mengangkut batu untuk Ka'bah | Menyusun lima batu ke celah yang pas di dinding halaman | Beliau ﷺ ikut mengangkut batu bersama kaumnya. Yang disusun pemain bukan Ka'bah |
+| Terlihat di Arafah | Tidak dimainkan, hanya dibacakan. Arafah tidak digambarkan | Wukuf adalah ibadah |
+| Menikah dengan Khadijah | Tidak dimainkan, hanya dibacakan | Keluarga Nabi ﷺ tidak diperankan |
+
+Remaja dan dewasa tetap mendapat kuis setelah tiga kegiatan itu.
 
 ### Nama beliau ﷺ di atas kitab
 
@@ -43,7 +55,7 @@ Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaa
 |---|---|
 | 5–7 tahun | Kisah pendek bersuara, barang yang benar ditandai, tanpa kuis. Hadits lengkap tersedia untuk pendamping |
 | 8–12 tahun | Ditambah terjemahan hadits, bekal tiga malam, dan mencari sendiri kebaikan yang disebut |
-| Remaja dan dewasa | Ditambah teks Arab, riwayat lain, penjelasan ulama, dan kuis di dua pos terakhir |
+| Remaja dan dewasa | Ditambah teks Arab, riwayat lain, penjelasan ulama, dan kuis di sebagian pos |
 
 Rujukan hadits tampil di semua umur.
 
@@ -58,7 +70,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3 dan [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 dan 31 kalimat Bab 1 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 dan 31 kalimat Bab 1 sudah ada rekamannya. Kalimat Bab 2 (19 kalimat, nomor 73 sampai 91) belum direkam. Selama rekamannya belum ada, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -148,7 +160,7 @@ Tahap 1 tidak butuh Laravel, MySQL, atau queue. Di VPS cukup folder `dist` yang 
 
 ## Bentuk data
 
-Isi bab ada di `src/data/bab1.ts` dan `src/data/bab3.ts`, daftarnya di `src/data/bab.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
+Isi bab ada di `src/data/bab1.ts`, `src/data/bab2.ts`, dan `src/data/bab3.ts`, daftarnya di `src/data/bab.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
 
 | Bagian | Isi |
 |---|---|
@@ -184,13 +196,13 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 | Tidak disebut pahala, dan jumlahnya tidak bisa ditambah dengan mengulang | Game tidak menilai ibadah atau keimanan pemain |
 | Tanpa kembang api dan sorak | Beberapa bab berakhir dengan kisah yang sedih, seperti ziarah ke makam ibunda |
 
-## Hasil uji Bab 1 dan Bab 3
+## Hasil uji Bab 1 sampai Bab 3
 
-- 104 uji isi, medan, dan narasi lulus.
-- 66 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 157 uji isi, medan, narasi, dan soal kegiatan lulus.
+- 80 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
-- Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kedua bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
-- Kode game sekitar 270 kB setelah gzip, belum termasuk font dan rekaman suara.
+- Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk ketiga bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
+- Kode game sekitar 300 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan
@@ -201,5 +213,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
-7. Tujuh bab lainnya dengan pola yang sama.
-8. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
+7. ~~Bab 2.~~ Selesai, tinggal rekaman naratornya.
+8. Enam bab lainnya dengan pola yang sama.
+9. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

@@ -163,7 +163,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
       <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Tidak ada sosok manusia di dalam game. Pemain selalu menjadi dirinya sendiri, dan untanya adalah unta pemain, bukan unta siapa pun di dalam kisah. Lingkaran di tanah hanya penunjuk tempat. Tulisan emas nama beliau ﷺ di atas kitab menandai kisah yang dibaca, bukan tempat beliau berada.</p>
       <p className="mt-2">{bab.ilustrasi}</p>
       <h3 className="mt-7 font-judul text-xl">Sumber</h3>
-      <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, Syarh Shahih Muslim an-Nawawi, dan Ma Sya'a wa Lam Yatsbut, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com dan Islam Q&A. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>
+      <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, Syarh Shahih Muslim an-Nawawi, dan Ma Sya'a wa Lam Yatsbut, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com, Islam Q&A, dan hadithprophet.com. Yang terakhir tidak menyebut nama penerjemahnya, jadi hanya dipakai untuk hadits yang belum ada di dua sumber lainnya. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>
     </Dialog>
   )
 }

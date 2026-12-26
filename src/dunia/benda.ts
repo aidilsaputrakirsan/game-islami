@@ -190,7 +190,7 @@ export function nampan(jari: number, dasar: string, tepi: string, nama: string, 
 }
 
 /** Papan nama kecil dengan tulisan di sisi +z. */
-function papanNama(nama: string, l: number, t: number) {
+export function papanNama(nama: string, l: number, t: number) {
   const k = document.createElement('canvas'), c = k.getContext('2d')!
   k.width = 256
   k.height = Math.round((256 * t) / l)

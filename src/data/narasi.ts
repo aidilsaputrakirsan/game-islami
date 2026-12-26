@@ -1,6 +1,6 @@
 /**
  * Semua kalimat narator. Nama kunci = nama berkas rekaman di src/narasi (tanpa .mp3).
- * Awalan `b1-` menandai Bab 1. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
+ * Awalan `b1-` menandai Bab 1, dan `b2-` Bab 2. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
  * Angka pertamanya adalah nomor pos, dan dipakai untuk mengunduh rekaman lebih awal.
  * Narator hanya bercerita. Ia tidak memerankan Rasulullah ﷺ, malaikat, keluarga, atau sahabat.
  */
@@ -92,6 +92,32 @@ export const NARASI = {
   'b1-50-ziarah-kisah': 'Rasulullah ﷺ tumbuh sebagai anak yatim, dan Allah melindungi beliau. Di kemudian hari, beliau berziarah ke makam ibunya. Beliau menangis, dan orang-orang di sekitar beliau ikut menangis.',
 
   'b1-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Kecil sudah selesai. Semoga kita semakin mengenal dan mencintai Rasulullah ﷺ.',
+
+  'b2-01-mulai': 'Assalamu\'alaikum. Ayo menyusuri padang gembala bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika masih muda. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+
+  'b2-10-giring-ajak': 'Kambing-kambing ini terpencar. Ayo giring semuanya ke kandang.',
+  'b2-11-giring-ajak-sabar': 'Giring semua kambing ke kandang. Sabar, ya, karena kambing mudah terpencar lagi.',
+  'b2-12-giring-bantu': 'Ketuk kambingnya, atau geser ke kandang.',
+  'b2-13-giring-lepas': 'Ada yang keluar lagi. Ayo giring dengan sabar.',
+  'b2-14-giring-kisah': 'Rasulullah ﷺ bercerita bahwa semua nabi pernah menggembala kambing. Beliau juga pernah. Dahulu, beliau menggembalakan kambing milik penduduk Makkah, dan mendapat upah.',
+
+  'b2-20-timbang-ajak': 'Ayo berlatih jujur. Isi timbangannya dengan kurma, sampai sama berat.',
+  'b2-21-timbang-ajak-pas': 'Ayo berlatih jujur. Pilih keranjang yang pas, jangan kurang dan jangan lebih.',
+  'b2-22-timbang-bantu': 'Ketuk keranjangnya, atau geser ke timbangan.',
+  'b2-23-timbang-lebih': 'Kelebihan. Ketuk satu keranjang untuk mengambilnya lagi.',
+  'b2-24-timbang-kisah': 'Sebelum menjadi nabi, Rasulullah ﷺ sudah dikenal jujur. Suatu hari, Abu Sufyan ditanya, apakah beliau pernah dituduh berdusta. Saat itu Abu Sufyan masih memusuhi beliau. Tetapi ia mengakui bahwa beliau tidak pernah dituduh berdusta.',
+
+  'b2-30-dinding-ajak': 'Dinding ini rusak. Ayo bantu menyusun batunya lagi.',
+  'b2-31-dinding-ajak-pas': 'Dinding ini rusak. Cari batu yang pas dengan celahnya, mulai dari yang paling bawah.',
+  'b2-32-dinding-bantu': 'Ketuk batunya, atau geser ke dinding.',
+  'b2-33-dinding-lain': 'Batu itu belum pas. Lihat lagi lebar celahnya.',
+  'b2-34-dinding-kisah': 'Ketika kaum Quraisy membangun Ka\'bah, Rasulullah ﷺ ikut bekerja. Beliau mengangkut batu bersama mereka. Saat itu beliau belum menjadi nabi.',
+
+  'b2-40-arafah-kisah': 'Dahulu, ketika berhaji, orang Quraisy tidak ikut wukuf di Arafah. Suatu hari, Jubair bin Muth\'im mencari untanya yang hilang. Ia heran, karena melihat Rasulullah ﷺ sedang wukuf di Arafah, padahal beliau orang Quraisy.',
+
+  'b2-50-khadijah-kisah': 'Rasulullah ﷺ menikah dengan Khadijah. Selama Khadijah masih hidup, beliau tidak menikah dengan wanita lain. Setelah beliau menjadi nabi, Malaikat Jibril membawa kabar gembira, bahwa ada rumah di surga untuk Khadijah.',
+
+  'b2-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah ﷺ.',
 } as const
 export type IdNarasi = keyof typeof NARASI
 /** Bentuk yang dibaca narator: tanda ﷺ diucapkan lengkap. */

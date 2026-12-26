@@ -32,7 +32,7 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
       it('terjemahan sama persis dengan penerbitnya, dan haditsnya shahih', () => {
         const s = baca(p.terjemah.sumber)
         expect(rapi(s.teks)).toContain(rapi(p.terjemah.teks))
-        // HadeethEnc menilai derajat tiap hadits. Islam Q&A tidak, jadi artikelnya harus mengutip hadits Bukhari atau Muslim yang sama.
+        // HadeethEnc menilai derajat tiap hadits. Yang lain tidak, jadi halamannya harus memuat hadits Bukhari atau Muslim yang sama.
         if (p.terjemah.sumber.startsWith('hadeethenc')) expect(s.derajat.toLowerCase()).toContain('sahih')
         else expect(s.takhrij).toBe(p.kutipan.rujukan.label)
       })
