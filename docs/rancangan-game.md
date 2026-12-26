@@ -40,7 +40,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 27 kalimat Bab 3 sudah ada rekamannya, dibuat dengan ElevenLabs. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 27 kalimat Bab 3 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 ## Cara menjalankan
 
@@ -60,7 +60,7 @@ npm run dev
 
 ## Menerbitkan
 
-Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/game-islami/`. Kalau ujinya gagal, versi lama tetap tayang.
+Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/game-islami/`. Kalau ujinya gagal, versi lama tetap tayang. Halamannya diberi `noindex` karena untuk sementara dipakai pribadi. Hapus baris itu di `index.html` kalau nanti dibuka untuk umum.
 
 Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pilih Source **GitHub Actions**, lalu jalankan ulang alurnya dari tab Actions.
 
