@@ -43,6 +43,21 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
+Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
+
+### Layar HP
+
+| Keadaan | Perilaku |
+|---|---|
+| Chrome Android | Menekan "Mulai" membuka layar penuh dan mengunci layar rebah. Tombol di kanan atas untuk keluar atau masuk lagi |
+| iPhone, Safari maupun Chrome | [Layar penuh](https://developer.mozilla.org/docs/Web/API/Element/requestFullscreen) dan [kunci arah layar](https://developer.mozilla.org/docs/Web/API/ScreenOrientation/lock) tidak tersedia untuk halaman web. Pemain disarankan memutar HP. Bilah browser hilang kalau game dibuka dari ikon di layar utama |
+| Layar tegak | Tetap bisa dimainkan, dengan sudut pandang yang dilebarkan |
+
+- Ketukan di tanah di belakang unta memutar pandangan satu kali. Ketukan beruntun atau jari yang ditahan membuat unta terus maju ke arah barunya.
+- Setelah sebuah bacaan selesai, pandangan otomatis menghadap pos berikutnya, termasuk saat harus turun dari gua.
+- Kotak teks tidak menangkap sentuhan, kecuali ikon pengerasnya.
+- Cubitan untuk memperbesar halaman dimatikan, karena sering tidak sengaja dan membuat layar tersangkut membesar.
+
 ## Cara menjalankan
 
 Butuh Node 22 (sudah tertulis di `.nvmrc`).
@@ -56,7 +71,7 @@ npm run dev
 |---|---|
 | `npm run cek` | Memeriksa tipe dan isi: setiap kutipan Arab harus sama dengan teks sumbernya |
 | `npm run build` | Menjalankan `cek`, lalu membuat folder `dist` |
-| `npm run uji:e2e` | Memainkan game otomatis di Chrome, ukuran laptop dan HP |
+| `npm run uji:e2e` | Memainkan game otomatis di Chrome (laptop dan HP) dan WebKit (iPhone). WebKit dipasang sekali dengan `npx playwright install webkit` |
 | `npm run sumber` | Mengunduh ulang teks sumber ke `data/sumber` |
 
 ## Menerbitkan
@@ -132,8 +147,9 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 ## Hasil uji Bab 3
 
 - 53 uji isi dan medan lulus.
-- 21 uji permainan otomatis di Chrome lulus. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop dan HP.
-- Sekitar 61 fps di Chrome otomatis (tanpa jendela) pada MacBook Air. HP sungguhan dan Safari belum dites.
+- 42 uji permainan otomatis lulus, 32 di Chrome dan 10 di WebKit. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
+- Sekitar 61 fps di Chrome otomatis (tanpa jendela) pada MacBook Air. Kecepatan di HP sungguhan belum diukur.
 - Kode game sekitar 240 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
@@ -145,4 +161,4 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. Delapan bab lainnya dengan pola yang sama.
-7. Uji di HP sungguhan dan Safari, lalu rilis.
+7. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

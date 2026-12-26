@@ -23,9 +23,15 @@
   --lembar: #f4f7fa; --lapis: #e2e9f0; --tinta: #1a2445; --samar: #4d5a7d; --garis: #c0ccd9; --fajar: #a5480f; --diatas-fajar: #fff6ec;
   color-scheme: light;
 }
-html, body, #akar { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* HP yang direbahkan: lebar, tetapi pendek. */
+@custom-variant pendek (@media (orientation: landscape) and (max-height: 500px));
+
+/* Hanya menggulir isi panel yang boleh. Tanpa ini, cubitan tidak sengaja membuat seluruh layar tersangkut membesar. */
+html { touch-action: pan-y; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#akar { position: fixed; inset: 0; overflow: hidden; }
 body { background: var(--lembar); color: var(--tinta); font-family: var(--font-teks); font-size: 1.125rem; line-height: 1.5; }
-button { cursor: pointer; touch-action: manipulation; }
+button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 :focus-visible { outline: 3px solid var(--fajar); outline-offset: 3px; }
 /* Isi panel menerima fokus hanya supaya bisa digulir dengan papan tombol. */
 [tabindex='-1']:focus-visible { outline: none; }
@@ -37,4 +43,4 @@ dialog::backdrop { background: transparent; }
   dialog[open] { animation: masuk 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
   @keyframes masuk { from { opacity: 0; transform: translate(var(--geser-x, 0), var(--geser-y, 28px)); } }
 }
-@media (min-width: 768px) { dialog { --geser-x: 36px; --geser-y: 0; } }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 500px) { dialog { --geser-x: 36px; --geser-y: 0px; } }

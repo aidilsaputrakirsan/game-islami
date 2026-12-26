@@ -6,5 +6,7 @@ import '@fontsource/amiri-quran/400.css'
 import './gaya.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { jagaLayar } from './layar'
 
+jagaLayar()
 createRoot(document.getElementById('akar')!).render(<App />)

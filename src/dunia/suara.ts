@@ -1,3 +1,5 @@
+import { bangunkan, konteks } from '../audio'
+
 export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
 /** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
 const KETUK: Record<Bunyi, [number, number, number, number][]> = {
@@ -13,6 +15,7 @@ export class Angin {
   private aktif = false
   private ctx?: AudioContext
   private keluar?: GainNode
+  private jalan: AudioScheduledSourceNode[] = []
 
   /** Bunyi pendek sebagai jawaban atas sentuhan pemain. */
   ketuk(b: Bunyi) {
@@ -33,12 +36,12 @@ export class Angin {
     this.aktif = ya
     if (ya && !this.ctx) this.siapkan()
     if (!this.ctx || !this.keluar) return
-    if (ya) void this.ctx.resume()
+    if (ya) bangunkan()
     this.keluar.gain.setTargetAtTime(ya ? 0.16 : 0, this.ctx.currentTime, 0.6)
   }
 
   private siapkan() {
-    const c = (this.ctx = new AudioContext()), n = c.sampleRate * 4, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
+    const c = (this.ctx = konteks()), n = c.sampleRate * 4, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
     let b = 0
     for (let i = 0; i < n; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5 }
     // Ujung dan awal rekaman dipadukan supaya pengulangannya tidak terdengar.
@@ -50,10 +53,13 @@ export class Angin {
       const lfo = new OscillatorNode(c, { frequency: f })
       lfo.connect(new GainNode(c, { gain: kuat })).connect(saring.frequency)
       lfo.start()
+      this.jalan.push(lfo)
     }
     sumber.connect(saring).connect(this.keluar).connect(c.destination)
     sumber.start()
+    this.jalan.push(sumber)
   }
 
-  buang() { void this.ctx?.close() }
+  /** Context-nya dipakai bersama narator, jadi yang dihentikan hanya anginnya. */
+  buang() { this.jalan.forEach((s) => s.stop()); this.keluar?.disconnect() }
 }

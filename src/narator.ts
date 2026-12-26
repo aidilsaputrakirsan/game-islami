@@ -1,3 +1,4 @@
+import { bangunkan, berbunyi, konteks } from './audio'
 import { type IdNarasi, ucapan } from './data/narasi'
 
 /** Rekaman yang sudah ada di src/narasi. Vite mendaftarnya saat build, jadi berkas yang belum ada tidak diminta. */
@@ -7,33 +8,73 @@ const rekaman = Object.fromEntries(
 /** Bacaan ayat hanya diputar kalau ada rekaman orang asli. Suara buatan mesin tidak dipakai untuk Al-Qur'an. */
 export const bacaanAyat = (surah: string): string | undefined => rekaman[`ayat-${surah}`]
 
-let audio: HTMLAudioElement | null = null
+/** Berkas yang sudah diunduh, masih dalam bentuk MP3 supaya hemat memori. */
+const unduhan = new Map<string, Promise<ArrayBuffer>>()
+function unduh(url: string) {
+  let d = unduhan.get(url)
+  if (!d) {
+    d = fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.arrayBuffer() })
+    unduhan.set(url, d)
+    // Unduhan yang gagal dilupakan, supaya dicoba lagi saat kalimatnya dibutuhkan.
+    d.catch(() => unduhan.delete(url))
+  }
+  return d
+}
+/** Mengunduh lebih awal kalimat umum dan kalimat pos ke-n, supaya tidak terlambat di jaringan lambat. */
+export function siapkanNarasi(n: number) {
+  for (const [id, url] of Object.entries(rekaman)) if (['0', String(n + 1), String(n + 2)].includes(id[0])) void unduh(url).catch(() => {})
+}
+
+let sumber: AudioBufferSourceNode | null = null
+let bicara = false
 let giliran = 0
 let jeda = 0
+const catat = (apa: string) => { if (import.meta.env.MODE !== 'production') ((globalThis as { __suara?: string[] }).__suara ??= []).push(apa) }
+
 /** Menghentikan narator. Lanjutan kalimat yang belum selesai ikut dibatalkan. */
 export function diam() {
   giliran++
   clearTimeout(jeda)
-  audio?.pause()
-  audio = null
+  bicara = false
+  if (sumber) { sumber.onended = null; sumber.stop(); sumber.disconnect(); sumber = null }
   globalThis.speechSynthesis?.cancel()
 }
 /** Benar selama narator masih bicara, supaya petunjuk tidak memotong kalimatnya. */
-export const sedangBicara = () => (!!audio && !audio.paused && !audio.ended) || !!globalThis.speechSynthesis?.speaking
-function putar(url: string, usai: () => void, gagal = usai) {
-  audio = new Audio(url)
-  // Browser boleh menolak suara sebelum pemain menyentuh layar. Teksnya tetap tampil.
-  audio.onended = usai
-  audio.play().catch(gagal)
+export const sedangBicara = () => (bicara && berbunyi()) || !!globalThis.speechSynthesis?.speaking
+
+async function putar(id: string, usai: () => void, gagal = usai) {
+  const ini = giliran, c = konteks()
+  bicara = true
+  bangunkan()
+  try {
+    // decodeAudioData mengosongkan data yang diterimanya, jadi yang diberikan salinannya.
+    const buffer = await c.decodeAudioData((await unduh(rekaman[id])).slice(0))
+    if (ini !== giliran) return
+    const s = (sumber = new AudioBufferSourceNode(c, { buffer }))
+    s.onended = () => { if (ini !== giliran) return; bicara = false; sumber = null; catat('selesai ' + id); usai() }
+    s.connect(c.destination)
+    // Kalau suara belum diizinkan, kalimat ini menunggu di awal dan berbunyi begitu layar disentuh.
+    s.start()
+    catat((c.state === 'running' ? 'mulai ' : 'antre ') + id)
+  } catch (e) {
+    if (ini !== giliran) return
+    console.warn('Rekaman tidak bisa diputar:', id, e)
+    bicara = false
+    gagal()
+  }
 }
 /** Memutar rekaman. Kalau belum ada, dibacakan suara bahasa Indonesia milik perangkat. */
 export function ucapkan(id: IdNarasi, bersuara = true, lalu?: () => void) {
   diam()
-  const ini = giliran, usai = () => { if (ini === giliran) lalu?.() }
+  const ini = giliran, usai = () => { if (ini === giliran) { clearTimeout(jeda); lalu?.() } }
   // Tanpa suara, lanjutannya menunggu kira-kira selama waktu membaca teksnya.
   const baca = () => { if (ini === giliran && lalu) jeda = window.setTimeout(usai, 1500 + ucapan(id).length * 60) }
   if (!bersuara) return baca()
-  if (rekaman[id]) return putar(rekaman[id], usai, baca)
+  if (rekaman[id]) {
+    // Kalau suara tetap tidak diizinkan, permainan tidak boleh ikut tertahan.
+    if (lalu) jeda = window.setTimeout(() => { if (!berbunyi()) usai() }, 1500 + ucapan(id).length * 60)
+    return void putar(id, usai, baca)
+  }
   // Hanya suara yang terpasang di perangkat, supaya teksnya tidak dikirim ke server lain.
   const suara = globalThis.speechSynthesis?.getVoices().find((v) => v.localService && /^(id|in)\b/i.test(v.lang.replace('_', '-')))
   if (!suara) return baca()
@@ -44,6 +85,6 @@ export function ucapkan(id: IdNarasi, bersuara = true, lalu?: () => void) {
   u.onend = usai
   speechSynthesis.speak(u)
 }
-export const putarAyat = (surah: string) => { const url = bacaanAyat(surah); if (url) { diam(); putar(url, () => {}) } }
+export const putarAyat = (surah: string) => { if (bacaanAyat(surah)) { diam(); void putar(`ayat-${surah}`, () => {}) } }
 // Daftar suara di sebagian browser baru terisi setelah diminta sekali.
 globalThis.speechSynthesis?.getVoices()

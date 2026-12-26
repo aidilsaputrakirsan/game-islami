@@ -67,16 +67,7 @@ test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
 })
 test('suara narator tidak dipotong petunjuk atau hadits berikutnya', async ({ page }) => {
   const masalah = awasi(page)
-  await page.addInitScript(() => {
-    const catatan: string[] = ((window as any).__suara = []), asli = HTMLMediaElement.prototype.play
-    HTMLMediaElement.prototype.play = function () {
-      const id = this.src.split('/').pop()!.replace(/-.{8}\.mp3$/, '')
-      catatan.push('mulai ' + id)
-      this.addEventListener('ended', () => catatan.push('selesai ' + id))
-      return asli.call(this)
-    }
-  })
-  const suara = () => page.evaluate(() => (window as any).__suara as string[])
+  const suara = () => page.evaluate(() => ((window as any).__suara ?? []) as string[])
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   await expect.poll(suara, { timeout: 16_000 }).toEqual(['mulai 01-mulai', 'selesai 01-mulai', 'mulai 02-ayo-jalan'])

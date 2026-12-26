@@ -10,16 +10,16 @@ export function Dialog({ judul, tutup, kaki, children }: { judul: string; tutup:
       ref={ref}
       aria-label={judul}
       onCancel={(e) => { e.preventDefault(); tutup() }}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 h-[82dvh] max-h-none w-full max-w-none flex-col rounded-t-2xl bg-lembar open:flex md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[34rem] md:rounded-2xl"
+      className="fixed inset-x-0 top-auto bottom-0 m-0 h-[82dvh] max-h-none w-full max-w-none flex-col rounded-t-2xl bg-lembar open:flex md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-[34rem] md:rounded-2xl pendek:inset-y-0 pendek:right-0 pendek:left-auto pendek:h-full pendek:w-[36rem] pendek:max-w-full pendek:rounded-none pendek:pr-[env(safe-area-inset-right)]"
     >
-      <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-8 md:pt-7">
-        <h2 className="font-judul text-[1.75rem] leading-tight text-balance">{judul}</h2>
+      <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-8 md:pt-7 pendek:px-6 pendek:pt-3 pendek:pb-1">
+        <h2 className="font-judul text-[1.75rem] leading-tight text-balance pendek:text-2xl">{judul}</h2>
         <button type="button" onClick={tutup} aria-label="Tutup" className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-samar hover:bg-lapis hover:text-tinta">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </header>
-      <div ref={isi} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 outline-none md:px-8">{children}</div>
-      {kaki && <footer className="border-t border-garis px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8">{kaki}</footer>}
+      <div ref={isi} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 outline-none md:px-8 pendek:px-6">{children}</div>
+      {kaki && <footer className="border-t border-garis px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8 pendek:px-6 pendek:py-2 pendek:pb-[max(0.5rem,env(safe-area-inset-bottom))]">{kaki}</footer>}
     </dialog>
   )
 }

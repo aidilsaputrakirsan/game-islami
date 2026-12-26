@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { bab3 } from '../data/bab3'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
+import { bisaPenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { JUMLAH, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
@@ -107,8 +108,12 @@ function Tentang({ tutup }: { tutup: () => void }) {
       <dl className="mt-3">
         <Baris t="Berjalan" d="Ketuk jalannya, atau tahan jari di sana" />
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
+        <Baris t="Putar balik" d="Ketuk tanah di belakang unta" />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Enter untuk langkah berikutnya" />
       </dl>
+      <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
+      <p className="mt-2">{bisaPenuh ? 'Ketuk tombol layar penuh di kanan atas. Di HP, layarnya ikut direbahkan.'
+        : "Putar HP ke samping supaya pandangannya lebih luas. iPhone tidak menyediakan layar penuh untuk halaman web. Supaya bilah browsernya hilang, pilih Bagikan, lalu Tambah ke Layar Utama, dan buka game dari ikonnya. Kemajuan di sana dicatat terpisah."}</p>
       <h3 className="mt-7 mb-3 font-judul text-xl">Umur pemain</h3>
       <PilihUmur />
       <h3 className="mt-7 font-judul text-xl">Adab tampilan</h3>

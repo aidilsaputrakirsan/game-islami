@@ -1,0 +1,120 @@
+import { expect, type Page, test } from '@playwright/test'
+import { awasi, dekati, isiSimpanan } from './bantu'
+
+// Dijalankan di dua mesin: Chrome Android dan WebKit, mesin yang dipakai semua browser di iPhone.
+const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, aspek: d.kamera.aspect as number } })
+async function masuk(page: Page, selesai: number, tingkat?: string) {
+  await isiSimpanan(page, selesai, tingkat)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).tap()
+}
+const belakang = async (page: Page) => { const v = page.viewportSize()!; await page.touchscreen.tap(v.width / 2, v.height * 0.86) }
+
+test('ketukan di atas teks narator sampai ke dunia di belakangnya', async ({ page }) => {
+  await masuk(page, 3)
+  await page.evaluate(() => { (window as any).__dunia.pindahKe(0.62); (window as any).__toko.setState({ teks: '01-mulai' }) })
+  await expect(page.getByRole('button', { name: 'Dengarkan lagi' })).toBeVisible()
+  const awal = await dunia(page)
+  await belakang(page)
+  await expect.poll(async () => (await dunia(page)).u).toBeLessThan(awal.u - 0.005)
+})
+test('ketukan beruntun di belakang unta memutar pandangan satu kali saja', async ({ page }) => {
+  await masuk(page, 3)
+  await page.evaluate(() => (window as any).__dunia.pindahKe(0.62))
+  await page.waitForTimeout(400)
+  expect((await dunia(page)).arah).toBe(1)
+  for (let i = 0; i < 4; i++) { await belakang(page); await page.waitForTimeout(250); expect((await dunia(page)).arah).toBe(-1) }
+  expect((await dunia(page)).u).toBeLessThan(0.62)
+})
+test('setelah bacaan di puncak selesai, pandangan langsung menghadap jalan turun', async ({ page }) => {
+  await masuk(page, 3)
+  await page.evaluate(() => { (window as any).__dunia.pindahKe(0.97); (window as any).__toko.setState({ panel: 'baca' }) })
+  expect((await dunia(page)).arah).toBe(1)
+  await page.getByRole('button', { name: 'Lanjutkan perjalanan' }).tap()
+  await expect.poll(async () => (await dunia(page)).arah).toBe(-1)
+})
+test('ukuran gambar benar setelah layar diputar bolak-balik', async ({ page }) => {
+  const masalah = awasi(page), v = page.viewportSize()!
+  await masuk(page, 1)
+  for (const [width, height] of [[v.height, v.width], [v.width, v.height], [v.height, v.width - 60], [v.width, v.height - 80]]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(async () => (await dunia(page)).aspek).toBeCloseTo(width / height, 2)
+    expect(await page.evaluate(() => { const k = document.querySelector('canvas')!.getBoundingClientRect(); return [k.left, k.top, k.width, k.height, scrollX, scrollY] })).toEqual([0, 0, width, height, 0, 0])
+  }
+  expect(masalah).toEqual([])
+})
+test('suara pulih setelah diputus sistem, dan kalimat yang tertunda tetap berbunyi', async ({ page }) => {
+  // Meniru iPhone: suara hanya bisa dinyalakan tepat saat layar disentuh.
+  await page.addInitScript(() => {
+    let sentuh = -1e9
+    for (const j of ['pointerup', 'touchend', 'click']) document.addEventListener(j, () => { sentuh = performance.now() }, true)
+    const A = window.AudioContext
+    window.AudioContext = class extends A {
+      constructor() { super(); (window as any).__ctx = this }
+      resume() { return performance.now() - sentuh < 60 ? super.resume() : new Promise<void>(() => {}) }
+    }
+  })
+  await page.addInitScript(() => localStorage.setItem('jejak-sirah:bab3', JSON.stringify({ state: { selesai: 0, suara: true, tingkat: 'kecil' }, version: 1 })))
+  const suara = () => page.evaluate(() => ((window as any).__suara ?? []) as string[]), keadaan = () => page.evaluate(() => (window as any).__ctx.state as string)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  await expect.poll(keadaan).toBe('running')
+  await page.evaluate(() => (window as any).__ctx.suspend())
+  await dekati(page, 0)
+  await expect.poll(suara).toContain('antre 10-fajar-ajak')
+  // Menyentuh langit tidak mengerjakan apa pun, tetapi cukup untuk menyalakan suara.
+  await page.touchscreen.tap(page.viewportSize()!.width / 2, 130)
+  await expect.poll(keadaan).toBe('running')
+  await expect.poll(suara, { timeout: 12_000 }).toContain('selesai 10-fajar-ajak')
+})
+for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
+  const v = page.viewportSize()!
+  // Tinggi HP rebah setelah dikurangi bilah browser.
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  await masuk(page, 0, tingkat)
+  for (let no = 0; no < 7; no++) {
+    await page.evaluate((no) => { const d = (window as any).__dunia, t = (window as any).__toko; d.akhiriKegiatan(false); t.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: null, panel: null }) }, no)
+    await dekati(page, no)
+    await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+    const tertutup = () => page.evaluate(() => {
+      const p = (window as any).__dunia.petunjuk() as { dari: { x: number; y: number }; ke?: { x: number; y: number } } | null
+      const kotak = [...document.querySelectorAll('#akar .bg-lembar')].map((e) => e.getBoundingClientRect())
+      return [p?.dari, p?.ke].filter((t) => !!t).filter((t) => t.x < 8 || t.y < 8 || t.x > innerWidth - 8 || t.y > innerHeight - 8 || kotak.some((k) => t.x > k.left && t.x < k.right && t.y > k.top && t.y < k.bottom)).map((t) => `${Math.round(t.x)},${Math.round(t.y)}`)
+    })
+    // Ditunggu sampai kamera diam, karena letak di layar baru berarti setelah itu.
+    const kamera = () => page.evaluate(() => (window as any).__dunia.kamera.position.toArray() as number[])
+    let lama = await kamera()
+    for (let i = 0; i < 40; i++) { await page.waitForTimeout(150); const kini = await kamera(), gerak = Math.hypot(...kini.map((x, j) => x - lama[j])); lama = kini; if (gerak < 0.03) break }
+    expect(await tertutup(), `kegiatan ke-${no + 1} di ${v.width}x${v.height}`).toEqual([])
+  }
+})
+test('cubitan di panel bacaan tidak membuat layar tersangkut membesar', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Cubitan hanya bisa ditiru di Chrome.')
+  await masuk(page, 1)
+  await page.evaluate(() => (window as any).__toko.setState({ panel: 'baca' }))
+  await expect(page.getByRole('dialog')).toBeVisible()
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.synthesizePinchGesture', { x: 200, y: 600, scaleFactor: 2, relativeSpeed: 800 })
+  expect(await page.evaluate(() => visualViewport!.scale)).toBe(1)
+  // Isi panel yang panjang tetap bisa digulir dengan jari.
+  await page.getByText('Untuk pendamping').tap()
+  await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 600, yDistance: -250 })
+  expect(await page.evaluate(() => document.querySelector('dialog > div')!.scrollTop)).toBeGreaterThan(50)
+})
+test('layar penuh: Android direbahkan otomatis, iPhone diberi petunjuk memutar HP', async ({ page, browserName }) => {
+  await page.addInitScript(() => { if ('lock' in ScreenOrientation.prototype) (ScreenOrientation.prototype as any).lock = (a: string) => { (window as any).__kunci = a; return Promise.resolve() } })
+  await page.goto('/')
+  const saran = page.getByText('Putar HP ke samping')
+  if (browserName === 'chromium') {
+    await expect(saran).toHaveCount(0)
+    await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+    await expect.poll(() => page.evaluate(() => [!!document.fullscreenElement, (window as any).__kunci])).toEqual([true, 'landscape'])
+    await page.getByRole('button', { name: 'Layar penuh' }).tap()
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
+  } else {
+    // WebKit di Mac menyediakan layar penuh, sedangkan iPhone tidak. Yang diuji di sini hanya sarannya.
+    await expect(saran).toBeVisible()
+    await page.setViewportSize({ width: 734, height: 331 })
+    await expect(saran).toHaveCount(0)
+  }
+})

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { bangunkan } from './audio'
 import { bab3 } from './data/bab3'
 import { type IdNarasi, NARASI } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
-import { diam, sedangBicara, ucapkan } from './narator'
+import { bisaKunciRebah, bisaPenuh, layarPenuh, layarSentuh, usePenuh, useTegak } from './layar'
+import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
 import { JUMLAH, useToko } from './toko'
 import { Tombol } from './ui/Dialog'
 import { Panel } from './ui/Panel'
@@ -15,19 +17,26 @@ const TombolIkon = ({ label, d, onClick, tekan }: { label: string; d: string; on
   <button type="button" aria-label={label} title={label} aria-pressed={tekan} onClick={onClick} className="grid size-12 place-items-center rounded-xl bg-lembar hover:bg-lapis"><Ikon d={d} /></button>
 )
 
+/** Jarak dari tepi layar, termasuk poni dan sudut melengkung HP. Besarnya diatur lewat --tepi. */
+const TEPI = 'pt-[max(var(--tepi),env(safe-area-inset-top))] pr-[max(var(--tepi),env(safe-area-inset-right))] pb-[max(var(--tepi),env(safe-area-inset-bottom))] pl-[max(var(--tepi),env(safe-area-inset-left))]'
+const PENGERAS = 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11'
+
 function Judul({ mulai }: { mulai: (ulang?: boolean) => void }) {
-  const selesai = useToko((s) => s.selesai)
+  const selesai = useToko((s) => s.selesai), tegak = useTegak()
   return (
-    <main className="pointer-events-none absolute inset-0 flex flex-col justify-end p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:justify-center md:p-14">
-      <div className="pointer-events-auto max-w-lg rounded-2xl bg-lembar p-6 md:p-9">
-        <h1 className="font-judul text-5xl leading-none md:text-6xl">Jejak Sirah</h1>
-        <p className="mt-3 font-judul text-2xl text-fajar">Bab 3: Gua Hira</p>
-        <p className="mt-5 mb-3 font-bold">Siapa yang bermain?</p>
+    <main className={`pointer-events-none absolute inset-0 flex flex-col justify-end select-none [--tepi:1.25rem] md:justify-center md:[--tepi:3.5rem] pendek:justify-center pendek:[--tepi:0.75rem] ${TEPI}`}>
+      <div className="pointer-events-auto max-w-lg rounded-2xl bg-lembar p-6 md:p-9 pendek:max-w-xl pendek:px-6 pendek:py-4">
+        <div className="pendek:flex pendek:items-baseline pendek:gap-4">
+          <h1 className="font-judul text-5xl leading-none md:text-6xl pendek:text-4xl">Jejak Sirah</h1>
+          <p className="mt-3 font-judul text-2xl text-fajar pendek:mt-0 pendek:text-xl">Bab 3: Gua Hira</p>
+        </div>
+        <p className="mt-5 mb-3 font-bold pendek:mt-2 pendek:mb-2">Siapa yang bermain?</p>
         <PilihUmur />
-        <div className="mt-7 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap gap-3 pendek:mt-4">
           <Tombol onClick={() => mulai()}>{selesai === 0 ? 'Mulai perjalanan' : selesai === JUMLAH ? 'Kunjungi lagi' : `Lanjutkan dari bacaan ${selesai + 1}`}</Tombol>
           {selesai > 0 && <Tombol jenis="kedua" onClick={() => mulai(true)}>Ulangi dari awal</Tombol>}
         </div>
+        {layarSentuh && tegak && !bisaKunciRebah && <p className="mt-5 flex items-center gap-3 text-base text-samar"><span className="shrink-0 text-fajar"><Ikon d="M5 2.5h7a1.5 1.5 0 0 1 1.5 1.5v12.5A1.5 1.5 0 0 1 12 18H5a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 5 2.5zM17 6.5a7 7 0 0 1 3.5 6v6M23 16l-2.5 2.5L18 16" /></span>Putar HP ke samping supaya pandangannya lebih luas.</p>}
       </div>
     </main>
   )
@@ -58,7 +67,7 @@ export function App() {
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
   const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, dikerjakan, masuk, buka } = useToko()
-  const pos = bab3.pos[selesai]
+  const pos = bab3.pos[selesai], penuh = usePenuh()
 
   const ucap = useCallback((id: IdNarasi, lalu?: () => void) => {
     useToko.setState({ teks: id })
@@ -121,6 +130,7 @@ export function App() {
   }, [teks, kegiatan, panel])
   useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
   useEffect(() => { if (mulai) dunia.current?.angin.nyala(suara); if (!suara) diam() }, [suara, mulai])
+  useEffect(() => { if (siap && suara) siapkanNarasi(selesai) }, [siap, suara, selesai])
   useEffect(() => {
     const pagi = mulai && selesai > 0
     document.documentElement.dataset.fase = pagi ? 'pagi' : 'malam'
@@ -172,6 +182,9 @@ export function App() {
   }, [kegiatan, batalkan])
 
   const mulaiMain = (ulang?: boolean) => {
+    // Suara dan layar penuh hanya diizinkan browser kalau diminta langsung dari sentuhan.
+    if (suara) bangunkan()
+    if (bisaKunciRebah) void layarPenuh(true)
     masuk(ulang)
     const n = useToko.getState().selesai
     dunia.current?.mulaiDari(n)
@@ -190,7 +203,7 @@ export function App() {
       {!siap && <p className="absolute inset-0 grid place-items-center">Menyiapkan medan…</p>}
       {siap && !mulai && <Judul mulai={mulaiMain} />}
       {mulai && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-5">
+        <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none [--tepi:0.75rem] md:[--tepi:1.25rem] pendek:[--tepi:0.625rem] ${TEPI}`}>
           <div className="flex items-start justify-between gap-3">
             {kegiatan ? (
               <button type="button" onClick={batalkan} className="pointer-events-auto min-h-12 rounded-xl bg-lembar px-5 font-bold hover:bg-lapis">Nanti dulu</button>
@@ -203,22 +216,27 @@ export function App() {
                 </div>
               </div>
             )}
-            <div className="pointer-events-auto flex gap-2">
+            <div className="flex max-w-40 shrink-0 flex-wrap justify-end gap-2 *:pointer-events-auto sm:max-w-none">
               {!kegiatan && <TombolIkon label="Catatan" d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14" onClick={() => buka('catatan')} />}
-              <TombolIkon label="Suara" tekan={suara} d={suara ? 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11' : 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'} onClick={() => useToko.setState({ suara: !suara })} />
+              <TombolIkon label="Suara" tekan={suara} d={suara ? PENGERAS : 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5'} onClick={() => { if (!suara) bangunkan(); useToko.setState({ suara: !suara }) }} />
               {!kegiatan && <TombolIkon label="Panduan" d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" onClick={() => buka('tentang')} />}
+              {bisaPenuh && <TombolIkon label="Layar penuh" tekan={penuh} d={penuh ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'} onClick={() => void layarPenuh(!penuh)} />}
             </div>
           </div>
           <div className="flex flex-col items-center gap-3">
-            {maju && <Kemajuan m={maju} />}
+            {maju && <div className="pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>}
             {bisaMulai && (batal || tinggalBaca) && (
               <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{pos.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'}</button>
             )}
+            {/* Hanya pengerasnya yang menerima sentuhan. Ketukan di atas teks diteruskan ke dunia di belakangnya. */}
             {jelajah && (cari || teks) && (
-              <button type="button" onClick={() => ucapkan(teks ?? '56-kebaikan-cari')} aria-label="Dengarkan lagi" className="pointer-events-auto max-w-xl rounded-xl bg-lembar px-5 py-3 text-center text-xl leading-snug text-balance hover:bg-lapis">
-                {cari && <strong className="block text-fajar">{cari}</strong>}
-                <span aria-live="polite">{cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && NARASI[teks]}</span>
-              </button>
+              <div className="flex max-w-xl items-center gap-1 rounded-xl bg-lembar py-2 pr-5 pl-2 pendek:max-w-3xl pendek:py-0.5">
+                <button type="button" onClick={() => ucapkan(teks ?? '56-kebaikan-cari')} aria-label="Dengarkan lagi" className="pointer-events-auto grid size-12 shrink-0 place-items-center rounded-lg text-fajar hover:bg-lapis"><Ikon d={PENGERAS} /></button>
+                <p aria-live="polite" className="text-xl leading-snug text-balance pendek:text-lg pendek:leading-tight pendek:text-wrap">
+                  {cari && <strong className="block text-fajar">{cari}</strong>}
+                  {cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && NARASI[teks]}
+                </p>
+              </div>
             )}
           </div>
         </div>

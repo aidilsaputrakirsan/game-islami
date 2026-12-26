@@ -50,7 +50,10 @@ export class Dunia {
   /** Sasaran jalan: u di jalur dan sisi dalam meter. */
   private sasaran: { u: number; sisi: number } | null = null
   private arah = 1
-  private mundur = 0
+  /** Kapan pandangan terakhir berbalik, dan jari mana yang membaliknya. */
+  private balikSejak = -9
+  private jariBalik: object | null = null
+  private tombolBalik = false
 
   private lihatDari = new T.Vector3()
   private lihatKe = new T.Vector3()
@@ -113,7 +116,12 @@ export class Dunia {
 
   /** selesai = jumlah pos yang sudah tuntas. main = pemain boleh menyentuh dunia. */
   atur(selesai: number, main: boolean) {
-    if (selesai !== this.selesai) this.aturDekat(false)
+    if (selesai !== this.selesai) {
+      this.aturDekat(false)
+      // Pandangan langsung menghadap pos berikutnya, jadi pemain tidak perlu memutar untanya sendiri.
+      const t = letakPos[selesai]
+      if (t && Math.abs(t.u - this.u) * PANJANG > 4) this.arah = Math.sign(t.u - this.u)
+    }
     this.selesai = selesai
     // Pos pertama membawa langit dari malam ke subuh. Pos berikutnya membawanya ke pagi.
     this.target = selesai ? 0.6 + (0.4 * (selesai - 1)) / (letakPos.length - 1) : 0
@@ -179,21 +187,25 @@ export class Dunia {
 
   private ukur() {
     const l = this.kanvas.clientWidth || 1, t = this.kanvas.clientHeight || 1
+    this.ukuran = { l, t }
     this.render.setPixelRatio(this.rasio)
     this.render.setSize(l, t, false)
     this.kamera.aspect = l / t
-    this.kamera.fov = l < t ? 62 : 50
-    this.kamera.clearViewOffset()
-    this.angkat = 0
-    this.kamera.updateProjectionMatrix()
+    this.kamera.fov = this.lensa()
+    this.pasangLensa()
   }
+  /** Layar tegak butuh sudut lebih lebar saat berjalan. Saat kegiatan sudutnya kecil, supaya barang di tepi tidak tampak melar. */
+  private lensa() { return this.kamera.aspect >= 1 ? 50 : this.kegiatan ? 56 : 70 }
+  /** HP yang direbahkan: tombol di atas dan teks di bawah memakan banyak tinggi layar. */
+  private pendek() { return this.kamera.aspect > 1 && this.ukuran.t < 500 }
+  private ukuran = { l: 1, t: 1 }
 
   private bidik(x: number, y: number) {
     const k = this.kanvas.getBoundingClientRect()
     this.sinar.setFromCamera(new T.Vector2(((x - k.left) / k.width) * 2 - 1, 1 - ((y - k.top) / k.height) * 2), this.kamera)
     return this.sinar.ray
   }
-  /** Mencari titik tanah yang ditunjuk, lalu menyuruh unta ke titik jalur terdekatnya. */
+  /** Mencari titik tanah yang ditunjuk, lalu menyuruh unta ke titik jalur terdekatnya. Titik di belakang unta memutar pandangan. */
   private tunjuk(x: number, y: number) {
     const s = this.bidik(x, y), v = this.v
     let d = 2
@@ -203,18 +215,32 @@ export class Dunia {
     const u = jepit(n.u, this.u - jauh, this.u + jauh)
     const p = diJalur(u), sisi = Math.abs(u - n.u) > 1e-6 ? 0 : -(v.x - p.x) * p.az + (v.z - p.z) * p.ax
     this.pernah = true
+    if ((u - this.u) * this.arah * PANJANG < -2.5) {
+      const jari = this.kendali.tahan
+      // Ketukan beruntun atau jari yang masih menahan tidak membalik pandangan dua kali. Unta terus maju ke arah barunya.
+      if (this.jam - this.balikSejak < 1.4 || (jari && jari === this.jariBalik)) return void (this.sasaran = { u: jepit(this.u + (this.arah * 8) / PANJANG, 0, 1), sisi: 0 })
+      this.balik()
+    }
     this.sasaran = { u, sisi: jepit(sisi, -p.lebar * 0.75, p.lebar * 0.75) }
+  }
+  private balik() {
+    this.arah = -this.arah
+    this.balikSejak = this.jam
+    this.jariBalik = this.kendali.tahan
   }
 
   private jalan(dt: number) {
     const k = this.kendali.arah(), p = diJalur(this.u), jari = this.kendali.tahan
     // Jari yang ditahan terus memandu unta, walaupun tidak bergeser.
     if (jari && this.hitung % 6 === 0) { this.disentuh(); this.tunjuk(jari.x, jari.y) }
+    // Panah bawah juga memutar pandangan, sekali setiap ditekan.
+    if (k.y < 0 && !this.tombolBalik) this.balik()
+    this.tombolBalik = k.y < 0
     if (k.x || k.y) {
       this.pernah = true
       this.disentuh()
       const sisi = -(this.pos.x - p.x) * p.az + (this.pos.z - p.z) * p.ax
-      this.sasaran = { u: jepit(this.u + (k.y * this.arah * 5) / PANJANG, 0, 1), sisi: jepit(sisi + k.x * this.arah * 4, -p.lebar * 0.75, p.lebar * 0.75) }
+      this.sasaran = { u: jepit(this.u + (Math.abs(k.y) * this.arah * 5) / PANJANG, 0, 1), sisi: jepit(sisi + k.x * this.arah * 4, -p.lebar * 0.75, p.lebar * 0.75) }
     }
     const pos = letakPos[this.selesai]
     let mau = 0
@@ -231,9 +257,6 @@ export class Dunia {
         this.pos.x += (dx / d) * maju
         this.pos.z += (dz / d) * maju
       }
-      // Kamera baru berbalik kalau pemain benar-benar berjalan ke arah sebaliknya.
-      if (Math.abs(beda) > 1) this.mundur = Math.sign(beda) === this.arah ? 0 : this.mundur + this.laju * dt
-      if (this.mundur > 5) { this.arah = -this.arah; this.mundur = 0 }
     }
     this.laju = campur(this.laju, mau, 1 - Math.exp(-dt * 6))
     this.rintang(dt)
@@ -285,12 +308,14 @@ export class Dunia {
 
   /** Kamera mengikuti dari belakang menurut lengkung jalur. langsung = tanpa peralihan. */
   private arahKamera(k: number, lembut = false) {
-    const tegak = this.kamera.aspect < 0.8, jauh = tegak ? 10.5 : 9
+    const tegak = this.kamera.aspect < 0.8, jauh = tegak ? 11 : 9
     const sisa = this.arah > 0 ? jauh : Math.min(jauh, Math.max(1, (1 - this.u) * PANJANG - 3))
-    const uq = this.u - (this.arah * sisa) / PANJANG, q = diJalur(uq), v = this.v.set(q.x, 0, q.z)
+    // Di lembah yang lebar, kamera ikut bergeser ke sisi unta supaya untanya tidak terdorong ke tepi layar.
+    const gunung = halus(0.15, 0.26, this.u), p = diJalur(this.u), sisi = (-(this.pos.x - p.x) * p.az + (this.pos.z - p.z) * p.ax) * 0.7 * (1 - gunung)
+    const uq = this.u - (this.arah * sisa) / PANJANG, q = diJalur(uq), v = this.v.set(q.x - q.az * sisi, 0, q.z + q.ax * sisi)
     if (uq < 0) { v.x += q.ax * uq * PANJANG; v.z += q.az * uq * PANJANG }
     // Di lereng, kamera digeser ke sisi luar supaya tidak terhalang tebing.
-    const gunung = halus(0.15, 0.26, this.u), r = Math.hypot(v.x, v.z), luar = gunung * (3.2 + (jauh - sisa) * 1.05)
+    const r = Math.hypot(v.x, v.z), luar = gunung * (3.2 + (jauh - sisa) * 1.05)
     v.x += (v.x / r) * luar - this.pos.x
     v.z += (v.z / r) * luar - this.pos.z
     this.sudutKamera = putarDekat(this.sudutKamera, Math.atan2(v.x, v.z), k)
@@ -304,7 +329,7 @@ export class Dunia {
     this.naikKamera = campur(this.naikKamera, naik, k)
     this.lihatDari.set(x, this.pos.y + this.naikKamera, z)
     const m = diJalur(this.u + (this.arah * 4) / PANJANG)
-    this.v.set(campur(this.pos.x, m.x, 0.75), campur(this.pos.y, m.y, 0.75) + (tegak ? 1.2 : 1.7), campur(this.pos.z, m.z, 0.75))
+    this.v.set(campur(this.pos.x, m.x - m.az * sisi, 0.75), campur(this.pos.y, m.y, 0.75) + (tegak ? 1.2 : 1.7), campur(this.pos.z, m.z + m.ax * sisi, 0.75))
     this.lihatKe.lerp(this.v, k)
     if (k === 1 && !lembut) this.pasangKamera(1)
   }
@@ -319,16 +344,20 @@ export class Dunia {
     const b = this.kegiatan!.bingkai(), f = (this.kamera.fov * Math.PI) / 360, datar = Math.atan(Math.tan(f) * this.kamera.aspect)
     const jarak = Math.max(b.lebar / 2 / Math.tan(datar), b.tinggi / 2 / Math.tan(f))
     this.lihatKe.copy(b.pusat)
-    this.lihatDari.copy(b.pusat).addScaledVector(this.v.copy(b.dari).normalize(), jarak)
+    this.lihatDari.copy(b.pusat).addScaledVector(this.v.copy(b.dari).normalize(), this.pendek() ? jarak * 1.22 : jarak)
     this.lihatDari.y = Math.max(this.lihatDari.y, tinggi(this.lihatDari.x, this.lihatDari.z) + 1.3)
   }
 
   /** Selama kegiatan, gambar digeser ke atas supaya barangnya tidak tertutup teks di bawah layar. */
   private angkatGambar(dt: number) {
-    const mau = this.kegiatan ? 0.09 : 0
-    if (Math.abs(mau - this.angkat) < 0.001) return
-    this.angkat = campur(this.angkat, mau, 1 - Math.exp(-dt * 3))
-    const l = this.kanvas.clientWidth || 1, t = this.kanvas.clientHeight || 1
+    const mau = !this.kegiatan ? 0 : this.pendek() ? 0.03 : 0.09, lensa = this.lensa(), k = 1 - Math.exp(-dt * 3)
+    if (Math.abs(mau - this.angkat) < 0.001 && Math.abs(lensa - this.kamera.fov) < 0.05) return
+    this.angkat = campur(this.angkat, mau, k)
+    this.kamera.fov = campur(this.kamera.fov, lensa, k)
+    this.pasangLensa()
+  }
+  private pasangLensa() {
+    const { l, t } = this.ukuran
     this.kamera.setViewOffset(l, t, 0, this.angkat * t, l, t)
   }
   private angkat = 0
@@ -381,6 +410,8 @@ export class Dunia {
     this.sesuaikan(ms - this.lalu)
     this.lalu = ms
     this.jam += dt
+    // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
+    if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
     if (!(this.kegiatan && this.selesai === 0)) this.waktu += (this.target - this.waktu) * (1 - Math.exp(-dt * 0.7))
     if (this.kegiatan) {
       this.kegiatan.perbarui(dt, this.jam)
