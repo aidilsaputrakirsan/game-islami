@@ -67,10 +67,14 @@ export function IsiPos({ p, tanpaAyat }: { p: Pos; tanpaAyat?: boolean }) {
       )}
       {p.ulama && (
         <section className="mt-7">
-          <h3 className="font-judul text-xl">Penjelasan {p.ulama.nama}</h3>
-          <p className="mt-2">{p.ulama.teks}</p>
-          <Arab kecil>{p.ulama.arab}</Arab>
-          <p className="text-base text-samar"><Rujukan r={p.ulama.rujukan} /></p>
+          <h3 className="font-judul text-xl">Penjelasan {[...new Set(p.ulama.map((k) => k.nama))].join(' dan ')}</h3>
+          {p.ulama.map((k) => (
+            <div key={k.arab} className="mt-2 not-first-of-type:mt-6">
+              <p>{k.teks}</p>
+              <Arab kecil>{k.arab}</Arab>
+              <p className="text-base text-samar"><Rujukan r={k.rujukan} /></p>
+            </div>
+          ))}
         </section>
       )}
     </>

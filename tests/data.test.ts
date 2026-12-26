@@ -25,13 +25,13 @@ describe('isi Bab 3', () => {
         expect(rapi(s.teks)).toContain(rapi(p.terjemah.teks))
         expect(s.derajat.toLowerCase()).toContain('sahih')
       })
-      for (const k of [p.terkait, p.ulama]) {
+      for (const k of [p.terkait, ...(p.ulama ?? [])]) {
         if (k) it(`kutipan ${k.rujukan.label} ada di sumbernya`, () => {
           expect(tanpaHarakat(baca(k.rujukan.sumber).teks)).toContain(tanpaHarakat(k.arab))
         })
       }
       it('nomor pada label cocok dengan berkas sumber dan halamannya tercatat', () => {
-        for (const r of [p.kutipan.rujukan, p.terkait?.rujukan, p.ulama?.rujukan]) {
+        for (const r of [p.kutipan.rujukan, p.terkait?.rujukan, ...(p.ulama ?? []).map((k) => k.rujukan)]) {
           if (!r) continue
           expect(existsSync(berkas(r.sumber))).toBe(true)
           const no = r.label.match(/(\d+)$/)?.[1]

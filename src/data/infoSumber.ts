@@ -9,6 +9,8 @@ export const INFO_SUMBER: Record<string, { juz: number; halaman: number; url: st
   'fath-1-24': { juz: 1, halaman: 24, url: 'https://shamela.ws/book/1673/510', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
   'fath-1-26': { juz: 1, halaman: 26, url: 'https://shamela.ws/book/1673/512', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
   'fath-1-28': { juz: 1, halaman: 28, url: 'https://shamela.ws/book/1673/514', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'fath-8-679': { juz: 8, halaman: 679, url: 'https://shamela.ws/book/1673/5026', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'muslim-35': { juz: 1, halaman: 63, url: 'https://shamela.ws/book/1727/120', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-161': { juz: 1, halaman: 144, url: 'https://shamela.ws/book/1727/357', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
   'muslim-2277': { juz: 4, halaman: 1782, url: 'https://shamela.ws/book/1727/5873', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
 }

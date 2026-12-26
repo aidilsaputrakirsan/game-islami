@@ -39,3 +39,13 @@ test('di HP: lima kebaikan bisa dikerjakan dengan ketukan', async ({ page }) => 
   await expect(page.getByText('Bacaan 6/7')).toBeVisible()
   expect(masalah).toEqual([])
 })
+for (const [no, nama] of [[2, 'menghitung empat puluh tahun'], [5, 'membersihkan jalan'], [6, 'mencuci pakaian']] as const) test(`di HP: ${nama} dengan ketukan`, async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, true)
+  await isiSimpanan(page, no)
+  await page.goto('/')
+  await page.getByRole('button', { name: `Lanjutkan dari bacaan ${no + 1}` }).tap()
+  await dekati(page, no)
+  await kerjakan(page, j, 'ketuk')
+  await lanjut(page, no)
+  expect(masalah).toEqual([])
+})

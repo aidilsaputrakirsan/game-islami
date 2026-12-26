@@ -23,12 +23,12 @@ export const bab3: Bab = {
         arab: 'إني لأعرف حجرا بمكة كان يسلم علي قبل أن أبعث',
         rujukan: { label: 'Shahih Muslim 2277', sumber: 'muslim-2277' },
       },
-      ulama: {
+      ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Mimpi itu diumpamakan dengan cahaya subuh karena sama-sama jelas dan tidak menyisakan keraguan.',
         arab: 'والمراد بفلق الصبح ضياؤه. وخص بالتشبيه لظهوره الواضح الذي لا شك فيه',
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-23' },
-      },
+      }],
       status: 'shahih',
       kisah: '12-fajar-kisah',
       kegiatan: 'fajar',
@@ -59,12 +59,12 @@ export const bab3: Bab = {
         arab: 'جاورت بحراء شهرا',
         rujukan: { label: 'Shahih Muslim 161', sumber: 'muslim-161' },
       },
-      ulama: {
+      ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Menyendiri membuat hati lapang untuk hal yang sedang dihadapinya.',
         arab: 'والسر فيه أن الخلوة فراغ القلب لما يتوجه له',
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-23' },
-      },
+      }],
       status: 'shahih',
       kisah: '25-bekal-kisah',
       kegiatan: 'bekal',
@@ -91,6 +91,8 @@ export const bab3: Bab = {
       },
       status: 'shahih',
       kisah: '30-usia-kisah',
+      kegiatan: 'usia',
+      catatan: 'Angka 40, 13, dan 10 berasal dari hadits ini. Batu pijakannya hanya alat bantu menghitung.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Menurut Ibnu Abbas, berapa lama beliau ﷺ menerima wahyu di Makkah sebelum hijrah?',
@@ -142,12 +144,12 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      ulama: {
+      ulama: [{
         nama: 'Ibnu Hajar',
         teks: '"Al-kall" dalam ucapan Khadijah adalah orang yang tidak sanggup mengurus urusannya sendiri.',
         arab: 'هو من لا يستقل بأمره',
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-24' },
-      },
+      }],
       status: 'shahih',
       kisah: '58-kebaikan-kisah',
       kegiatan: 'kebaikan',
@@ -173,14 +175,22 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      ulama: {
+      terkait: {
+        teks: 'Kegiatan membersihkan jalan berangkat dari hadits lain. Beliau ﷺ menyebut menyingkirkan gangguan dari jalan sebagai bagian dari iman.',
+        arab: 'وَأَدْنَاهَا إِمَاطَةُ الأَذَى عَنِ الطَّرِيقِ',
+        rujukan: { label: 'Shahih Muslim 35', sumber: 'muslim-35' },
+      },
+      ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Yang dimaksud an-Namus di sini adalah Jibril.',
         arab: 'والمراد بالناموس هنا جبريل',
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-26' },
-      },
+      }],
       status: 'shahih',
       kisah: '60-waraqah-kisah',
+      kegiatan: 'jalan',
+      kuisBesar: true,
+      catatan: 'Shahih al-Bukhari 3 menyebut Waraqah sudah tua dan buta. Jalan dan barang di dalam game hanya tempat berlatih, bukan gambaran rumah atau perjalanan menemui Waraqah.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Waraqah menyebut an-Namus pernah diturunkan kepada nabi siapa?',
@@ -208,14 +218,22 @@ export const bab3: Bab = {
         arab: 'فَلَمَّا قَضَيْتُ جِوَارِي هَبَطْتُ، فَنُودِيتُ',
         rujukan: { label: 'Shahih al-Bukhari 4922', sumber: 'bukhari-4922' },
       },
-      ulama: {
+      ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Ada yang menganggap al-Muddatstsir turun paling awal. Ucapan "malaikat yang mendatangiku di Hira" menunjukkan surat ini turun setelah Iqra\'.',
         arab: 'على تأخر نزول سورة المدثر عن اقرأ',
         rujukan: { label: 'Fathul Bari', sumber: 'fath-1-28' },
-      },
+      }, {
+        nama: 'Ibnu Hajar',
+        teks: 'Sebagian ulama memahami "bersihkanlah pakaianmu" sebagai mencuci dengan air. Sebagian lagi memahaminya sebagai membersihkan diri dari dosa. Menurut Ibnu Hajar, bisa jadi semuanya termasuk.',
+        arab: 'قال: اغسلها بالماء، وعلى هذا حمله ابن عباس فيما أخرجه ابن أبي حاتم، وأخرج من وجه آخر عنه قال: فطهر من الإثم',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-8-679' },
+      }],
       status: 'shahih',
       kisah: '70-bangkit-kisah',
+      kegiatan: 'cuci',
+      kuisBesar: true,
+      catatan: 'Mencuci pakaian di dalam game adalah latihan untuk pemain. Ayatnya ditujukan kepada Rasulullah ﷺ, dan menurut sebagian ulama maknanya lebih luas daripada mencuci.',
       tantangan: {
         jenis: 'urut',
         tanya: 'Susun perjalanan yang baru saja kamu ikuti, dari yang paling awal.',

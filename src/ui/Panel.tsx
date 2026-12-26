@@ -46,7 +46,7 @@ function Baca({ tutup }: { tutup: () => void }) {
   const p = bab3.pos[no]
   if (!p) return null
   // Kegiatan sudah menjadi tantangannya. Anak yang belum lancar membaca juga tidak diberi kuis.
-  const kuis = tingkat !== 'kecil' && (!p.kegiatan || tanpa3d)
+  const kuis = tingkat !== 'kecil' && (!p.kegiatan || tanpa3d || (tingkat === 'besar' && !!p.kuisBesar))
   const lanjut = <Tombol penuh onClick={tuntas}>{no + 1 === JUMLAH ? 'Selesaikan bab' : 'Lanjutkan perjalanan'}</Tombol>
   return (
     <Dialog

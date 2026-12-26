@@ -1,6 +1,6 @@
 # Naskah narator Bab 3
 
-Naskah ini untuk pengisi suara. Ada 27 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3.
+Naskah ini untuk pengisi suara. Ada 41 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3.
 
 ## Cara merekam
 
@@ -50,6 +50,14 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|
 | `30-usia-kisah.mp3` | Rasulullah shallallahu 'alaihi wa sallam diangkat menjadi nabi ketika berusia empat puluh tahun. | Tenang, tegas |
+| `31-usia-ajak.mp3` | Ayo pasang empat batu pijakan di jalan. Satu batu sama dengan sepuluh tahun. | Mengajak, "sepuluh" jelas |
+| `32-usia-ajak-urutan.mp3` | Susun batu waktunya: empat puluh tahun, lalu tiga belas tahun di Makkah, lalu sepuluh tahun di Madinah. | Tenang, angkanya jelas |
+| `33-usia-bantu.mp3` | Ketuk batunya, atau geser ke jalan. | Ringan |
+| `34-sepuluh.mp3` | Sepuluh. | Menghitung, gembira |
+| `35-dua-puluh.mp3` | Dua puluh. | Menghitung, gembira |
+| `36-tiga-puluh.mp3` | Tiga puluh. | Menghitung, gembira |
+| `37-empat-puluh.mp3` | Empat puluh! | Puncak hitungan, paling gembira |
+| `38-usia-lain.mp3` | Bukan batu yang itu. Coba lihat angkanya lagi. | Lembut, bukan menegur |
 
 ## Gua Hira
 
@@ -77,12 +85,18 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|
 | `60-waraqah-kisah.mp3` | Khadijah lalu membawa Rasulullah shallallahu 'alaihi wa sallam menemui Waraqah bin Naufal. Waraqah berkata bahwa yang datang itu adalah Namus, yang dahulu Allah turunkan kepada Nabi Musa. Yang dimaksud Namus di sini adalah Malaikat Jibril. | Tenang, bercerita |
+| `61-jalan-ajak.mp3` | Waraqah bin Naufal sudah tua dan tidak bisa melihat. Ayo berlatih membersihkan jalan, supaya semua orang aman. | Hormat, lalu mengajak |
+| `62-jalan-bantu.mp3` | Ketuk batu dan ranting berduri di jalan, atau geser ke pinggir. | Ringan |
+| `63-jalan-biarkan.mp3` | Yang itu tidak menghalangi jalan. Biarkan saja. | Lembut, bukan menegur |
 
 ## Al-Muddatstsir
 
 | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|
 | `70-bangkit-kisah.mp3` | Setelah itu, wahyu sempat terhenti. Lalu turunlah surat Al-Muddatstsir. Di dalamnya, Allah memerintahkan Rasulullah shallallahu 'alaihi wa sallam untuk bangun dan memberi peringatan. | Khidmat |
+| `71-cuci-ajak.mp3` | Di surat Al-Muddatstsir ada perintah: bersihkanlah pakaianmu. Ayo kita cuci pakaian kita. | Tenang, lalu mengajak |
+| `72-cuci-bantu.mp3` | Gosok nodanya dengan jarimu sampai bersih. | Ringan |
+| `73-cuci-jemur.mp3` | Sudah bersih! Sekarang, jemur pakaiannya di tali. | Gembira |
 
 ## Penutup
 

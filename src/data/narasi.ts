@@ -19,6 +19,14 @@ export const NARASI = {
   '25-bekal-kisah': 'Rasulullah ﷺ senang menyendiri di Gua Hira untuk beribadah selama beberapa malam. Beliau membawa bekal. Setelah itu beliau pulang kepada Khadijah, dan mengambil bekal lagi.',
 
   '30-usia-kisah': 'Rasulullah ﷺ diangkat menjadi nabi ketika berusia empat puluh tahun.',
+  '31-usia-ajak': 'Ayo pasang empat batu pijakan di jalan. Satu batu sama dengan sepuluh tahun.',
+  '32-usia-ajak-urutan': 'Susun batu waktunya: empat puluh tahun, lalu tiga belas tahun di Makkah, lalu sepuluh tahun di Madinah.',
+  '33-usia-bantu': 'Ketuk batunya, atau geser ke jalan.',
+  '34-sepuluh': 'Sepuluh.',
+  '35-dua-puluh': 'Dua puluh.',
+  '36-tiga-puluh': 'Tiga puluh.',
+  '37-empat-puluh': 'Empat puluh!',
+  '38-usia-lain': 'Bukan batu yang itu. Coba lihat angkanya lagi.',
 
   '40-iqra-hening': 'Kita sudah sampai di Gua Hira. Sekarang, mari tenang sebentar.',
   '41-iqra-kisah': 'Di Gua Hira, Malaikat Jibril datang membawa wahyu dari Allah, dan berkata, "Bacalah." Rasulullah ﷺ menjawab bahwa beliau tidak bisa membaca. Lalu turunlah ayat-ayat pertama surat Al-\'Alaq.',
@@ -34,7 +42,15 @@ export const NARASI = {
   '58-kebaikan-kisah': 'Khadijah berkata kepada Rasulullah ﷺ bahwa Allah tidak akan menghinakan beliau selamanya. Sebab beliau menyambung silaturahmi, menolong yang lemah, membantu yang tidak punya, memuliakan tamu, dan menolong orang yang tertimpa musibah.',
 
   '60-waraqah-kisah': 'Khadijah lalu membawa Rasulullah ﷺ menemui Waraqah bin Naufal. Waraqah berkata bahwa yang datang itu adalah Namus, yang dahulu Allah turunkan kepada Nabi Musa. Yang dimaksud Namus di sini adalah Malaikat Jibril.',
+  '61-jalan-ajak': 'Waraqah bin Naufal sudah tua dan tidak bisa melihat. Ayo berlatih membersihkan jalan, supaya semua orang aman.',
+  '62-jalan-bantu': 'Ketuk batu dan ranting berduri di jalan, atau geser ke pinggir.',
+  '63-jalan-biarkan': 'Yang itu tidak menghalangi jalan. Biarkan saja.',
+
   '70-bangkit-kisah': 'Setelah itu, wahyu sempat terhenti. Lalu turunlah surat Al-Muddatstsir. Di dalamnya, Allah memerintahkan Rasulullah ﷺ untuk bangun dan memberi peringatan.',
+  '71-cuci-ajak': 'Di surat Al-Muddatstsir ada perintah: bersihkanlah pakaianmu. Ayo kita cuci pakaian kita.',
+  '72-cuci-bantu': 'Gosok nodanya dengan jarimu sampai bersih.',
+  '73-cuci-jemur': 'Sudah bersih! Sekarang, jemur pakaiannya di tali.',
+
   '80-tamat': 'Alhamdulillah, perjalanan kita di Bab Gua Hira sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ.',
 } as const
 export type IdNarasi = keyof typeof NARASI

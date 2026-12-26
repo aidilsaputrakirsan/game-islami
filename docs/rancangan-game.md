@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Prototipe ini menunggu rekaman narator, uji coba ke anak, dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Semua posnya sudah punya kegiatan. Prototipe ini menunggu 14 rekaman narator terakhir, uji coba ke anak, dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -12,10 +12,11 @@ Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, 
 |---|---|---|
 | Mimpi yang benar | Menggeser langit dari malam ke subuh sampai lembah terlihat | Mimpi beliau ﷺ "seperti cahaya subuh" |
 | Menyendiri di Hira | Mengisi tas unta dengan bekal | Beliau ﷺ membawa bekal ke Hira |
-| Usia empat puluh | Belum ada kegiatan, hanya kisah | |
+| Usia empat puluh | 5–7 tahun menghitung empat batu pijakan, masing-masing sepuluh tahun. Yang lebih besar menyusun garis waktu 40, 13, dan 10 tahun | Beliau ﷺ diutus pada usia 40, lalu 13 tahun di Makkah dan 10 tahun di Madinah |
 | Bacalah | Tidak dimainkan. Dunia hening sebelum ayat ditampilkan | Turunnya wahyu |
 | Khadijah meneguhkan | Berlatih lima kebaikan di perkemahan | Lima akhlak yang disebut Khadijah |
-| Waraqah dan al-Muddatstsir | Belum ada kegiatan, hanya kisah | |
+| Jawaban Waraqah | Menyingkirkan batu dan ranting berduri dari jalan | Waraqah sudah tua dan buta. Menyingkirkan gangguan dari jalan termasuk iman ([Shahih Muslim 35](https://shamela.ws/book/1727/120)) |
+| Al-Muddatstsir | Menggosok noda pakaian, lalu menjemurnya | "Bersihkanlah pakaianmu" (74:4). Dua pemahaman ulama tentang ayat ini ada di [Fathul Bari 8/679](https://shamela.ws/book/1673/5026) |
 
 Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaan.
 
@@ -24,8 +25,8 @@ Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaa
 | Umur | Yang berbeda |
 |---|---|
 | 5–7 tahun | Kisah pendek bersuara, barang yang benar ditandai, tanpa kuis. Hadits lengkap tersedia untuk pendamping |
-| 8–12 tahun | Ditambah terjemahan hadits, bekal tiga malam, mencari sendiri kebaikan yang disebut, dan kuis di pos tanpa kegiatan |
-| Remaja dan dewasa | Ditambah teks Arab, riwayat lain, dan penjelasan ulama |
+| 8–12 tahun | Ditambah terjemahan hadits, bekal tiga malam, dan mencari sendiri kebaikan yang disebut |
+| Remaja dan dewasa | Ditambah teks Arab, riwayat lain, penjelasan ulama, dan kuis di dua pos terakhir |
 
 Rujukan hadits tampil di semua umur.
 
@@ -40,7 +41,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 27 kalimat Bab 3 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Dari 41 kalimat Bab 3, 27 sudah ada rekamannya. Yang belum, yaitu 14 kalimat untuk tiga kegiatan terakhir, dibacakan suara bahasa Indonesia bawaan perangkat. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 ## Cara menjalankan
 
@@ -121,7 +122,8 @@ Isi bab ada di `src/data/bab3.ts`, dan aturannya di `src/data/skema.ts`. Tiap po
 | `ulama` | Penjelasan ulama beserta teks Arabnya (opsional) |
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
-| `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan.ts` |
+| `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
+| `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |
 | `catatan` | Bagian kegiatan yang hanya contoh (opsional) |
 | `tantangan` | Soal memilih atau mengurutkan, dengan penjelasan jawabannya |
 
@@ -129,8 +131,8 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 
 ## Hasil uji Bab 3
 
-- 51 uji isi dan medan lulus.
-- 13 uji permainan otomatis di Chrome lulus. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop dan HP.
+- 53 uji isi dan medan lulus.
+- 21 uji permainan otomatis di Chrome lulus. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop dan HP.
 - Sekitar 61 fps di Chrome otomatis (tanpa jendela) pada MacBook Air. HP sungguhan dan Safari belum dites.
 - Kode game sekitar 240 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
@@ -140,7 +142,7 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 1. ~~Fondasi proyek, skema data, dan validasi rujukan.~~ Selesai.
 2. ~~Bab 3 versi baca.~~ Selesai.
 3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
-4. Rekaman narator, uji coba ke anak, dan tinjauan ustaz.
-5. Kegiatan untuk tiga pos sisanya di Bab 3.
+4. Empat belas rekaman narator terakhir, uji coba ke anak, dan tinjauan ustaz.
+5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. Delapan bab lainnya dengan pola yang sama.
 7. Uji di HP sungguhan dan Safari, lalu rilis.

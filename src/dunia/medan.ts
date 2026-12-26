@@ -95,6 +95,19 @@ export function diSamping(u: number, sisi: number) {
   const p = diJalur(u)
   return { x: p.x - p.az * sisi, z: p.z + p.ax * sisi }
 }
+/** Bidang tempat kegiatan. x ke kanan layar, z ke arah kamera, dan tingginya mengikuti tanah. */
+export function meja(pusat: { x: number; z: number }, kanan: { x: number; z: number }) {
+  const letak = (x: number, z: number) => ({ x: pusat.x + kanan.x * x - kanan.z * z, z: pusat.z + kanan.z * x + kanan.x * z })
+  return {
+    /** Putaran benda supaya sumbu x-nya sejajar dengan bidang ini. */
+    putar: Math.atan2(-kanan.z, kanan.x),
+    /** Arah dari bidang ke kamera. */
+    dekat: { x: -kanan.z, z: kanan.x },
+    letak,
+    titik(x: number, z: number, naik = 0): [number, number, number] { const p = letak(x, z); return [p.x, tinggi(p.x, p.z) + naik, p.z] },
+  }
+}
+
 /** Pusat perkemahan di lembah, tempat kegiatan lima kebaikan. */
 export const KEMAH = { u: 0.1, sisi: 7.6, jari: 5.6, ...diSamping(0.1, 7.6) }
 

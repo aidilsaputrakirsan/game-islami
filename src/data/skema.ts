@@ -23,12 +23,14 @@ export const Pos = z.strictObject({
   jugaDi: z.array(z.string()).optional(),
   ayat: nama.optional(),
   terkait: z.strictObject({ teks: z.string().min(10), ...Kutipan.shape }).optional(),
-  ulama: z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape }).optional(),
+  ulama: z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
   status: z.enum(['shahih', 'pendapat-ulama']),
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
   kisah: z.custom<IdNarasi>((v) => typeof v === 'string' && v in NARASI),
-  /** Kegiatan di dunia 3D. Pos yang punya kegiatan tidak memakai kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'hening', 'kebaikan']).optional(),
+  /** Kegiatan di dunia 3D, pengganti kuis. */
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci']).optional(),
+  /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
+  kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */
   catatan: z.string().min(10).optional(),
   tantangan: Tantangan,

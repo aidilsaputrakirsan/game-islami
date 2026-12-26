@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { bab3 } from '../../src/data/bab3'
-import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut } from './bantu'
+import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang } from './bantu'
 
-test('umur 5–7: mendaki dari lembah sampai gua hanya dengan mengetuk dan menggeser', async ({ page }) => {
+test('umur 5–7: dari lembah sampai bekal hanya dengan mengetuk dan menggeser', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
@@ -12,7 +12,17 @@ test('umur 5–7: mendaki dari lembah sampai gua hanya dengan mengetuk dan mengg
   await jalan(page, j)
   await kerjakan(page, j, 'geser')
   await lanjut(page, 1)
-  await jalan(page, j)
+  await expect(page.getByText('Bacaan 3/7')).toBeVisible()
+  expect(masalah).toEqual([])
+})
+
+test('umur 5–7: menghitung empat puluh tahun di lereng, lalu sampai gua', async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 2)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 3' }).click()
+  await dekati(page, 2)
+  await kerjakan(page, j, 'geser')
   await lanjut(page, 2)
   await jalan(page, j)
   await expect(page.getByText('mari tenang sebentar')).toBeVisible()
@@ -32,7 +42,7 @@ test('umur 5–7: turun dari gua sampai ke perkemahan', async ({ page }) => {
   expect(masalah).toEqual([])
 })
 
-test('umur 5–7: lima kebaikan dengan menggeser, lalu sampai bab tamat', async ({ page }) => {
+test('umur 5–7: lima kebaikan dengan menggeser', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 4)
   await page.goto('/')
@@ -40,7 +50,16 @@ test('umur 5–7: lima kebaikan dengan menggeser, lalu sampai bab tamat', async 
   await dekati(page, 4)
   await kerjakan(page, j, 'geser')
   await lanjut(page, 4)
-  for (const i of [5, 6]) { await jalan(page, j); await lanjut(page, i) }
+  await expect(page.getByText('Bacaan 6/7')).toBeVisible()
+  expect(masalah).toEqual([])
+})
+
+test('umur 5–7: membersihkan jalan, mencuci pakaian, lalu bab tamat', async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 5)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 6' }).click()
+  for (const i of [5, 6]) { await jalan(page, j); await kerjakan(page, j, 'geser'); await lanjut(page, i) }
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'Bab Gua Hira selesai' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Buka catatan' }).click()
@@ -48,7 +67,7 @@ test('umur 5–7: lima kebaikan dengan menggeser, lalu sampai bab tamat', async 
   expect(masalah).toEqual([])
 })
 
-test('remaja: barang yang salah ditolak, bekal dihitung, dan kuis tetap ada', async ({ page }) => {
+test('remaja: bekal yang salah ditolak, dan garis waktu harus berurutan', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 1, 'besar')
   await page.goto('/')
@@ -56,21 +75,48 @@ test('remaja: barang yang salah ditolak, bekal dihitung, dan kuis tetap ada', as
   await dekati(page, 1)
   await expect(page.getByText('Air 0/3')).toBeVisible()
   await page.waitForTimeout(1500)
-  const batu = await page.evaluate(() => { const d = (window as any).__dunia, g = d.kegiatan.grup.children[2]; return d.keLayar(g.position.clone().setY(g.position.y + 0.4)) })
-  await j.ketuk(batu)
+  await j.ketuk(await letakBarang(page, 'batu'))
   await expect(page.getByText('terlalu berat')).toBeVisible()
   await kerjakan(page, j, 'ketuk')
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Penjelasan Ibnu Hajar' })).toBeVisible()
   await lanjut(page, 1)
   await dekati(page, 2)
-  await jawab(page, 2)
-  await dekati(page, 3)
-  await lanjut(page, 3)
+  await expect(page.getByText('Usia diutus')).toBeVisible()
+  await j.ketuk(await letakBarang(page, '1'))
+  await expect(page.getByText('lihat angkanya lagi')).toBeVisible()
+  await kerjakan(page, j, 'ketuk')
+  await lanjut(page, 2)
+  await expect(page.getByText('Bacaan 4/7')).toBeVisible()
+  expect(masalah).toEqual([])
+})
+
+test('remaja: lima kebaikan dicari sendiri', async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 4, 'besar')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 5' }).click()
   await dekati(page, 4)
   await expect(page.getByText('Menyambung silaturahmi')).toBeVisible()
   await kerjakan(page, j, 'ketuk')
   await lanjut(page, 4)
-  for (const i of [5, 6]) { await dekati(page, i); await jawab(page, i) }
+  await expect(page.getByText('Bacaan 6/7')).toBeVisible()
+  expect(masalah).toEqual([])
+})
+
+test('remaja: barang yang berguna dibiarkan, dan kuis tetap ada', async ({ page }) => {
+  const masalah = awasi(page), j = await jari(page, false)
+  await isiSimpanan(page, 5, 'besar')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 6' }).click()
+  await dekati(page, 5)
+  await expect(page.getByRole('list', { name: '0 dari 5 selesai' })).toBeVisible()
+  await j.ketuk(await letakBarang(page, 'tiang'))
+  await expect(page.getByText('Biarkan saja')).toBeVisible()
+  await kerjakan(page, j, 'ketuk')
+  await jawab(page, 5)
+  await dekati(page, 6)
+  await kerjakan(page, j, 'geser')
+  await jawab(page, 6)
   await expect(page.getByRole('heading', { name: 'Bab Gua Hira selesai' })).toBeVisible()
   expect(masalah).toEqual([])
 })

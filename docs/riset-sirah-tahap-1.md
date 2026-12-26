@@ -104,8 +104,8 @@ Di game, bab ini dipecah menjadi tujuh bacaan. Angka setelah rujukan adalah juz/
 | 3. Diutus pada usia empat puluh | [Shahih al-Bukhari 3902](https://shamela.ws/book/1681/5896), 5/57 | - | - |
 | 4. Bacalah | [Shahih al-Bukhari 3](https://shamela.ws/book/1681/12), 1/7 | [Shahih al-Bukhari 4953](https://shamela.ws/book/1681/7370), 6/173 | - |
 | 5. Khadijah meneguhkan | [Shahih al-Bukhari 3](https://shamela.ws/book/1681/12), 1/7 | - | [Fathul Bari](https://shamela.ws/book/1673/510), 1/24 |
-| 6. Jawaban Waraqah | [Shahih al-Bukhari 3](https://shamela.ws/book/1681/12), 1/7 | - | [Fathul Bari](https://shamela.ws/book/1673/512), 1/26 |
-| 7. Bangunlah, berilah peringatan | [Shahih al-Bukhari 4](https://shamela.ws/book/1681/13), 1/7 | [Shahih al-Bukhari 4922](https://shamela.ws/book/1681/7301), 6/161 | [Fathul Bari](https://shamela.ws/book/1673/514), 1/28 |
+| 6. Jawaban Waraqah | [Shahih al-Bukhari 3](https://shamela.ws/book/1681/12), 1/7 | [Shahih Muslim 35](https://shamela.ws/book/1727/120), 1/63 | [Fathul Bari](https://shamela.ws/book/1673/512), 1/26 |
+| 7. Bangunlah, berilah peringatan | [Shahih al-Bukhari 4](https://shamela.ws/book/1681/13), 1/7 | [Shahih al-Bukhari 4922](https://shamela.ws/book/1681/7301), 6/161 | [Fathul Bari](https://shamela.ws/book/1673/514), 1/28 dan [8/679](https://shamela.ws/book/1673/5026) |
 
 **9. Diutus pada usia 40** ([Bukhari 3902](https://shamela.ws/book/1681/5896), juz 5 hlm. 57)  
 Diutus pada usia 40, tinggal 13 tahun di Makkah, hijrah 10 tahun, wafat pada usia 63.

@@ -105,3 +105,18 @@ export async function dekati(page: Page, no: number) {
   const p = letakPos[no], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
   await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }
+/** Titik di layar tempat sebuah barang berada, dicari menurut jenisnya, setelah kamera diam. */
+export async function letakBarang(page: Page, jenis: string): Promise<Titik> {
+  const letak = () => page.evaluate((jenis) => {
+    const d = (window as any).__dunia, p = d.kegiatan.barang.semua.find((b: any) => b.jenis === jenis).o.position
+    return d.keLayar(p.clone().setY(p.y + 0.3)) as Titik
+  }, jenis)
+  let lama = await letak()
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(150)
+    const kini = await letak(), diam = Math.hypot(kini.x - lama.x, kini.y - lama.y) < 1
+    lama = kini
+    if (diam) break
+  }
+  return lama
+}

@@ -15,6 +15,8 @@ type Toko = {
   /** Kegiatan 3D yang sedang berlangsung. */
   kegiatan: JenisKegiatan | null
   maju: Maju | null
+  /** Pos yang kegiatannya sudah dikerjakan, jadi bacaannya bisa dibuka lagi tanpa mengulang. */
+  dikerjakan: number | null
   /** Kalimat narator yang sedang tampil sebagai teks. */
   teks: IdNarasi | null
   panel: Panel
@@ -33,8 +35,8 @@ export const JUMLAH = bab3.pos.length
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, tingkat: 'kecil', kegiatan: null, maju: null, teks: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
-      masuk: (ulang) => set((s) => ({ mulai: true, panel: null, kegiatan: null, maju: null, dekat: false, selesai: ulang ? 0 : s.selesai })),
+      mulai: false, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
+      masuk: (ulang) => set((s) => ({ mulai: true, panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, selesai: ulang ? 0 : s.selesai })),
       buka: (panel) => set({ panel }),
       tuntas: () => set((s) => {
         const selesai = Math.min(s.selesai + 1, JUMLAH)

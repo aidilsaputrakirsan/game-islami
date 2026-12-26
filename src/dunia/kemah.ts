@@ -44,7 +44,7 @@ export function buatKemah() {
     b.userData.rumah = unta.grup.localToWorld(new T.Vector3(x as number, i === 2 ? 2.72 : 2.18, z as number))
     return b
   })
-  const kawanan = ([['#e9dfcd', -13, 0.5, 0.4], ['#7a5a44', -10.8, -2.6, 2.2], ['#d6c6a8', 11.5, -3.6, -1.2], ['#e9dfcd', 13.6, -1.6, 2.9]] as const).map(([w, x, z, a], i) => {
+  const kawanan = ([['#e9dfcd', -9.4, -5.2, 0.4], ['#7a5a44', -11.2, -3.6, 2.2], ['#d6c6a8', 7.6, -7.4, -1.2], ['#e9dfcd', 5.8, -6.2, 2.9]] as const).map(([w, x, z, a], i) => {
     const k = buatKambing(w, i * 3 + 20)
     taruh(k.grup, x, z, a)
     return k

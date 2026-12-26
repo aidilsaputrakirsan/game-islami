@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { awasi, dekati, isiSimpanan } from './bantu'
+import { awasi, dekati, isiSimpanan, jari, kerjakan, lanjut } from './bantu'
 
 test('kemajuan tersimpan setelah halaman dimuat ulang, dan bisa diulang dari awal', async ({ page }) => {
   await isiSimpanan(page, 3)
@@ -34,12 +34,16 @@ test('Esc menutup bacaan tanpa menuntaskannya, dan bacaan tidak langsung terbuka
   await page.goto('/')
   await page.getByRole('button', { name: 'Lanjutkan dari bacaan 3' }).click()
   await dekati(page, 2)
+  await kerjakan(page, await jari(page, false), 'ketuk')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.waitForTimeout(500)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Baca', exact: true })).toBeVisible()
   await expect(page.getByText('Bacaan 3/7')).toBeVisible()
+  // Kegiatannya sudah dikerjakan, jadi bacaannya terbuka lagi tanpa mengulang.
+  await page.getByRole('button', { name: 'Baca', exact: true }).click()
+  await lanjut(page, 2)
+  await expect(page.getByText('Bacaan 4/7')).toBeVisible()
 })
 test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', async ({ page }) => {
   await page.goto('/')

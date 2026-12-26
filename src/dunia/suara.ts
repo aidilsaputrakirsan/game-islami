@@ -1,9 +1,10 @@
-export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai'
+export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
 /** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
 const KETUK: Record<Bunyi, [number, number, number, number][]> = {
   angkat: [[0, 900, 0.05, 0.5]],
   taruh: [[0, 420, 0.11, 1]],
   keliru: [[0, 190, 0.13, 0.7], [0.13, 170, 0.13, 0.5]],
+  gosok: [[0, 1500, 0.12, 0.22]],
   selesai: [[0, 520, 0.09, 0.9], [0.12, 520, 0.09, 0.9], [0.24, 640, 0.14, 1]],
 }
 

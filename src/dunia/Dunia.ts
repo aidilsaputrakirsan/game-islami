@@ -40,7 +40,8 @@ export class Dunia {
   private tujuan: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>
   private kendali: Kendali
   private kegiatan: Kegiatan | null = null
-  private bekas: T.Group | null = null
+  /** Hasil kegiatan yang tetap tinggal di dunia, misalnya batu pijakan dan jemuran. */
+  private bekas: T.Group[] = []
 
   private pos = new T.Vector3()
   private u = 0
@@ -119,7 +120,7 @@ export class Dunia {
     if (this.main !== main) { this.kendali.lepas(); this.sasaran = null; this.disentuh() }
     this.main = this.kendali.aktif = main
     this.penanda.forEach((p, i) => { p.grup.visible = i <= selesai; p.cincin.visible = i === selesai })
-    if (!this.kegiatan && !this.bekas) this.kemah.setel(selesai > 4)
+    if (!this.kegiatan && !this.bekas.length) this.kemah.setel(selesai > 4)
   }
 
   /** Meletakkan unta di jalur, menghadap pos berikutnya. */
@@ -136,6 +137,7 @@ export class Dunia {
   mulaiDari(selesai: number) {
     this.mulai = true
     this.buangKegiatan(true)
+    this.bekas.splice(0).forEach((g) => g.removeFromParent())
     this.atur(selesai, true)
     this.waktu = this.target
     this.pindahKe(selesai ? Math.min(letakPos[selesai - 1].u, 0.985) : 0)
@@ -165,11 +167,11 @@ export class Dunia {
     this.arahKamera(1, true)
   }
   private buangKegiatan(bersih: boolean) {
-    if (this.kegiatan) this.bekas = this.kegiatan.grup
+    const g = this.kegiatan?.grup
     this.kegiatan = null
-    if (!bersih || !this.bekas) return
-    this.bekas.removeFromParent()
-    this.bekas = null
+    if (!g) return
+    if (bersih) g.removeFromParent()
+    else this.bekas.push(g)
   }
 
   private aturDekat(d: boolean) { if (d !== this.dekat) this.opsi.onDekat((this.dekat = d)) }

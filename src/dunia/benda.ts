@@ -54,6 +54,20 @@ export const benda = {
   /** Selimut tergulung. */
   selimut: () => rakit([new T.CylinderGeometry(0.24, 0.24, 0.9, 12).rotateZ(Math.PI / 2), kain('#3f6f86', '#f0e2c0', 4), 0, 0.25, 0]),
   batu: () => rakit([pahat(new T.IcosahedronGeometry(0.52, 1), 0.24, 44), matBatu('#8a7b70'), 0, 0.38, 0]),
+  /** Ranting berduri yang menghalangi jalan. */
+  ranting: () => {
+    const kayu = mat('#6b5440'), duri = mat('#8d7355')
+    const g = rakit([new T.CylinderGeometry(0.035, 0.06, 1.25, 5), kayu, 0, 0.16, 0, 0.1, 0, Math.PI / 2], [new T.CylinderGeometry(0.02, 0.04, 0.6, 5), kayu, 0.2, 0.2, 0.2, 1.1, 0, 0.9], [new T.CylinderGeometry(0.02, 0.035, 0.5, 5), kayu, -0.22, 0.22, -0.16, -1, 0, 0.7])
+    for (let i = 0; i < 9; i++) {
+      const o = new T.Mesh(new T.ConeGeometry(0.028, 0.2, 4), duri)
+      o.position.set(-0.5 + i * 0.125, 0.24, i % 2 ? 0.07 : -0.07)
+      o.rotation.set(i % 2 ? 0.8 : -0.8, 0, (i % 3) * 0.4 - 0.4)
+      g.add(o)
+    }
+    return bayang(g)
+  },
+  /** Tiang kayu dengan kain, penunjuk arah di pinggir jalan. */
+  tiang: () => rakit([new T.CylinderGeometry(0.05, 0.07, 1.3, 6), mat('#6a482d'), 0, 0.65, 0], [new T.BoxGeometry(0.5, 0.3, 0.03), mat('#3f6f86'), 0.27, 1.08, 0, 0, 0.15]),
   /** Tempayan besar yang tidak cocok untuk mendaki. */
   tempayan: () => bayang(new T.Group().add(new T.Mesh(
     new T.LatheGeometry([[0, 0], [0.28, 0], [0.5, 0.42], [0.52, 0.72], [0.34, 1.04], [0.24, 1.12], [0.33, 1.24], [0.27, 1.24], [0.18, 1.1]].map(([x, y]) => new T.Vector2(x, y)), 12),

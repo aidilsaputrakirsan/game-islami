@@ -57,7 +57,7 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, dikerjakan, masuk, buka } = useToko()
   const pos = bab3.pos[selesai]
 
   const ucap = useCallback((id: IdNarasi, lalu?: () => void) => {
@@ -96,7 +96,7 @@ export function App() {
             if (useToko.getState().kegiatan !== kegiatan) return
             if (kegiatan !== 'hening' && sedangBicara() && performance.now() < batas) { tunggu = window.setTimeout(bukaHadits, 150); return }
             d.akhiriKegiatan(true)
-            useToko.setState({ kegiatan: null, maju: null, panel: 'baca' })
+            useToko.setState((s) => ({ kegiatan: null, maju: null, dikerjakan: s.selesai, panel: 'baca' }))
           }
           tunggu = window.setTimeout(bukaHadits, kegiatan === 'hening' ? 0 : 1900)
         },
@@ -141,11 +141,12 @@ export function App() {
   const mulaiPos = useCallback(() => {
     const s = useToko.getState(), p = bab3.pos[s.selesai], d = dunia.current
     if (!p || s.kegiatan || s.panel) return
-    if (!p.kegiatan || !d) return s.buka('baca')
+    if (!p.kegiatan || !d || s.dikerjakan === s.selesai) return s.buka('baca')
     useToko.setState({ kegiatan: p.kegiatan, maju: null })
     d.mulaiKegiatan(p.kegiatan, s.tingkat)
     const ajakan: Record<JenisKegiatan, IdNarasi> = {
       fajar: '10-fajar-ajak', bekal: s.tingkat === 'kecil' ? '20-bekal-ajak' : '21-bekal-ajak-tiga-malam', hening: '40-iqra-hening', kebaikan: '50-kebaikan-ajak',
+      usia: s.tingkat === 'kecil' ? '31-usia-ajak' : '32-usia-ajak-urutan', jalan: '61-jalan-ajak', cuci: '71-cuci-ajak',
     }
     ucap(ajakan[p.kegiatan], p.kegiatan !== 'kebaikan' ? undefined : () => {
       const { kegiatan, maju, tingkat } = useToko.getState()
@@ -155,8 +156,9 @@ export function App() {
   // Kegiatan langsung dimulai saat unta sampai. Kalau dibatalkan, tombolnya muncul selama unta masih di dekat rehal.
   const [batal, setBatal] = useState(false)
   useEffect(() => { if (!dekat) setBatal(false) }, [dekat, selesai])
-  const bisaMulai = jelajah && !!pos && !kegiatan && (dekat || tanpa3d)
-  useEffect(() => { if (bisaMulai && !batal && !tanpa3d) { setBatal(true); mulaiPos() } }, [bisaMulai, batal, tanpa3d, mulaiPos])
+  const tinggalBaca = tanpa3d || dikerjakan === selesai
+  const bisaMulai = jelajah && !!pos && !kegiatan && (dekat || tinggalBaca)
+  useEffect(() => { if (bisaMulai && !batal && !tinggalBaca) { setBatal(true); mulaiPos() } }, [bisaMulai, batal, tinggalBaca, mulaiPos])
   const batalkan = useCallback(() => {
     dunia.current?.akhiriKegiatan(false)
     diam()
@@ -209,8 +211,8 @@ export function App() {
           </div>
           <div className="flex flex-col items-center gap-3">
             {maju && <Kemajuan m={maju} />}
-            {bisaMulai && (batal || tanpa3d) && (
-              <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{pos.kegiatan && !tanpa3d ? 'Mulai kegiatan' : 'Baca'}</button>
+            {bisaMulai && (batal || tinggalBaca) && (
+              <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{pos.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'}</button>
             )}
             {jelajah && (cari || teks) && (
               <button type="button" onClick={() => ucapkan(teks ?? '56-kebaikan-cari')} aria-label="Dengarkan lagi" className="pointer-events-auto max-w-xl rounded-xl bg-lembar px-5 py-3 text-center text-xl leading-snug text-balance hover:bg-lapis">

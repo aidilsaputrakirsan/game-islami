@@ -3,20 +3,26 @@ import type { IdNarasi } from '../data/narasi'
 import type { JenisKegiatan } from '../data/skema'
 import type { Tingkat } from '../toko'
 import { jepit } from './acak'
+import { Barang, lingkaran } from './barang'
 import { benda } from './benda'
 import type { Unta } from './hewan'
+import { cuci } from './kegiatanCuci'
+import { jalan } from './kegiatanJalan'
+import { usia } from './kegiatanUsia'
 import type { Kemah } from './kemah'
 import { diJalur, diSamping, letakPos, tinggi } from './medan'
 import type { Bunyi } from './suara'
 
 export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string }
 export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; selesai(): void }
-type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; kemah: Kemah; lapor: Lapor }
+export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; kemah: Kemah; lapor: Lapor }
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | null
 
 export interface Kegiatan {
   grup: T.Group
+  /** Barang yang bisa disentuh. Dibaca juga oleh uji otomatis. */
+  barang?: Barang
   /** Tempat unta pemain menunggu. */
   parkir?: { x: number; z: number; arah: number }
   /** Pusat pandangan, arah datangnya kamera, serta lebar dan tinggi yang harus muat di layar. */
@@ -59,111 +65,6 @@ function fajar({ lapor }: Ctx): Kegiatan {
     langkah: () => tambah(0.17),
     isyarat: () => (mau < 1 ? 'geser-atas' : null),
   }
-}
-
-type Butir = {
-  o: T.Object3D
-  jenis: string
-  rumah: T.Vector3
-  dari: T.Vector3
-  tuju: T.Vector3
-  keadaan: 'diam' | 'bawa' | 'terbang' | 'pulang' | 'jadi'
-  t: number
-  jari: number
-  skala: number
-  /** Tidak bisa digeser, hanya diketuk di tempat. */
-  tetap?: boolean
-}
-/** Barang yang bisa diketuk atau digeser. Salah taruh tidak menghilangkan barang, hanya mengembalikannya. */
-class Barang {
-  readonly grup = new T.Group()
-  readonly semua: Butir[] = []
-  private pegang: Butir | null = null
-  private bidang = new T.Plane(new T.Vector3(0, 1, 0))
-  private bola = new T.Sphere()
-  private akhir = new T.Ray()
-  private v = new T.Vector3()
-  constructor(private aturan: {
-    /** Tujuan yang benar, atau null kalau barang ini ditolak. */
-    terima: (b: Butir) => T.Vector3 | null
-    sampai: (b: Butir) => void
-    sasaran: (b: Butir) => T.Vector3
-    angkat: () => void
-  }) {}
-
-  tambah(o: T.Object3D, jenis: string, rumah: T.Vector3, jari = 0.75, tetap = false) {
-    if (!tetap) { o.position.copy(rumah); this.grup.add(o) }
-    const b: Butir = { o, jenis, rumah: rumah.clone(), dari: rumah.clone(), tuju: rumah.clone(), keadaan: 'diam', t: 0, jari, skala: o.scale.x, tetap }
-    this.semua.push(b)
-    return b
-  }
-  tekan(sinar: T.Ray) {
-    let dekat: Butir | null = null, min = Infinity
-    for (const b of this.semua) {
-      if (b.keadaan !== 'diam') continue
-      const pusat = this.v.copy(b.tetap ? b.rumah : b.o.position).setY((b.tetap ? b.rumah.y : b.o.position.y) + 0.4)
-      if (!sinar.intersectsSphere(this.bola.set(pusat, b.jari))) continue
-      const d = sinar.distanceSqToPoint(pusat)
-      if (d < min) { min = d; dekat = b }
-    }
-    this.pegang = dekat
-    if (!dekat) return
-    this.aturan.angkat()
-    if (!dekat.tetap) dekat.keadaan = 'bawa'
-    this.bidang.constant = -(dekat.rumah.y + 0.7)
-  }
-  geser(sinar: T.Ray) {
-    const b = this.pegang
-    this.akhir.copy(sinar)
-    if (b && !b.tetap && sinar.intersectPlane(this.bidang, this.v)) b.tuju.copy(this.v).setY(b.rumah.y + 0.5)
-  }
-  lepas(ketuk: boolean) {
-    const b = this.pegang
-    this.pegang = null
-    if (!b) return
-    const s = this.aturan.sasaran(b)
-    // Yang dinilai adalah tempat yang ditunjuk jari, karena barang dari punggung unta masih melayang tinggi.
-    const kena = this.akhir.distanceToPoint(this.v.copy(s).setY(s.y + 0.3)) < 1.7
-    if (ketuk || b.tetap || kena) this.coba(b)
-    else this.pulang(b)
-  }
-  coba(b: Butir) {
-    if (b.keadaan !== 'diam' && b.keadaan !== 'bawa') return
-    const tuju = this.aturan.terima(b)
-    if (b.tetap) return
-    if (!tuju) return this.pulang(b)
-    b.dari.copy(b.o.position)
-    b.tuju.copy(tuju)
-    b.t = 0
-    b.keadaan = 'terbang'
-  }
-  private pulang(b: Butir) { b.dari.copy(b.o.position); b.t = 0; b.keadaan = 'pulang' }
-  perbarui(dt: number, jam: number, sorot: (b: Butir) => boolean) {
-    for (const b of this.semua) {
-      if (b.tetap) continue
-      const p = b.o.position
-      if (b.keadaan === 'bawa') p.lerp(b.tuju, 1 - Math.exp(-dt * 18))
-      else if (b.keadaan === 'terbang' || b.keadaan === 'pulang') {
-        b.t = Math.min(1, b.t + dt * (b.keadaan === 'pulang' ? 2.8 : 2))
-        const akhir = b.keadaan === 'pulang' ? b.rumah : b.tuju
-        p.lerpVectors(b.dari, akhir, b.t)
-        p.y += Math.sin(b.t * Math.PI) * (b.keadaan === 'pulang' ? 0.5 : 1.3)
-        if (b.t === 1) {
-          const jadi = b.keadaan === 'terbang'
-          b.keadaan = jadi ? 'jadi' : 'diam'
-          if (jadi) this.aturan.sampai(b)
-          else b.tuju.copy(b.rumah)
-        }
-      } else if (b.keadaan === 'diam') p.y = b.rumah.y + (sorot(b) ? Math.abs(Math.sin(jam * 3.4)) * 0.16 : 0)
-    }
-  }
-}
-
-/** Lingkaran di tanah yang menunjukkan tempat tujuan. */
-function lingkaran(r: number) {
-  const o = new T.Mesh(new T.RingGeometry(r * 0.88, r, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc27d', transparent: true, opacity: 0.9, depthWrite: false }))
-  o.renderOrder = 2
-  return o
 }
 
 const BERAT = ['batu', 'tempayan']
@@ -213,6 +114,7 @@ function bekal({ tingkat, tegak, unta, lapor }: Ctx): Kegiatan {
   const pusat = diSamping(u, -0.5 - banyak * 0.55)
   return {
     grup: barang.grup,
+    barang,
     parkir: { ...untuk, arah },
     bingkai: () => ({ pusat: new T.Vector3(pusat.x, p.y + 0.9, pusat.z), dari: new T.Vector3(p.az, 0.68, -p.ax), lebar: kolom * jarak + 0.9, tinggi: 4.6 + banyak * 1.1 }),
     bantu: '22-bekal-bantu',
@@ -281,6 +183,7 @@ function kebaikan({ tingkat, kemah, lapor }: Ctx): Kegiatan {
   const tunggu = titik(-7.4, 2.6), luas = titik(0, 0, 0.9), arah = titik(0, 6).sub(titik(0, 0)).setY(0).normalize().setY(0.78)
   return {
     grup: barang.grup,
+    barang,
     menetap: true,
     parkir: { x: tunggu.x, z: tunggu.z, arah: Math.atan2(kemah.grup.position.x - tunggu.x, kemah.grup.position.z - tunggu.z) },
     bingkai: () => {
@@ -334,4 +237,4 @@ function hening({ lapor }: Ctx): Kegiatan {
   }
 }
 
-export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, kebaikan, hening }
+export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci }
