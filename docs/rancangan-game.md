@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 1 (Kelahiran dan masa kecil) dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator Bab 3 sudah direkam, sedangkan Bab 1 masih memakai suara bawaan perangkat. Keduanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 26 Desember 2026: Bab 1 (Kelahiran dan masa kecil) dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator kedua bab sudah direkam. Keduanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -53,7 +53,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3 dan [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 sudah ada rekamannya, dan 31 kalimat Bab 1 belum. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3 dan [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 dan 31 kalimat Bab 1 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -183,6 +183,6 @@ Kemajuan tiap bab disimpan terpisah di `localStorage`, kunci `jejak-sirah`. Simp
 3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
 4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
-6. ~~Bab 1 dan pilihan bab.~~ Selesai, tinggal rekaman naratornya.
+6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
 7. Tujuh bab lainnya dengan pola yang sama.
 8. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
