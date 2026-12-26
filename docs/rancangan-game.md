@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Semua posnya sudah punya kegiatan. Prototipe ini menunggu 14 rekaman narator terakhir, uji coba ke anak, dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 26 Desember 2026: Bab 3 (Gua Hira) sudah menjadi prototipe diorama sentuh dan bisa dimainkan sampai tamat. Semua posnya sudah punya kegiatan. Semua kalimat naratornya sudah direkam. Prototipe ini menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -41,7 +41,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Dari 41 kalimat Bab 3, 27 sudah ada rekamannya. Yang belum, yaitu 14 kalimat untuk tiga kegiatan terakhir, dibacakan suara bahasa Indonesia bawaan perangkat. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 sudah ada rekamannya. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 ## Cara menjalankan
 
@@ -142,7 +142,7 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 1. ~~Fondasi proyek, skema data, dan validasi rujukan.~~ Selesai.
 2. ~~Bab 3 versi baca.~~ Selesai.
 3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
-4. Empat belas rekaman narator terakhir, uji coba ke anak, dan tinjauan ustaz.
+4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. Delapan bab lainnya dengan pola yang sama.
 7. Uji di HP sungguhan dan Safari, lalu rilis.
