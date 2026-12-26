@@ -438,6 +438,7 @@ export class Dunia {
     this.adegan.traverse((o) => {
       if (!(o instanceof T.Mesh || o instanceof T.Points)) return
       o.geometry.dispose()
+      if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
       ;[o.material].flat().forEach((m: T.Material) => { (m as T.MeshStandardMaterial).map?.dispose(); m.dispose() })
     })
     this.render.dispose()
