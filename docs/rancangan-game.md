@@ -40,7 +40,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md). Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 27 kalimat Bab 3 sudah ada rekamannya, dibuat dengan ElevenLabs. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 ## Cara menjalankan
 

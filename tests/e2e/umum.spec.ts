@@ -61,3 +61,23 @@ test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
   await page.getByRole('button', { name: 'Baca', exact: true }).click()
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Mimpi yang benar' })).toBeVisible()
 })
+test('suara narator tidak dipotong petunjuk atau hadits berikutnya', async ({ page }) => {
+  const masalah = awasi(page)
+  await page.addInitScript(() => {
+    const catatan: string[] = ((window as any).__suara = []), asli = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      const id = this.src.split('/').pop()!.replace(/-.{8}\.mp3$/, '')
+      catatan.push('mulai ' + id)
+      this.addEventListener('ended', () => catatan.push('selesai ' + id))
+      return asli.call(this)
+    }
+  })
+  const suara = () => page.evaluate(() => (window as any).__suara as string[])
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  await expect.poll(suara, { timeout: 16_000 }).toEqual(['mulai 01-mulai', 'selesai 01-mulai', 'mulai 02-ayo-jalan'])
+  await page.evaluate(() => { const t = (window as any).__toko, d = (window as any).__dunia; (window as any).__suara.length = 0; t.setState({ kegiatan: 'fajar' }); d.mulaiKegiatan('fajar', 'kecil') })
+  for (let i = 0; i < 12 && !(await suara()).includes('mulai 03-bagus'); i++) { await page.evaluate(() => (window as any).__dunia.kegiatan?.langkah()); await page.waitForTimeout(250) }
+  await expect.poll(async () => (await suara()).slice(-3), { timeout: 8_000 }).toEqual(['mulai 03-bagus', 'selesai 03-bagus', 'mulai 12-fajar-kisah'])
+  expect(masalah).toEqual([])
+})

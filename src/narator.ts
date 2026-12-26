@@ -18,6 +18,8 @@ export function diam() {
   audio = null
   globalThis.speechSynthesis?.cancel()
 }
+/** Benar selama narator masih bicara, supaya petunjuk tidak memotong kalimatnya. */
+export const sedangBicara = () => (!!audio && !audio.paused && !audio.ended) || !!globalThis.speechSynthesis?.speaking
 function putar(url: string, usai: () => void, gagal = usai) {
   audio = new Audio(url)
   // Browser boleh menolak suara sebelum pemain menyentuh layar. Teksnya tetap tampil.

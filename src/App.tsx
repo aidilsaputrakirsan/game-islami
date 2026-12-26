@@ -4,7 +4,7 @@ import { type IdNarasi, NARASI } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
-import { diam, ucapkan } from './narator'
+import { diam, sedangBicara, ucapkan } from './narator'
 import { JUMLAH, useToko } from './toko'
 import { Tombol } from './ui/Dialog'
 import { Panel } from './ui/Panel'
@@ -90,12 +90,15 @@ export function App() {
         onKegiatanSelesai: () => {
           const { kegiatan } = useToko.getState()
           if (kegiatan !== 'hening') ucap('03-bagus')
-          // Pemain diberi waktu melihat hasil pekerjaannya sebelum haditsnya dibuka.
-          tunggu = window.setTimeout(() => {
+          // Pemain diberi waktu melihat hasil pekerjaannya dan mendengar pujiannya sampai habis sebelum haditsnya dibuka.
+          const batas = performance.now() + 4500
+          const bukaHadits = () => {
             if (useToko.getState().kegiatan !== kegiatan) return
+            if (kegiatan !== 'hening' && sedangBicara() && performance.now() < batas) { tunggu = window.setTimeout(bukaHadits, 150); return }
             d.akhiriKegiatan(true)
             useToko.setState({ kegiatan: null, maju: null, panel: 'baca' })
-          }, kegiatan === 'hening' ? 0 : 1900)
+          }
+          tunggu = window.setTimeout(bukaHadits, kegiatan === 'hening' ? 0 : 1900)
         },
       }))
       d.atur(useToko.getState().selesai, false)

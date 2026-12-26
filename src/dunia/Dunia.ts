@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { IdNarasi } from '../data/narasi'
 import type { JenisKegiatan } from '../data/skema'
+import { sedangBicara } from '../narator'
 import type { Tingkat } from '../toko'
 import { campur, halus, jepit } from './acak'
 import { buatBatu, buatCakrawala, buatGua, buatPenanda, buatTanah, buatTepiJalur, buatTumbuhan } from './bentang'
@@ -69,6 +70,7 @@ export class Dunia {
   /** Lama pemain tidak menyentuh apa pun, dan berapa kali sudah diingatkan. */
   private sepi = 0
   private ingat = 0
+  private senyap = 0
   private pernah = false
   private rasio: number
   /** Pengali kecepatan jalan. Hanya diubah oleh uji otomatis. */
@@ -357,13 +359,15 @@ export class Dunia {
   }
   private tangan(dt: number) {
     this.sepi += dt
+    this.senyap = sedangBicara() ? 0 : this.senyap + dt
     const mulai = this.pernah || (this.kegiatan && this.sepi > 30) ? 7 : 1.6
     const p = this.main && this.sepi > mulai && this.laju < 0.3 ? this.petunjuk() : null
     if (!p?.dari.tampak) return this.opsi.onTangan(null)
     const t = this.tenang.matches ? 0 : ((this.sepi - mulai) % 2.4) / 2.4, g = halus(0.2, 0.8, t)
     const ke = p.ke ?? p.dari
     this.opsi.onTangan({ x: campur(p.dari.x, ke.x, g), y: campur(p.dari.y, ke.y, g), tekan: p.ke ? t > 0.12 && t < 0.86 : t % 0.5 > 0.25 })
-    if (this.sepi > 7.5 + this.ingat * 14 && this.ingat < 2) {
+    // Petunjuk suara menunggu narator selesai, lalu memberi jeda sebentar.
+    if (this.sepi > 7.5 + this.ingat * 14 && this.senyap > 2.5 && this.ingat < 2) {
       this.ingat++
       const id = this.kegiatan ? this.kegiatan.bantu : '02-ayo-jalan'
       if (id) this.opsi.onUcap(id)
