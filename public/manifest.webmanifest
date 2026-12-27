@@ -1,7 +1,10 @@
 {
+  "id": "./",
   "name": "Jejak Sirah",
   "short_name": "Jejak Sirah",
+  "description": "Menelusuri kisah Rasulullah ﷺ lewat hadits shahih, untuk semua umur.",
   "lang": "id",
+  "categories": ["education", "games"],
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

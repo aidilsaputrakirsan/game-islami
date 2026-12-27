@@ -1,4 +1,4 @@
-import { bangunkan, berbunyi, konteks } from './audio'
+import { bangunkan, berbunyi, kerasnya, konteks, saluran } from './audio'
 import { JEDA } from './data/jeda'
 import { type IdNarasi, kalimat, ucapan } from './data/narasi'
 
@@ -6,6 +6,8 @@ import { type IdNarasi, kalimat, ucapan } from './data/narasi'
 const rekaman = Object.fromEntries(
   Object.entries(import.meta.glob<string>('./narasi/*.mp3', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => [k.replace(/^.*\/|\.mp3$/g, ''), url]),
 )
+/** Alamat semua rekaman. Dipakai untuk menyimpannya di perangkat. */
+export const daftarRekaman = Object.values(rekaman)
 /** Bacaan ayat hanya diputar kalau ada rekaman orang asli. Suara buatan mesin tidak dipakai untuk Al-Qur'an. */
 export const bacaanAyat = (surah: string): string | undefined => rekaman[`ayat-${surah}`]
 
@@ -62,7 +64,7 @@ async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampa
     if (ini !== giliran) return
     const s = (sumber = new AudioBufferSourceNode(c, { buffer }))
     s.onended = () => { if (ini !== giliran) return; bicara = false; sumber = null; catat('selesai ' + id); usai() }
-    s.connect(c.destination)
+    s.connect(saluran('narator'))
     // Kalau suara belum diizinkan, kalimat ini menunggu di awal dan berbunyi begitu layar disentuh.
     s.start(0, dari, (sampai ?? buffer.duration) - dari)
     awal = c.currentTime - dari
@@ -86,6 +88,7 @@ function bacakan(teks: string, bersuara: boolean, lalu?: (terdengar: boolean) =>
   u.voice = suara
   u.lang = 'id-ID'
   u.rate = 0.92
+  u.volume = kerasnya('narator')
   u.onend = () => usai(true)
   speechSynthesis.speak(u)
 }

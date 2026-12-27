@@ -1,6 +1,6 @@
 # Naskah narator Bab 3
 
-Naskah ini untuk pengisi suara. Ada 41 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3.
+Naskah ini untuk pengisi suara. Ada 42 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3.
 
 ## Cara merekam
 
@@ -25,6 +25,7 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 | `01-mulai.mp3` | Assalamu'alaikum. Ayo kita mendaki Jabal Nur bersama untamu. Ketuk jalannya, dan untamu akan berjalan ke sana. | Ramah, seperti menyambut anak |
 | `02-ayo-jalan.mp3` | Ketuk jalan di depan untamu. | Pendek dan ringan |
 | `03-bagus.mp3` | Masya Allah, bagus sekali! | Gembira |
+| `04-analog.mp3` | Geser lingkaran di bawah layar, dan untamu akan berjalan. | Pendek dan ringan, seperti `02-ayo-jalan` |
 
 ## Mimpi yang benar
 

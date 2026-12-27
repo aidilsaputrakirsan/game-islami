@@ -8,6 +8,7 @@ export const NARASI = {
   '01-mulai': 'Assalamu\'alaikum. Ayo kita mendaki Jabal Nur bersama untamu. Ketuk jalannya, dan untamu akan berjalan ke sana.',
   '02-ayo-jalan': 'Ketuk jalan di depan untamu.',
   '03-bagus': 'Masya Allah, bagus sekali!',
+  '04-analog': 'Geser lingkaran di bawah layar, dan untamu akan berjalan.',
 
   '10-fajar-ajak': 'Langit masih gelap, dan lembah belum terlihat jelas. Geser jarimu ke atas, supaya fajar datang.',
   '11-fajar-bantu': 'Geser ke atas, pelan-pelan.',

@@ -5,6 +5,10 @@ import type { IdNarasi } from './narasi'
  * Dipakai supaya teks dan pandangan berganti bersama suara narator. Kalau rekamannya diganti, angkanya diukur lagi.
  */
 export const JEDA: Partial<Record<IdNarasi, number[]>> = {
+  // Kalimat terakhir pembuka tidak dibacakan kalau pemainnya memakai analog.
+  '01-mulai': [1.29, 4.3],
+  'b1-01-mulai': [1.38, 4.58, 9.75],
+  'b2-01-mulai': [1.37, 4.63, 9.73],
   '12-fajar-kisah': [2.5, 8.37],
   '25-bekal-kisah': [6.56, 8.29],
   '30-usia-kisah': [],

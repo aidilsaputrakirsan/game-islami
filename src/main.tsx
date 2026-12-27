@@ -7,6 +7,8 @@ import './gaya.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { jagaLayar } from './layar'
+import { siapkanPwa } from './pwa'
 
 jagaLayar()
+siapkanPwa()
 createRoot(document.getElementById('akar')!).render(<App />)

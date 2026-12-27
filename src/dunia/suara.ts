@@ -1,4 +1,4 @@
-import { bangunkan, konteks } from '../audio'
+import { bangunkan, konteks, saluran } from '../audio'
 
 export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
 /** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
@@ -25,7 +25,7 @@ export class Angin {
       const t = c.currentTime + jeda, n = Math.ceil(c.sampleRate * lama), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-7 * i) / n)
       const s = new AudioBufferSourceNode(c, { buffer: buf })
-      s.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: f, Q: 7 })).connect(new GainNode(c, { gain: kuat * 1.6 })).connect(c.destination)
+      s.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: f, Q: 7 })).connect(new GainNode(c, { gain: kuat * 1.6 })).connect(saluran('alam'))
       s.start(t)
     }
   }
@@ -55,7 +55,7 @@ export class Angin {
       lfo.start()
       this.jalan.push(lfo)
     }
-    sumber.connect(saring).connect(this.keluar).connect(c.destination)
+    sumber.connect(saring).connect(this.keluar).connect(saluran('alam'))
     sumber.start()
     this.jalan.push(sumber)
   }

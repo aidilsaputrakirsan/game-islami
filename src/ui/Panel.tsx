@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
-import { bangunkan } from '../audio'
-import { bisaPenuh, layarPenuh, usePenuh } from '../layar'
+import { bisaDisentuh, bisaPenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { useBab, useToko } from '../toko'
 import { Bintang, WARNA_KEPING } from './Bintang'
 import { Dialog, Tombol } from './Dialog'
 import { type GAMBAR, Ikon } from './Ikon'
 import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
-import { PilihUmur } from './PilihUmur'
+import { Setelan } from './Setelan'
 import { Tantangan } from './Tantangan'
 
 /** Isi bacaan menurut umur. Rujukannya selalu tampil, apa pun umurnya. */
@@ -65,24 +64,22 @@ function Baca({ tutup }: { tutup: () => void }) {
   )
 }
 
-const Pilihan = ({ g, nama, ket, tekan, onClick }: { g: keyof typeof GAMBAR; nama: string; ket?: string; tekan?: boolean; onClick: () => void }) => (
-  <button type="button" onClick={onClick} aria-pressed={tekan} className="flex min-h-14 items-center gap-4 rounded-xl bg-lapis px-4 text-left text-lg font-bold hover:bg-garis">
-    <span className="text-fajar"><Ikon g={g} /></span><span className="flex-1">{nama}</span>{ket && <span className="text-base font-normal text-samar">{ket}</span>}
+const Pilihan = ({ g, nama, onClick }: { g: keyof typeof GAMBAR; nama: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="flex min-h-14 items-center gap-4 rounded-xl bg-lapis px-4 text-left text-lg font-bold hover:bg-garis">
+    <span className="text-fajar"><Ikon g={g} /></span><span className="flex-1">{nama}</span>
   </button>
 )
 function Menu({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
-  const { selesai, suara, buka } = useToko(), penuh = usePenuh(), bab = useBab(), pos = bab.pos[selesai]
+  const { selesai, buka } = useToko(), bab = useBab(), pos = bab.pos[selesai]
   return (
     <Dialog judul={pos ? pos.judul : 'Semua bacaan selesai'} tutup={tutup} ringkas>
       <p className="text-samar">Bab {bab.nomor}: {bab.judul} · {pos ? `Bacaan ${selesai + 1}/${bab.pos.length}` : 'Silakan berkeliling'}</p>
       <div className="mt-2 flex gap-1.5" aria-hidden>{bab.pos.map((p, i) => <span key={p.id} className={`h-2 flex-1 rounded-full ${i < selesai ? 'bg-fajar' : i === selesai ? 'bg-samar' : 'bg-garis'}`} />)}</div>
       <div className="mt-5 grid gap-2 pendek:mt-4 pendek:grid-cols-2">
-        <Pilihan g={suara ? 'pengeras' : 'bisu'} nama="Suara" ket={suara ? 'Nyala' : 'Mati'} tekan={suara} onClick={() => { if (!suara) bangunkan(); useToko.setState({ suara: !suara }) }} />
         <Pilihan g="buku" nama="Catatan" onClick={() => buka('catatan')} />
         <Pilihan g="tanya" nama="Panduan" onClick={() => buka('tentang')} />
         <Pilihan g="peta" nama="Pilih bab" onClick={keJudul} />
-        {/* Menunya ditutup dulu, karena halaman yang menjadi layar penuh menutupi dialog yang sudah terbuka. */}
-        {bisaPenuh && <Pilihan g={penuh ? 'kecil' : 'penuh'} nama="Layar penuh" tekan={penuh} onClick={() => { tutup(); void layarPenuh(!penuh) }} />}
+        <Pilihan g="gerigi" nama="Pengaturan" onClick={() => buka('setelan')} />
       </div>
     </Dialog>
   )
@@ -149,16 +146,15 @@ function Tentang({ tutup }: { tutup: () => void }) {
       <h3 className="font-judul text-xl">Cara bermain</h3>
       <p className="mt-2">Antar untamu ke rehal berikutnya, kerjakan kegiatannya, lalu dengarkan haditsnya. Semuanya bisa dengan satu jari.</p>
       <dl className="mt-3">
-        <Baris t="Berjalan" d="Ketuk jalannya, atau tahan jari di sana" />
+        <Baris t="Berjalan" d={bisaDisentuh ? 'Geser analognya, atau ketuk jalannya' : 'Ketuk jalannya, atau tahan jari di sana'} />
+        {bisaDisentuh && <Baris t="Memulai kegiatan" d="Tekan tombol di seberang analog saat menyala" />}
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
-        <Baris t="Putar balik" d="Ketuk tanah di belakang unta" />
+        <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta' : 'Ketuk tanah di belakang unta'} />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
-      <p className="mt-2">{bisaPenuh ? 'Buka menu di kanan atas, lalu pilih Layar penuh. Di HP Android, layarnya ikut direbahkan.'
+      <p className="mt-2">{bisaPenuh ? 'Buka Pengaturan lewat ikon gerigi di kanan atas, lalu nyalakan Layar penuh. Di HP Android, layarnya ikut direbahkan.'
         : "Putar HP ke samping supaya pandangannya lebih luas. iPhone tidak menyediakan layar penuh untuk halaman web. Supaya bilah browsernya hilang, pilih Bagikan, lalu Tambah ke Layar Utama, dan buka game dari ikonnya. Kemajuan di sana dicatat terpisah."}</p>
-      <h3 className="mt-7 mb-3 font-judul text-xl">Umur pemain</h3>
-      <PilihUmur />
       <h3 className="mt-7 font-judul text-xl">Adab tampilan</h3>
       <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Tidak ada sosok manusia di dalam game. Pemain selalu menjadi dirinya sendiri, dan untanya adalah unta pemain, bukan unta siapa pun di dalam kisah. Lingkaran di tanah hanya penunjuk tempat. Tulisan emas nama beliau ﷺ di atas kitab menandai kisah yang dibaca, bukan tempat beliau berada.</p>
       <p className="mt-2">{bab.ilustrasi}</p>
@@ -171,6 +167,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
 export function Panel({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
   const panel = useToko((s) => s.panel)
   if (panel === 'baca') return <Baca tutup={tutup} />
+  if (panel === 'setelan') return <Setelan tutup={tutup} />
   if (panel === 'menu') return <Menu tutup={tutup} keJudul={keJudul} />
   if (panel === 'catatan') return <Catatan tutup={tutup} />
   if (panel === 'tentang') return <Tentang tutup={tutup} />

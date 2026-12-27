@@ -7,6 +7,15 @@ const arah = screen.orientation as (ScreenOrientation & { lock?: (a: 'landscape'
 /** Mengunci layar rebah hanya ada di browser Android, dan hanya selama layar penuh. */
 export const bisaKunciRebah = bisaPenuh && layarSentuh && typeof arah?.lock === 'function'
 
+/** Laptop berlayar sentuh juga boleh memakai analog, tetapi tidak menyala sendiri. */
+export const bisaDisentuh = layarSentuh || navigator.maxTouchPoints > 0
+/** iPhone tidak mengizinkan halaman web menggetarkan HP. */
+export const bisaGetar = layarSentuh && 'vibrate' in navigator
+let bergetar = true
+export const aturGetar = (ya: boolean) => { bergetar = ya }
+/** Browser menolak getaran sebelum layar pernah disentuh, jadi tidak perlu dicoba. */
+export function getar(pola: number | number[]) { if (bergetar && bisaGetar && navigator.userActivation?.hasBeenActive) navigator.vibrate(pola) }
+
 /** Harus dipanggil dari sentuhan pemain. Kalau browser menolak, game tetap jalan di tampilan biasa. */
 export async function layarPenuh(ya: boolean) {
   try {

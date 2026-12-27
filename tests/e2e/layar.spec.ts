@@ -104,8 +104,6 @@ test('judul bacaan mengecil saat berjalan, dan tetap ada di menu', async ({ page
   await page.getByRole('button', { name: 'Menu' }).tap()
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Menyendiri di Hira' })).toBeVisible()
   await expect(page.getByRole('dialog').getByText('Bacaan 2/7')).toBeVisible()
-  await page.getByRole('button', { name: 'Suara' }).tap()
-  expect(await page.evaluate(() => (window as any).__toko.getState().suara)).toBe(true)
   await page.getByRole('button', { name: 'Catatan' }).tap()
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Catatan' })).toBeVisible()
 })
@@ -202,8 +200,8 @@ test('layar penuh: Android direbahkan otomatis, iPhone diberi petunjuk memutar H
     await expect(saran).toHaveCount(0)
     await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
     await expect.poll(() => page.evaluate(() => [!!document.fullscreenElement, (window as any).__kunci])).toEqual([true, 'landscape'])
-    await page.getByRole('button', { name: 'Menu' }).tap()
-    await page.getByRole('button', { name: 'Layar penuh' }).tap()
+    await page.getByRole('button', { name: 'Pengaturan' }).tap()
+    await page.getByRole('switch', { name: 'Layar penuh' }).tap()
     await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false)
   } else {
     // WebKit di Mac menyediakan layar penuh, sedangkan iPhone tidak. Yang diuji di sini hanya sarannya.

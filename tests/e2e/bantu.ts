@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { BAB, type NomorBab } from '../../src/data/bab'
 import { ayatMenurutKunci } from '../../src/data/ayat'
 import { diJalur, letakPos, pakaiMedan } from '../../src/dunia/medan'
+import type { Setelan } from '../../src/toko'
 
 type Titik = { x: number; y: number; tampak: boolean }
 /** Mengumpulkan galat dan permintaan ke luar. Game harus jalan tanpa mengambil apa pun dari situs lain. */
@@ -12,8 +13,9 @@ export function awasi(page: Page) {
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) masalah.push('permintaan luar: ' + r.url()) })
   return masalah
 }
-export const isiSimpanan = (page: Page, selesai: unknown, tingkat = 'kecil', bab: NomorBab = 3, suara = false) =>
-  page.addInitScript((isi) => { if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi) }, JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat }, version: 1 }))
+/** Analog dimatikan, kecuali uji yang memang memeriksanya, supaya cara bermain dengan ketukan tetap teruji. */
+export const isiSimpanan = (page: Page, selesai: unknown, tingkat = 'kecil', bab: NomorBab = 3, suara = false, setelan: Partial<Setelan> = { analog: false }) =>
+  page.addInitScript((isi) => { if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi) }, JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat, setelan }, version: 1 }))
 /** Bab yang sedang dibuka di halaman. */
 const babnya = async (page: Page) => BAB[(await page.evaluate(() => (window as any).__toko.getState().bab)) as NomorBab]
 

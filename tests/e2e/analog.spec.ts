@@ -1,0 +1,146 @@
+import { expect, type Page, test } from '@playwright/test'
+import { BAB, type NomorBab } from '../../src/data/bab'
+import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
+import type { Setelan } from '../../src/toko'
+import { awasi, isiSimpanan } from './bantu'
+
+// Chrome Android memakai sentuhan sungguhan. WebKit tidak bisa meniru jari yang menahan, jadi di sana dipakai tetikus.
+async function analog(page: Page) {
+  const chrome = page.context().browser()!.browserType().name() === 'chromium', cdp = chrome ? await page.context().newCDPSession(page) : null
+  const titik: { x: number; y: number; id: number }[] = []
+  const kirim = (type: string) => cdp!.send('Input.dispatchTouchEvent', { type, touchPoints: titik } as never)
+  return {
+    /** Menahan analog ke suatu arah: x ke kanan, y ke atas. */
+    async dorong(x: number, y: number) {
+      const k = (await page.locator('#analog').boundingBox())!, t = { x: k.x + k.width / 2, y: k.y + k.height / 2 }, ke = { x: t.x + x * k.width * 0.36, y: t.y - y * k.width * 0.36 }
+      if (cdp) { titik[0] = { ...t, id: 0 }; await kirim('touchStart'); titik[0] = { ...ke, id: 0 }; await kirim('touchMove') } else { await page.mouse.move(t.x, t.y); await page.mouse.down(); await page.mouse.move(ke.x, ke.y, { steps: 3 }) }
+    },
+    async lepas() { titik.length = 0; if (cdp) await kirim('touchEnd'); else await page.mouse.up() },
+    /** Menyentuh dengan jari kedua, sementara analognya masih ditahan. Peniru sentuhan Chrome hanya bisa mengangkat kedua jari bersamaan. */
+    async jariKedua(x: number, y: number) { titik[1] = { x, y, id: 1 }; await kirim('touchStart') },
+  }
+}
+const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, laju: d.laju as number, dekat: d.dekat as boolean } })
+const kegiatan = (page: Page) => page.evaluate(() => (window as any).__toko.getState().kegiatan as string | null)
+async function masuk(page: Page, selesai: number, tingkat: string, bab: NomorBab, setelan: Partial<Setelan> = {}) {
+  await isiSimpanan(page, selesai, tingkat, bab, false, setelan)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).tap()
+  await expect(page.locator('#analog')).toBeVisible()
+}
+
+for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan analog, berhenti di kitab, lalu memulai dengan tombol aksi`, async ({ page }) => {
+  const masalah = awasi(page)
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  await masuk(page, 0, 'sedang', 2)
+  const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
+  await expect(aksi).toBeDisabled()
+  await a.dorong(0, 1)
+  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  // Analognya masih ditahan, tetapi untanya tidak melewati kitabnya.
+  await page.waitForTimeout(500)
+  const tiba = await dunia(page)
+  await page.waitForTimeout(700)
+  expect((await dunia(page)).u).toBeCloseTo(tiba.u, 3)
+  await a.lepas()
+  expect(await kegiatan(page), 'umur 8 tahun ke atas menekan tombolnya sendiri').toBeNull()
+  await aksi.tap()
+  await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+  await expect(page.locator('#analog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Nanti dulu' }).tap()
+  // Setelah dibatalkan, pemain bisa berjalan pergi.
+  await expect(aksi).toBeEnabled()
+  await a.dorong(0, 1)
+  await expect(aksi).toBeDisabled({ timeout: 8_000 })
+  await a.lepas()
+  expect(masalah).toEqual([])
+})
+test('umur 5–7 tahun: kegiatannya dimulai sendiri kalau tombolnya tidak ditekan', async ({ page }) => {
+  await masuk(page, 0, 'kecil', 1)
+  const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
+  await a.dorong(0, 1)
+  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  await a.lepas()
+  expect(await kegiatan(page), 'anak diberi waktu untuk menekannya sendiri').toBeNull()
+  await expect.poll(() => kegiatan(page), { timeout: 7_000 }).toBe('nasab')
+  // Yang dibatalkan tidak dimulai lagi sendiri.
+  await page.getByRole('button', { name: 'Nanti dulu' }).tap()
+  await page.waitForTimeout(4_600)
+  expect(await kegiatan(page)).toBeNull()
+})
+test('ketukan di jalan tetap bisa dipakai bersama analog', async ({ page }) => {
+  await masuk(page, 0, 'sedang', 2)
+  const awal = (await dunia(page)).u, titik = () => page.evaluate(() => (window as any).__dunia.petunjuk().dari as { x: number; y: number; tampak: boolean })
+  // Sebelum gambar pertama tampil, titiknya masih dihitung dari kamera yang lama.
+  await expect.poll(async () => (await titik()).tampak).toBe(true)
+  const t = await titik()
+  await page.touchscreen.tap(t.x, t.y)
+  await expect.poll(async () => (await dunia(page)).u).toBeGreaterThan(awal + 0.004)
+})
+test('menarik analog ke bawah memutar pandangan sekali, dan melepasnya menghentikan unta', async ({ page }) => {
+  await masuk(page, 2, 'sedang', 2)
+  await page.evaluate(() => (window as any).__dunia.pindahKe(0.42))
+  const a = await analog(page), awal = await dunia(page)
+  expect(awal.arah).toBe(1)
+  await a.dorong(0, -1)
+  for (let i = 0; i < 4; i++) { await page.waitForTimeout(300); expect((await dunia(page)).arah).toBe(-1) }
+  expect((await dunia(page)).u).toBeLessThan(awal.u)
+  await a.lepas()
+  await expect.poll(async () => (await dunia(page)).laju).toBeLessThan(0.05)
+  // Dorongan ringan membuat untanya berjalan pelan.
+  await a.dorong(0, 0.4)
+  await page.waitForTimeout(1_200)
+  const pelan = (await dunia(page)).laju
+  await a.lepas()
+  await a.dorong(0, 1)
+  await page.waitForTimeout(1_200)
+  const penuh = (await dunia(page)).laju
+  await a.lepas()
+  expect(pelan).toBeGreaterThan(1)
+  expect(penuh).toBeGreaterThan(pelan * 1.3)
+})
+for (const bab of [1, 2, 3] as const) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
+  await masuk(page, 0, 'besar', bab)
+  const a = await analog(page)
+  pakaiMedan(bab)
+  for (const no of BAB[bab].pos.keys()) {
+    await page.evaluate((no) => (window as any).__toko.setState({ selesai: no, dekat: false, dikerjakan: null }), no)
+    await expect.poll(() => page.evaluate(() => (window as any).__dunia.selesai as number)).toBe(no)
+    // Unta diletakkan di tengah jalan, 14 meter sebelum kitabnya, dari arah datangnya pemain.
+    const ke = letakPos[no].u, dari = no ? letakPos[no - 1].u : 0
+    await page.evaluate((u) => (window as any).__dunia.pindahKe(u), ke - Math.sign(ke - dari) * Math.min(Math.abs(ke - dari), 14 / PANJANG))
+    await a.dorong(0, 1)
+    await expect.poll(async () => (await dunia(page)).dekat, { timeout: 9_000, message: `kitab ke-${no + 1}` }).toBe(true)
+    await a.lepas()
+  }
+})
+test('tombol aksi bisa ditekan jempol kanan selagi jempol kiri menahan analog', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Dua jari hanya bisa ditiru di Chrome.')
+  await masuk(page, 0, 'sedang', 2)
+  const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
+  await a.dorong(0, 1)
+  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  const k = (await aksi.boundingBox())!
+  const klik = page.evaluate(() => new Promise<boolean>((usai) => { addEventListener('click', () => usai(true), true); setTimeout(() => usai(false), 1500) }))
+  await a.jariKedua(k.x + k.width / 2, k.y + k.height / 2)
+  await a.lepas()
+  await expect.poll(() => kegiatan(page)).toBe('giring')
+  expect(await klik, 'browser tidak mengirim click untuk jari kedua, jadi tombolnya memakai pointerup').toBe(false)
+})
+for (const [width, height] of [[320, 568], [390, 664], [734, 331], [568, 320], [768, 1024]]) test(`layar ${width}×${height}: analog, tombol, dan teks tidak saling menutupi`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
+  await masuk(page, 0, 'sedang', 1)
+  for (const ukuran of ['kecil', 'sedang', 'besar'] as const) for (const sisi of ['kiri', 'kanan'] as const) {
+    await page.evaluate((s) => { const t = (window as any).__toko; t.getState().atur(s); t.setState({ teks: 'b1-01-mulai', sebagian: null, dekat: true }) }, { ukuran, sisi })
+    await expect(page.getByRole('button', { name: 'Mulai kegiatan' })).toBeEnabled()
+    const k = await page.evaluate(() => {
+      const el = [document.getElementById('analog')!, document.getElementById('aksi')!, ...document.querySelectorAll('#akar .bg-lembar')]
+      return el.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { nama: e.id || e.getAttribute('aria-label') || e.textContent!.slice(0, 20), left, right, top, bottom } })
+    })
+    for (const [i, a] of k.entries()) {
+      expect(a.left >= 0 && a.top >= 0 && a.right <= width && a.bottom <= height, `${a.nama} di dalam layar (${ukuran}, ${sisi})`).toBe(true)
+      for (const b of k.slice(i + 1)) expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, `${a.nama} dan ${b.nama} (${ukuran}, ${sisi})`).toBe(false)
+    }
+    expect(k[0].left + k[0].right < width, `analog di ${sisi}`).toBe(sisi === 'kiri')
+  }
+})

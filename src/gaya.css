@@ -25,6 +25,8 @@
 }
 /* HP yang direbahkan: lebar, tetapi pendek. */
 @custom-variant pendek (@media (orientation: landscape) and (max-height: 500px));
+/* Cukup lebar untuk menaruh teks di antara analog dan tombol aksi. */
+@custom-variant lapang (@media (min-width: 768px), (orientation: landscape) and (max-height: 500px));
 
 /* Hanya menggulir isi panel yang boleh. Tanpa ini, cubitan tidak sengaja membuat seluruh layar tersangkut membesar. */
 html { touch-action: pan-y; }
@@ -37,6 +39,12 @@ button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit
 [tabindex='-1']:focus-visible { outline: none; }
 /* Daftar yang bisa digulir. Tepi bawahnya memudar, supaya kelihatan masih ada isinya. */
 .gulir { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent); }
+/* Analog dibuat tembus pandang supaya jalannya tetap terlihat. Garis tepi gandanya terbaca di atas pasir terang maupun langit malam. */
+.analog { color: #fff; background: rgb(22 29 66 / 0.34); box-shadow: inset 0 0 0 2.5px rgb(255 255 255 / 0.8), 0 0 0 1.5px rgb(22 29 66 / 0.4); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.analog > svg { opacity: 0.85; }
+.tuas { background: #fff; box-shadow: 0 2px 8px rgb(22 29 66 / 0.45); transition: translate 0.14s ease-out; }
+.dipegang { background: rgb(22 29 66 / 0.5); }
+.dipegang .tuas { transition: none; }
 canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
 dialog { color: var(--tinta); }

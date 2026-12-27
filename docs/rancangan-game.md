@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator ketiga bab sudah direkam. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator ketiga bab sudah direkam, kecuali satu kalimat baru tentang analog. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -84,7 +84,7 @@ Umur 8 tahun ke atas tetap membaca di panel. Kalau browser tidak mendukung 3D, u
 ### Dasar perancangan
 
 - Pelajaran menyatu dengan permainannya. [Riset Habgood](https://eprints.nottingham.ac.uk/10385) dan [Cutting dan Iacovides](https://eprints.whiterose.ac.uk/189921/1/LearningByDoingCuttingAndIacovides090822.pdf) menemukan hasil belajar yang lebih tinggi dengan cara ini.
-- Semua gerakan cukup dengan satu jari, dan setiap barang bisa diketuk atau digeser. [Uji Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) menunjukkan anak 5 tahun kesulitan memakai kontrol dua tangan dan menggeser dengan tepat.
+- Semua gerakan cukup dengan satu jari, dan setiap barang bisa diketuk atau digeser. [Uji Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) menunjukkan anak 5 tahun kesulitan memakai kontrol dua tangan dan menggeser dengan tepat. Karena itu analog dan tombol aksi tidak pernah harus dipakai bersamaan, dan mengetuk jalan tetap bisa.
 - Petunjuk disampaikan lewat suara dan gambar tangan, lalu diulang kalau pemain diam. Ini mengikuti [panduan Sesame Workshop](https://joanganzcooneycenter.org/publication/best-practices-designing-touch-tablet-experiences-for-preschoolers/).
 - Tidak ada kalah, waktu habis, atau nilai. Barang yang salah kembali ke tempatnya.
 
@@ -92,22 +92,64 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya: 31 di Bab 1, 19 di Bab 2, dan 41 di Bab 3. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Rekamannya ada 91: 31 di Bab 1, 19 di Bab 2, dan 41 di Bab 3. Yang belum direkam hanya `04-analog`. Kalimat tanpa rekaman dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
+
+### Kontrol
+
+Di perangkat sentuh, analog dan tombol aksi menyala sejak awal untuk semua umur. Di laptop, pemain memakai tetikus atau papan tombol, dan analognya bisa dinyalakan lewat pengaturan kalau layarnya bisa disentuh.
+
+| Keadaan | Perilaku |
+|---|---|
+| Analog didorong ke depan | Unta maju. Dorongan ringan membuatnya berjalan pelan |
+| Analog ditarik ke bawah | Pandangan berputar sekali, lalu unta maju ke arah barunya |
+| Mendekati kitab tujuan | Unta dibelokkan pelan-pelan ke kitabnya dan berhenti di sana, jadi anak cukup mendorong lurus |
+| Unta sampai | Tombol aksi menyala. Pemain menekannya untuk memulai kegiatan atau membaca |
+| Umur 5–7 tahun, tombolnya tidak ditekan selama 4 detik | Kegiatannya dimulai sendiri |
+| Pemain diam | Gambar tangan menunjukkan gerakan analog, atau tombol aksi kalau unta sudah sampai |
+| Analog dimatikan | Kegiatan langsung dimulai saat unta sampai, seperti sebelumnya |
+
+Analog dan tombol aksi menghilang selama kegiatan dan kisah, karena di sana pemain menyentuh barangnya langsung. Browser tidak mengirim `click` untuk jari kedua selama jari pertama masih menahan analog, jadi tombol aksi juga menerima `pointerup`.
+
+### Pengaturan
+
+Ikon gerigi ada di layar judul dan di kanan atas selama bermain, jadi cukup sekali tekan. Isinya:
+
+- **Suara:** nyala atau mati, volume narator, serta volume angin dan ketukan.
+- **Kontrol:** analog, letaknya di kiri atau kanan, ukurannya, dan getar. Getar hanya ada di Android, karena iPhone tidak mengizinkannya untuk halaman web.
+- **Tampilan:** hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik) dan layar penuh.
+- **Umur pemain**, **Aplikasi**, dan tombol untuk mengembalikan pengaturan awal.
+
+Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu per satu.
+
+### Dipasang sebagai aplikasi (PWA)
+
+Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya ditulis `vite.config.ts` ke `sw.js` saat build, dari contoh di `scripts/sw.js`.
+
+| Bagian | Cara kerja |
+|---|---|
+| Kode, gaya, font, ikon (sekitar 1,5 MB) | Disimpan saat game pertama kali dibuka |
+| Rekaman narator (sekitar 10 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
+| Versi baru | Halaman terbaru didahulukan. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
+| Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
+| iPhone | Bagikan, lalu Tambah ke Layar Utama. Gamenya perlu dibuka sekali dari ikonnya selagi ada internet, karena simpanannya terpisah dari Safari |
+
+Browser hanya mengizinkan mode ini di alamat `https`. Alamat `http` situsnya juga melayani game tanpa dialihkan, jadi `index.html` memindahkan pemain ke `https` dan membawa kemajuannya. Cache dihapus hanya kalau namanya berawalan `jejak-sirah:`, karena domainnya dipakai aplikasi lain juga.
 
 ### Layar HP
 
 | Keadaan | Perilaku |
 |---|---|
-| Chrome Android | Menekan "Mulai" membuka layar penuh dan mengunci layar rebah. Pilihan di menu untuk keluar atau masuk lagi |
+| Chrome Android | Menekan "Mulai" membuka layar penuh dan mengunci layar rebah. Pilihan di pengaturan untuk keluar atau masuk lagi |
 | iPhone, Safari maupun Chrome | [Layar penuh](https://developer.mozilla.org/docs/Web/API/Element/requestFullscreen) dan [kunci arah layar](https://developer.mozilla.org/docs/Web/API/ScreenOrientation/lock) tidak tersedia untuk halaman web. Pemain disarankan memutar HP. Bilah browser hilang kalau game dibuka dari ikon di layar utama |
 | Layar tegak | Tetap bisa dimainkan, dengan sudut pandang yang dilebarkan |
 
 - Ketukan di tanah di belakang unta memutar pandangan satu kali. Ketukan beruntun atau jari yang ditahan membuat unta terus maju ke arah barunya.
 - Setelah sebuah bacaan selesai, pandangan otomatis menghadap pos berikutnya, termasuk saat harus turun dari gua.
 - Kotak teks tidak menangkap sentuhan, kecuali ikon pengerasnya.
-- Saat berjalan, hanya ada panah, jarak, dan satu tombol menu. Judul bacaan tampil 5 detik di awal, lalu mengecil. Suara, catatan, panduan, dan layar penuh ada di menu.
+- Saat berjalan, yang tampil hanya panah, jarak, pengaturan, menu, dan kontrolnya. Judul bacaan tampil 5 detik di awal, lalu mengecil. Catatan, panduan, dan pilihan bab ada di menu.
+- Di layar tegak, teks narator berada di atas analog. Di layar rebah, teksnya di antara analog dan tombol aksi.
 - Untuk umur 5–7 tahun, teks narator mengecil menjadi ikon pengeras setelah kalimatnya terdengar sampai habis. Kalau suara dimatikan, teksnya tetap utuh.
 - Tombol yang tampak kecil tetap punya daerah sentuh minimal 44 piksel, karena jari anak belum tepat.
 - Cubitan untuk memperbesar halaman dimatikan, karena sering tidak sengaja dan membuat layar tersangkut membesar.
@@ -130,7 +172,7 @@ npm run dev
 
 ## Menerbitkan
 
-Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/jejak-sirah/`. Kalau ujinya gagal, versi lama tetap tayang. Ikonnya dibuat dari [logo.png](logo.png); `ikon-512-aman.png` punya tepi lebih lebar karena Android memotongnya menjadi lingkaran. Halamannya diberi `noindex` karena untuk sementara dipakai pribadi. Hapus baris itu di `index.html` kalau nanti dibuka untuk umum.
+Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://myst-tech.com/jejak-sirah/`. Kalau ujinya gagal, versi lama tetap tayang. Ikonnya dibuat dari [logo.png](logo.png); `ikon-512-aman.png` punya tepi lebih lebar karena Android memotongnya menjadi lingkaran. Halamannya diberi `noindex` karena untuk sementara dipakai pribadi. Hapus baris itu di `index.html` kalau nanti dibuka untuk umum.
 
 Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pilih Source **GitHub Actions**, lalu jalankan ulang alurnya dari tab Actions.
 
@@ -225,8 +267,10 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 ## Hasil uji Bab 1 sampai Bab 3
 
 - 175 uji isi, medan, narasi, dan soal kegiatan lulus.
-- 101 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 135 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
+- Semua kitab di ketiga bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
+- Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk ketiga bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
 - Kode game sekitar 300 kB setelah gzip, belum termasuk font dan rekaman suara.
@@ -241,5 +285,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
 7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
-8. Enam bab lainnya dengan pola yang sama.
-9. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
+8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, tinggal satu rekaman.
+9. Enam bab lainnya dengan pola yang sama.
+10. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

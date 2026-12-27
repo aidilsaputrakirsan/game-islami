@@ -14,6 +14,21 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Jejak Sirah</title>
+    <script>
+      // Browser hanya mengizinkan mode tanpa internet di alamat https, jadi pemain yang membuka http dipindahkan.
+      // Simpanan http dan https terpisah, jadi kemajuannya dibawa lewat bagian # yang tidak pernah dikirim ke server.
+      ;(function (l, nama, tanda) {
+        try {
+          if (l.protocol === 'http:' && !l.port && /\.[a-z]{2,}$/i.test(l.hostname) && !/\.(test|local|localhost|lan)$/i.test(l.hostname)) {
+            var isi = localStorage.getItem(nama)
+            l.replace('https://' + l.host + l.pathname + l.search + (isi ? tanda + encodeURIComponent(isi) : ''))
+          } else if (l.hash.indexOf(tanda) === 0) {
+            if (!localStorage.getItem(nama)) localStorage.setItem(nama, decodeURIComponent(l.hash.slice(tanda.length)))
+            history.replaceState(null, '', l.pathname + l.search)
+          }
+        } catch (e) { console.info('Kemajuan lama tidak terbawa:', e) }
+      })(location, 'jejak-sirah', '#simpanan=')
+    </script>
   </head>
   <body>
     <div id="akar"></div>

@@ -4,11 +4,35 @@ import { BAB, DAFTAR_BAB, type NomorBab } from './data/bab'
 import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import type { Maju } from './dunia/kegiatan'
+import { layarSentuh } from './layar'
 
-export type Panel = 'baca' | 'menu' | 'catatan' | 'tentang' | 'tamat' | null
+export type Panel = 'baca' | 'menu' | 'catatan' | 'tentang' | 'tamat' | 'setelan' | null
 /** kecil = 5–7 tahun, sedang = 8–12 tahun, besar = remaja dan dewasa. */
 export type Tingkat = 'kecil' | 'sedang' | 'besar'
 export const TINGKAT: Record<Tingkat, string> = { kecil: '5–7 tahun', sedang: '8–12 tahun', besar: 'Remaja dan dewasa' }
+/** Pengaturan perangkat ini. Tidak ikut berubah saat bab atau umurnya diganti. */
+export type Setelan = {
+  /** Kerasnya narator, 0 sampai 10. */
+  narator: number
+  /** Kerasnya angin dan ketukan, 0 sampai 10. */
+  alam: number
+  analog: boolean
+  sisi: 'kiri' | 'kanan'
+  ukuran: 'kecil' | 'sedang' | 'besar'
+  /** Gambar lebih sederhana dan 30 gambar per detik, supaya baterainya awet. */
+  hemat: boolean
+  getar: boolean
+}
+export const SETELAN: Setelan = { narator: 10, alam: 10, analog: layarSentuh, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true }
+const PILIHAN: { [K in keyof Setelan]?: Setelan[K][] } = { sisi: ['kiri', 'kanan'], ukuran: ['kecil', 'sedang', 'besar'] }
+/** Simpanan yang rusak atau dari versi lain diganti nilai bawaan, satu per satu. */
+export function setelanSah(simpan: unknown): Setelan {
+  const s = (simpan ?? {}) as Record<string, unknown>
+  return Object.fromEntries(Object.entries(SETELAN).map(([k, awal]) => {
+    const n = s[k], boleh = PILIHAN[k as keyof Setelan] as unknown[] | undefined
+    return [k, boleh ? (boleh.includes(n) ? n : awal) : typeof n !== typeof awal ? awal : typeof n === 'number' ? (n >= 0 && n <= 10 ? Math.round(n) : awal) : n]
+  })) as Setelan
+}
 type Kemajuan = Partial<Record<NomorBab, number>>
 type Toko = {
   mulai: boolean
@@ -30,6 +54,7 @@ type Toko = {
   selesai: number
   dekat: boolean
   suara: boolean
+  setelan: Setelan
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
   tanpa3d: boolean
   masuk: (ulang?: boolean) => void
@@ -38,6 +63,7 @@ type Toko = {
   /** Kembali ke layar judul tanpa mengubah kemajuan. */
   keluar: () => void
   buka: (p: Panel) => void
+  atur: (s: Partial<Setelan>) => void
   tuntas: () => void
 }
 /** Umur 5–7 tahun mendengar kisahnya kalimat demi kalimat di dunia 3D. Yang lain membaca di panel. */
@@ -60,11 +86,12 @@ const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, deka
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, suara: true, setelan: SETELAN, tanpa3d: false,
       masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
       pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
       keluar: () => set({ ...HENING, mulai: false, teks: null }),
       buka: (panel) => set({ panel }),
+      atur: (baru) => set((s) => ({ setelan: { ...s.setelan, ...baru } })),
       tuntas: () => set((s) => {
         const jumlah = BAB[s.bab].pos.length, selesai = Math.min(s.selesai + 1, jumlah)
         return { selesai, kemajuan: { ...s.kemajuan, [s.bab]: selesai }, dekat: false, panel: selesai === jumlah ? 'tamat' : null }
@@ -77,11 +104,11 @@ export const useToko = create<Toko>()(
         const l = localStorage
         return { getItem: (k) => l.getItem(k) ?? dariLama(l.getItem(NAMA_LAMA)), setItem: (k, v) => l.setItem(k, v), removeItem: (k) => l.removeItem(k) }
       }),
-      partialize: (s) => ({ bab: s.bab, kemajuan: s.kemajuan, suara: s.suara, tingkat: s.tingkat }),
+      partialize: (s) => ({ bab: s.bab, kemajuan: s.kemajuan, suara: s.suara, tingkat: s.tingkat, setelan: s.setelan }),
       merge: (simpan, awal) => {
         const s = (simpan ?? {}) as Partial<Toko>, bab = DAFTAR_BAB.find((b) => b === s.bab) ?? 1
         const kemajuan = Object.fromEntries(DAFTAR_BAB.map((b) => [b, sah(b, s.kemajuan?.[b])])) as Kemajuan
-        return { ...awal, bab, kemajuan, suara: s.suara !== false, tingkat: s.tingkat && s.tingkat in TINGKAT ? s.tingkat : 'kecil', selesai: kemajuan[bab] ?? 0 }
+        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: s.tingkat && s.tingkat in TINGKAT ? s.tingkat : 'kecil', selesai: kemajuan[bab] ?? 0 }
       },
     },
   ),

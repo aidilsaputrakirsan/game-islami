@@ -4,6 +4,21 @@
  * jadi kalimat yang muncul karena unta sampai, bukan karena sentuhan, bisa ditolak. Context cukup dibuka sekali.
  */
 let ctx: AudioContext | undefined
+/** Narator dan suara alam punya pengatur volume sendiri-sendiri. */
+export type Saluran = 'narator' | 'alam'
+const keras: Record<Saluran, number> = { narator: 1, alam: 1 }
+const pintu: Partial<Record<Saluran, GainNode>> = {}
+export function saluran(n: Saluran): GainNode {
+  const c = konteks()
+  if (!pintu[n]) { pintu[n] = new GainNode(c, { gain: keras[n] }); pintu[n].connect(c.destination) }
+  return pintu[n]
+}
+/** nilai = 0 sampai 10. Dikuadratkan, karena telinga mendengar perubahan yang kecil lebih jelas di suara pelan. */
+export function aturKeras(n: Saluran, nilai: number) {
+  keras[n] = (nilai / 10) ** 2
+  if (ctx) pintu[n]?.gain.setTargetAtTime(keras[n], ctx.currentTime, 0.05)
+}
+export const kerasnya = (n: Saluran) => keras[n]
 
 export function konteks(): AudioContext {
   if (ctx) return ctx
