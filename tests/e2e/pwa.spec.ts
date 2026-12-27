@@ -65,9 +65,9 @@ test('alamat http dipindahkan ke https tanpa kehilangan kemajuan', async ({ page
     const n = new URL(r.request().url()).pathname.replace('/jejak-sirah/', '') || 'index.html'
     return r.fulfill({ body: berkas(n), contentType: jenis[n.split('.').pop()!] })
   })
-  await page.addInitScript(() => { if (location.protocol === 'http:') localStorage.setItem('jejak-sirah', JSON.stringify({ state: { bab: 2, kemajuan: { 2: 3 }, suara: false, tingkat: 'sedang' }, version: 1 })) })
+  await page.addInitScript(() => { if (location.protocol === 'http:') localStorage.setItem('jejak-sirah', JSON.stringify({ state: { bab: 2, kemajuan: { 2: 3 }, suara: false }, version: 1 })) })
   await page.goto('http://contoh.example/jejak-sirah/')
   await page.waitForURL('https://contoh.example/jejak-sirah/')
   await expect(page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' })).toBeVisible()
-  expect(await page.evaluate(() => (window as any).__toko.getState().tingkat)).toBe('sedang')
+  expect(await page.evaluate(() => (window as any).__toko.getState().suara), 'pilihan suaranya ikut').toBe(false)
 })

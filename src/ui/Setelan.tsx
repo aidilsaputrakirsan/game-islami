@@ -3,7 +3,7 @@ import { bangunkan } from '../audio'
 import { bisaDisentuh, bisaGetar, bisaPenuh, layarPenuh, usePenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { bisaLuring, JUMLAH_SUARA, lewatBagikan, pasang, simpanSuara, usePwa } from '../pwa'
-import { type Setelan as Isi, SETELAN, useToko } from '../toko'
+import { type Setelan as Isi, SETELAN, umurTersedia, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
 import { PilihUmur } from './PilihUmur'
 
@@ -95,7 +95,7 @@ export function Setelan({ tutup }: { tutup: () => void }) {
         {bisaPenuh && <Sakelar nama="Layar penuh" nyala={penuh} onUbah={(ya) => { tutup(); void layarPenuh(ya) }} />}
       </Bagian>
       {/* Di layar judul, pilihan umurnya sudah terlihat. */}
-      {mulai && <Bagian judul="Umur pemain"><div className="pt-1.5"><PilihUmur /></div></Bagian>}
+      {mulai && umurTersedia().length > 1 && <Bagian judul="Umur pemain"><div className="pt-1.5"><PilihUmur /></div></Bagian>}
       <Aplikasi />
       <div className="mt-7"><Tombol jenis="kedua" onClick={() => { bangunkan(); useToko.setState({ suara: true, setelan: SETELAN }) }}>Kembalikan pengaturan awal</Tombol></div>
     </Dialog>

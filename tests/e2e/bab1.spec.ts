@@ -84,11 +84,10 @@ test('berpindah bab lewat menu, dan kemajuan tiap bab terpisah', async ({ page }
   expect(await page.locator('canvas').count()).toBe(1)
   expect(masalah).toEqual([])
 })
-test('pemain lama tetap melanjutkan Bab 3 dengan kemajuan dan umurnya', async ({ page }) => {
+test('pemain lama tetap melanjutkan Bab 3 dengan kemajuannya', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('jejak-sirah:bab3', JSON.stringify({ state: { selesai: 3, suara: false, tingkat: 'besar' }, version: 1 })))
   await page.goto('/')
   await expect(page.getByRole('radio', { name: /Gua Hira/ })).toBeChecked()
-  await expect(page.getByRole('radio', { name: 'Remaja dan dewasa' })).toBeChecked()
   await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
   await expect(page.getByText('Bacaan 4/7')).toBeVisible()
 })

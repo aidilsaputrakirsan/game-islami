@@ -13,9 +13,15 @@ export function awasi(page: Page) {
   page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) masalah.push('permintaan luar: ' + r.url()) })
   return masalah
 }
-/** Analog dimatikan, kecuali uji yang memang memeriksanya, supaya cara bermain dengan ketukan tetap teruji. */
+/**
+ * Tingkat selain umur 5–7 tahun disembunyikan dari pemain. Uji membukanya lagi, supaya kodenya tetap jalan kalau nanti dipakai.
+ * Analog dimatikan, kecuali uji yang memang memeriksanya, supaya cara bermain dengan ketukan tetap teruji.
+ */
 export const isiSimpanan = (page: Page, selesai: unknown, tingkat = 'kecil', bab: NomorBab = 3, suara = false, setelan: Partial<Setelan> = { analog: false }) =>
-  page.addInitScript((isi) => { if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi) }, JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat, setelan }, version: 1 }))
+  page.addInitScript(([isi, tingkat]) => {
+    if (tingkat !== 'kecil') localStorage.setItem('jejak-sirah:semua-umur', 'ya')
+    if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi)
+  }, [JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat, setelan }, version: 1 }), tingkat])
 /** Bab yang sedang dibuka di halaman. */
 const babnya = async (page: Page) => BAB[(await page.evaluate(() => (window as any).__toko.getState().bab)) as NomorBab]
 

@@ -48,7 +48,6 @@ test('Esc menutup bacaan tanpa menuntaskannya, dan bacaan tidak langsung terbuka
 test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', async ({ page }) => {
   await isiSimpanan(page, 0)
   await page.goto('/')
-  await page.getByText('8–12 tahun').click()
   await page.getByRole('button', { name: 'Mulai perjalanan' }).press('Enter')
   await page.keyboard.down('ArrowUp')
   await page.waitForTimeout(600)
@@ -57,7 +56,33 @@ test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', asyn
   await dekati(page, 0)
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   for (let i = 0; i < 7; i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(120) }
-  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Terjemahan hadits' })).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Mimpi yang benar' })).toBeVisible()
+})
+test('hanya versi umur 5–7 tahun yang tampil, dan pemain yang dulu memilih umur lain pindah tanpa kehilangan kemajuan', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('jejak-sirah', JSON.stringify({ state: { bab: 2, kemajuan: { 1: 5, 2: 3 }, suara: false, tingkat: 'besar' }, version: 1 })))
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' })).toBeVisible()
+  await expect(page.locator('input[name=umur]')).toHaveCount(0)
+  await expect(page.getByText('Siapa yang bermain?')).toHaveCount(0)
+  expect(await page.evaluate(() => { const s = (window as any).__toko.getState(); return [s.tingkat, s.kemajuan[1], s.kemajuan[2]] })).toEqual(['kecil', 5, 3])
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await page.getByRole('button', { name: 'Pengaturan' }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tampilan' })).toBeVisible()
+  await expect(page.getByText('Umur pemain')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  // Bacaannya dibuka dengan tampilan anak: tanpa kuis, dan hadits lengkapnya di tombol pendamping.
+  await dekati(page, 3)
+  const kisah = page.getByRole('dialog')
+  await kisah.getByRole('button', { name: 'Pendamping' }).click()
+  await expect(page.getByRole('dialog', { name: 'Untuk pendamping' }).locator('[lang=ar]').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Jawab tantangan' })).toHaveCount(0)
+})
+test('umur yang disembunyikan masih bisa dibuka selama pengembangan', async ({ page }) => {
+  await isiSimpanan(page, 0, 'besar')
+  await page.goto('/')
+  await expect(page.getByRole('radio', { name: 'Remaja dan dewasa' })).toBeChecked()
+  await page.getByText('8–12 tahun').click()
+  await expect(page.getByRole('radio', { name: '8–12 tahun' })).toBeChecked()
 })
 test('tanpa WebGL, haditsnya tetap bisa dibaca', async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })

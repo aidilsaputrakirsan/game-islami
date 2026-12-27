@@ -4,7 +4,7 @@ Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda)
 
 ## Konsep
 
-Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 49 peristiwa.
+Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Gamenya untuk anak-anak dan keluarga: cukup mudah untuk anak 5 tahun yang belum lancar membaca, dan hadits lengkapnya tersedia untuk pendamping. Tahap 1 berisi sembilan bab dan 49 peristiwa.
 
 Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Segera" dan tidak bisa dipilih. Judulnya diambil dari riset. Daftarnya bisa digulir di layar pendek, jadi tombol mulai selalu terlihat.
 
@@ -72,6 +72,13 @@ Bukit yang dinaiki bukan Bukit Shafa, dan game menyebutkannya. Gangguan, boikot,
 Langit bab ini siang di awal dan malam di dua pos terakhir, karena kedua haditsnya menyebut malam. Malam baru turun setelah kisah sebelumnya selesai, supaya kisah Thaif tidak ikut gelap.
 
 ### Tingkat umur
+
+Sejak 27 Desember 2026 game hanya punya satu versi, dan pilihan umurnya dihilangkan. Versinya memakai tingkat yang paling mudah, yang di kode dan dokumen ini disebut **5–7 tahun**. Sebutan itu hanya patokan perancangan. Kepada pemain, game ini disebut "untuk anak-anak dan keluarga" tanpa angka umur, karena umur lain juga bisa memainkannya.
+
+- Dua tingkat lainnya sudah jadi di Bab 1–4, tetapi disembunyikan. Kode, rekaman, dan ujinya disimpan. Untuk membukanya lagi, tambahkan tingkatnya ke `UMUR_DIBUKA` di `src/toko.ts`, dan pilihannya muncul sendiri di layar judul dan pengaturan.
+- Pemain yang dulu memilih umur lain dipindahkan ke versi ini, dan kemajuannya tetap.
+- Bab 5 dan seterusnya hanya dibuat dalam satu versi ini: satu ajakan per kegiatan, tanpa kuis.
+- Untuk mencoba tingkat yang disembunyikan di `npm run dev`, jalankan `localStorage.setItem('jejak-sirah:semua-umur', 'ya')` di konsol browser, lalu muat ulang.
 
 | Umur | Yang berbeda |
 |---|---|
@@ -205,7 +212,7 @@ Ikon gerigi ada di layar judul dan di kanan atas selama bermain, jadi cukup seka
 - **Suara:** nyala atau mati, volume narator, serta volume angin dan ketukan.
 - **Kontrol:** analog, letaknya di kiri atau kanan, ukurannya, dan getar. Getar hanya ada di Android, karena iPhone tidak mengizinkannya untuk halaman web.
 - **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), dan layar penuh.
-- **Umur pemain**, **Aplikasi**, dan tombol untuk mengembalikan pengaturan awal.
+- **Aplikasi** dan tombol untuk mengembalikan pengaturan awal.
 
 Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu per satu.
 

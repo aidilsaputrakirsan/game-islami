@@ -11,6 +11,10 @@ export type Panel = 'baca' | 'menu' | 'catatan' | 'tentang' | 'tamat' | 'setelan
 /** kecil = 5–7 tahun, sedang = 8–12 tahun, besar = remaja dan dewasa. */
 export type Tingkat = 'kecil' | 'sedang' | 'besar'
 export const TINGKAT: Record<Tingkat, string> = { kecil: '5–7 tahun', sedang: '8–12 tahun', besar: 'Remaja dan dewasa' }
+/** Umur yang dibuka untuk pemain. Dua tingkat lainnya sudah jadi di Bab 1–4 tetapi disembunyikan. Tambahkan di sini untuk membukanya lagi. */
+const UMUR_DIBUKA: Tingkat[] = ['kecil']
+/** Selama pengembangan, semua umur bisa dibuka dengan mengisi `jejak-sirah:semua-umur` di localStorage. Uji otomatis memakainya supaya tingkat yang disembunyikan tidak rusak. */
+export const umurTersedia = () => (import.meta.env.MODE !== 'production' && localStorage.getItem('jejak-sirah:semua-umur') ? (Object.keys(TINGKAT) as Tingkat[]) : UMUR_DIBUKA)
 /** Pengaturan perangkat ini. Tidak ikut berubah saat bab atau umurnya diganti. */
 export type Setelan = {
   /** Kerasnya narator, 0 sampai 10. */
@@ -119,7 +123,7 @@ export const useToko = create<Toko>()(
       merge: (simpan, awal) => {
         const s = (simpan ?? {}) as Partial<Toko>, bab = DAFTAR_BAB.find((b) => b === s.bab) ?? 1
         const kemajuan = Object.fromEntries(DAFTAR_BAB.map((b) => [b, sah(b, s.kemajuan?.[b])])) as Kemajuan
-        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: s.tingkat && s.tingkat in TINGKAT ? s.tingkat : 'kecil', selesai: kemajuan[bab] ?? 0 }
+        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: umurTersedia().find((t) => t === s.tingkat) ?? 'kecil', selesai: kemajuan[bab] ?? 0 }
       },
     },
   ),

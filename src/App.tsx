@@ -8,7 +8,7 @@ import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { aturGetar, bisaKunciRebah, getar, layarPenuh, layarSentuh, useTegak } from './layar'
 import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
-import { babKini, bercerita, useBab, useToko } from './toko'
+import { babKini, bercerita, umurTersedia, useBab, useToko } from './toko'
 import { Aksi, Analog } from './ui/Analog'
 import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
@@ -44,9 +44,9 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
         </div>
         <div className="gulir mt-3 min-h-0 flex-1 pb-5 pendek:col-start-1 pendek:row-span-2 pendek:row-start-1 pendek:mt-0"><PilihBab /></div>
         <div className="pendek:col-start-2 pendek:self-end">
-          <p className="mb-1.5 font-bold">Siapa yang bermain?</p>
-          <PilihUmur />
-          <div className="mt-4 flex gap-2.5 pendek:mt-3">
+          {umurTersedia().length > 1 && <div className="mb-4 pendek:mb-3"><p className="mb-1.5 font-bold">Siapa yang bermain?</p><PilihUmur /></div>}
+          {/* Di HP rebah kolomnya sempit, jadi tombolnya ditumpuk supaya tulisannya tidak terbelah dua. */}
+          <div className="flex gap-2.5 pendek:flex-col">
             <Tombol disabled={!siap} onClick={() => mulai()}>{!siap ? 'Menyiapkan medan…' : selesai === 0 ? 'Mulai perjalanan' : selesai === jumlah ? 'Kunjungi lagi' : `Lanjutkan dari bacaan ${selesai + 1}`}</Tombol>
             {siap && selesai > 0 && <Tombol jenis="kedua" kecil onClick={() => mulai(true)}>Ulangi dari awal</Tombol>}
           </div>
