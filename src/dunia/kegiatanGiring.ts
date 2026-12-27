@@ -52,6 +52,7 @@ export function giring({ tingkat, padang: ada, lapor }: Ctx): Kegiatan {
     grup,
     parkir: { x: tunggu.x, z: tunggu.z, arah: Math.atan2(lihat.x - tunggu.x, lihat.z - tunggu.z) },
     bingkai: () => ({ pusat, dari: arah, lebar: 9.8, tinggi: 9.6 }),
+    kenang: () => ({ pusat: titik(0, PUSAT, 0.7), dari: arah.clone().setY(0.5), lebar: 7.6, tinggi: 6 }),
     bantu: 'b2-12-giring-bantu',
     perbarui(dt, jam) {
       for (const k of semua) {

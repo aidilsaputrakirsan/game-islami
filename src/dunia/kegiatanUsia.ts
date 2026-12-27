@@ -87,6 +87,7 @@ export function usia({ tingkat, lapor }: Ctx): Kegiatan {
     menetap: true,
     parkir: { ...m.letak(-total / 2 - 2, -0.9), arah: Math.atan2(p.ax, p.az) },
     bingkai: () => ({ pusat: new T.Vector3(...m.titik(0, 0.2, 0.3)), dari: new T.Vector3(m.dekat.x, 1.15, m.dekat.z), lebar: total + 1, tinggi: 5 }),
+    kenang: () => ({ pusat: new T.Vector3(...m.titik(0, -0.5, 0.2)), dari: new T.Vector3(m.dekat.x, 0.95, m.dekat.z), lebar: total + 0.5, tinggi: 3.4 }),
     bantu: '33-usia-bantu',
     perbarui(dt, jam) {
       const b = berikut()

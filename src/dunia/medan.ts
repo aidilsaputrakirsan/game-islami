@@ -25,7 +25,7 @@ type Bentang = {
   /** Letak pos: u di jalur, dan sisi dalam meter agar tidak menghalangi jalan. */
   pos: [number, number][]
   /** Tempat yang dibiarkan kosong dari batu dan tumbuhan, dan tidak bisa ditembus unta. */
-  lapang: { u: number; sisi: number; jari: number }[]
+  lapang: { u: number; sisi: number; jari: number; rumah?: true }[]
   /** Letak dan arah kamera di layar judul. */
   judul: { dari: [number, number, number]; ke: [number, number, number] }
   /** Arah datangnya sinar matahari, dalam radian. */
@@ -100,7 +100,7 @@ const lembahMakkah: Bentang = {
   },
   pos: [[0.08, -4.3], [0.29, 4.3], [0.52, -4.2], [0.75, 4.2], [0.97, -3.6]],
   // Rumah-rumah di kedua sisi, dan kandang kambing di dekat pos ketiga.
-  lapang: [{ u: 0.21, sisi: -20, jari: 9 }, { u: 0.27, sisi: 21, jari: 10 }, { u: 0.4, sisi: 19, jari: 8 }, { u: 0.36, sisi: -21, jari: 8 }, { u: 0.52, sisi: -13, jari: 5 }],
+  lapang: [{ u: 0.21, sisi: -20, jari: 9, rumah: true }, { u: 0.27, sisi: 21, jari: 10, rumah: true }, { u: 0.4, sisi: 19, jari: 8, rumah: true }, { u: 0.36, sisi: -21, jari: 8, rumah: true }, { u: 0.52, sisi: -13, jari: 5 }],
   judul: { dari: [6, 15, 126], ke: [-9, 6, 40] },
   // Sinarnya datang searah lembah, supaya dasar lembah tidak tertutup bayangan gunung.
   matahari: 1.95,
@@ -130,7 +130,7 @@ const padangGembala: Bentang = {
   },
   pos: [[0.075, 4.2], [0.31, 4.2], [0.52, 4.2], [0.76, -4], [0.97, 3.6]],
   // Kandang, timbangan, dinding, dan sumur, lalu dua kelompok rumah.
-  lapang: [{ u: 0.11, sisi: -15.5, jari: 5.6 }, { u: 0.335, sisi: -5.6, jari: 1.7 }, { u: 0.545, sisi: -11.6, jari: 3.8 }, { u: 0.21, sisi: 9.5, jari: 1.7 }, { u: 0.56, sisi: -25.5, jari: 9 }, { u: 0.9, sisi: -21, jari: 9 }],
+  lapang: [{ u: 0.11, sisi: -15.5, jari: 5.6 }, { u: 0.335, sisi: -5.6, jari: 1.7 }, { u: 0.545, sisi: -11.6, jari: 3.8 }, { u: 0.21, sisi: 9.5, jari: 1.7 }, { u: 0.56, sisi: -25.5, jari: 9, rumah: true }, { u: 0.9, sisi: -21, jari: 9, rumah: true }],
   judul: { dari: [0, 11, 118], ke: [-60, 1, 74] },
   // Sinarnya datang dari sisi jalan, supaya bagian depan kandang, timbangan, dan dinding tidak gelap.
   matahari: 0.85,
@@ -145,7 +145,9 @@ export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
 /** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts. */
-export let lapang: { u: number; sisi: number; jari: number; x: number; z: number }[] = []
+export let lapang: { u: number; sisi: number; jari: number; rumah?: true; x: number; z: number }[] = []
+/** Tempat rumah-rumah. */
+export const letakRumah = () => lapang.filter((l) => l.rumah)
 
 export function pakaiMedan(nomor: NomorBab) {
   b = BENTANG[nomor]

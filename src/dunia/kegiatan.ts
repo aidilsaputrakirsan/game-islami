@@ -27,14 +27,17 @@ export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: bool
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | null
 
+/** Pusat pandangan, arah datangnya kamera, serta lebar dan tinggi yang harus muat di layar. */
+export type Bingkai = { pusat: T.Vector3; dari: T.Vector3; lebar: number; tinggi: number }
 export interface Kegiatan {
   grup: T.Group
   /** Barang yang bisa disentuh. Dibaca juga oleh uji otomatis. */
   barang?: Barang
   /** Tempat unta pemain menunggu. */
   parkir?: { x: number; z: number; arah: number }
-  /** Pusat pandangan, arah datangnya kamera, serta lebar dan tinggi yang harus muat di layar. */
-  bingkai(): { pusat: T.Vector3; dari: T.Vector3; lebar: number; tinggi: number }
+  bingkai(): Bingkai
+  /** Pandangan ke hasil kegiatan saat kisahnya diceritakan, kalau berbeda dari bingkai terakhirnya. */
+  kenang?(): Bingkai
   bantu: IdNarasi | null
   perbarui(dt: number, jam: number): void
   tekan(sinar: T.Ray): void

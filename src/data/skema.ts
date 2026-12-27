@@ -28,6 +28,13 @@ export const Pos = z.strictObject({
   status: z.enum(['shahih', 'pendapat-ulama']),
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
   kisah: narasi,
+  /**
+   * Yang diperlihatkan kamera di tiap kalimat kisah, untuk umur 5–7 tahun.
+   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah, gunung = Jabal Nur, lembah = pemandangan luas.
+   */
+  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung'])).min(1),
+  /** Kalimat inti (dari 0), diulang sekali saat unta berjalan ke bacaan berikutnya. Harus berurutan. */
+  inti: z.array(z.int().min(0)).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
   kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
@@ -58,4 +65,5 @@ export const Bab = z.strictObject({
 export type Bab = z.infer<typeof Bab>
 export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>
+export type Adegan = Pos['adegan'][number]
 export type JenisKegiatan = NonNullable<Pos['kegiatan']>

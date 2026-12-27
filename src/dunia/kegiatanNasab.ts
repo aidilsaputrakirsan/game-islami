@@ -58,6 +58,7 @@ export function nasab({ tingkat, lapor }: Ctx): Kegiatan {
     menetap: true,
     parkir: { ...m.letak(-total / 2 - 1.9, -1), arah: Math.atan2(p.ax, p.az) },
     bingkai: () => ({ pusat: new T.Vector3(...m.titik(0, 0.15, 0.2)), dari: new T.Vector3(m.dekat.x, 1.25, m.dekat.z), lebar: total + 0.7, tinggi: 5 }),
+    kenang: () => ({ pusat: pusat.clone(), dari: new T.Vector3(m.dekat.x, 1.05, m.dekat.z), lebar: 3.7, tinggi: 3.7 }),
     bantu: 'b1-12-nasab-bantu',
     perbarui(dt, jam) {
       const b = berikut()

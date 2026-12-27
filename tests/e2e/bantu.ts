@@ -85,10 +85,13 @@ export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   }
   throw new Error('Kegiatan tidak selesai: ' + JSON.stringify(await keadaan(page)))
 }
+const tampilanKisah = (page: Page) => page.evaluate(() => { const s = (window as any).__toko.getState(); return s.tingkat === 'kecil' && !s.tanpa3d })
 export async function lanjut(page: Page, no: number) {
   const dialog = page.getByRole('dialog'), p = (await babnya(page)).pos[no]
   await expect(dialog.getByRole('heading', { name: p.judul, exact: true })).toBeVisible({ timeout: 12_000 })
-  await expect(dialog.getByRole('link', { name: p.kutipan.rujukan.label }).first(), 'rujukan selalu tampil').toBeAttached()
+  // Di tampilan umur 5–7 tahun rujukannya berupa teks, supaya anak tidak terbawa keluar dari game.
+  const rujukan = (await tampilanKisah(page)) ? dialog.getByText(p.kutipan.rujukan.label) : dialog.getByRole('link', { name: p.kutipan.rujukan.label }).first()
+  await expect(rujukan, 'rujukan selalu tampil').toBeAttached()
   await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
 }
 export async function jawab(page: Page, no: number) {

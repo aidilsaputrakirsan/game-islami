@@ -32,6 +32,8 @@ export const bab1: Bab = {
       },
       status: 'shahih',
       kisah: 'b1-18-nasab-kisah',
+      adegan: ['karya', 'karya', 'karya', 'kitab'],
+      inti: [3],
       kegiatan: 'nasab',
       catatan: 'Nampan yang makin kecil menggambarkan pilihan dari dalam kelompok yang lebih besar. Nama Rasulullah ﷺ sengaja tidak dijadikan barang permainan.',
       tantangan: {
@@ -76,6 +78,8 @@ export const bab1: Bab = {
       }],
       status: 'shahih',
       kisah: 'b1-26-lentera-kisah',
+      adegan: ['karya', 'kitab'],
+      inti: [0],
       kegiatan: 'lentera',
       catatan: 'Hadits ini menyebut harinya saja. Lentera di dalam game hanya alat bantu mengenal nama hari. Tulisan nama beliau ﷺ di atas kitab menandai kisahnya, bukan tempat beliau berada.',
       tantangan: {
@@ -107,6 +111,8 @@ export const bab1: Bab = {
       }],
       status: 'shahih',
       kisah: 'b1-34-kambing-kisah',
+      adegan: ['karya', 'kitab', 'kitab'],
+      inti: [0],
       kegiatan: 'kambing',
       kuisBesar: true,
       catatan: 'Kata "ia" di awal hadits adalah putri Abu Salamah, yang sedang dibicarakan saat itu. Memberi makan kambing hanya latihan menyayangi yang kecil, bukan bagian dari hadits ini.',
@@ -138,6 +144,8 @@ export const bab1: Bab = {
       }],
       status: 'shahih',
       kisah: 'b1-40-dada-kisah',
+      adegan: ['kampung', 'kitab', 'kitab'],
+      inti: [1, 2],
       catatan: 'Peristiwa ini hanya dibacakan. Tidak ada gambar atau permainannya, untuk menjaga adab.',
       tantangan: {
         jenis: 'pilih',
@@ -168,6 +176,8 @@ export const bab1: Bab = {
       }],
       status: 'shahih',
       kisah: 'b1-50-ziarah-kisah',
+      adegan: ['kampung', 'lembah', 'kitab'],
+      inti: [0],
       catatan: 'Hadits ini tidak menyebut letak makamnya, jadi makam tidak digambarkan. Bagian tentang izin memohonkan ampun sebaiknya dibaca bersama orang tua atau guru.',
       tantangan: {
         jenis: 'pilih',

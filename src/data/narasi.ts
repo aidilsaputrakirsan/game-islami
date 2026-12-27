@@ -120,5 +120,9 @@ export const NARASI = {
   'b2-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah ﷺ.',
 } as const
 export type IdNarasi = keyof typeof NARASI
+/** Kalimat-kalimat sebuah kisah. Tanda kutip penutup ikut kalimat sebelumnya. */
+export const kalimat = (id: IdNarasi): string[] => NARASI[id].match(/\S.*?[.?!]"?(?=\s+[A-Z]|$)/g) ?? [NARASI[id]]
+/** Teks sebagian kalimat kisah, atau seluruhnya. */
+export const teksNarasi = (id: IdNarasi, sebagian?: number[] | null): string => (sebagian ? sebagian.map((i) => kalimat(id)[i]).join(' ') : NARASI[id])
 /** Bentuk yang dibaca narator: tanda ﷺ diucapkan lengkap. */
-export const ucapan = (id: IdNarasi) => NARASI[id].replaceAll('ﷺ', "shallallahu 'alaihi wa sallam")
+export const ucapan = (id: IdNarasi, sebagian?: number[] | null) => teksNarasi(id, sebagian).replaceAll('ﷺ', "shallallahu 'alaihi wa sallam")

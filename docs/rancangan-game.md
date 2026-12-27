@@ -53,11 +53,31 @@ Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaa
 
 | Umur | Yang berbeda |
 |---|---|
-| 5–7 tahun | Kisah pendek bersuara, barang yang benar ditandai, tanpa kuis. Hadits lengkap tersedia untuk pendamping |
+| 5–7 tahun | Kisahnya diceritakan kalimat demi kalimat di dunia 3D, barang yang benar ditandai, tanpa kuis. Hadits lengkap tersedia untuk pendamping |
 | 8–12 tahun | Ditambah terjemahan hadits, bekal tiga malam, dan mencari sendiri kebaikan yang disebut |
 | Remaja dan dewasa | Ditambah teks Arab, riwayat lain, penjelasan ulama, dan kuis di sebagian pos |
 
 Rujukan hadits tampil di semua umur.
+
+### Kisah untuk umur 5–7 tahun
+
+Anak seumur ini sering tidak mau membaca panel penuh teks atau mendengar penjelasan sampai habis. Karena itu bacaannya tidak dibuka sebagai panel, melainkan diceritakan di atas dunia 3D.
+
+| Cara kerja | Alasan |
+|---|---|
+| Satu kalimat, satu pemandangan. Teks dan arah kamera berganti bersama suara narator | Gambar yang bergerak searah dengan ceritanya membantu anak memahami cerita ([Takacs dkk., 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4647204/)) |
+| Tidak ada kuis, benda yang bisa ditekan, atau permainan di tengah kisah | Hiasan interaktif dan permainan di tengah cerita justru mengganggu pemahaman (studi yang sama, dan [meta-analisis 2025](https://doi.org/10.1080/10409289.2025.2571978)) |
+| Tombol lanjut aktif sejak awal, dan bacaannya tetap dihitung tuntas | Anak tidak dipaksa menunggu. Titik-titik di kartu bisa ditekan untuk mendengar lagi satu kalimat |
+| Kalimat intinya diulang sekali saat unta berjalan ke kitab berikutnya | Anak yang tidak mendengar sampai habis tetap membawa pulang intinya |
+| Hadits lengkap ada di tombol "Pendamping", atau "Lihat ayat" kalau ada ayatnya. Rujukan di kartunya berupa teks, bukan tautan | Orang tua dan guru tetap bisa memeriksa sumbernya, dan anak tidak terbawa keluar dari game |
+
+Aturan pemandangannya:
+
+- Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, rumah, dan gunung. Tokoh di dalam kisah tidak pernah digambarkan.
+- Unta pemain menepi selama kisah. Di pemandangan lembah dan gunung untanya selalu di luar gambar, supaya tidak disangka unta tokoh di dalam kisah.
+- Nama beliau ﷺ hanya tampil saat kitabnya disorot, dan arah kameranya dipilih supaya nama itu tidak bertumpuk dengan unta.
+
+Umur 8 tahun ke atas tetap membaca di panel. Kalau browser tidak mendukung 3D, umur 5–7 tahun juga memakai panel.
 
 ### Dasar perancangan
 
@@ -170,6 +190,8 @@ Isi bab ada di `src/data/bab1.ts`, `src/data/bab2.ts`, dan `src/data/bab3.ts`, d
 | `ulama` | Penjelasan ulama beserta teks Arabnya (opsional) |
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
+| `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah`, `kampung`, atau `gunung` |
+| `inti` | Nomor kalimat inti yang diulang di jalan, dihitung dari 0 |
 | `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
 | `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |
 | `catatan` | Bagian kegiatan yang hanya contoh (opsional) |
@@ -182,6 +204,8 @@ Untuk menambah bab:
 1. Tulis datanya di `src/data/babN.ts`, lalu daftarkan di `src/data/bab.ts`.
 2. Tambahkan bentang alamnya di `src/dunia/medan.ts` dengan nomor yang sama: jalur, tinggi tanah, letak pos, arah matahari, dan kamera judul. Hanya satu bentang yang aktif dalam satu waktu, dan dunia 3D dibuat ulang saat bab diganti.
 3. Tulis kalimat naratornya di `src/data/narasi.ts` dengan awalan `bN-`.
+
+Detik pergantian kalimat di tiap rekaman kisah ada di `src/data/jeda.ts`. Kalau sebuah rekaman kisah diganti, angkanya harus diukur lagi dari tengah jeda bicaranya. Uji data hanya memeriksa jumlah dan urutannya, jadi ketepatannya perlu didengarkan.
 
 Kemajuan tiap bab disimpan terpisah di `localStorage`, kunci `jejak-sirah`. Simpanan lama dari masa ketika game hanya berisi Bab 3 (`jejak-sirah:bab3`) dipindahkan otomatis.
 
@@ -198,8 +222,9 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 3
 
-- 157 uji isi, medan, narasi, dan soal kegiatan lulus.
-- 80 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 174 uji isi, medan, narasi, dan soal kegiatan lulus.
+- 97 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk ketiga bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
 - Kode game sekitar 300 kB setelah gzip, belum termasuk font dan rekaman suara.

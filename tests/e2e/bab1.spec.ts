@@ -108,7 +108,10 @@ test('nama beliau ﷺ baru tertulis di atas kitab setelah hari Senin ditemukan, 
   await kerjakan(page, j, 'ketuk')
   await expect.poll(async () => (await nama(page)).lengkap).toBe(1)
   await lanjut(page, 1)
-  await expect.poll(async () => (await nama(page)).kitab).toEqual([false, true, true, false, false])
+  // Kitab kedua dan ketiga bertuliskan nama. Tulisannya hanya menghilang selama segaris dengan unta, di mana pun untanya berhenti.
+  const segaris = () => page.evaluate(() => { const d = (window as any).__dunia, k = d.kamera.position; return [1, 2].map((i) => { const q = d.penanda[i].grup.position; return d.segarisUnta(q.x - k.x, q.z - k.z) as boolean }) })
+  await expect.poll(async () => { const s = await segaris(), n = (await nama(page)).kitab; return [n[0], n[1] !== s[0], n[2] !== s[1], n[3], n[4]] }).toEqual([false, true, true, false, false])
+  await expect.poll(async () => (await nama(page)).kitab[2], { message: 'kitab berikutnya selalu terlihat namanya' }).toBe(true)
   expect(await page.evaluate(() => { let ada = false; (window as any).__dunia.unta.grup.traverse((o: any) => { ada ||= (window as any).__dunia.tulisan.includes(o) }); return ada })).toBe(false)
   expect(masalah).toEqual([])
 })

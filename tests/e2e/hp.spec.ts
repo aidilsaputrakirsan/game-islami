@@ -9,8 +9,8 @@ test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bek
   for (const no of [0, 1]) {
     await jalan(page, j)
     await kerjakan(page, j, 'geser')
-    const lebar = await page.evaluate(() => { const e = document.querySelector('dialog > div')!; return e.scrollWidth - e.clientWidth })
-    expect(lebar, 'isi panel tidak boleh melebar ke samping').toBeLessThanOrEqual(1)
+    const keluar = await page.evaluate(() => [...document.querySelectorAll('[role=dialog] *')].filter((e) => { const k = e.getBoundingClientRect(); return k.left < 0 || k.right > innerWidth }).length)
+    expect(keluar, 'kartu kisah tidak boleh melebar ke samping').toBe(0)
     await lanjut(page, no)
   }
   expect(masalah).toEqual([])

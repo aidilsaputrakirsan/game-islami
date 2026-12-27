@@ -58,13 +58,15 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
   })
   const berikut = () => (jeda > 0 || usai ? undefined : barang.semua.find((b) => (cari ? +b.jenis === SENIN : kecil ? !nyala[+b.jenis] : +b.jenis === urut)))
   lapori()
+  const semuaLentera = () => ({ pusat: new T.Vector3(...m.titik(0, 0, 0.45)), dari: new T.Vector3(m.dekat.x, tegak ? 0.95 : 0.5, m.dekat.z), lebar: kolom * jarak + (tegak ? 0.5 : 1.7), tinggi: tegak ? 4.8 : 3.5 })
   return {
     grup: barang.grup,
     barang,
     menetap: true,
     parkir: { ...m.letak(-kolom * jarak * 0.5 - 1.7, -1.4), arah: Math.atan2(p.ax, p.az) },
     // Setelah hari Senin ditemukan, pandangan berpindah ke kitab untuk melihat nama beliau ﷺ dituliskan.
-    bingkai: () => (lihatKitab ? { pusat: new T.Vector3(kitab.x, kitab.y + 1.45, kitab.z), dari: new T.Vector3(m.dekat.x * 0.65 + p.ax * 0.75, 0.22, m.dekat.z * 0.65 + p.az * 0.75), lebar: 3.6, tinggi: 3.7 } : { pusat: new T.Vector3(...m.titik(0, 0, 0.45)), dari: new T.Vector3(m.dekat.x, tegak ? 0.95 : 0.5, m.dekat.z), lebar: kolom * jarak + (tegak ? 0.5 : 1.7), tinggi: tegak ? 4.8 : 3.5 }),
+    bingkai: () => (lihatKitab ? { pusat: new T.Vector3(kitab.x, kitab.y + 1.45, kitab.z), dari: new T.Vector3(m.dekat.x * 0.65 + p.ax * 0.75, 0.22, m.dekat.z * 0.65 + p.az * 0.75), lebar: 3.6, tinggi: 3.7 } : semuaLentera()),
+    kenang: semuaLentera,
     get bantu() { return cari ? ('b1-24-lentera-cari' as const) : ('b1-22-lentera-bantu' as const) },
     perbarui(dt, jam) {
       barang.perbarui(dt, jam, () => false)

@@ -1,0 +1,25 @@
+import type { IdNarasi } from './narasi'
+
+/**
+ * Detik pergantian kalimat di dalam rekaman kisah, diukur dari tengah jeda bicaranya.
+ * Dipakai supaya teks dan pandangan berganti bersama suara narator. Kalau rekamannya diganti, angkanya diukur lagi.
+ */
+export const JEDA: Partial<Record<IdNarasi, number[]>> = {
+  '12-fajar-kisah': [2.5, 8.37],
+  '25-bekal-kisah': [6.56, 8.29],
+  '30-usia-kisah': [],
+  '41-iqra-kisah': [6.13, 11.22],
+  '58-kebaikan-kisah': [7.13],
+  '60-waraqah-kisah': [5.33, 11.74],
+  '70-bangkit-kisah': [2.72, 5.6],
+  'b1-18-nasab-kisah': [3.64, 6.54, 9.51],
+  'b1-26-lentera-kisah': [4.9],
+  'b1-34-kambing-kisah': [5.58, 8.14],
+  'b1-40-dada-kisah': [6.48, 8.95],
+  'b1-50-ziarah-kisah': [6.4, 9.74],
+  'b2-14-giring-kisah': [5.97, 7.44],
+  'b2-24-timbang-kisah': [5.28, 10.2, 13.32],
+  'b2-34-dinding-kisah': [5.66, 8.07],
+  'b2-40-arafah-kisah': [4.5, 8.53],
+  'b2-50-khadijah-kisah': [4.05, 8.11],
+}

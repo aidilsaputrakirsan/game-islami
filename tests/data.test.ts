@@ -1,8 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BAB } from '../src/data/bab'
 import { ayatMenurutKunci } from '../src/data/ayat'
 import { INFO_SUMBER } from '../src/data/infoSumber'
+import { JEDA } from '../src/data/jeda'
+import { kalimat, NARASI } from '../src/data/narasi'
 import { Bab } from '../src/data/skema'
 
 const berkas = (n: string) => new URL(`../data/sumber/${n}.json`, import.meta.url)
@@ -50,6 +52,18 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
           const s = baca(r.sumber)
           expect(INFO_SUMBER[r.sumber]).toEqual({ juz: s.juz, halaman: s.halaman, url: s.url, edisi: s.edisi })
         }
+      })
+      it('tiap kalimat kisahnya punya pemandangan, dan pergantiannya terukur di rekamannya', () => {
+        const n = kalimat(p.kisah).length, jeda = JEDA[p.kisah]
+        expect(kalimat(p.kisah).join(' '), 'tidak ada kata yang hilang saat dipotong').toBe(NARASI[p.kisah])
+        expect(p.adegan).toHaveLength(n)
+        if (p.adegan.includes('karya')) expect(p.kegiatan, 'hasil kegiatan hanya ada di pos yang punya kegiatan').toBeDefined()
+        if (p.adegan.includes('gunung')) expect(bab.nomor).toBe(3)
+        // Kalimat inti diulang di jalan sebagai satu potongan rekaman, jadi nomornya harus berurutan.
+        p.inti.forEach((k, i) => { expect(k).toBeLessThan(n); if (i) expect(k).toBe(p.inti[i - 1] + 1) })
+        expect(jeda).toHaveLength(n - 1)
+        const lama = (statSync(new URL(`../src/narasi/${p.kisah}.mp3`, import.meta.url)).size * 8) / 128_000
+        ;[0, ...jeda!, lama].forEach((d, i, a) => { if (i) expect(d - a[i - 1], `kalimat ke-${i}`).toBeGreaterThan(1) })
       })
       it('jawaban tantangan sah', () => {
         const t = p.tantangan

@@ -122,6 +122,43 @@ for (const bab of [1, 2, 3] as const) for (const tingkat of ['kecil', 'sedang'])
     expect(await tertutup(), `kegiatan ke-${no + 1} di ${v.width}x${v.height}`).toEqual([])
   }
 })
+for (const bab of [1, 2, 3] as const) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, umur 5–7: kitab dan nama beliau ﷺ terlihat utuh di tiap kalimat, dan unta pemain tidak ikut tersorot`, async ({ page }) => {
+  const masalah = awasi(page)
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  await masuk(page, 0, 'kecil', bab)
+  for (const [no, p] of BAB[bab].pos.entries()) {
+    await page.evaluate((no) => { (window as any).__toko.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: no, panel: null }) }, no)
+    await dekati(page, no)
+    // Kegiatannya langsung dianggap tuntas, karena yang diperiksa di sini hanya pandangan kisahnya.
+    await page.evaluate((k) => { const d = (window as any).__dunia; if (k) { d.mulaiKegiatan(k, 'kecil'); d.akhiriKegiatan(true) } (window as any).__toko.setState({ panel: 'baca', kegiatan: null }) }, p.kegiatan)
+    await expect(page.getByRole('dialog').getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
+    for (const [i, jenis] of p.adegan.entries()) {
+      if (p.adegan.length > 1) await page.getByRole('button', { name: `Kalimat ${i + 1}` }).tap()
+      // Kamera dan untanya langsung ditaruh di tujuan akhirnya, supaya tidak perlu ditunggu.
+      await page.evaluate(() => { const d = (window as any).__dunia; if (d.tepi) { d.pos.x = d.tepi.x; d.pos.z = d.tepi.z } d.kamera.position.copy(d.pandang.dari); d.arahPandang.copy(d.pandang.lihat) })
+      await jedaGambar(page, i ? 500 : 1100)
+      const hasil = await page.evaluate((no) => {
+        const d = (window as any).__dunia, q = d.penanda[no].grup.position, V = d.kamera.position.constructor, m = d.tulisan[no]
+        const layar = (x: number, y: number, z: number) => { const v = new V(x, y, z).project(d.kamera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, depan: v.z < 1 } }
+        const kotak = [...document.querySelectorAll('[role=dialog] .bg-lembar')].map((e) => e.getBoundingClientRect())
+        const bersih = (t: { x: number; y: number }) => t.x > 0 && t.x < innerWidth && t.y > 0 && t.y < innerHeight && !kotak.some((k) => t.x > k.left && t.x < k.right && t.y > k.top && t.y < k.bottom)
+        let nama: boolean | null = null
+        if (m?.visible) {
+          m.geometry.computeBoundingBox()
+          const b = m.geometry.boundingBox, sudut = [[b.min.x, b.min.y], [b.max.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.max.y]].map(([x, y]) => { const v = m.localToWorld(new V(x, y, 0)); return layar(v.x, v.y, v.z) })
+          nama = sudut.every(bersih)
+        }
+        const u = d.pos, unta = [0.4, 1.2, 2].map((y) => layar(u.x, u.y + y, u.z))
+        return { kitab: bersih(layar(q.x, q.y + 1.1, q.z)), nama, unta: unta.some((t) => t.depan && t.x > 0 && t.x < innerWidth && t.y > 0 && t.y < innerHeight), seharusnya: !!m && no > d.namaDari }
+      }, no)
+      const ket = `${p.id}, kalimat ${i + 1} (${jenis})`
+      if (jenis === 'kitab') { expect(hasil.kitab, `kitab terlihat: ${ket}`).toBe(true); expect(hasil.nama, `nama terlihat utuh: ${ket}`).toBe(hasil.seharusnya ? true : hasil.nama && true) }
+      else expect(hasil.nama, `nama hanya di pandangan kitab: ${ket}`).toBeNull()
+      if (jenis === 'lembah' || jenis === 'gunung') expect(hasil.unta, `unta di luar gambar: ${ket}`).toBe(false)
+    }
+  }
+  expect(masalah).toEqual([])
+})
 test('cubitan di panel bacaan tidak membuat layar tersangkut membesar', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Cubitan hanya bisa ditiru di Chrome.')
   await masuk(page, 1)
@@ -131,7 +168,8 @@ test('cubitan di panel bacaan tidak membuat layar tersangkut membesar', async ({
   await cdp.send('Input.synthesizePinchGesture', { x: 200, y: 600, scaleFactor: 2, relativeSpeed: 800 })
   expect(await page.evaluate(() => visualViewport!.scale)).toBe(1)
   // Isi panel yang panjang tetap bisa digulir dengan jari.
-  await page.getByText('Untuk pendamping').tap()
+  await page.getByRole('button', { name: 'Pendamping' }).tap()
+  await expect(page.getByRole('button', { name: 'Kembali ke kisah' })).toBeVisible()
   await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 600, yDistance: -250 })
   expect(await page.evaluate(() => document.querySelector('dialog > div')!.scrollTop)).toBeGreaterThan(50)
 })

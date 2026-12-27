@@ -23,6 +23,8 @@ type Toko = {
   dikerjakan: number | null
   /** Kalimat narator yang sedang tampil sebagai teks. */
   teks: IdNarasi | null
+  /** Nomor kalimat yang ditampilkan, kalau hanya sebagian dari kisahnya. */
+  sebagian: number[] | null
   panel: Panel
   /** Kemajuan bab yang sedang dibuka. Pos dibuka berurutan, jadi satu angka cukup. */
   selesai: number
@@ -38,6 +40,8 @@ type Toko = {
   buka: (p: Panel) => void
   tuntas: () => void
 }
+/** Umur 5–7 tahun mendengar kisahnya kalimat demi kalimat di dunia 3D. Yang lain membaca di panel. */
+export const bercerita = (s: Pick<Toko, 'panel' | 'tingkat' | 'tanpa3d'>) => s.panel === 'baca' && s.tingkat === 'kecil' && !s.tanpa3d
 /** Bab yang sedang dibuka. */
 export const useBab = () => BAB[useToko((s) => s.bab)]
 export const babKini = () => BAB[useToko.getState().bab]
@@ -56,7 +60,7 @@ const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, deka
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, suara: true, tanpa3d: false,
       masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
       pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
       keluar: () => set({ ...HENING, mulai: false, teks: null }),

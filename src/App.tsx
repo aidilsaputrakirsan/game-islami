@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { bangunkan } from './audio'
-import { type IdNarasi, NARASI } from './data/narasi'
-import type { JenisKegiatan } from './data/skema'
+import { type IdNarasi, NARASI, teksNarasi } from './data/narasi'
+import type { Adegan, JenisKegiatan } from './data/skema'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { bisaKunciRebah, layarPenuh, layarSentuh, useTegak } from './layar'
 import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
-import { babKini, useBab, useToko } from './toko'
+import { babKini, bercerita, useBab, useToko } from './toko'
 import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
 import { Ikon } from './ui/Ikon'
+import { Kisah } from './ui/Kisah'
 import { Panel } from './ui/Panel'
 import { PilihBab } from './ui/PilihBab'
 import { PilihUmur } from './ui/PilihUmur'
-
-/** Jarak dari tepi layar, termasuk poni dan sudut melengkung HP. Besarnya diatur lewat --tepi. */
-const TEPI = 'pt-[max(var(--tepi),env(safe-area-inset-top))] pr-[max(var(--tepi),env(safe-area-inset-right))] pb-[max(var(--tepi),env(safe-area-inset-bottom))] pl-[max(var(--tepi),env(safe-area-inset-left))]'
+import { TEPI, TEPI_MAIN } from './ui/tepi'
 
 function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => void }) {
   const selesai = useToko((s) => s.selesai), jumlah = useBab().pos.length, tegak = useTegak()
@@ -60,17 +59,19 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, dikerjakan, bab: nomorBab, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, bab: nomorBab, masuk, buka } = useToko()
   const bab = useBab(), jumlah = bab.pos.length, pos = bab.pos[selesai]
 
   /** Anak 5–7 tahun mengandalkan suara. Setelah kalimatnya terdengar sampai habis, teksnya mengecil menjadi ikon pengeras. */
   const [teksKecil, setTeksKecil] = useState(false)
-  const ucap = useCallback((id: IdNarasi, lalu?: () => void, paksa = false) => {
+  const ucap = useCallback((id: IdNarasi, lalu?: () => void, paksa = false, sebagian: number[] | null = null) => {
     const s = useToko.getState()
-    useToko.setState({ teks: id })
+    useToko.setState({ teks: id, sebagian })
     setTeksKecil(false)
-    ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil'); lalu?.() })
+    ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil'); lalu?.() }, sebagian)
   }, [])
+  /** Kisah yang baru saja didengar anak. Kalimat intinya diulang sekali di jalan, setelah sepertiga perjalanan. */
+  const ingatan = useRef<{ id: IdNarasi; inti: number[]; awal: number } | null>(null)
 
   // Dunia 3D dibuat ulang setiap kali babnya diganti, karena bentang alamnya berbeda.
   useEffect(() => {
@@ -82,6 +83,13 @@ export function App() {
         onPandu: (p) => {
           if (panah.current) panah.current.style.transform = `rotate(${-p.sudut}rad)`
           if (jarak.current) jarak.current.textContent = `${Math.round(p.jarak)} m`
+          const m = ingatan.current, s = useToko.getState()
+          if (!m || s.panel || s.kegiatan) return
+          m.awal = Math.max(m.awal, p.jarak)
+          if (p.jarak > m.awal * 0.67 || s.teks || sedangBicara()) return
+          ingatan.current = null
+          // Kalau pos berikutnya sudah dekat, tidak ada waktu lagi untuk mengulangnya.
+          if (p.jarak > 9) ucap(m.id, undefined, false, m.inti)
         },
         onTangan: (t) => {
           const el = tangan.current
@@ -139,9 +147,9 @@ export function App() {
   // Saat berjalan, teks narator menghilang sendiri supaya layar tetap lega.
   useEffect(() => {
     if (!teks || kegiatan || panel) return
-    const t = setTimeout(() => useToko.setState({ teks: null }), 3000 + NARASI[teks].length * 75)
+    const t = setTimeout(() => useToko.setState({ teks: null }), 3000 + teksNarasi(teks, sebagian).length * 75)
     return () => clearTimeout(t)
-  }, [teks, kegiatan, panel])
+  }, [teks, sebagian, kegiatan, panel])
   useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
@@ -154,7 +162,9 @@ export function App() {
   // Kisah dibacakan saat panel dibuka. Di depan ayat, angin ikut hening.
   useEffect(() => {
     const b = babKini(), p = b.pos[useToko.getState().selesai]
-    if (panel === 'baca' && p) ucap(p.kisah)
+    // Untuk umur 5–7 tahun, naratornya diatur oleh tampilan kisah.
+    if (bercerita(useToko.getState())) useToko.setState({ teks: null })
+    else if (panel === 'baca' && p) ucap(p.kisah)
     else if (panel === 'tamat') ucap(b.tamat)
     else if (panel) diam()
     if (!panel) return
@@ -168,6 +178,7 @@ export function App() {
     const s = useToko.getState(), p = babKini().pos[s.selesai], d = dunia.current, kecil = s.tingkat === 'kecil'
     if (!p || s.kegiatan || s.panel) return
     if (!p.kegiatan || !d || s.dikerjakan === s.selesai) return s.buka('baca')
+    ingatan.current = null
     useToko.setState({ kegiatan: p.kegiatan, maju: null })
     d.mulaiKegiatan(p.kegiatan, s.tingkat)
     const ajakan: Record<JenisKegiatan, IdNarasi> = {
@@ -218,16 +229,21 @@ export function App() {
     const l = babLama.current
     babLama.current = { nomorBab, selesai }
     if (!mulai || l.nomorBab !== nomorBab || selesai !== l.selesai + 1 || selesai === jumlah) return
+    const { tingkat, tanpa3d } = useToko.getState(), p = babKini().pos[selesai - 1]
+    ingatan.current = tingkat === 'kecil' && !tanpa3d ? { id: p.kisah, inti: p.inti, awal: 0 } : null
     setKeping(selesai - 1)
     const bunyi = setTimeout(() => dunia.current?.angin.ketuk('taruh'), 420), hapus = setTimeout(() => setKeping(null), 2800)
     return () => { clearTimeout(bunyi); clearTimeout(hapus); setKeping(null) }
   }, [mulai, nomorBab, selesai, jumlah])
   const tutup = useCallback(() => buka(null), [buka])
+  const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
   const keJudul = useCallback(() => {
     diam()
+    ingatan.current = null
     useToko.getState().keluar()
     dunia.current?.keJudul()
   }, [])
+  const cerita = bercerita({ panel, tingkat, tanpa3d }) && !!pos
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
 
@@ -235,8 +251,8 @@ export function App() {
     <>
       <canvas key={nomorBab} ref={kanvas} className="absolute inset-0 size-full" aria-label={bab.gambar} />
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
-      {mulai && (
-        <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none [--tepi:0.75rem] md:[--tepi:1.25rem] pendek:[--tepi:0.625rem] ${TEPI}`}>
+      {mulai && !cerita && (
+        <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none ${TEPI_MAIN}`}>
           <div className="flex items-start justify-between gap-3">
             {kegiatan ? (
               <button type="button" onClick={batalkan} className="pointer-events-auto min-h-11 rounded-full bg-lembar px-4 text-base font-bold hover:bg-lapis">Nanti dulu</button>
@@ -266,10 +282,10 @@ export function App() {
             {/* Hanya pengerasnya yang menerima sentuhan. Ketukan di atas teks diteruskan ke dunia di belakangnya. */}
             {jelajah && (cari || teks) && (
               <div className={`flex max-w-xl items-center rounded-3xl bg-lembar md:max-w-3xl ${teksKecil ? '' : 'py-0.5 pr-5 pl-1'}`}>
-                <button type="button" onClick={() => ucap(teks ?? '56-kebaikan-cari', undefined, true)} aria-label="Dengarkan lagi" className="pointer-events-auto grid size-12 shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis"><Ikon g="pengeras" /></button>
+                <button type="button" onClick={() => ucap(teks ?? '56-kebaikan-cari', undefined, true, sebagian)} aria-label="Dengarkan lagi" className="pointer-events-auto grid size-12 shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis"><Ikon g="pengeras" /></button>
                 <p aria-live="polite" className={teksKecil ? 'sr-only' : 'text-[1.0625rem] leading-snug text-pretty md:text-xl pendek:text-lg pendek:leading-tight'}>
                   {cari && <strong className="block text-fajar">{cari}</strong>}
-                  {cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && NARASI[teks]}
+                  {cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && teksNarasi(teks, sebagian)}
                 </p>
               </div>
             )}
@@ -285,7 +301,7 @@ export function App() {
       <div ref={tangan} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300">
         <svg viewBox="0 0 24 24" className="size-16 drop-shadow-lg" fill="#fff" stroke="#1a2445" strokeWidth="1.3" strokeLinejoin="round"><path d="M7.2 3.4a1.6 1.6 0 0 1 3.2 0v6.1l.3-.1a1.6 1.6 0 0 1 2.7.6 1.6 1.6 0 0 1 2.7.5 1.6 1.6 0 0 1 2.7 1.2v4.1c0 3.4-2.2 5.7-5.5 5.7h-1c-2 0-3.500-.9-4.600-2.600L4.300 14c-.5-.8-.3-1.700.4-2.200.7-.4 1.500-.300 2.100.300l.4.500z" /></svg>
       </div>
-      {mulai && <Panel tutup={tutup} keJudul={keJudul} />}
+      {mulai && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} />)}
     </>
   )
 }
