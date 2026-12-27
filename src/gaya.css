@@ -26,7 +26,10 @@
 /* HP yang direbahkan: lebar, tetapi pendek. */
 @custom-variant pendek (@media (orientation: landscape) and (max-height: 500px));
 /* Cukup lebar untuk menaruh teks di antara analog dan tombol aksi. */
-@custom-variant lapang (@media (min-width: 768px), (orientation: landscape) and (max-height: 500px));
+/* Ditulis sebagai blok, karena bentuk pendeknya memotong syarat di tanda koma. */
+@custom-variant lapang {
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) { @slot; }
+}
 
 /* Hanya menggulir isi panel yang boleh. Tanpa ini, cubitan tidak sengaja membuat seluruh layar tersangkut membesar. */
 html { touch-action: pan-y; }
