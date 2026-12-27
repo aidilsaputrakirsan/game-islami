@@ -63,8 +63,6 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         expect(p.adegan).toHaveLength(n)
         if (p.adegan.includes('karya')) expect(p.kegiatan, 'hasil kegiatan hanya ada di pos yang punya kegiatan').toBeDefined()
         if (p.adegan.includes('gunung')) expect(bab.nomor).toBe(3)
-        // Kalimat inti diulang di jalan sebagai satu potongan rekaman, jadi nomornya harus berurutan.
-        p.inti.forEach((k, i) => { expect(k).toBeLessThan(n); if (i) expect(k).toBe(p.inti[i - 1] + 1) })
         const rekaman = new URL(`../src/narasi/${p.kisah}.mp3`, import.meta.url)
         // Kisah yang belum direkam dibacakan per kalimat oleh suara perangkat, jadi belum ada jeda yang bisa diukur.
         if (!existsSync(rekaman)) return expect(jeda, 'jeda diukur dari rekaman yang sudah ada').toBeUndefined()

@@ -184,9 +184,13 @@ for (const bab of [1, 2, 3, 4] as const) for (const arah of ['tegak', 'rebah']) 
   for (const [no, p] of BAB[bab].pos.entries()) {
     await page.evaluate((no) => { (window as any).__toko.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: no, panel: null }) }, no)
     await dekati(page, no)
+    // Titik kalimatnya baru bisa ditekan setelah kisahnya habis, jadi kisahnya dipercepat dulu. Sesudah itu lajunya dibuat biasa, supaya kalimatnya diam selama diperiksa.
+    await page.evaluate(() => { (window as any).__lajuBaca = 12 })
     // Kegiatannya langsung dianggap tuntas, karena yang diperiksa di sini hanya pandangan kisahnya.
     await page.evaluate((k) => { const d = (window as any).__dunia; if (k) { d.mulaiKegiatan(k, 'kecil'); d.akhiriKegiatan(true) } (window as any).__toko.setState({ panel: 'baca', kegiatan: null }) }, p.kegiatan)
     await expect(page.getByRole('dialog').getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ })).toBeEnabled({ timeout: 12_000 })
+    await page.evaluate(() => { (window as any).__lajuBaca = 1 })
     for (const [i, jenis] of p.adegan.entries()) {
       if (p.adegan.length > 1) await page.getByRole('button', { name: `Kalimat ${i + 1}` }).tap()
       // Kamera dan untanya langsung ditaruh di tujuan akhirnya, supaya tidak perlu ditunggu.

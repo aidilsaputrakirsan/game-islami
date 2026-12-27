@@ -45,7 +45,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-14-bukit-kisah',
       adegan: ['lembah', 'karya', 'warga', 'kitab'],
-      inti: [1, 2],
       kegiatan: 'bukit',
       kuisBesar: true,
       catatan: 'Bukit yang kamu naiki bukan Bukit Shafa. Naik ke tempat tinggi hanya latihan, supaya terasa bahwa orang di atas bukit bisa melihat apa yang tidak terlihat dari bawah. Yang menolak seruan ini dengan kasar adalah Abu Lahab, paman beliau sendiri. Sesudah itu turun surat al-Masad.',
@@ -83,7 +82,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-20-dibela-kisah',
       adegan: ['kitab', 'kitab', 'kitab'],
-      inti: [1],
       catatan: 'Kisah ini hanya dibacakan, tanpa gambar dan tanpa permainan. Abu Bakar menolong dengan mendorong orang itu menjauh, sambil membacakan ayat yang sekarang ada di surat Ghafir ayat 28.',
       tantangan: {
         jenis: 'pilih',
@@ -129,7 +127,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-34-perahu-kisah',
       adegan: ['kampung', 'lembah', 'karya', 'kitab'],
-      inti: [3],
       kegiatan: 'perahu',
       kuisBesar: true,
       catatan: "Yang bercerita di hadits ini adalah Abu Musa al-Asy'ari. Rombongannya berlayar dari Yaman, sesudah Nabi ﷺ hijrah ke Madinah. Mereka tinggal bersama Ja'far, yang lebih dulu hijrah dari Makkah. Perahu di kolam hanya mainan, bukan gambaran perahu mereka.",
@@ -163,7 +160,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-44-air-kisah',
       adegan: ['warga', 'warga', 'kitab'],
-      inti: [0],
       kegiatan: 'air',
       kuisBesar: true,
       catatan: 'Terjemahan di atas melewatkan Bani Hasyim, yang disebut di teks Arabnya. Lama boikot dan kisah lembaran yang dimakan rayap tidak diceritakan, karena tidak ada di hadits shahih ini. Membagi air hanya latihan berbagi dengan adil, bukan bagian dari hadits.',
@@ -206,7 +202,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-50-wafat-kisah',
       adegan: ['kitab', 'kitab', 'kitab', 'lembah'],
-      inti: [0],
       catatan: 'Kisah ini hanya dibacakan. Sesudah peristiwa ini turun surat al-Qashash ayat 56: hidayah ada di tangan Allah, bukan di tangan orang yang mengajak.',
       tantangan: {
         jenis: 'pilih',
@@ -243,7 +238,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-65-tanam-kisah',
       adegan: ['lembah', 'kitab', 'kitab', 'karya'],
-      inti: [3],
       kegiatan: 'tanam',
       kuisBesar: true,
       catatan: 'Hadits ini menyebut "hari Aqabah" dan nama Ibnu Abdi Yalil. Ibnu Hajar menyebutnya peristiwa Thaif bersama kaum Tsaqif, jadi ini bukan Bai\'at Aqabah. Menanam kurma hanya latihan bersabar dan berharap, bukan bagian dari hadits.',
@@ -287,7 +281,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-70-isra-kisah',
       adegan: ['lembah', 'kitab', 'kitab', 'kitab'],
-      inti: [0],
       catatan: 'Kisah ini hanya dibacakan. Perjalanannya tidak digambarkan, dan bintang di langit hanya langit malam biasa. Tanggal kejadiannya diperselisihkan ulama, jadi tidak disebut.',
       tantangan: {
         jenis: 'pilih',
@@ -324,7 +317,6 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-80-aqabah-kisah',
       adegan: ['lembah', 'kitab', 'kampung', 'lembah'],
-      inti: [0, 1],
       catatan: "Yang bercerita adalah Ka'ab bin Malik, seorang sahabat Anshar dari Madinah. Kisah ini hanya dibacakan, dan tempatnya tidak digambarkan.",
       tantangan: {
         jenis: 'pilih',

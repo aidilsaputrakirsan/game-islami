@@ -13,27 +13,28 @@ const urutan = (a: Adegan[], n: number) => { let k = 0; while (n - k > 0 && a[n 
 
 /**
  * Tampilan bacaan untuk umur 5–7 tahun: satu kalimat, satu pemandangan.
- * Dunia 3D tetap terlihat, dan anak boleh lanjut kapan saja. Hadits lengkapnya ada di tombol pendamping.
+ * Dunia 3D tetap terlihat. Tombol lanjut baru menyala setelah kisahnya didengar sampai habis. Hadits lengkapnya ada di tombol pendamping.
  */
 export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (a: Adegan | null, ke?: number) => void }) {
   const tuntas = useToko((s) => s.tuntas), selesai = useToko((s) => s.selesai), akhir = selesai + 1 === useBab().pos.length
   const semua = kalimat(p.kisah)
   const [ke, setKe] = useState(0)
   const [habis, setHabis] = useState(false)
+  /** Kalimat terjauh yang sudah diputar. Kalimat sesudahnya belum bisa dilompati. */
+  const [terjauh, setTerjauh] = useState(0)
+  /** Kisahnya pernah didengar sampai habis. Setelah itu anak bebas mengulang atau melanjutkan. */
+  const [lengkapDidengar, setLengkapDidengar] = useState(false)
   const [lengkap, setLengkap] = useState(false)
-  // Jari anak sering masih mengetuk bekas kegiatannya. Tombolnya baru aktif setelah layarnya sempat terlihat.
-  const [aktif, setAktif] = useState(false)
   const kotak = useRef<HTMLElement>(null)
 
   const mulai = (n: number, paksa = false) => {
     setHabis(false)
-    ceritakan(p.kisah, n, paksa || useToko.getState().suara, setKe, () => setHabis(true))
+    ceritakan(p.kisah, n, paksa || useToko.getState().suara, (i) => { setKe(i); setTerjauh((t) => Math.max(t, i)) }, () => { setHabis(true); setLengkapDidengar(true) })
   }
   useEffect(() => {
     kotak.current?.focus()
     mulai(0)
-    const t = setTimeout(() => setAktif(true), 500)
-    return () => { clearTimeout(t); diam() }
+    return () => diam()
   }, [])
   useEffect(() => sorot(p.adegan[ke], urutan(p.adegan, ke)), [p, ke, sorot])
   useEffect(() => () => sorot(null), [sorot])
@@ -63,7 +64,7 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
               {semua.length > 1 && (
                 <div className="flex" role="group" aria-label="Kalimat">
                   {semua.map((_, i) => (
-                    <button key={i} type="button" aria-label={`Kalimat ${i + 1}`} aria-current={i === ke || undefined} onClick={() => mulai(i, false)} className="grid h-11 w-9 place-items-center pendek:h-9">
+                    <button key={i} type="button" aria-label={`Kalimat ${i + 1}`} aria-current={i === ke || undefined} disabled={!lengkapDidengar && i > terjauh} onClick={() => mulai(i, false)} className="grid h-11 w-9 place-items-center pendek:h-9">
                       <span className={`size-3.5 rounded-full border-2 border-fajar ${i <= ke ? 'bg-fajar' : ''}`} />
                     </button>
                   ))}
@@ -72,8 +73,10 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
               <p className="text-sm leading-tight text-samar"><strong className="text-fajar">{p.status === 'shahih' ? 'Shahih' : 'Pendapat ulama'}</strong>{' · '}{p.kutipan.rujukan.label}</p>
             </div>
             <button type="button" onClick={() => { diam(); setLengkap(true) }} className="min-h-12 shrink-0 rounded-xl bg-lapis px-4 text-base font-bold hover:bg-garis">{p.ayat ? 'Lihat ayat' : 'Pendamping'}</button>
-            <button type="button" onClick={tuntas} disabled={!aktif} aria-label={akhir ? 'Selesaikan bab' : 'Lanjutkan perjalanan'} className={`flex min-h-14 shrink-0 items-center gap-2 rounded-xl bg-fajar px-5 text-xl font-bold text-diatas-fajar hover:brightness-110 pendek:min-h-12 ${habis ? 'ajak' : ''}`}>
-              {akhir ? 'Selesai' : 'Lanjut'}<Ikon g="lanjut" />
+            {/* Selama narator bercerita, tombolnya redup dan terisi sedikit demi sedikit, jadi anak melihat bahwa ia perlu menunggu. */}
+            <button type="button" onClick={tuntas} disabled={!lengkapDidengar} aria-label={akhir ? 'Selesaikan bab' : 'Lanjutkan perjalanan'} className={`relative min-h-14 shrink-0 overflow-clip rounded-xl px-5 text-xl font-bold pendek:min-h-12 ${lengkapDidengar ? 'bg-fajar text-diatas-fajar hover:brightness-110' : 'bg-lapis text-samar'} ${habis ? 'ajak' : ''}`}>
+              {!lengkapDidengar && <span className="absolute inset-y-0 left-0 bg-fajar/35 ease-linear motion-safe:transition-[width]" style={{ width: `${((ke + 1) / semua.length) * 100}%`, transitionDuration: `${semua[ke].length * 70}ms` }} />}
+              <span className="relative flex items-center gap-2">{akhir ? 'Selesai' : 'Lanjut'}<Ikon g={lengkapDidengar ? 'lanjut' : 'pengeras'} /></span>
             </button>
           </div>
         </div>

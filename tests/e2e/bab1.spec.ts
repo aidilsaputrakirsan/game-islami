@@ -3,6 +3,8 @@ import { bab1 } from '../../src/data/bab1'
 import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang } from './bantu'
 
 test('pemain baru mulai dari Bab 1, lalu nasab dan hari lahir selesai hanya dengan mengetuk dan menggeser', async ({ page }) => {
+  // Pemain baru mendengar naratornya, jadi dua kisahnya diputar dengan laju sebenarnya.
+  test.setTimeout(120_000)
   const masalah = awasi(page), j = await jari(page, false)
   await page.goto('/')
   await expect(page.getByRole('radio', { name: /Bab 1/ })).toBeChecked()

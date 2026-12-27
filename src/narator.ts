@@ -86,8 +86,8 @@ async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampa
     gagal()
   }
 }
-/** Kira-kira selama waktu membaca teksnya, dalam milidetik. */
-const lamaBaca = (teks: string) => 1500 + teks.length * 60
+/** Kira-kira selama waktu membaca teksnya, dalam milidetik. Uji otomatis mempercepatnya lewat `__lajuBaca`. */
+const lamaBaca = (teks: string) => (1500 + teks.length * 60) / ((import.meta.env.MODE !== 'production' && (globalThis as { __lajuBaca?: number }).__lajuBaca) || 1)
 /** Membacakan teks tanpa rekaman: dengan suara bahasa Indonesia milik perangkat, atau hanya menunggu selama waktu membacanya. */
 function bacakan(teks: string, bersuara: boolean, lalu?: (terdengar: boolean) => void) {
   const ini = giliran, usai = (terdengar: boolean) => { if (ini === giliran) { clearTimeout(jeda); lalu?.(terdengar) } }
@@ -134,7 +134,11 @@ export function ceritakan(id: IdNarasi, mulai: number, bersuara: boolean, pindah
     if (n > kini) pindah((kini = n))
   }, 80)
   const tanpaSuara = () => { if (ini === giliran) { diam(); satuSatu(false) } }
-  jeda = window.setTimeout(() => { if (!berbunyi()) tanpaSuara() }, lamaBaca(semua[kini]))
+  jeda = window.setTimeout(() => {
+    if (!berbunyi()) return tanpaSuara()
+    // Tombol lanjut menunggu kisahnya habis. Kalau rekamannya tidak kunjung terunduh, kisahnya diteruskan sebagai teks supaya anak tidak tertahan.
+    if (!sumber) jeda = window.setTimeout(() => { if (!sumber) tanpaSuara() }, 9000)
+  }, lamaBaca(semua[kini]))
   void putar(id, () => { clearInterval(detak); clearTimeout(jeda); usai() }, tanpaSuara, mulai ? batas[mulai - 1] : 0)
 }
 export const putarAyat = (surah: string) => { if (bacaanAyat(surah)) { diam(); void putar(`ayat-${surah}`, () => {}) } }

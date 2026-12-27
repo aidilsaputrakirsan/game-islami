@@ -35,8 +35,6 @@ export const Pos = z.strictObject({
    * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
   adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga'])).min(1),
-  /** Kalimat inti (dari 0), diulang sekali saat unta berjalan ke bacaan berikutnya. Harus berurutan. */
-  inti: z.array(z.int().min(0)).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
   kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */

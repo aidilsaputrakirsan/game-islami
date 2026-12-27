@@ -44,7 +44,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '12-fajar-kisah',
       adegan: ['karya', 'kitab', 'karya'],
-      inti: [1],
       kegiatan: 'fajar',
       catatan: 'Kegiatan menggeser fajar meniru perumpamaan di dalam hadits. Isi mimpi beliau ﷺ tidak digambarkan.',
       tantangan: {
@@ -82,7 +81,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '25-bekal-kisah',
       adegan: ['gunung', 'kitab', 'lembah'],
-      inti: [0],
       kegiatan: 'bekal',
       catatan: 'Hadits menyebut bekal dan beberapa malam, tanpa merinci isi dan jumlahnya. Barang dan angka di dalam game hanya contoh.',
       tantangan: {
@@ -108,7 +106,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '30-usia-kisah',
       adegan: ['karya'],
-      inti: [0],
       kegiatan: 'usia',
       catatan: 'Angka 40, 13, dan 10 berasal dari hadits ini. Batu pijakannya hanya alat bantu menghitung.',
       tantangan: {
@@ -141,7 +138,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '41-iqra-kisah',
       adegan: ['kitab', 'kitab', 'kitab'],
-      inti: [0],
       kegiatan: 'hening',
       tantangan: {
         jenis: 'urut',
@@ -173,7 +169,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '58-kebaikan-kisah',
       adegan: ['kitab', 'karya'],
-      inti: [0],
       kegiatan: 'kebaikan',
       catatan: 'Tenda, unta, dan barang di dalam game adalah contoh untuk berlatih, bukan gambaran kejadian.',
       tantangan: {
@@ -211,7 +206,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '60-waraqah-kisah',
       adegan: ['karya', 'kitab', 'kitab'],
-      inti: [0],
       kegiatan: 'jalan',
       kuisBesar: true,
       catatan: 'Shahih al-Bukhari 3 menyebut Waraqah sudah tua dan buta. Jalan dan barang di dalam game hanya tempat berlatih, bukan gambaran rumah atau perjalanan menemui Waraqah.',
@@ -256,7 +250,6 @@ export const bab3: Bab = {
       status: 'shahih',
       kisah: '70-bangkit-kisah',
       adegan: ['lembah', 'kitab', 'kitab'],
-      inti: [1, 2],
       kegiatan: 'cuci',
       kuisBesar: true,
       catatan: 'Mencuci pakaian di dalam game adalah latihan untuk pemain. Ayatnya ditujukan kepada Rasulullah ﷺ, dan menurut sebagian ulama maknanya lebih luas daripada mencuci.',

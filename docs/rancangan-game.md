@@ -96,8 +96,8 @@ Anak seumur ini sering tidak mau membaca panel penuh teks atau mendengar penjela
 |---|---|
 | Satu kalimat, satu pemandangan. Teks dan arah kamera berganti bersama suara narator | Gambar yang bergerak searah dengan ceritanya membantu anak memahami cerita ([Takacs dkk., 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4647204/)) |
 | Tidak ada kuis, benda yang bisa ditekan, atau permainan di tengah kisah | Hiasan interaktif dan permainan di tengah cerita justru mengganggu pemahaman (studi yang sama, dan [meta-analisis 2025](https://doi.org/10.1080/10409289.2025.2571978)) |
-| Tombol lanjut aktif sejak awal, dan bacaannya tetap dihitung tuntas | Anak tidak dipaksa menunggu. Titik-titik di kartu bisa ditekan untuk mendengar lagi satu kalimat |
-| Kalimat intinya diulang sekali saat unta berjalan ke kitab berikutnya | Anak yang tidak mendengar sampai habis tetap membawa pulang intinya |
+| Tombol lanjut redup dan terisi pelan-pelan, lalu menyala setelah narator selesai. Kalimat yang belum terdengar tidak bisa dilompati | Kisahnya selalu tersampaikan utuh. Kalimat yang sudah terdengar boleh diulang lewat titik-titik di kartu. Kalau suara dimatikan, tombolnya menunggu selama waktu membaca |
+| Setelah kisahnya selesai, narator tidak mengulang apa pun di jalan | Kisahnya sudah didengar utuh. Dulu kalimat intinya diulang di jalan, dan itu terdengar seperti suara yang salah putar |
 | Hadits lengkap ada di tombol "Pendamping", atau "Lihat ayat" kalau ada ayatnya. Rujukan di kartunya berupa teks, bukan tautan | Orang tua dan guru tetap bisa memeriksa sumbernya, dan anak tidak terbawa keluar dari game |
 
 Aturan pemandangannya:
@@ -178,7 +178,7 @@ Ikon mata di atas layar, atau tombol V, memindahkan kamera ke punggung unta. Pil
 | Unta berjalan | Leher, kepala, dan tali kekangnya bergerak, dan pandangan berayun mengikuti langkahnya |
 | Unta duduk atau berdiri | Pandangan ikut turun atau naik, condong ke depan dan ke belakang seperti menunggang sungguhan |
 | Unta makan | Penunggang melongok ke samping supaya kepala untanya kelihatan |
-| Analog ke kiri atau kanan | Menjadi tali kekang: unta berbelok di tempat selama ditahan. Setelah dilepas, ia menghadap arah jalan yang paling dekat, jadi menahannya sampai lewat separuh membuatnya berbalik |
+| Analog ke kiri atau kanan | Menjadi tali kekang: unta berbelok di tempat selama ditahan. Setelah dilepas, unta dan pandangannya tetap di arah itu. Mendorong ke atas berarti maju ke arah yang dilihat, dan di tepi jalan untanya menyusuri tepinya |
 | Analog serong ke depan | Unta maju sambil berpindah sisi jalan |
 | Analog ditarik ke bawah | Unta mundur pelan dan pandangan tetap ke depan, seperti [kuda di Minecraft](https://minecraft.wiki/w/Horse). Pemain tidak bisa melihat ke belakang, jadi mundurnya sengaja pelan |
 | Jari digeser di layar | Menengok ke kiri, kanan, atas, atau bawah. Mengetuk atau menahan jari tetap berarti berjalan |
@@ -328,7 +328,6 @@ Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab4.ts`, daftarnya di `src/d
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
 | `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah`, `kampung`, atau `gunung` |
-| `inti` | Nomor kalimat inti yang diulang di jalan, dihitung dari 0 |
 | `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
 | `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |
 | `catatan` | Bagian kegiatan yang hanya contoh (opsional) |

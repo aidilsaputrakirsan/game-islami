@@ -15,13 +15,15 @@ export function awasi(page: Page) {
 }
 /**
  * Tingkat selain umur 5–7 tahun disembunyikan dari pemain. Uji membukanya lagi, supaya kodenya tetap jalan kalau nanti dipakai.
+ * Tombol lanjut menunggu kisahnya habis. Tanpa suara, waktu bacanya dipercepat supaya ujinya tidak ikut menunggu.
  * Analog dimatikan, kecuali uji yang memang memeriksanya, supaya cara bermain dengan ketukan tetap teruji.
  */
 export const isiSimpanan = (page: Page, selesai: unknown, tingkat = 'kecil', bab: NomorBab = 3, suara = false, setelan: Partial<Setelan> = { analog: false }) =>
-  page.addInitScript(([isi, tingkat]) => {
+  page.addInitScript(([isi, tingkat, cepat]) => {
+    if (cepat) (window as any).__lajuBaca = 12
     if (tingkat !== 'kecil') localStorage.setItem('jejak-sirah:semua-umur', 'ya')
     if (!localStorage.getItem('jejak-sirah')) localStorage.setItem('jejak-sirah', isi)
-  }, [JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat, setelan }, version: 1 }), tingkat])
+  }, [JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara, tingkat, setelan }, version: 1 }), tingkat, suara ? '' : 'ya'])
 /** Bab yang sedang dibuka di halaman. */
 const babnya = async (page: Page) => BAB[(await page.evaluate(() => (window as any).__toko.getState().bab)) as NomorBab]
 
@@ -100,7 +102,10 @@ export async function lanjut(page: Page, no: number) {
   // Di tampilan umur 5–7 tahun rujukannya berupa teks, supaya anak tidak terbawa keluar dari game.
   const rujukan = (await tampilanKisah(page)) ? dialog.getByText(p.kutipan.rujukan.label) : dialog.getByRole('link', { name: p.kutipan.rujukan.label }).first()
   await expect(rujukan, 'rujukan selalu tampil').toBeAttached()
-  await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
+  // Tombolnya menunggu narator selesai. Dengan suara menyala, satu kisah bisa lebih dari setengah menit.
+  const tombol = dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ })
+  await expect(tombol).toBeEnabled({ timeout: 45_000 })
+  await tombol.click()
 }
 export async function jawab(page: Page, no: number) {
   const p = (await babnya(page)).pos[no], t = p.tantangan, dialog = page.getByRole('dialog')

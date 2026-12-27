@@ -2,7 +2,7 @@ import * as T from 'three'
 
 /** Lebar dan tinggi tulisan di dunia, dalam meter. */
 export const LEBAR = 2.6
-const TINGGI = 1.3
+export const TINGGI = 1.3
 /** Tanpa harakat, karena di huruf Amiri harakatnya melayang tinggi dan terbaca seperti kata lain. */
 const TULISAN = 'محمد ﷺ'
 /**

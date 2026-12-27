@@ -97,3 +97,36 @@ test('saat unta duduk dan kameranya bergeser ke samping, tulisan nama beliau ﷺ
   })
   expect(terpotong).toBe(0)
 })
+test('dari punggung unta: ke arah mana pun pandangannya dibiarkan, tulisan nama beliau ﷺ tidak pernah tampak terpotong', async ({ page }) => {
+  // Lima kitab pertama sudah terbuka, jadi namanya ada di beberapa arah sekaligus.
+  await isiSimpanan(page, 4, 'kecil', 3, false, { analog: true, tunggang: true })
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Lanjutkan dari/ }).click()
+  await expect.poll(async () => (await kini(page)).lekat).toBe(1)
+  const hasil = await page.evaluate(async () => {
+    const d = (window as any).__dunia, V = d.kamera.position.constructor, h = { tampil: 0, terpotong: [] as string[] }
+    d.pindahKe(0.112)
+    const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms))
+    await tunggu(800)
+    for (let i = 0; i < 9; i++) {
+      // Pertama dilihat lurus ke depan, lalu diputar sedikit demi sedikit.
+      if (i) { d.geserTuas({ x: 1, y: 0 }); await tunggu(420); d.geserTuas(null) }
+      await tunggu(1000)
+      // Beberapa gambar berturut-turut, karena dulu tulisannya berkedip.
+      for (let j = 0; j < 6; j++) {
+        await new Promise((r) => requestAnimationFrame(r))
+        d.tulisan.forEach((m: any, n: number) => {
+          if (!m?.visible || !d.penanda[n].grup.visible || m.material.opacity < 0.1) return
+          m.geometry.computeBoundingBox()
+          const b = m.geometry.boundingBox, s = [[b.min.x, b.min.y], [b.max.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.max.y]].map(([x, y]) => m.localToWorld(new V(x, y, 0)).project(d.kamera))
+          const dalam = s.map((v: any) => v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1)
+          if (dalam.every(Boolean)) h.tampil++
+          else if (dalam.some(Boolean)) h.terpotong.push(`arah ${i}, kitab ${n + 1}`)
+        })
+      }
+    }
+    return h
+  })
+  expect(hasil.terpotong).toEqual([])
+  expect(hasil.tampil, 'tulisannya memang sempat terlihat').toBeGreaterThan(0)
+})

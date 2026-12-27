@@ -108,8 +108,6 @@ export function App() {
     diberiTahu.current = true
     useToko.setState({ obrolan: { i, langkah: 0 }, teks: null })
   }, [])
-  /** Kisah yang baru saja didengar anak. Kalimat intinya diulang sekali di jalan, setelah sepertiga perjalanan. */
-  const ingatan = useRef<{ id: IdNarasi; inti: number[]; awal: number } | null>(null)
 
   // Dunia 3D dibuat ulang setiap kali babnya diganti, karena bentang alamnya berbeda.
   useEffect(() => {
@@ -121,13 +119,6 @@ export function App() {
         onPandu: (p) => {
           if (panah.current) panah.current.style.transform = `rotate(${-p.sudut}rad)`
           if (jarak.current) jarak.current.textContent = `${Math.round(p.jarak)} m`
-          const m = ingatan.current, s = useToko.getState()
-          if (!m || s.panel || s.kegiatan) return
-          m.awal = Math.max(m.awal, p.jarak)
-          if (p.jarak > m.awal * 0.67 || s.teks || sedangBicara()) return
-          ingatan.current = null
-          // Kalau pos berikutnya sudah dekat, tidak ada waktu lagi untuk mengulangnya.
-          if (p.jarak > 9) ucap(m.id, undefined, false, m.inti)
         },
         onTangan: (t) => {
           const el = tangan.current
@@ -248,7 +239,6 @@ export function App() {
       d.dudukDulu(() => { useToko.setState({ bersiap: false }); lalu() }, menepi)
     }
     if (!p.kegiatan || !d || s.dikerjakan === s.selesai) return setelahDuduk(() => s.buka('baca'), kecil)
-    ingatan.current = null
     useToko.setState({ kegiatan: p.kegiatan, maju: null })
     d.mulaiKegiatan(p.kegiatan, s.tingkat)
     const daftar: Record<JenisKegiatan, IdNarasi> = {
@@ -310,8 +300,6 @@ export function App() {
     const l = babLama.current
     babLama.current = { nomorBab, selesai }
     if (!mulai || l.nomorBab !== nomorBab || selesai !== l.selesai + 1 || selesai === jumlah) return
-    const { tingkat, tanpa3d } = useToko.getState(), p = babKini().pos[selesai - 1]
-    ingatan.current = tingkat === 'kecil' && !tanpa3d ? { id: p.kisah, inti: p.inti, awal: 0 } : null
     setKeping(selesai - 1)
     const bunyi = setTimeout(() => dunia.current?.angin.ketuk('taruh'), 420), hapus = setTimeout(() => setKeping(null), 2800)
     return () => { clearTimeout(bunyi); clearTimeout(hapus); setKeping(null) }
@@ -322,7 +310,6 @@ export function App() {
   const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
   const keJudul = useCallback(() => {
     diam()
-    ingatan.current = null
     useToko.getState().keluar()
     dunia.current?.keJudul()
   }, [])

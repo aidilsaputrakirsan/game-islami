@@ -1,15 +1,17 @@
 import { expect, type Page, test } from '@playwright/test'
+import { BAB, DAFTAR_BAB } from '../../src/data/bab'
 import { bab1 } from '../../src/data/bab1'
 import { JEDA } from '../../src/data/jeda'
-import { kalimat, teksNarasi } from '../../src/data/narasi'
+import { kalimat } from '../../src/data/narasi'
 import { awasi, dekati, isiSimpanan, lanjut } from './bantu'
 
 // Tampilan kisah untuk umur 5–7 tahun. Dipakai pos ke-4 Bab 1, karena langsung bacaan tanpa kegiatan.
 const no = 3, p = bab1.pos[no], semua = kalimat(p.kisah)
 const suara = (page: Page) => page.evaluate(() => ((window as any).__suara ?? []) as string[])
 const kini = (page: Page, n: number) => page.locator(`button[aria-label="Kalimat ${n}"][aria-current=true]`)
-async function buka(page: Page, tingkat = 'kecil', bersuara = false) {
+async function buka(page: Page, tingkat = 'kecil', bersuara = false, laju = 1) {
   await isiSimpanan(page, no, tingkat, 1, bersuara)
+  await page.addInitScript((n) => { (window as any).__lajuBaca = n }, laju)
   await page.goto('/')
   await page.getByRole('button', { name: `Lanjutkan dari bacaan ${no + 1}` }).click()
   await dekati(page, no)
@@ -27,37 +29,60 @@ test('kalimat berganti seirama suara narator, lalu tombol lanjutnya mengajak', a
     expect(Math.abs((Date.now() - awal) / 1000 - detik), `pergantian ke kalimat ${i + 2}`).toBeLessThan(0.8)
   }
   const tombol = page.getByRole('button', { name: 'Lanjutkan perjalanan' })
-  await expect(tombol).not.toHaveClass(/ajak/)
+  await expect(tombol, 'menunggu naratornya selesai').toBeDisabled()
   await expect.poll(() => suara(page), { timeout: 10_000 }).toContain(`selesai ${id}`)
+  await expect(tombol).toBeEnabled()
   await expect(tombol).toHaveClass(/ajak/)
   expect(masalah).toEqual([])
 })
-test('titik kalimat memutar dari kalimat itu, dan pengeras mengulang dari awal', async ({ page }) => {
-  await buka(page, 'kecil', true)
-  await page.getByRole('button', { name: 'Kalimat 3' }).click()
+test('tombol lanjut menunggu kisahnya habis, dan kalimat yang belum terdengar tidak bisa dilompati', async ({ page }) => {
+  const masalah = awasi(page), tombol = page.getByRole('button', { name: 'Lanjutkan perjalanan' }), titik = (n: number) => page.getByRole('button', { name: `Kalimat ${n}`, exact: true })
+  await buka(page, 'kecil', false, 5)
+  await expect(kini(page, 1)).toBeVisible()
+  await expect(tombol).toBeDisabled()
+  await expect(titik(semua.length)).toBeDisabled()
+  await expect(kini(page, 2)).toBeVisible()
+  await expect(titik(3)).toBeDisabled()
+  // Kalimat yang sudah terdengar boleh diulang, dan kisahnya tetap harus diteruskan sampai habis.
+  await titik(1).click()
+  await expect(kini(page, 1)).toBeVisible()
+  await expect(kini(page, semua.length)).toBeVisible({ timeout: 12_000 })
+  await expect(tombol, 'kalimat terakhirnya belum selesai').toBeDisabled()
+  await expect(tombol).toBeEnabled()
+  await expect(tombol).toHaveClass(/\bajak\b/)
+  // Setelah didengar sampai habis, anak bebas mengulang bagian mana pun tanpa terkunci lagi.
+  await titik(3).click()
   await expect(page.locator('p[aria-live=polite]')).toHaveText(semua[2])
-  await expect.poll(() => suara(page), { timeout: 10_000 }).toContain(`selesai ${p.kisah}`)
   await page.getByRole('button', { name: 'Dengarkan lagi' }).click()
   await expect(kini(page, 1)).toBeVisible()
-})
-test('lanjut sebelum kisahnya habis tetap tuntas, dan kalimat intinya diulang sekali di jalan', async ({ page }) => {
-  const masalah = awasi(page), inti = teksNarasi(p.kisah, p.inti)
-  await buka(page)
-  await expect(kini(page, 1)).toBeVisible()
-  await lanjut(page, no)
-  expect(await page.evaluate(() => (window as any).__toko.getState().kemajuan[1])).toBe(no + 1)
+  await tombol.click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  const ulang = page.getByText(inti)
-  await page.waitForTimeout(700)
-  await expect(ulang, 'belum diulang saat baru berangkat').toHaveCount(0)
-  const ke = (n: number) => page.evaluate((n) => { const d = (window as any).__dunia, t = d.penanda[4].grup.position, a = ((window as any).__awal ??= { x: d.pos.x, z: d.pos.z, u: d.u }); let u = a.u; for (; u < 1; u += 0.004) { d.pindahKe(u); if (Math.hypot(d.pos.x - t.x, d.pos.z - t.z) < Math.hypot(a.x - t.x, a.z - t.z) * n) break } }, n)
-  await ke(0.6)
-  await expect(ulang).toBeVisible()
-  await page.evaluate(() => (window as any).__toko.setState({ teks: null }))
-  await ke(0.5)
-  await page.waitForTimeout(900)
-  await expect(ulang, 'tidak diulang dua kali').toHaveCount(0)
+  expect(await page.evaluate(() => (window as any).__toko.getState().kemajuan[1])).toBe(no + 1)
   expect(masalah).toEqual([])
+})
+for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: setelah kisahnya selesai, tidak ada kalimat kisah yang terdengar lagi di jalan`, async ({ page }) => {
+  const { pos } = BAB[nomor]
+  await isiSimpanan(page, 0, 'kecil', nomor)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  await page.evaluate(() => { (window as any).__teks = []; (window as any).__toko.subscribe((s: any) => { if (s.teks && !s.panel) (window as any).__teks.push(s.teks) }) })
+  for (const n of pos.keys()) {
+    await page.evaluate((n) => (window as any).__toko.setState({ selesai: n, dikerjakan: n, kegiatan: null, panel: 'baca' }), n)
+    await lanjut(page, n)
+    if (n + 1 === pos.length) break
+    // Unta dipindahkan setahap demi setahap sampai dekat kitab berikutnya.
+    await page.evaluate(async (n) => {
+      const d = (window as any).__dunia, [a, b] = [n, n + 1].map((i) => d.penanda[i].grup.position), dari = d.u
+      for (let i = 0; i <= 12; i++) {
+        let u = dari, dekat = Infinity
+        const ke = { x: a.x + ((b.x - a.x) * i) / 13, z: a.z + ((b.z - a.z) * i) / 13 }
+        for (let k = 0; k <= 1; k += 0.004) { d.pindahKe(k); const j = Math.hypot(d.pos.x - ke.x, d.pos.z - ke.z); if (j < dekat) { dekat = j; u = k } }
+        d.pindahKe(u)
+        await new Promise((r) => setTimeout(r, 110))
+      }
+    }, n)
+  }
+  expect((await page.evaluate(() => (window as any).__teks as string[])).filter((t) => /-kisah$/.test(t))).toEqual([])
 })
 test('pendamping bisa membuka hadits lengkap, dan Esc hanya menutup yang paling depan', async ({ page }) => {
   await buka(page)
