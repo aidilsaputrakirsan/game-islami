@@ -108,6 +108,8 @@ test('remaja: lima kebaikan dicari sendiri', async ({ page }) => {
 })
 
 test('remaja: barang yang berguna dibiarkan, dan kuis tetap ada', async ({ page }) => {
+  // Dua kegiatan penuh butuh sekitar 25 detik, dan bisa lebih dari 40 detik di laptop yang sibuk.
+  test.setTimeout(80_000)
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 5, 'besar')
   await page.goto('/')

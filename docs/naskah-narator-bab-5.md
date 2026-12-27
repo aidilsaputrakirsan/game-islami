@@ -1,6 +1,6 @@
 # Naskah narator Bab 5
 
-Naskah ini untuk pengisi suara. Ada 25 kalimat, nomor 161 sampai 185: 15 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Semuanya belum direkam.
+Naskah ini untuk pengisi suara. Ada 25 kalimat, nomor 161 sampai 185: 15 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Semuanya sudah direkam dan dipasang.
 
 Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali", dan jawaban salam warga memakai rekaman yang sudah ada.
 

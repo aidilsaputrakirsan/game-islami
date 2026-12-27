@@ -63,6 +63,7 @@ test('batu yang belum waktunya kembali ke tempatnya', async ({ page }) => {
   await mulai(page, 2)
   await dekati(page, 2)
   await expect(page.getByText('Batu penanda jalan ini roboh')).toBeVisible()
+  await expect(page.getByText('Pengembara', { exact: true }), 'suaranya sendiri yang terdengar, jadi gambarnya tampil').toBeVisible()
   // Yang paling kecil tidak bisa menjadi alasnya.
   await j.ketuk(await letakBarang(page, '3'))
   await expect(page.getByText('Batu itu masih terlalu kecil')).toBeVisible()
@@ -75,9 +76,11 @@ test('cetakan yang masih penuh harus diangkat dulu', async ({ page }) => {
   await mulai(page, 5)
   await dekati(page, 5)
   await expect(page.getByText('Aku sedang membuat bata')).toBeVisible()
+  await expect(page.getByText('Pembuat bata', { exact: true })).toBeVisible()
   // Cetakan yang masih kosong belum bisa diangkat.
   await j.ketuk(await letak(page, 'tempatBata', -1.25, -0.2))
   await expect(page.getByText('Ketuk tanah liatnya, lalu ketuk cetakannya')).toBeVisible()
+  await expect(page.getByText('Pembuat bata', { exact: true }), 'petunjuk layar dibacakan narator').toHaveCount(0)
   expect(await maju(page)).toBe(0)
   await j.ketuk(await letak(page, 'tempatBata', -1.25, 1.5))
   await page.waitForTimeout(1200)
@@ -92,6 +95,7 @@ test('makanan yang sama tidak menumpuk di satu nampan, dan hasilnya sama rata', 
   await mulai(page, 6)
   await dekati(page, 6)
   await expect(page.getByText('Tolong bagi makanan ini sama rata')).toBeVisible()
+  await expect(page.getByText('Tetangga', { exact: true })).toBeVisible()
   const nampan = [await letak(page, 'tempatBagi', -1.22, -0.2), await letak(page, 'tempatBagi', 1.22, -0.2)]
   // Pemain bebas memilih nampannya lebih dulu.
   await j.geser(await letakBarang(page, '0', 'diam'), nampan[1])
