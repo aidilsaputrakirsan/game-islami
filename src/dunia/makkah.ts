@@ -1,12 +1,14 @@
 import * as T from 'three'
 import { campur, pengacak } from './acak'
-import { benda, butirKurma, gabung, kain, tenda } from './benda'
-import { matBatu, pahat } from './bentang'
+import { benda, gabung, kain, tenda } from './benda'
+import { matBatu, pahat, pohonBerduri } from './bentang'
 import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat } from './kampung'
-import { lapang } from './medan'
+import { buatKebun, pohonKurma } from './kebun'
+import { lapang, letakRumah } from './medan'
 import { sumur } from './padang'
 import { KARANG, PELAMPUNG } from './pelayaran'
+import { buatKabah } from './tengara'
 
 export type Makkah = ReturnType<typeof buatMakkah>
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, ...lain })
@@ -18,47 +20,6 @@ export const MANGKUK = [-1.8, -0.6, 0.6, 1.8]
 export const PENUH = 3
 /** Dua lubang tanam di kebun. */
 export const LUBANG = [-1.15, 1.15]
-
-/** Pohon kurma. Alasnya di titik nol, dan tingginya sekitar `t` meter. */
-export function pohonKurma(t: number, benih: number, berbuah = true) {
-  const g = new T.Group(), r = pengacak(benih), batang = mat('#8a6a4a'), daun = mat('#6f8f3d', { side: T.DoubleSide }), muda = mat('#86a64a', { side: T.DoubleSide }), tangkai = mat('#e2b04a')
-  const condong = (r() - 0.5) * 0.5, RUAS = 7, di = (k: number) => new T.Vector3(condong * k * k * t * 0.32, k * t, 0)
-  for (let i = 0; i < RUAS; i++) {
-    const a = di(i / RUAS), b = di((i + 1) / RUAS), o = new T.Mesh(new T.CylinderGeometry(0.15 * campur(1.1, 0.8, i / RUAS), 0.12 * campur(1.1, 0.8, i / RUAS), a.distanceTo(b) * 1.04, 7), batang)
-    o.position.copy(a).lerp(b, 0.5)
-    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize())
-    g.add(o)
-  }
-  const puncak = di(1), banyak = 13
-  for (let i = 0; i < banyak; i++) {
-    // Pelepah: bilah yang melengkung turun, dengan lipatan di tengahnya supaya tampak seperti atap.
-    const atas = i % 3 === 0, p = (atas ? 1.35 : 1.75) * (0.9 + r() * 0.25), naik = atas ? 0.95 : 0.42, pos: number[] = [], idx: number[] = [], N = 6
-    for (let k = 0; k <= N; k++) {
-      const u = k / N, x = p * u, y = p * (naik * u - (atas ? 0.85 : 0.95) * u * u), l = 0.24 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.12))
-      pos.push(x, y - l * 0.45, -l, x, y, 0, x, y - l * 0.45, l)
-      if (k < N) { const q = k * 3; idx.push(q, q + 1, q + 3, q + 1, q + 4, q + 3, q + 1, q + 2, q + 4, q + 2, q + 5, q + 4) }
-    }
-    const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(idx)
-    geo.computeVertexNormals()
-    const o = new T.Mesh(geo, atas ? muda : daun)
-    o.position.copy(puncak)
-    o.rotation.y = (i / banyak) * Math.PI * 2 + r() * 0.3
-    g.add(o)
-  }
-  // Tandannya berupa butir-butir di ujung tangkai kuning, sama dengan kurma di keranjang.
-  if (berbuah) for (let i = 0; i < 4; i++) {
-    const a = i * 1.6 + r(), luar = new T.Vector3(Math.cos(a), 0, Math.sin(a)), ujung = puncak.clone().addScaledVector(luar, 0.42).setY(puncak.y - 0.42), pangkal = puncak.clone().addScaledVector(luar, 0.08)
-    const o = new T.Mesh(new T.CylinderGeometry(0.02, 0.025, pangkal.distanceTo(ujung), 5), tangkai)
-    o.position.copy(pangkal).lerp(ujung, 0.5)
-    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), pangkal.sub(ujung).normalize())
-    g.add(o)
-    for (let k = 0; k < 9; k++) {
-      const s = k * 2.4, l = 0.05 * Math.sqrt(k)
-      g.add(butirKurma(k + i, ujung.clone().add(new T.Vector3(Math.cos(s) * l, 0.09 - k * 0.032, Math.sin(s) * l)), new T.Vector3(-Math.cos(s) * 0.5, 1, -Math.sin(s) * 0.5), 0.95))
-    }
-  }
-  return gabung(g)
-}
 
 /** Perahu mainan dengan satu layar. Haluannya menghadap +z. */
 export function buatPerahu() {
@@ -134,24 +95,21 @@ function mangkukAir() {
   }
 }
 
-/**
- * Bukit-bukit di sekitar Makkah: lembah kecil di balik bukit, kolam, halaman, kebun, dan rumah-rumah. Semuanya ilustrasi.
- * Ka'bah, Bukit Shafa, dan Aqabah tidak digambarkan.
- */
-export function buatMakkah() {
-  const [tLembah, tKolam, tHalaman, tKebun, ...desa] = lapang, grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(71), diam = new T.Group()
-  const lembah = setempat(tLembah), kolam = setempat(tKolam), halaman = setempat(tHalaman), kebun = setempat(tKebun)
-  grup.add(permukiman(desa, cahaya, r))
+/** Bidang di sebuah tempat lapang yang bernama. */
+const bidang = (nama: string) => setempat(lapang.find((l) => l.nama === nama)!)
+/** Tempat sebuah bagian dunia menitipkan bendanya. diam = benda yang tidak bergerak, digabung supaya ringan. */
+type Wadah = { grup: T.Group; diam: T.Group; r: () => number }
 
-  // Yang bisa ditemukan di balik bukit. Benderanya baru terlihat setelah ditemukan.
-  const letak: [string, number, number, number][] = [['Kambing', 2.5, 1.9, 1.5], ['Tenda', -2.9, -2.9, 1.9], ['Sumur', 2.9, -3.1, 1.5], ['Tempayan', -2.5, 2.1, 1.3], ['Pohon kurma', 0, -5.6, 1.9]]
-  const t = tenda(3, 2.6, 2.1, '#a8402f', '#f0d9a4'), s = sumur(), pohon = pohonKurma(3, 5), isi: T.Object3D[] = [t, s, pohon]
-  for (const [i, x, z] of [[0, 0, 0], [1, 0.95, 0.35], [2, 0.3, 0.95]]) { const o = benda.tempayan(); o.scale.setScalar(i ? 0.85 : 1.1); o.position.copy(lembah.titik(letak[3][1] + x - 0.4, letak[3][2] + z - 0.4)); diam.add(o) }
-  isi.forEach((o, i) => { const [, x, z] = letak[[1, 2, 4][i]]; o.position.copy(lembah.titik(x, z)); o.rotation.y = lembah.putar + [0.35, 0, 0][i]; diam.add(o) })
+/** Lembah kecil di balik bukit. Pohonnya berduri, bukan kurma, karena Makkah gersang. Yang bisa ditemukan di sana diberi bendera, dan benderanya baru terlihat setelah ditemukan. */
+function tempatLembah({ grup, diam }: Wadah) {
+  const tempat = bidang('lembah'), letak: [string, number, number, number][] = [['Kambing', 2.5, 1.9, 1.5], ['Tenda', -2.9, -2.9, 1.9], ['Sumur', 2.9, -3.1, 1.5], ['Tempayan', -2.5, 2.1, 1.3], ['Pohon berduri', 0, -5.6, 1.9]]
+  const t = tenda(3, 2.6, 2.1, '#a8402f', '#f0d9a4'), s = sumur(), pohon = pohonBerduri(), isi: T.Object3D[] = [t, s, pohon]
+  for (const [i, x, z] of [[0, 0, 0], [1, 0.95, 0.35], [2, 0.3, 0.95]]) { const o = benda.tempayan(); o.scale.setScalar(i ? 0.85 : 1.1); o.position.copy(tempat.titik(letak[3][1] + x - 0.4, letak[3][2] + z - 0.4)); diam.add(o) }
+  isi.forEach((o, i) => { const [, x, z] = letak[[1, 2, 4][i]]; o.position.copy(tempat.titik(x, z)); o.rotation.y = tempat.putar + [0.35, 0, 0][i]; diam.add(o) })
   const kambing = [[0, 0, 0.6], [1.15, 0.65, -1.9], [-0.95, 0.85, 2.5]].map(([x, z, a], i) => {
     const k = buatKambing(['#efe6d6', '#8a6a50', '#d9c7a6'][i], i * 6 + 91)
-    k.grup.position.copy(lembah.titik(letak[0][1] + x, letak[0][2] + z))
-    k.grup.rotation.y = lembah.putar + a
+    k.grup.position.copy(tempat.titik(letak[0][1] + x, letak[0][2] + z))
+    k.grup.rotation.y = tempat.putar + a
     k.grup.scale.setScalar(i ? 0.95 : 1.15)
     grup.add(k.grup)
     return k
@@ -159,47 +117,71 @@ export function buatMakkah() {
   const temuan = letak.map(([nama, x, z, jari]) => {
     const bendera = benda.tiang()
     bendera.scale.setScalar(1.5)
-    bendera.position.copy(lembah.titik(x + (x < 0 ? -1 : x > 1 ? 1.2 : 0.8), z + 1.7))
-    bendera.rotation.y = lembah.putar
+    bendera.position.copy(tempat.titik(x + (x < 0 ? -1 : x > 1 ? 1.2 : 0.8), z + 1.7))
+    bendera.rotation.y = tempat.putar
     grup.add(bendera)
-    return { nama, tempat: lembah.titik(x, z, 0.5), jari, bendera }
+    return { nama, tempat: tempat.titik(x, z, 0.5), jari, bendera }
   })
+  return { tempat, temuan, setel(jadi: boolean) { temuan.forEach((x) => { x.bendera.visible = jadi }) }, gerak(jam: number) { kambing.forEach((k) => k.gerak(jam)) } }
+}
 
+function tempatKolam({ grup, r }: Wadah) {
+  const tempat = bidang('kolam')
   // Permukaan airnya sedikit di atas tanah yang paling tinggi, supaya tidak ada tanah yang menyembul.
-  const muka = Math.max(...Array.from({ length: 33 }, (_, i) => (i ? kolam.titik(Math.sin(i) * KOLAM * (i % 2 ? 1 : 0.6), Math.cos(i) * KOLAM * (i % 2 ? 1 : 0.6)).y : kolam.titik(0, 0).y))) + 0.24
-  grup.add(buatKolam(kolam.titik, muka, r))
-  const perahu = buatPerahu(), diAir = (p: { x: number; z: number }) => kolam.titik(p.x, p.z).setY(muka)
+  const muka = Math.max(...Array.from({ length: 33 }, (_, i) => (i ? tempat.titik(Math.sin(i) * KOLAM * (i % 2 ? 1 : 0.6), Math.cos(i) * KOLAM * (i % 2 ? 1 : 0.6)).y : tempat.titik(0, 0).y))) + 0.24
+  grup.add(buatKolam(tempat.titik, muka, r))
+  const perahu = buatPerahu(), diAir = (p: { x: number; z: number }) => tempat.titik(p.x, p.z).setY(muka)
   grup.add(perahu)
   const labuh = (i: number) => {
     const p = PELAMPUNG[i], ke = i ? { x: p.x * 2, z: p.z * 2 } : PELAMPUNG[2], a = diAir(p), b = diAir(ke)
     perahu.position.copy(a)
     perahu.rotation.y = Math.atan2(b.x - a.x, b.z - a.z)
   }
+  return {
+    tempat, perahu, muka, diAir, labuh,
+    setel(jadi: boolean) { labuh(jadi ? PELAMPUNG.length - 1 : 0) },
+    // Perahunya mengangguk pelan di atas air.
+    gerak(jam: number) { perahu.position.y = muka + Math.sin(jam * 1.7) * 0.025; perahu.rotation.z = Math.sin(jam * 1.3) * 0.045 },
+  }
+}
 
-  // Halaman tempat membagi air: tikar, meja batu untuk kendi, dan empat mangkuk.
-  const rata = Math.max(...[-2, 0, 2].flatMap((x) => [-0.6, 1].map((z) => halaman.titik(x, z).y))) + 0.13
+/** Halaman tempat membagi air: tikar, meja batu untuk kendi, dan empat mangkuk. */
+function tempatHalaman({ grup, diam }: Wadah) {
+  const tempat = bidang('halaman'), rata = Math.max(...[-2, 0, 2].flatMap((x) => [-0.6, 1].map((z) => tempat.titik(x, z).y))) + 0.13
   const tikar = benda.tikar(5.1, 1.5, '#3f6f86', '#f0e2c0'), meja = new T.Mesh(pahat(new T.CylinderGeometry(0.6, 0.72, 0.62, 9), 0.1, 52), matBatu('#b39878'))
-  tikar.position.copy(halaman.titik(0, 0.45)).setY(rata)
-  tikar.rotation.y = halaman.putar
-  meja.position.copy(halaman.titik(0, -1.15)).setY(rata + 0.26)
+  tikar.position.copy(tempat.titik(0, 0.45)).setY(rata)
+  tikar.rotation.y = tempat.putar
+  meja.position.copy(tempat.titik(0, -1.15)).setY(rata + 0.26)
   meja.castShadow = meja.receiveShadow = true
   grup.add(tikar)
   diam.add(meja)
-  const kendi = benda.kendi(), rumahKendi = halaman.titik(0, -1.15).setY(rata + 0.56)
+  const kendi = benda.kendi(), rumahKendi = tempat.titik(0, -1.15).setY(rata + 0.56)
   kendi.scale.setScalar(1.15)
   grup.add(kendi)
   const mangkuk = MANGKUK.map((x) => {
     const m = mangkukAir()
-    m.grup.position.copy(halaman.titik(x, 0.45)).setY(rata + 0.03)
+    m.grup.position.copy(tempat.titik(x, 0.45)).setY(rata + 0.03)
     grup.add(m.grup)
     return m
   })
+  /** Takaran tiap mangkuk saat terakhir dibagi. Tanpa pemain, isinya sama rata. */
+  let takar = [2, 2, 2, 2]
+  const letakKendi = () => { kendi.position.copy(rumahKendi); kendi.rotation.set(0, tempat.putar, 0) }
+  return {
+    tempat, mangkuk, kendi, rumahKendi, letakKendi,
+    /** Mengingat hasil pembagian pemain, supaya isi mangkuknya tidak berubah selama kisahnya diceritakan. */
+    ingatTakar(t: number[]) { takar = t },
+    setel(jadi: boolean) { mangkuk.forEach((m, i) => m.isi(jadi ? takar[i] / PENUH : 0)); letakKendi() },
+  }
+}
 
-  // Kebun kurma. Dua pohon mudanya ditanam sendiri oleh pemain.
-  for (const [x, z, h, b] of [[-3.7, -2.6, 4.6, 11], [3.5, -3, 5.2, 12], [0.2, -4.2, 4.1, 13], [-1.9, -5.2, 5, 14]]) { const o = pohonKurma(h, b); o.position.copy(kebun.titik(x, z)); diam.add(o) }
-  const lubang = LUBANG.map((x) => kebun.titik(x, 0))
+/** Kebun kurma. Dua pohon mudanya ditanam sendiri oleh pemain. */
+function tempatKebun({ grup, diam }: Wadah) {
+  const tempat = bidang('kebun')
+  for (const [x, z, h, b] of [[-3.7, -2.6, 4.6, 11], [3.5, -3, 5.2, 12], [0.2, -4.2, 4.1, 13], [-1.9, -5.2, 5, 14]]) { const o = pohonKurma(h, b); o.position.copy(tempat.titik(x, z)); diam.add(o) }
+  const lubang = LUBANG.map((x) => tempat.titik(x, 0))
   // Alas barang dibuat rata di atas tanah yang paling tinggi, supaya tikarnya tidak tertembus.
-  const alasKebun = Math.max(...[-3, -1.5, 0, 1.5, 3].flatMap((x) => [1.2, 2, 2.9].map((z) => kebun.titik(x, z).y))) + 0.14
+  const alas = Math.max(...[-3, -1.5, 0, 1.5, 3].flatMap((x) => [1.2, 2, 2.9].map((z) => tempat.titik(x, z).y))) + 0.14
   for (const v of lubang) {
     const tepi = new T.Mesh(pahat(new T.TorusGeometry(0.44, 0.15, 6, 14).rotateX(Math.PI / 2), 0.07, 97), mat('#8f6a45')), dalam = new T.Mesh(new T.CircleGeometry(0.4, 14).rotateX(-Math.PI / 2), mat('#4a3322'))
     tepi.position.copy(v).y += 0.05
@@ -212,28 +194,33 @@ export function buatMakkah() {
     grup.add(o)
     return o
   })
-  grup.add(gabung(diam))
+  return { tempat, lubang, alas, tanaman, setel(jadi: boolean) { tanaman.forEach((o) => { o.visible = jadi; o.scale.setScalar(1) }) } }
+}
 
-  /** Takaran tiap mangkuk saat terakhir dibagi. Tanpa pemain, isinya sama rata. */
-  let takar = [2, 2, 2, 2]
-  const letakKendi = () => { kendi.position.copy(rumahKendi); kendi.rotation.set(0, halaman.putar, 0) }
+/**
+ * Isi keempat babak dakwah di Makkah: sekitar Ka'bah, perkampungan, kebun di luar Makkah, dan lembah di malam hari. Semuanya ilustrasi.
+ * Ka'bah digambarkan tanpa orang. Bukit Shafa dan Aqabah tidak digambarkan.
+ */
+export function buatMakkah(babak: number) {
+  const grup = new T.Group(), diam = new T.Group(), r = pengacak(71 + babak), wadah = { grup, diam, r }, cahaya = bahanJendela()
+  const lembah = babak === 0 ? tempatLembah(wadah) : undefined, tengara = babak === 0 ? buatKabah(bidang('tengara')) : undefined
+  const kolam = babak === 1 ? tempatKolam(wadah) : undefined, halaman = babak === 1 ? tempatHalaman(wadah) : undefined, kebun = babak === 2 ? tempatKebun(wadah) : undefined
+  grup.add(permukiman(letakRumah(), cahaya, r))
+  if (kebun) grup.add(buatKebun(r))
+  if (tengara) grup.add(tengara.grup)
+  if (diam.children.length) grup.add(gabung(diam))
   return {
-    grup, lembah, kolam, halaman, kebun, temuan, kambing, perahu, muka, diAir, labuh, mangkuk, kendi, rumahKendi, letakKendi, lubang, alasKebun, tanaman,
-    /** Mengingat hasil pembagian pemain, supaya isi mangkuknya tidak berubah selama kisahnya diceritakan. */
-    ingatTakar(t: number[]) { takar = t },
-    /** Menyesuaikan dunia dengan jumlah bacaan yang sudah selesai. */
+    grup, lembah, tengara, kolam, halaman, kebun,
+    /** Menyesuaikan dunia dengan jumlah bacaan yang sudah selesai di babak ini. */
     setel(selesai: number) {
-      temuan.forEach((x) => { x.bendera.visible = selesai > 0 })
-      labuh(selesai > 2 ? PELAMPUNG.length - 1 : 0)
-      mangkuk.forEach((m, i) => m.isi(selesai > 3 ? takar[i] / PENUH : 0))
-      letakKendi()
-      tanaman.forEach((o) => { o.visible = selesai > 5; o.scale.setScalar(1) })
+      lembah?.setel(selesai > 0)
+      kolam?.setel(selesai > 0)
+      halaman?.setel(selesai > 1)
+      kebun?.setel(selesai > 0)
     },
     gerak(jam: number, waktu: number) {
-      kambing.forEach((k) => k.gerak(jam))
-      // Perahunya mengangguk pelan di atas air.
-      perahu.position.y = muka + Math.sin(jam * 1.7) * 0.025
-      perahu.rotation.z = Math.sin(jam * 1.3) * 0.045
+      lembah?.gerak(jam)
+      kolam?.gerak(jam)
       redupkan(cahaya, waktu)
     },
   }

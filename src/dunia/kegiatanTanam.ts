@@ -35,7 +35,7 @@ const MIRING = 1.9, MULUT = 0.92
 
 /** Menanam kurma, lalu menunggu. Ini latihan sabar dan berharap, bukan adegan dari hadits. */
 export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
-  const { kebun: { titik, putar }, lubang, alasKebun, tanaman } = ada!, kecil = tingkat === 'kecil'
+  const { tempat: { titik, putar }, lubang, alas: alasKebun, tanaman } = ada!.kebun!, kecil = tingkat === 'kecil'
   const URUT: Jenis[] = kecil ? ['biji', 'air'] : ['biji', 'tanah', 'air'], daftar: Jenis[] = kecil ? ['biji', 'air', 'biji', 'air'] : ['air', 'biji', 'tanah', 'biji', 'air', 'tanah']
   let ke = 0, sampai = 0, tumbuh = -1, usai = false
   tanaman.forEach((o) => { o.visible = false })

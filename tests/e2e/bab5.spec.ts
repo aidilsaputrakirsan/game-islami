@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { bab5 } from '../../src/data/bab5'
 import { LIHAT } from '../../src/data/lihat'
 import { NARASI } from '../../src/data/narasi'
-import { awasi, dekati, isiSimpanan, jalan, jari, jedaGambar, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
+import { awasi, dekati, dorongLurus, isiSimpanan, jalan, jari, jedaGambar, kelilingi, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
 
 const maju = (page: Page) => page.evaluate(() => (window as any).__toko.getState().maju?.isi as number)
 const langit = (page: Page) => page.evaluate(() => (window as any).__dunia.target as number)
@@ -235,31 +235,9 @@ test('masjidnya dibangun sedikit demi sedikit selama kisahnya dibacakan, dan tet
   expect(await bata(), 'setelah dibuka lagi, masjidnya tetap utuh').toBe(jadi)
 })
 
-/** Kamera tidak pernah berada di dalam bangunan. Dicek terus selama unta berjalan. */
-const kameraDiLuar = (page: Page) => page.evaluate(() => {
-  const w = window as any, d = w.__dunia
-  w.__masuk = 0
-  w.__jaga = setInterval(() => { const k = d.kamera.position; if (d.dalamBangunan(k.x, k.z, k.y)) w.__masuk++ }, 50)
-})
-const kameraMasuk = (page: Page) => page.evaluate(() => { clearInterval((window as any).__jaga); return (window as any).__masuk as number })
-
 for (const tunggang of [false, true]) test(`mendorong lurus ke depan cukup untuk sampai ke setiap kitab, ${tunggang ? 'dari punggung unta' : 'dari belakang unta'}`, async ({ page }) => {
   test.setTimeout(80_000)
-  const masalah = awasi(page)
-  await isiSimpanan(page, 0, 'kecil', 5, false, { analog: true, tunggang })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
-  for (const no of [0, 4, 5, 6]) {
-    await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
-    // Mulai dari kitab sebelumnya, seperti pemain yang baru menyelesaikan kisahnya.
-    await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no); d.cepat = 2 }, no)
-    await kameraDiLuar(page)
-    await page.keyboard.down('ArrowUp')
-    await expect.poll(() => page.evaluate(() => (window as any).__dunia.dekat as boolean), { timeout: 20_000, message: `kitab ${no + 1}` }).toBe(true)
-    await page.keyboard.up('ArrowUp')
-    expect(await kameraMasuk(page)).toBe(0)
-  }
-  expect(masalah).toEqual([])
+  await dorongLurus(page, 5, [0, 4, 5, 6], tunggang)
 })
 test("di pertigaan pemain bisa berbelok ke Ka'bah, dan panahnya tetap menunjukkan jalan ke kitab", async ({ page }) => {
   await mulai(page, 0)
@@ -283,28 +261,11 @@ for (const { nama, no, pusat, sisi, lihat } of [
   await isiSimpanan(page, no, 'kecil', 5, false, { analog: true })
   await page.goto('/')
   await page.getByRole('button', { name: /Mulai perjalanan|Lanjutkan/ }).click()
-  await kameraDiLuar(page)
-  const hasil = await page.evaluate(async ({ pusat, sisi }) => {
-    const d = (window as any).__dunia, t = (window as any).__toko, ada = new Set<string>(), letak = () => ({ a: Math.atan2(d.pos.x - pusat.x, d.pos.z - pusat.z), r: Math.hypot(d.pos.x - pusat.x, d.pos.z - pusat.z) })
-    d.cepat = 2
-    d.pos.x = pusat.x + sisi; d.pos.z = pusat.z
-    let lama = letak().a, putar = 0, dekat = 99
-    for (const t0 = performance.now(); performance.now() - t0 < 20_000 && Math.abs(putar) < Math.PI * 2; ) {
-      const { a, r } = letak()
-      putar += Math.atan2(Math.sin(a - lama), Math.cos(a - lama)); lama = a; dekat = Math.min(dekat, r)
-      // Berjalan menyamping dari bangunannya, sedikit mendekat kalau terlalu jauh.
-      const mau = a - Math.PI / 2 - Math.max(-0.5, Math.min(0.5, (r - sisi) * 0.12)), layar = d.edar.sudut + Math.PI - mau
-      d.geserTuas({ x: Math.sin(layar), y: Math.cos(layar) })
-      if (t.getState().dekatLihat) ada.add(t.getState().dekatLihat)
-      await new Promise((r) => setTimeout(r, 40))
-    }
-    d.geserTuas(null)
-    return { putar: Math.abs(putar), dekat, ada: [...ada].sort() }
-  }, { pusat, sisi })
+  const hasil = await kelilingi(page, pusat, sisi)
   expect(hasil.putar).toBeGreaterThanOrEqual(Math.PI * 2)
   expect(hasil.dekat).toBeGreaterThan(6.5)
   expect(hasil.ada).toEqual(lihat)
-  expect(await kameraMasuk(page)).toBe(0)
+  expect(hasil.kameraMasuk).toBe(0)
 })
 test('melihat dari dekat: naratornya menjelaskan, haditsnya tampil, dan kemajuannya tidak berubah', async ({ page }) => {
   const masalah = awasi(page), kartu = page.getByRole('dialog')

@@ -1,12 +1,13 @@
 import * as T from 'three'
-import { campur, halus, hash, pengacak } from './acak'
+import { campur, halus, pengacak } from './acak'
 import { benda, butirKurma, gabung, kain } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat } from './kampung'
 import { buatCamar, buatLaut, MUKA_LAUT } from './laut'
-import { buatPerahu, pohonKurma } from './makkah'
-import { diLapang, diSamping, hijau, lapang, letakPos, letakRumah, luar, terdekat, tinggi } from './medan'
+import { buatKebun } from './kebun'
+import { buatPerahu } from './makkah'
+import { diSamping, lapang, letakRumah, tinggi } from './medan'
 import { buatGuaBukit, buatKabah, buatMasjid, type Tengara } from './tengara'
 
 export type Hijrah = ReturnType<typeof buatHijrah>
@@ -15,40 +16,6 @@ const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new 
 const bayang = <O extends T.Object3D>(o: O) => { o.traverse((m) => { if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true }); return o }
 /** Tinggi alas yang rata di atas tanah yang paling tinggi, supaya tikar dan barangnya tidak tertembus. */
 const alasRata = ({ titik }: Tempat, x: number, z: number) => Math.max(...[-1, -0.5, 0, 0.5, 1].flatMap((a) => [-1, -0.5, 0, 0.5, 1].map((b) => titik(a * x, b * z).y))) + 0.14
-
-/** Benar kalau titik ini menutupi pandangan ke pintu sebuah rumah. */
-const menutupi = (x: number, z: number) => lapang.filter((l) => l.rumah).some((l) => {
-  const q = l.ke ? { x: l.ke[0], z: l.ke[1] } : terdekat(l.x, l.z), dx = q.x - l.x, dz = q.z - l.z, t = Math.max(0, Math.min(1, ((x - l.x) * dx + (z - l.z) * dz) / (dx * dx + dz * dz)))
-  return Math.hypot(x - l.x - dx * t, z - l.z - dz * t) < l.jari - 1.5
-})
-/** Kebun kurma di Madinah. Tiga bentuk pohon dipakai berulang-ulang, dan hanya sebagian kecil yang berbuah, supaya ringan. */
-function buatKebun(r: () => number) {
-  const grup = new T.Group(), letak: { x: number; z: number }[] = []
-  for (let i = 0; i < 4000 && letak.length < 80; i++) {
-    const x = campur(-66, 60, r()), z = campur(-140, 146, r())
-    // Makin hijau tanahnya, makin rapat pohonnya. Di perkampungan pohonnya jarang, dan di jalan serta pelataran tidak ada.
-    if (luar(x, z) < 3 || hijau(x, z) < 0.12 + r() * 0.5 || diLapang(x, z, 1.4) || menutupi(x, z)) continue
-    if (letakPos.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || letak.some((l) => Math.hypot(l.x - x, l.z - z) < 5.5)) continue
-    letak.push({ x, z })
-  }
-  // Yang berbuah dipilih yang paling dekat jalan. Butir kurmanya banyak, dan dari jauh tidak kelihatan.
-  const BERBUAH = 5, dekat = new Map(letak.map((l) => [l, luar(l.x, l.z)]))
-  letak.sort((a, b) => dekat.get(a)! - dekat.get(b)!)
-  const o = new T.Object3D()
-  // Tiap bentuk dibagi lagi menurut letaknya, supaya kebun yang jauh di belakang pemain tidak ikut digambar.
-  for (let v = 0; v < 3; v++) for (const m of pohonKurma([5.2, 4.5, 5.8][v], 31 + v, v === 0).children as T.Mesh[]) {
-    for (const [dari, ke] of [[-200, -30], [-30, 62], [62, 200]]) {
-      const milik = letak.filter((l, i) => (i < BERBUAH ? 0 : 1 + (i % 2)) === v && l.z >= dari && l.z < ke)
-      if (!milik.length) continue
-      const banyak = new T.InstancedMesh(m.geometry, m.material, milik.length)
-      milik.forEach((l, i) => { o.position.set(l.x, tinggi(l.x, l.z) - 0.1, l.z); o.rotation.y = i * 2.4; o.scale.setScalar(0.88 + hash(i, v) * 0.3); o.updateMatrix(); banyak.setMatrixAt(i, o.matrix) })
-      banyak.castShadow = banyak.receiveShadow = true
-      banyak.computeBoundingSphere()
-      grup.add(banyak)
-    }
-  }
-  return grup
-}
 
 /** Setengah lebar kain bekal, dan letak keempat ujungnya. */
 const KAIN = 1.15

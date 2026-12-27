@@ -88,6 +88,42 @@ for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: setelah kisahnya selesai, ti
   }
   expect((await page.evaluate(() => (window as any).__teks as string[])).filter((t) => /-kisah$/.test(t))).toEqual([])
 })
+for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: di HP rebah, unta pemain tidak mengintip di tepi gambar kitabnya`, async ({ page }) => {
+  await page.setViewportSize({ width: 780, height: 360 })
+  await isiSimpanan(page, 0, 'kecil', nomor)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  const terlihat: string[] = []
+  for (const n of BAB[nomor].pos.keys()) {
+    await lompat(page, n)
+    await dekati(page, n)
+    const isi = await page.evaluate(() => {
+      const d = (window as any).__dunia, g = d.unta.grup, titik = d.pos.clone(), kamera = d.kamera.clone()
+      d.sorot(null)
+      d.sorot('kitab')
+      // Untanya diletakkan di tempat menepinya, lalu tiap bagian badannya diperiksa lewat kamera kisahnya.
+      const t = d.tepi ?? { x: d.pos.x, z: d.pos.z, arah: d.hadap }
+      g.position.set(t.x, g.position.y, t.z)
+      g.rotation.y = t.arah
+      g.updateMatrixWorld(true)
+      kamera.position.copy(d.pandang.dari)
+      kamera.lookAt(d.pandang.lihat)
+      kamera.fov = d.lensa()
+      kamera.clearViewOffset()
+      kamera.updateProjectionMatrix()
+      kamera.updateMatrixWorld(true)
+      let masuk = 0
+      g.traverse((m: any) => {
+        const a = m.visible && m.geometry?.attributes.position
+        if (a) for (let i = 0; i < a.count; i += 7) { titik.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).project(kamera); if (titik.z < 1 && Math.abs(titik.x) < 1 && Math.abs(titik.y) < 1.3) masuk++ }
+      })
+      d.sorot(null)
+      return masuk
+    })
+    if (isi) terlihat.push(`kitab ${n + 1}: ${isi} titik`)
+  }
+  expect(terlihat).toEqual([])
+})
 test('pendamping bisa membuka hadits lengkap, dan Esc hanya menutup yang paling depan', async ({ page }) => {
   await buka(page)
   await expect(page.getByRole('dialog').getByRole('link'), 'anak tidak terbawa keluar dari game').toHaveCount(0)

@@ -162,3 +162,51 @@ export async function letakBarang(page: Page, jenis: string, keadaan?: 'diam' | 
   }
   return lama
 }
+
+/** Kamera tidak pernah berada di dalam bangunan. Dicek terus selama unta berjalan. */
+const kameraDiLuar = (page: Page) => page.evaluate(() => {
+  const w = window as any, d = w.__dunia
+  w.__masuk = 0
+  w.__jaga = setInterval(() => { const k = d.kamera.position; if (d.dalamBangunan(k.x, k.z, k.y)) w.__masuk++ }, 50)
+})
+const kameraMasuk = (page: Page) => page.evaluate(() => { clearInterval((window as any).__jaga); return (window as any).__masuk as number })
+/** Dari awal sampai tiap kitab, hanya dengan menahan panah atas. Kameranya tidak boleh masuk ke bangunan di sepanjang jalan. */
+export async function dorongLurus(page: Page, bab: NomorBab, daftar: number[], tunggang: boolean) {
+  const masalah = awasi(page)
+  await isiSimpanan(page, 0, 'kecil', bab, false, { analog: true, tunggang })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  for (const no of daftar) {
+    await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
+    // Mulai dari kitab sebelumnya, seperti pemain yang baru menyelesaikan kisahnya.
+    await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no); d.cepat = 2 }, no)
+    await kameraDiLuar(page)
+    await page.keyboard.down('ArrowUp')
+    await expect.poll(() => page.evaluate(() => (window as any).__dunia.dekat as boolean), { timeout: 20_000, message: `kitab ${no + 1}` }).toBe(true)
+    await page.keyboard.up('ArrowUp')
+    expect(await kameraMasuk(page)).toBe(0)
+  }
+  expect(masalah).toEqual([])
+}
+/** Mengelilingi sebuah tempat satu putaran penuh dengan analog, sejauh `sisi` meter dari tengahnya. */
+export async function kelilingi(page: Page, pusat: { x: number; z: number }, sisi: number) {
+  await kameraDiLuar(page)
+  const hasil = await page.evaluate(async ({ pusat, sisi }) => {
+    const d = (window as any).__dunia, t = (window as any).__toko, ada = new Set<string>(), letak = () => ({ a: Math.atan2(d.pos.x - pusat.x, d.pos.z - pusat.z), r: Math.hypot(d.pos.x - pusat.x, d.pos.z - pusat.z) })
+    d.cepat = 2
+    d.pos.x = pusat.x + sisi; d.pos.z = pusat.z
+    let lama = letak().a, putar = 0, dekat = 99
+    for (const t0 = performance.now(); performance.now() - t0 < 20_000 && Math.abs(putar) < Math.PI * 2; ) {
+      const { a, r } = letak()
+      putar += Math.atan2(Math.sin(a - lama), Math.cos(a - lama)); lama = a; dekat = Math.min(dekat, r)
+      // Berjalan menyamping dari tengahnya, sedikit mendekat kalau terlalu jauh.
+      const mau = a - Math.PI / 2 - Math.max(-0.5, Math.min(0.5, (r - sisi) * 0.12)), layar = d.edar.sudut + Math.PI - mau
+      d.geserTuas({ x: Math.sin(layar), y: Math.cos(layar) })
+      if (t.getState().dekatLihat) ada.add(t.getState().dekatLihat)
+      await new Promise((r) => setTimeout(r, 40))
+    }
+    d.geserTuas(null)
+    return { putar: Math.abs(putar), dekat, ada: [...ada].sort() }
+  }, { pusat, sisi })
+  return { ...hasil, kameraMasuk: await kameraMasuk(page) }
+}

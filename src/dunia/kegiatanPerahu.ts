@@ -19,7 +19,7 @@ function pelampung() {
 
 /** Melayarkan perahu mainan ke seberang kolam. Bukan gambaran perahu di dalam hadits. */
 export function perahu({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
-  const { kolam: { titik, putar }, perahu: kapal, muka, diAir, labuh } = ada!, kecil = tingkat === 'kecil', jalur = rute(0)
+  const { tempat: { titik, putar }, perahu: kapal, muka, diAir, labuh } = ada!.kolam!, kecil = tingkat === 'kecil', jalur = rute(0)
   labuh(0)
   let di = 0, tuju = -1, sudah = 0, jeda = 0, usai = false, kandas = 0
   const letak = PELAMPUNG.map(diAir), dari = new T.Vector3(), grup = new T.Group(), v = new T.Vector3(), bidang = new T.Plane(new T.Vector3(0, 1, 0), -muka), akhir = new T.Ray()

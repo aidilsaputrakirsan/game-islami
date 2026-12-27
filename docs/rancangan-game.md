@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam, kecuali enam kalimat "Lihat dari dekat" di Bab 5 (nomor 189 sampai 194). Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam, kecuali enam kalimat "Lihat dari dekat" (nomor 189 sampai 194) dan tiga kalimat pergantian babak di Bab 4 (nomor 195 sampai 197). Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -69,7 +69,16 @@ Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaa
 
 Bukit yang dinaiki bukan Bukit Shafa, dan game menyebutkannya. Gangguan, boikot, dan penolakan tidak pernah dijadikan permainan. Yang dimainkan adalah sikap baiknya: memperhatikan, berbagi, dan bersabar.
 
-Langit bab ini siang di awal dan malam di dua pos terakhir, karena kedua haditsnya menyebut malam. Malam baru turun setelah kisah sebelumnya selesai, supaya kisah Thaif tidak ikut gelap.
+Bab ini terbagi menjadi empat babak dengan pola yang sama seperti Bab 5, dan tiap babak punya dunia 3D sendiri:
+
+| Babak | Pos | Waktu | Yang dilihat di jalan |
+|---|---|---|---|
+| Di dekat Ka'bah | Seruan di Bukit Shafa, Dibela Abu Bakar | Siang | Bukit dengan lembah kecil di baliknya, dan Ka'bah yang bisa dikelilingi |
+| Hari-hari yang berat | Hijrah ke Habasyah, boikot, Abu Thalib dan Khadijah | Siang | Perkampungan, dan kolam di tanah lapang yang bisa dikelilingi |
+| Di luar Makkah | Ditolak, tetapi tetap berharap | Sore | Kebun kurma yang bisa dikelilingi |
+| Malam di lembah | Isra dan Mi'raj, Bai'at Aqabah | Malam, lalu fajar di akhir bab | Lembah dan rumah yang menyala lampunya |
+
+Jarak ke tiap kitab sekitar 12 sampai 13 detik. Malam mendapat babak sendiri karena kedua haditsnya menyebut malam, dan kisah Thaif sebelumnya tidak ikut gelap. Kebunnya hanya tempat latihan menanam, bukan gambaran kota Thaif. Ka'bah tidak dijadikan gambar kisah di bab ini, jadi hanya terlihat di jalan.
 
 ### Kegiatan di Bab 5
 
@@ -114,7 +123,7 @@ Sisi-sisi Ka'bah mengikuti bangunannya sekarang. Dilihat dari depan pintunya, Ha
 
 #### Area yang bisa dijelajahi
 
-Babak "Di Makkah" dan "Sampai di Madinah" tidak lagi satu jalan lurus. Ka'bah dan masjid punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan.
+Lima babak tidak lagi satu jalan lurus. Di Bab 5 ada "Di Makkah" dan "Sampai di Madinah", dan di Bab 4 ada tiga babak pertamanya. Ka'bah, masjid, kolam, dan kebun punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan. Letak Ka'bah, Hijr, dan Zamzam di kedua bab sama.
 
 - **Pemain bebas berjalan.** Arah analog mengikuti layar, dan kameranya menyusul pelan. Dari pertigaan pemain bisa langsung ke kitabnya atau mampir dulu ke pelataran.
 - **Anak kecil tidak tersesat.** Mendorong analog lurus ke depan tetap membawa unta sampai ke kitab. Panah dan gambar tangan selalu menunjukkan jalan ke sana, juga saat kitabnya ada di belakang kamera.
@@ -126,7 +135,7 @@ Di dekat enam benda muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah,
 
 #### Tumbuhan
 
-Daerah Makkah dibuat gersang di semua bab. Pohonnya kecil, berduri, dan jarang. Sisanya semak berduri dan rumput idzkhir. Dasarnya [Bukhari 1834](https://shamela.ws/book/1681/2933), yang menyebut tumbuhan berduri dan idzkhir di tanah haram, dan [Bukhari 1889](https://shamela.ws/book/1681/3017), yang menyebut idzkhir dan jalil dalam syair Bilal. Pohon kurma hanya ada di Madinah.
+Daerah Makkah dibuat gersang di semua bab. Pohonnya kecil, berduri, dan jarang. Sisanya semak berduri dan rumput idzkhir. Dasarnya [Bukhari 1834](https://shamela.ws/book/1681/2933), yang menyebut tumbuhan berduri dan idzkhir di tanah haram, dan [Bukhari 1889](https://shamela.ws/book/1681/3017), yang menyebut idzkhir dan jalil dalam syair Bilal. Pohon kurma hanya ada di Madinah dan di kebun luar Makkah di Bab 4.
 
 Kaktus tidak dipakai. [Asalnya dari benua Amerika](https://gd.eppo.int/reporting/article-5554), jadi belum ada di Makkah pada masa itu.
 
@@ -421,11 +430,11 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 422 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
+- 461 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
 - 273 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di Bab 5 jarak ke tiap kitab, pergantian babak, dan pembangunan masjid yang bertahap ikut diuji. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Area Ka'bah dan masjid diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan. Bab 4 sekitar 326 ribu.
+- Di Bab 4 dan Bab 5 jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu. Area Ka'bah, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
 - Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
@@ -438,12 +447,12 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 1. ~~Fondasi proyek, skema data, dan validasi rujukan.~~ Selesai.
 2. ~~Bab 3 versi baca.~~ Selesai.
 3. ~~Prototipe diorama sentuh: fajar, bekal, dan lima kebaikan.~~ Selesai.
-4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
+4. Uji coba ke anak dan tinjauan ustaz.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
 7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
 8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, termasuk rekaman naratornya.
-9. ~~Bab 4.~~ Selesai, termasuk rekaman naratornya.
+9. ~~Bab 4.~~ Selesai dalam empat babak. Rekaman kisahnya sudah ada, dan tiga kalimat pergantian babaknya belum.
 10. ~~Bab 5.~~ Selesai dalam empat babak, termasuk rekaman suaranya.
 11. Empat bab lainnya dengan pola yang sama.
 12. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

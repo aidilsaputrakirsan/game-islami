@@ -1,6 +1,6 @@
 # Naskah narator Bab 4
 
-Naskah ini untuk pengisi suara. Ada 17 kalimat, bernomor antara 93 dan 119. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 20 kalimat: 17 bernomor antara 93 dan 119, dan 3 kalimat pergantian babak bernomor 195 sampai 197 yang belum direkam. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -98,6 +98,16 @@ Naskah ini untuk pengisi suara. Ada 17 kalimat, bernomor antara 93 dan 119. Nomo
 |---|---|---|---|
 | 119 | `b4-90-tamat.mp3` | Alhamdulillah, perjalanan kita di Bab Dakwah di Makkah sudah selesai. Semoga kita bisa meneladani kesabaran Rasulullah shallallahu 'alaihi wa sallam. | Bersyukur, hangat |
 
+## Tambahan: pergantian babak
+
+Bab ini sekarang terbagi menjadi empat babak. Kalimat ini terdengar di layar di antara dua babak, saat tempat dan waktunya berganti.
+
+| No | Nama berkas | Teks yang dibaca | Nada |
+|---|---|---|---|
+| 195 | `b4-21-babak-kampung.mp3` | Kaum muslimin di Makkah diganggu dan disakiti. Ayo berjalan ke perkampungan, dan dengarkan kisah mereka. | Tenang dan prihatin, lalu mengajak |
+| 196 | `b4-51-babak-kebun.mp3` | Rasulullah shallallahu 'alaihi wa sallam juga mengajak orang-orang di luar Makkah. Ayo kita ke kebun, dan dengarkan kisahnya. | Hangat, mengajak |
+| 197 | `b4-66-babak-malam.mp3` | Hari sudah malam. Dua kisah berikutnya juga terjadi pada malam hari. | Pelan dan tenang, seperti suasana malam |
+
 ## Dasar isi
 
 | Bagian | Hadits dan penjelasan ulama |
@@ -110,5 +120,6 @@ Naskah ini untuk pengisi suara. Ada 17 kalimat, bernomor antara 93 dan 119. Nomo
 | Ditolak, tetapi tetap berharap | [Shahih Muslim 1795](https://shamela.ws/book/1727/4594) |
 | Isra dan Mi'raj | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), dan surat al-Isra ayat 1 |
 | Bai'at Aqabah | [Shahih al-Bukhari 3889](https://shamela.ws/book/1681/5881). "Islam semakin tersebar" dari [Fathul Bari 7/221](https://shamela.ws/book/1673/4049). Hijrah beliau ke Madinah dari [Shahih al-Bukhari 3902](https://shamela.ws/book/1681/5896) |
+| Pergantian babak | Kaum muslimin yang diuji di Makkah dari [Shahih al-Bukhari 3905](https://shamela.ws/book/1681/5899). Mengajak orang di luar Makkah dari [Shahih Muslim 1795](https://shamela.ws/book/1727/4594). Kedua kisah terakhir terjadi pada malam hari menurut [Bukhari 3887](https://shamela.ws/book/1681/5878) dan [Bukhari 3889](https://shamela.ws/book/1681/5881) |
 
 Kalimatnya adalah parafrase, jadi naskah ini tetap perlu dibaca ustaz sebelum rilis.

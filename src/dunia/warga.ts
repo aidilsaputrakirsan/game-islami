@@ -54,7 +54,7 @@ export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong =
   1: [{ u: 0.185, sisi: -6.6, hiasan: 'tikar', teman: 'ridaMerah' }, { u: 0.635, sisi: 6.4, hiasan: 'tempayan' }],
   2: [{ u: 0.415, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { u: 0.625, sisi: -6, hiasan: 'batu' }],
   3: [{ u: 0.072, sisi: -5.6, hiasan: 'roti' }, { u: 0.212, sisi: -3.4, hiasan: 'bekal' }],
-  4: [{ u: 0.385, sisi: 6, hiasan: 'kurma' }, { u: 0.635, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
+  4: [{ babak: 1, u: 0.45, sisi: 5.8, hiasan: 'kurma' }, { babak: 2, u: 0.24, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
   5: [{ babak: 2, u: 0.6, sisi: -6.4, hiasan: 'ikan' }, { babak: 3, u: 0.755, sisi: 5.8, hiasan: 'kurma' }],
 }
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
@@ -62,7 +62,11 @@ const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi
   1: [{ dari: 0.22, ke: 0.36, sisi: -9.4, busana: 'gamisNila' }, { dari: 0.79, ke: 0.93, sisi: -8.8, busana: 'gembala' }],
   2: [{ dari: 0.6, ke: 0.73, sisi: 8.6, busana: 'ridaHijau' }, { dari: 0.83, ke: 0.95, sisi: -8.6, busana: 'gamisPutih' }],
   3: [],
-  4: [{ dari: 0.21, ke: 0.31, sisi: -8.4, busana: 'ridaMerah' }, { dari: 0.48, ke: 0.56, sisi: -8.6, busana: 'gembala' }],
+  4: [
+    { dari: 0.14, ke: 0.24, sisi: -8.6, busana: 'ridaMerah' }, { dari: 0.55, ke: 0.65, sisi: 8.8, busana: 'gembala' },
+    { babak: 1, dari: 0.08, ke: 0.18, sisi: -8.8, busana: 'gamisCokelat' }, { babak: 1, dari: 0.7, ke: 0.82, sisi: 8.8, busana: 'gamisNila' },
+    { babak: 2, dari: 0.62, ke: 0.74, sisi: -8.8, busana: 'gembala' },
+  ],
   5: [
     { dari: 0.22, ke: 0.36, sisi: 8.6, busana: 'gamisNila' }, { dari: 0.42, ke: 0.54, sisi: 8.8, busana: 'gembala' },
     { babak: 2, dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisCokelat' },
@@ -162,11 +166,14 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?:
     tambah('gamisCokelat', a, menghadap(a, kemah.titik(0, 2)))
     tambah('gembalaTua', b, menghadap(b, kemah.titik(0.4, 0)), { duduk: true })
   }
-  if (makkah) {
-    const a = makkah.lembah.titik(4.7, 1.5), b = makkah.lembah.titik(-1.1, -3.6), c = makkah.kebun.titik(-5, -4.4)
-    tambah('gembala', a, menghadap(a, makkah.lembah.titik(2.5, 1.9)), { tongkat: true })
-    tambah('gamisZaitun', b, menghadap(b, makkah.lembah.titik(0, 2)), { duduk: true })
-    tambah('gamisCokelat', c, menghadap(c, makkah.kebun.titik(-3.7, -2.6)), { gaya: 'kerja' })
+  if (makkah?.lembah) {
+    const { titik } = makkah.lembah.tempat, a = titik(4.7, 1.5), b = titik(-1.1, -3.6)
+    tambah('gembala', a, menghadap(a, titik(2.5, 1.9)), { tongkat: true })
+    tambah('gamisZaitun', b, menghadap(b, titik(0, 2)), { duduk: true })
+  }
+  if (makkah?.kebun) {
+    const { titik } = makkah.kebun.tempat, c = titik(-5, -4.4)
+    tambah('gamisCokelat', c, menghadap(c, titik(-3.7, -2.6)), { gaya: 'kerja' })
   }
   if (hiasan.children.length) grup.add(gabung(hiasan))
 

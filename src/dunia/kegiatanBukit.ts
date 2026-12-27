@@ -5,7 +5,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Mendaki bukit, lalu mencari yang tersembunyi di lembah di baliknya. Bukit ini bukan Bukit Shafa. */
 export function bukit({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
-  const { lembah: { titik, putar }, temuan } = ada!, kecil = tingkat === 'kecil', total = temuan.length
+  const { tempat: { titik, putar }, temuan } = ada!.lembah!, kecil = tingkat === 'kecil', total = temuan.length
   const ketemu = temuan.map(() => false), muncul = temuan.map(() => 0)
   let mau = 0, kini = 0, atas = false, jeda = 0, usai = false
   const jumlah = () => ketemu.filter(Boolean).length

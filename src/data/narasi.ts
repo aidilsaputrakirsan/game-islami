@@ -144,6 +144,7 @@ export const NARASI = {
   'b4-14-bukit-kisah': 'Suatu hari, Rasulullah ﷺ naik ke Bukit Shafa dan memanggil orang-orang Quraisy. Beliau bertanya, kalau beliau mengabarkan ada pasukan berkuda di lembah, apakah mereka percaya. Mereka menjawab, ya, karena beliau selalu jujur. Lalu beliau memperingatkan mereka tentang azab Allah yang keras.',
 
   'b4-20-dibela-kisah': 'Ketika Rasulullah ﷺ sedang shalat, seorang musuh datang dan menyakiti beliau. Abu Bakar segera datang menolong, dan mendorong orang itu menjauh. Abu Bakar menegur mereka, mengapa beliau disakiti hanya karena berkata, Tuhanku adalah Allah.',
+  'b4-21-babak-kampung': 'Kaum muslimin di Makkah diganggu dan disakiti. Ayo berjalan ke perkampungan, dan dengarkan kisah mereka.',
 
   'b4-30-perahu-ajak': 'Perahu kecilku mau ke seberang. Tolong antarkan ke sana, ya.',
   'b4-31-perahu-ajak-jalur': 'Tolong bawa perahu kecilku ke seberang. Pilih jalan yang tidak terhalang batu.',
@@ -158,6 +159,7 @@ export const NARASI = {
   'b4-44-air-kisah': 'Orang Quraisy pernah bersumpah untuk memusuhi keluarga besar Rasulullah ﷺ. Mereka tidak mau berjual beli, dan tidak mau menikah dengan keluarga beliau. Mereka baru mau berhenti kalau Rasulullah ﷺ diserahkan kepada mereka.',
 
   'b4-50-wafat-kisah': 'Abu Thalib adalah paman Rasulullah ﷺ yang selalu melindungi beliau. Menjelang pamannya wafat, beliau mengajaknya mengucapkan La ilaha illallah. Tetapi pamannya tidak mau. Khadijah, istri beliau, juga wafat, tiga tahun sebelum hijrah.',
+  'b4-51-babak-kebun': 'Rasulullah ﷺ juga mengajak orang-orang di luar Makkah. Ayo kita ke kebun, dan dengarkan kisahnya.',
 
   'b4-60-tanam-ajak': 'Ini biji kurma. Tolong tanam di lubangnya, lalu sirami.',
   'b4-61-tanam-ajak-urut': 'Tanam bijinya, tutup dengan tanah, lalu sirami. Satu per satu, dengan sabar.',
@@ -165,6 +167,7 @@ export const NARASI = {
   'b4-63-tanam-lain': 'Belum waktunya. Bijinya dulu, lalu tanah, lalu air.',
   'b4-64-tanam-tumbuh': 'Pohon tidak langsung tinggi. Kita menunggu dengan sabar, sambil berharap kepada Allah.',
   'b4-65-tanam-kisah': 'Suatu hari, Rasulullah ﷺ ditolak oleh orang-orang yang beliau ajak, dan beliau sangat sedih. Malaikat penjaga gunung menawarkan untuk menghukum mereka. Tetapi beliau tidak mau. Rasulullah ﷺ berharap, kelak anak cucu mereka menyembah Allah.',
+  'b4-66-babak-malam': 'Hari sudah malam. Dua kisah berikutnya juga terjadi pada malam hari.',
 
   'b4-70-isra-kisah': 'Pada suatu malam, Allah memperjalankan Rasulullah ﷺ dari Makkah ke Baitul Maqdis. Lalu beliau naik ke langit bersama Malaikat Jibril. Di sana, Allah mewajibkan shalat lima waktu. Karena itu, setiap hari kita shalat lima kali.',
 

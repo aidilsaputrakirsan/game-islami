@@ -4,10 +4,16 @@ import type { Bab } from './skema'
 export const bab4: Bab = {
   nomor: 4,
   judul: 'Dakwah di Makkah',
-  gambar: 'Diorama bukit-bukit batu di sekitar Makkah',
+  gambar: "Diorama Makkah: Ka'bah, perkampungan, kebun di luar kota, dan lembah di malam hari",
   mulai: 'b4-01-mulai',
   tamat: 'b4-90-tamat',
-  ilustrasi: "Bentuk bukit, kolam, kebun, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka'bah, Bukit Shafa, Aqabah, Baitul Maqdis, dan perjalanan Mi'raj tidak digambarkan. Langit malam di akhir bab hanya mengikuti haditsnya, yang menyebut malam. Urutan bacaan di bab ini mengikuti urutan umum kitab sirah, sedangkan haditsnya sendiri tidak selalu menyebut tahun.",
+  babak: [
+    { judul: "Di dekat Ka'bah", dari: 0, gambar: 'kota' },
+    { judul: 'Hari-hari yang berat', dari: 2, gambar: 'kota', ucap: 'b4-21-babak-kampung' },
+    { judul: 'Di luar Makkah', dari: 5, gambar: 'kebun', ucap: 'b4-51-babak-kebun' },
+    { judul: 'Malam di lembah', dari: 6, gambar: 'bukit', ucap: 'b4-66-babak-malam' },
+  ],
+  ilustrasi: "Bentuk bukit, kolam, kebun, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka'bah digambar menurut sedikit keterangan yang ada di hadits, tanpa orang di dekatnya dan tanpa berhala yang dulu ada di sekitarnya. Sumbernya ada di kartu Lihat dari dekat dan di catatan Bab 5. Berjalan mengelilinginya di game ini hanya untuk melihat-lihat, bukan thawaf. Bukit Shafa, Aqabah, Baitul Maqdis, kota Thaif, dan perjalanan Mi'raj tidak digambarkan. Langit malam di akhir bab hanya mengikuti haditsnya, yang menyebut malam. Urutan bacaan di bab ini mengikuti urutan umum kitab sirah, sedangkan haditsnya sendiri tidak selalu menyebut tahun.",
   penutup: {
     ringkasan: "Kamu sudah mengenal masa dakwah Rasulullah ﷺ di Makkah: menyeru dari Bukit Shafa, disakiti dan dibela Abu Bakar, para sahabat hijrah ke Habasyah, keluarga beliau diboikot, wafatnya Abu Thalib dan Khadijah, sabar ketika ditolak, Isra dan Mi'raj, sampai Bai'at Aqabah. Semua haditsnya tersimpan di catatan.",
     takDimuat: {
@@ -59,7 +65,7 @@ export const bab4: Bab = {
     {
       id: 'dibela-abu-bakar',
       judul: 'Dibela Abu Bakar',
-      tempat: 'Tepi lembah',
+      tempat: "Jalan dekat Ka'bah",
       kutipan: {
         arab: 'رَأَيْتُ عُقْبَةَ بْنَ أَبِي مُعَيْطٍ، جَاءَ إِلَى النَّبِيِّ ﷺ وَهُوَ يُصَلِّي، فَوَضَعَ رِدَاءَهُ فِي عُنُقِهِ فَخَنَقَهُ بِهِ خَنْقًا شَدِيدًا، فَجَاءَ أَبُو بَكْرٍ حَتَّى دَفَعَهُ عَنْهُ',
         rujukan: { label: 'Shahih al-Bukhari 3678', sumber: 'bukhari-3678' },
@@ -82,7 +88,7 @@ export const bab4: Bab = {
       status: 'shahih',
       kisah: 'b4-20-dibela-kisah',
       adegan: ['kitab', 'kitab', 'kitab'],
-      catatan: 'Kisah ini hanya dibacakan, tanpa gambar dan tanpa permainan. Abu Bakar menolong dengan mendorong orang itu menjauh, sambil membacakan ayat yang sekarang ada di surat Ghafir ayat 28.',
+      catatan: 'Kisah ini hanya dibacakan, tanpa gambar kejadiannya dan tanpa permainan. Ka\'bah di dekat jalan digambar kosong, dan tempat kejadiannya tidak ditunjukkan. Abu Bakar menolong dengan mendorong orang itu menjauh, sambil membacakan ayat yang sekarang ada di surat Ghafir ayat 28.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Apa yang dilakukan Abu Bakar saat Rasulullah ﷺ disakiti?',

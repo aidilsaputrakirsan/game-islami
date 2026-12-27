@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { BAB, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
+import { awalBabak, BAB, babakKe, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { NARASI } from '../../src/data/narasi'
 import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
@@ -220,12 +220,13 @@ for (const bab of DAFTAR_BAB) test(`Bab ${bab}: semua kitab bisa dicapai hanya d
     await a.lepas()
   }
 })
-test('kitab di belakang bisa dicapai dengan menarik analog ke bawah, dan tulisan nama beliau ﷺ tidak pernah terpotong selama berjalan', async ({ page }) => {
-  await masuk(page, 2, 'besar', 4)
-  pakaiMedan(4)
-  const a = await analog(page), no = 2
+// Dua yang pertama ada di babak yang bisa dijelajahi, dan yang terakhir di jalan biasa.
+for (const [bab, pos] of [[4, 2], [5, 4], [2, 2]] as const) test(`Bab ${bab}: kitab di belakang bisa dicapai dengan menarik analog ke bawah, dan tulisan nama beliau ﷺ tidak pernah terpotong selama berjalan`, async ({ page }) => {
+  await masuk(page, pos, 'besar', bab)
+  pakaiMedan(bab, babakKe(bab, pos))
+  const a = await analog(page), no = pos - awalBabak(bab, babakKe(bab, pos))
   // Unta berdiri sedikit melewati kitabnya dan masih memandang ke depan.
-  await page.evaluate((u) => { const d = (window as any).__dunia; d.pindahKe(u); d.arah = 1; d.hadap += Math.PI; d.arahKamera(1) }, letakPos[no].u + 12 / PANJANG)
+  await page.evaluate((u) => { const d = (window as any).__dunia; d.pindahKe(u); d.arah = 1; d.hadap += Math.PI; d.edar.sudut = d.hadap + Math.PI; d.arahKamera(1) }, letakPos[no].u + 12 / PANJANG)
   await page.waitForTimeout(300)
   const terpotong = () => page.evaluate(() => {
     const d = (window as any).__dunia, V = d.kamera.position.constructor

@@ -139,11 +139,20 @@ export function buatTepiJalur() {
   return grup
 }
 
+const batangDuri = () => pahat(new T.CylinderGeometry(0.1, 0.22, 3, 5, 3).translate(0, 1.5, 0), 0.16, 8)
+const tajukDuri = () => pahat(new T.IcosahedronGeometry(1, 1).scale(2.3, 0.5, 2.3), 0.34, 9)
+const HIJAU_GERSANG = '#7d7c4c'
+/** Satu pohon berduri yang berdiri sendiri. Alasnya di titik nol. */
+export function pohonBerduri() {
+  const g = new T.Group(), hijau = new T.MeshStandardMaterial({ color: HIJAU_GERSANG, flatShading: true, roughness: 1 })
+  g.add(new T.Mesh(batangDuri(), matBatu('#5d4634')), new T.Mesh(tajukDuri().translate(0.2, 3.05, 0), hijau), new T.Mesh(tajukDuri().scale(0.6, 0.6, 0.6).translate(1.3, 2.6, 0), hijau))
+  g.children.forEach((m) => { m.castShadow = m.receiveShadow = true })
+  return g
+}
 /** Pohon berduri, semak, dan rumput di lembah. */
 export function buatTumbuhan() {
   const grup = new T.Group()
-  const batang = pahat(new T.CylinderGeometry(0.1, 0.22, 3, 5, 3).translate(0, 1.5, 0), 0.16, 8)
-  const tajuk = pahat(new T.IcosahedronGeometry(1, 1).scale(2.3, 0.5, 2.3), 0.34, 9)
+  const batang = batangDuri(), tajuk = tajukDuri()
   const letak: { x: number; y: number; z: number; s: number; a: number }[] = []
   const r = pengacak(77)
   // Di daerah Makkah pohonnya jarang dan kecil. Yang disebut haditsnya tumbuhan berduri (al-Bukhari 1834) dan rumput idzkhir (al-Bukhari 1889).
@@ -164,7 +173,7 @@ export function buatTumbuhan() {
       return true
     })
   }
-  const hijau = new T.MeshStandardMaterial({ color: gersang ? '#7d7c4c' : '#6f7a45', flatShading: true, roughness: 1 })
+  const hijau = new T.MeshStandardMaterial({ color: gersang ? HIJAU_GERSANG : '#6f7a45', flatShading: true, roughness: 1 })
   grup.add(pasang(batang, matBatu('#5d4634'), -0.1, 0, 1), pasang(tajuk, hijau, 3.05, 0.2, 1), pasang(tajuk, hijau, 2.6, 1.3, 0.6))
   const semak = pahat(new T.IcosahedronGeometry(0.5, 0), 0.3, 12)
   grup.add(sebar(semak, new T.MeshStandardMaterial({ color: gersang ? '#928563' : '#8c8a58', flatShading: true, roughness: 1 }), gersang ? 60 : 150, 33, (acak, o, w) => {

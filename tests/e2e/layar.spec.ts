@@ -180,6 +180,8 @@ for (const tingkat of ['kecil', 'besar']) for (const arah of ['tegak', 'rebah'])
   }
 })
 for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, umur 5–7: kitab dan nama beliau ﷺ terlihat utuh di tiap kalimat, dan unta pemain tidak ikut tersorot`, async ({ page }) => {
+  // Tiap pos diperiksa kalimat demi kalimat, sekitar 4 detik di laptop yang lengang.
+  test.setTimeout(20_000 + BAB[bab].pos.length * 8_000)
   const masalah = awasi(page)
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
   await masuk(page, 0, 'kecil', bab)

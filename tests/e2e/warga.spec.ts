@@ -24,6 +24,33 @@ async function datangi(page: Page, bab: NomorBab, i: number) {
 const salam = (page: Page) => page.getByRole('button', { name: 'Beri salam' })
 const tampak = (page: Page) => page.evaluate(() => { const w = (window as any).__dunia.warga; return { semua: w.semua.filter((a: any) => a.o.grup.visible).length as number, lewat: w.semua.filter((a: any) => a.o.grup.visible && a.rute).length as number, jalan: w.semua.filter((a: any) => a.o.grup.visible && !a.rumah).length as number } })
 
+test('gambar tangan menunjuk jalan, bukan orang yang bisa disapa', async ({ page }) => {
+  await masuk(page, 4, 3, 'kecil')
+  for (const no of [3, 5]) {
+    await lompat(page, no)
+    const hasil = await page.evaluate(async () => {
+      const d = (window as any).__dunia, gambar = () => new Promise(requestAnimationFrame), h = { dekat: 0, kena: [] as number[][] }
+      const o = d.warga.semua.find((a: any) => typeof a.sapa === 'number').o.grup.position
+      for (let x = o.x - 11; x < o.x + 12; x++) for (let z = o.z - 11; z < o.z + 12; z++) {
+        const b = d.peta.bisa(x, z)
+        if (Math.hypot(b.x - x, b.z - z) > 0.6) continue
+        // Unta menghadap ke arah rutenya, dan kameranya di belakangnya.
+        Object.assign(d.pos, { x, z })
+        d.hadap = d.hadapRute()
+        Object.assign(d.edar, { sudut: d.hadap + Math.PI, mau: null })
+        d.arahKamera(1)
+        await gambar()
+        if (d.dekatWarga === null) continue
+        h.dekat++
+        const t = d.petunjuk()?.dari
+        if (t?.tampak && d.warga.kena(d.bidik(t.x, t.y)) === d.dekatWarga) h.kena.push([x, z])
+      }
+      return h
+    })
+    expect(hasil.dekat, 'titik di dekat orangnya').toBeGreaterThan(40)
+    expect(hasil.kena).toEqual([])
+  }
+})
 for (const bab of DAFTAR_BAB) test(`Bab ${bab}: menyapa orang di jalan, dijawab, dan dasar haditsnya tampil`, async ({ page }) => {
   test.setTimeout(60_000)
   const masalah = awasi(page)
@@ -88,11 +115,21 @@ test('orang-orang menghilang selama kisah, dan hanya yang diam di rumah yang tam
   await expect.poll(async () => (await tampak(page)).semua, { timeout: 6_000 }).toBeGreaterThan(5)
 })
 test('pada malam hari tidak ada siapa-siapa di jalan', async ({ page }) => {
-  await masuk(page, 4, 6)
+  // Pos pertama Bab 3 terjadi di malam hari, dan di jalannya ada orang yang bisa disapa di siang hari.
+  await masuk(page, 3, 0)
   await expect.poll(async () => (await tampak(page)).semua).toBe(0)
-  await datangi(page, 4, 1)
+  await datangi(page, 3, 0)
   await page.waitForTimeout(600)
   await expect(salam(page)).toHaveCount(0)
+  await lompat(page, 1)
+  await datangi(page, 3, 0)
+  await expect(salam(page), 'siangnya orangnya ada').toBeVisible()
+  // Bab 4 dan Bab 5 punya babak malam sendiri.
+  for (const [bab, no] of [[4, 6], [5, 1]] as const) {
+    await page.evaluate((bab) => (window as any).__toko.setState({ bab }), bab)
+    await lompat(page, no)
+    await expect.poll(async () => (await tampak(page)).semua, `Bab ${bab}`).toBe(0)
+  }
 })
 test('orang yang menemani kegiatan berdiri di sana, gambarnya hanya tampil kalau suaranya sendiri yang terdengar, dan ia pergi sebelum kisahnya dibacakan', async ({ page }) => {
   await masuk(page, 2, 0, 'kecil')

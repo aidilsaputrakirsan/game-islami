@@ -12,7 +12,7 @@ const LAMA = 1
 
 /** Membagi air dengan adil. Ini latihan berbagi, bukan adegan dari hadits. */
 export function air({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
-  const { halaman: { titik, putar }, mangkuk, kendi, rumahKendi, letakKendi, ingatTakar } = ada!, kecil = tingkat === 'kecil', perlu = TAKARAN[tingkat]
+  const { tempat: { titik, putar }, mangkuk, kendi, rumahKendi, letakKendi, ingatTakar } = ada!.halaman!, kecil = tingkat === 'kecil', perlu = TAKARAN[tingkat]
   const isi = perlu.map(() => 0), tinggi = perlu.map(() => 0), grup = new T.Group()
   let tuang = -1, antre = -1, t = 0, miring = 0, jeda = 0, usai = false
   mangkuk.forEach((m) => m.isi(0))
