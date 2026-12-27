@@ -108,9 +108,21 @@ test('nama beliau ﷺ baru tertulis di atas kitab setelah hari Senin ditemukan, 
   await kerjakan(page, j, 'ketuk')
   await expect.poll(async () => (await nama(page)).lengkap).toBe(1)
   await lanjut(page, 1)
-  // Kitab kedua dan ketiga bertuliskan nama. Tulisannya hanya menghilang selama segaris dengan unta, di mana pun untanya berhenti.
-  const segaris = () => page.evaluate(() => { const d = (window as any).__dunia, k = d.kamera.position; return [1, 2].map((i) => { const q = d.penanda[i].grup.position; return d.segarisUnta(q.x - k.x, q.z - k.z) as boolean }) })
-  await expect.poll(async () => { const s = await segaris(), n = (await nama(page)).kitab; return [n[0], n[1] !== s[0], n[2] !== s[1], n[3], n[4]] }).toEqual([false, true, true, false, false])
+  // Kitab kedua dan ketiga bertuliskan nama. Tulisannya hanya menghilang selama segaris dengan unta atau tidak muat utuh di layar, di mana pun untanya berhenti.
+  const keadaan = () => page.evaluate(() => {
+    const d = (window as any).__dunia, k = d.kamera.position, V = k.constructor
+    return [1, 2].map((i) => {
+      const q = d.penanda[i].grup.position, m = d.tulisan[i], b = (m.geometry.computeBoundingBox(), m.geometry.boundingBox)
+      const tepi = [b.min.x, b.max.x].map((s) => { const v = m.localToWorld(new V(s, (b.min.y + b.max.y) / 2, 0)).project(d.kamera); return v.z < 1 ? Math.max(Math.abs(v.x), Math.abs(v.y)) : 9 })
+      return { segaris: d.segarisUnta(q.x - k.x, q.z - k.z) as boolean, tepi: Math.max(...tepi) }
+    })
+  })
+  await expect.poll(async () => {
+    const s = await keadaan(), n = (await nama(page)).kitab
+    // Di antara 0,8 dan 1 tulisannya sedang memudar, jadi keduanya boleh.
+    const benar = (i: number) => { const { segaris, tepi } = s[i - 1]; return segaris || tepi >= 1 ? !n[i] : tepi < 0.8 ? n[i] : true }
+    return [n[0], benar(1), benar(2), n[3], n[4]]
+  }).toEqual([false, true, true, false, false])
   await expect.poll(async () => (await nama(page)).kitab[2], { message: 'kitab berikutnya selalu terlihat namanya' }).toBe(true)
   expect(await page.evaluate(() => { let ada = false; (window as any).__dunia.unta.grup.traverse((o: any) => { ada ||= (window as any).__dunia.tulisan.includes(o) }); return ada })).toBe(false)
   expect(masalah).toEqual([])

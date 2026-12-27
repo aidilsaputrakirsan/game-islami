@@ -49,13 +49,16 @@ test('ketukan di atas teks narator sampai ke dunia di belakangnya', async ({ pag
   await belakang(page)
   await expect.poll(async () => (await dunia(page)).u).toBeLessThan(awal.u - 0.005)
 })
-test('ketukan beruntun di belakang unta memutar pandangan satu kali saja', async ({ page }) => {
+test('ketukan beruntun di belakang unta: untanya berbalik ke sana, dan pandangannya baru menyusul sekali setelah ia berhenti', async ({ page }) => {
   await masuk(page, 3)
   await page.evaluate(() => (window as any).__dunia.pindahKe(0.62))
   await page.waitForTimeout(400)
   expect((await dunia(page)).arah).toBe(1)
-  for (let i = 0; i < 4; i++) { await belakang(page); await page.waitForTimeout(250); expect((await dunia(page)).arah).toBe(-1) }
+  for (let i = 0; i < 4; i++) { await belakang(page); await page.waitForTimeout(250); expect((await dunia(page)).arah).toBe(1) }
   expect((await dunia(page)).u).toBeLessThan(0.62)
+  await expect.poll(async () => (await dunia(page)).arah, { timeout: 8_000 }).toBe(-1)
+  await page.waitForTimeout(2_500)
+  expect((await dunia(page)).arah).toBe(-1)
 })
 test('setelah bacaan di puncak selesai, pandangan langsung menghadap jalan turun', async ({ page }) => {
   await masuk(page, 3)

@@ -150,9 +150,9 @@ function Tentang({ tutup }: { tutup: () => void }) {
         <Baris t="Berjalan" d={bisaDisentuh ? 'Geser analognya, atau ketuk jalannya' : 'Ketuk jalannya, atau tahan jari di sana'} />
         {bisaDisentuh && <Baris t="Memulai kegiatan" d="Tekan tombol di seberang analog saat menyala" />}
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
-        <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta' : 'Ketuk tanah di belakang unta'} />
+        <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta. Setelah dilepas, pandangannya menyusul' : 'Tekan panah bawah, atau ketuk tanah di belakang unta'} />
         {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
-        <Baris t="Naik di punggung unta" d="Tekan ikon mata di atas. Geser layar untuk menengok, ketuk jalannya untuk berjalan" />
+        <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${bisaDisentuh ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
         <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, Enter untuk langkah berikutnya" />
       </dl>

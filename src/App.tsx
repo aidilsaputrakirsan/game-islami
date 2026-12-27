@@ -143,11 +143,11 @@ export function App() {
           ucap('05-salam-dulu')
         },
         onSapa: (i) => sapa(i),
-        tuntun: (dekat, mundur) => {
+        tuntun: (dekat, geser) => {
           const a = tengah('analog')
           if (!a) return null
           const b = dekat && tengah('aksi')
-          return b ? { dari: b, ucap: null } : { dari: a, ke: { x: a.x, y: a.y + (mundur ? a.jauh : -a.jauh) }, ucap: mundur ? null : '04-analog' }
+          return b ? { dari: b, ucap: null } : { dari: a, ke: { x: a.x + geser.x * a.jauh, y: a.y - geser.y * a.jauh }, ucap: geser.y > 0 ? '04-analog' : null }
         },
         onMaju: (maju) => useToko.setState((s) => ({
           maju,

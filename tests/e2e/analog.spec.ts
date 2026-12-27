@@ -20,7 +20,12 @@ async function analog(page: Page) {
     async jariKedua(x: number, y: number) { titik[1] = { x, y, id: 1 }; await kirim('touchStart') },
   }
 }
-const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, laju: d.laju as number, dekat: d.dekat as boolean } })
+const dunia = (page: Page) => page.evaluate(() => {
+  const d = (window as any).__dunia, l = d.kamera.getWorldDirection(new d.kamera.position.constructor()), kamera = Math.atan2(l.x, l.z) as number
+  // searah: 1 = unta memunggungi kamera, -1 = unta menghadap kamera.
+  return { u: d.u as number, arah: d.arah as number, laju: d.laju as number, dekat: d.dekat as boolean, hadap: d.hadap as number, kamera, searah: Math.cos(d.hadap - kamera) }
+})
+const beda = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
 const kegiatan = (page: Page) => page.evaluate(() => (window as any).__toko.getState().kegiatan as string | null)
 async function masuk(page: Page, selesai: number, tingkat: string, bab: NomorBab, setelan: Partial<Setelan> = {}) {
   await isiSimpanan(page, selesai, tingkat, bab, false, setelan)
@@ -94,16 +99,33 @@ test('ketukan di jalan tetap bisa dipakai bersama analog', async ({ page }) => {
   await page.touchscreen.tap(t.x, t.y)
   await expect.poll(async () => (await dunia(page)).u).toBeGreaterThan(awal + 0.004)
 })
-test('menarik analog ke bawah memutar pandangan sekali, dan melepasnya menghentikan unta', async ({ page }) => {
+test('menarik analog ke bawah: untanya yang berbalik, kameranya baru menyusul setelah analognya dilepas', async ({ page }) => {
   await masuk(page, 2, 'sedang', 2)
   await page.evaluate(() => (window as any).__dunia.pindahKe(0.42))
+  await page.waitForTimeout(300)
   const a = await analog(page), awal = await dunia(page)
-  expect(awal.arah).toBe(1)
+  expect(awal.searah).toBeGreaterThan(0.9)
   await a.dorong(0, -1)
-  for (let i = 0; i < 4; i++) { await page.waitForTimeout(300); expect((await dunia(page)).arah).toBe(-1) }
-  expect((await dunia(page)).u).toBeLessThan(awal.u)
+  await page.waitForTimeout(250)
+  expect(beda((await dunia(page)).hadap, awal.hadap), 'untanya membelok bertahap, tidak melompat ke arah barunya').toBeLessThan(1.6)
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(250)
+    const d = await dunia(page)
+    expect(beda(d.kamera, awal.kamera), 'selama ditahan, kameranya tidak berputar').toBeLessThan(0.6)
+    expect(d.arah).toBe(1)
+  }
+  const jauh = await dunia(page)
+  expect(jauh.searah, 'untanya berjalan ke arah pemain').toBeLessThan(-0.8)
+  expect(jauh.u).toBeLessThan(awal.u - 0.01)
   await a.lepas()
   await expect.poll(async () => (await dunia(page)).laju).toBeLessThan(0.05)
+  await expect.poll(async () => (await dunia(page)).searah, { timeout: 8_000, message: 'kameranya pindah ke belakang unta' }).toBeGreaterThan(0.9)
+  const kini = await dunia(page)
+  expect(beda(kini.hadap, jauh.hadap), 'untanya sendiri tidak ikut berputar').toBeLessThan(0.3)
+  // Ke atas berarti menjauhi kamera, jadi untanya meneruskan perjalanan baliknya.
+  await a.dorong(0, 1)
+  await expect.poll(async () => (await dunia(page)).u).toBeLessThan(kini.u - 0.01)
+  await a.lepas()
   // Dorongan ringan membuat untanya berjalan pelan.
   await a.dorong(0, 0.4)
   await page.waitForTimeout(1_200)
@@ -115,6 +137,45 @@ test('menarik analog ke bawah memutar pandangan sekali, dan melepasnya menghenti
   await a.lepas()
   expect(pelan).toBeGreaterThan(1)
   expect(penuh).toBeGreaterThan(pelan * 1.3)
+})
+test('kiri dan kanan di analog sama dengan kiri dan kanan di layar, juga saat unta menghadap kamera', async ({ page }) => {
+  await masuk(page, 2, 'sedang', 2)
+  await page.evaluate(() => (window as any).__dunia.pindahKe(0.42))
+  await page.waitForTimeout(300)
+  // Pergeseran unta diukur ke sisi kanan kamera.
+  const letak = () => page.evaluate(() => { const d = (window as any).__dunia, l = d.kamera.getWorldDirection(new d.kamera.position.constructor()), m = Math.hypot(l.x, l.z); return { x: d.pos.x as number, z: d.pos.z as number, kx: -l.z / m, kz: l.x / m } })
+  const a = await analog(page)
+  for (const [x, y] of [[1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7]]) {
+    const p = await letak()
+    await a.dorong(x, y)
+    await page.waitForTimeout(1_300)
+    await a.lepas()
+    const q = await letak()
+    expect(((q.x - p.x) * p.kx + (q.z - p.z) * p.kz) * x, `analog ke (${x}, ${y})`).toBeGreaterThan(0.7)
+  }
+})
+test('dari punggung unta: ke bawah mundur pelan, ke samping membelok sampai berbalik arah', async ({ page }) => {
+  await masuk(page, 2, 'sedang', 2, { tunggang: true })
+  await page.evaluate(() => (window as any).__dunia.pindahKe(0.42))
+  await expect.poll(() => page.evaluate(() => (window as any).__dunia.tunggang.lekat as number), { timeout: 8_000 }).toBe(1)
+  await page.waitForTimeout(300)
+  const a = await analog(page), awal = await dunia(page)
+  await a.dorong(0, -1)
+  await page.waitForTimeout(1_500)
+  const mundur = await dunia(page)
+  await a.lepas()
+  expect(mundur.u, 'untanya melangkah mundur').toBeLessThan(awal.u - 0.003)
+  expect(mundur.laju).toBeLessThan(2.6)
+  expect(beda(mundur.kamera, awal.kamera), 'pandangannya tetap ke depan').toBeLessThan(0.35)
+  await a.dorong(1, 0)
+  await expect.poll(async () => (await dunia(page)).arah, { timeout: 5_000 }).toBe(-1)
+  await a.lepas()
+  // Belokannya diselesaikan sendiri sampai menghadap jalan, lalu ke atas berarti maju ke sana.
+  await expect.poll(async () => beda((await dunia(page)).kamera, awal.kamera), { timeout: 5_000 }).toBeGreaterThan(2.7)
+  const balik = await dunia(page)
+  await a.dorong(0, 1)
+  await expect.poll(async () => (await dunia(page)).u).toBeLessThan(balik.u - 0.01)
+  await a.lepas()
 })
 for (const bab of [1, 2, 3, 4] as const) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
   await masuk(page, 0, 'besar', bab)
@@ -130,6 +191,31 @@ for (const bab of [1, 2, 3, 4] as const) test(`Bab ${bab}: semua kitab bisa dica
     await expect.poll(async () => (await dunia(page)).dekat, { timeout: 9_000, message: `kitab ke-${no + 1}` }).toBe(true)
     await a.lepas()
   }
+})
+test('kitab di belakang bisa dicapai dengan menarik analog ke bawah, dan tulisan nama beliau ﷺ tidak pernah terpotong selama berjalan', async ({ page }) => {
+  await masuk(page, 2, 'besar', 4)
+  pakaiMedan(4)
+  const a = await analog(page), no = 2
+  // Unta berdiri sedikit melewati kitabnya dan masih memandang ke depan.
+  await page.evaluate((u) => { const d = (window as any).__dunia; d.pindahKe(u); d.arah = 1; d.hadap += Math.PI; d.arahKamera(1) }, letakPos[no].u + 12 / PANJANG)
+  await page.waitForTimeout(300)
+  const terpotong = () => page.evaluate(() => {
+    const d = (window as any).__dunia, V = d.kamera.position.constructor
+    return d.tulisan.filter((m: any) => m?.visible && m.material.opacity > 0.1).filter((m: any) => {
+      m.geometry.computeBoundingBox()
+      const b = m.geometry.boundingBox, x = [b.min.x, b.max.x].map((s) => { const v = m.localToWorld(new V(s, (b.min.y + b.max.y) / 2, 0)).project(d.kamera); return v.z < 1 ? v.x : NaN })
+      return x.some((s) => Math.abs(s) < 1) && x.some((s) => !(Math.abs(s) <= 1))
+    }).length as number
+  })
+  await a.dorong(0, -1)
+  await expect.poll(async () => { expect(await terpotong()).toBe(0); return (await dunia(page)).dekat }, { timeout: 9_000, intervals: [80] }).toBe(true)
+  const tiba = await dunia(page)
+  expect(tiba.searah, 'untanya datang sambil menghadap kamera').toBeLessThan(0)
+  // Di depan kitabnya kamera tidak berpindah, supaya kitabnya tetap di tempat yang sama di layar.
+  await a.lepas()
+  await page.waitForTimeout(1_500)
+  expect(beda((await dunia(page)).kamera, tiba.kamera)).toBeLessThan(0.4)
+  await expect(page.getByRole('button', { name: 'Mulai kegiatan' })).toBeEnabled()
 })
 test('tombol aksi bisa ditekan jempol kanan selagi jempol kiri menahan analog', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Dua jari hanya bisa ditiru di Chrome.')

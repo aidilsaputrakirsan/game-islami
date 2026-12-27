@@ -122,7 +122,9 @@ Di perangkat sentuh, analog dan tombol aksi menyala sejak awal untuk semua umur.
 | Keadaan | Perilaku |
 |---|---|
 | Analog didorong ke depan | Unta maju. Dorongan ringan membuatnya berjalan pelan |
-| Analog ditarik ke bawah | Pandangan berputar sekali, lalu unta maju ke arah barunya |
+| Analog digeser ke kiri atau kanan | Unta membelok dan berjalan ke sisi itu di layar |
+| Analog ditarik ke bawah | Unta berbalik sambil melangkah, lalu berjalan ke arah kamera. Kameranya mundur menjaga jarak, tidak berputar, dan sedikit menunduk supaya tanah di depan unta terlihat |
+| Analog dilepas saat unta menghadap kamera | Setelah 0,7 detik kameranya pindah pelan ke belakang unta |
 | Mendekati kitab tujuan | Unta dibelokkan pelan-pelan ke kitabnya dan berhenti di sana, jadi anak cukup mendorong lurus |
 | Unta sampai | Tombol besar berganti menjadi "Mulai" atau "Baca" dan menyala |
 | Tombol besar ditekan di depan kitab | Unta berjalan ke tempat menunggunya dan duduk dulu, lalu kegiatan atau kisahnya terbuka. Lamanya sekitar 2 sampai 3 detik |
@@ -130,6 +132,15 @@ Di perangkat sentuh, analog dan tombol aksi menyala sejak awal untuk semua umur.
 | Kegiatan dibatalkan lewat "Nanti dulu" | Tombolnya tetap menyala selama unta belum pergi dari tempat duduknya, walaupun kitabnya belasan meter dari situ |
 | Pemain diam | Gambar tangan menunjukkan gerakan analog, atau tombol aksi kalau unta sudah sampai |
 | Analog dimatikan | Kegiatan langsung dimulai saat unta sampai, seperti sebelumnya |
+
+Arah analog selalu sama dengan arah di layar. Dasarnya:
+
+- Kontrol yang dihitung dari arah tokohnya (tank controls) umum di game 3D tahun 1990-an dan dikritik kaku. Setelah itu kamera bebas menjadi [standar](https://en.wikipedia.org/wiki/Tank_controls_(video_games)), dan tokohnya bergerak ke arah yang didorong menurut kameranya.
+- Kalau tokohnya berjalan ke arah kamera, kameranya tidak ikut berbalik. Di Dark Souls, menurut [pengembang di forum Unreal](https://forums.unrealengine.com/t/third-person-camera-that-aligns-to-movement-direction/1642), ia hanya terdorong sedikit ke samping, lalu pelan-pelan kembali ke belakang tokohnya. Di Red Dead Redemption 2, tombol mundur [membuat kudanya berbalik](https://steamcommunity.com/app/1174180/discussions/0/4594180031261722687) menurut pemainnya.
+- Kamera yang kembali ke belakang tokohnya menunggu dulu [beberapa saat setelah masukan terakhir](https://docs.unity3d.com/Packages/com.unity.cinemachine@3.1/manual/CinemachineOrbitalFollow.html). Game ini tidak punya analog kanan untuk memutar kamera, jadi langkah ini wajib ada.
+- Bagian tengah analog yang mati tidak dipotong begitu saja. Kekuatannya [mulai lagi dari nol di tepinya](https://www.gamedeveloper.com/disciplines/doing-thumbstick-dead-zones-right), supaya untanya tidak menyentak.
+
+Sebelumnya, tarikan ke bawah langsung memutar pandangan 180 derajat. Akibatnya jempol menunjuk ke bawah sementara untanya berjalan ke atas layar.
 
 Di perjalanan, tombol di seberang analog dipakai untuk bermain dengan unta:
 
@@ -157,6 +168,9 @@ Ikon mata di atas layar, atau tombol V, memindahkan kamera ke punggung unta. Pil
 | Unta berjalan | Leher, kepala, dan tali kekangnya bergerak, dan pandangan berayun mengikuti langkahnya |
 | Unta duduk atau berdiri | Pandangan ikut turun atau naik, condong ke depan dan ke belakang seperti menunggang sungguhan |
 | Unta makan | Penunggang melongok ke samping supaya kepala untanya kelihatan |
+| Analog ke kiri atau kanan | Menjadi tali kekang: unta berbelok di tempat selama ditahan. Setelah dilepas, ia menghadap arah jalan yang paling dekat, jadi menahannya sampai lewat separuh membuatnya berbalik |
+| Analog serong ke depan | Unta maju sambil berpindah sisi jalan |
+| Analog ditarik ke bawah | Unta mundur pelan dan pandangan tetap ke depan, seperti [kuda di Minecraft](https://minecraft.wiki/w/Horse). Pemain tidak bisa melihat ke belakang, jadi mundurnya sengaja pelan |
 | Jari digeser di layar | Menengok ke kiri, kanan, atas, atau bawah. Mengetuk atau menahan jari tetap berarti berjalan |
 | Kegiatan dan kisah | Kamera kembali ke pandangan biasa, lalu naik lagi sesudahnya |
 | Perangkat meminta gerakan dikurangi | Ayunannya dimatikan, supaya pemain yang mudah pusing tetap nyaman |
@@ -214,7 +228,7 @@ Browser hanya mengizinkan mode ini di alamat `https`. Alamat `http` situsnya jug
 | iPhone, Safari maupun Chrome | [Layar penuh](https://developer.mozilla.org/docs/Web/API/Element/requestFullscreen) dan [kunci arah layar](https://developer.mozilla.org/docs/Web/API/ScreenOrientation/lock) tidak tersedia untuk halaman web. Pemain disarankan memutar HP. Bilah browser hilang kalau game dibuka dari ikon di layar utama |
 | Layar tegak | Tetap bisa dimainkan, dengan sudut pandang yang dilebarkan |
 
-- Ketukan di tanah di belakang unta memutar pandangan satu kali. Ketukan beruntun atau jari yang ditahan membuat unta terus maju ke arah barunya.
+- Ketukan di tanah di belakang unta membuatnya berbalik dan berjalan ke sana. Pandangannya baru menyusul setelah untanya berhenti, sama seperti dengan analog.
 - Setelah sebuah bacaan selesai, pandangan otomatis menghadap pos berikutnya, termasuk saat harus turun dari gua.
 - Kotak teks tidak menangkap sentuhan, kecuali ikon pengerasnya.
 - Saat berjalan, yang tampil hanya panah, jarak, pengaturan, menu, dan kontrolnya. Judul bacaan tampil 5 detik di awal, lalu mengecil. Catatan, panduan, dan pilihan bab ada di menu.
@@ -338,6 +352,7 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 - 260 uji isi, medan, narasi, soal kegiatan, dan gerak unta lulus.
 - 165 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
+- Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Semua kitab di keempat bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.

@@ -437,9 +437,9 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
     henti() { sisaMakan = 0 },
     /** 0 = tegak, 1 = menunduk lelah. */
     lelah: 0,
-    /** tergesa = pengali kecepatan duduk dan berdiri. miring = kemiringan tanah ke arah hadapnya, dalam radian. */
+    /** laju negatif = melangkah mundur. tergesa = pengali kecepatan duduk dan berdiri. miring = kemiringan tanah ke arah hadapnya, dalam radian. */
     gerak(dt: number, laju: number, jam: number, tergesa = 1, miring = 0) {
-      const k = Math.min(1, laju / 2.2), lari = jepit((laju - 7.5) / 4, 0, 1)
+      const k = Math.min(1, Math.abs(laju) / 2.2), lari = jepit((laju - 7.5) / 4, 0, 1)
       // Kecepatannya sendiri ikut dihaluskan, supaya tidak menyentak kalau pemain berubah pikiran di tengah jalan.
       cepat += ((this.duduk ? 1 / 2.3 : -1 / 1.8) * tergesa - cepat) * (1 - Math.exp(-dt * 9 * tergesa))
       turun = jepit(turun + cepat * dt, 0, 1)

@@ -11,6 +11,8 @@ const BESAR: Record<Setelan['ukuran'], { alas: string; tuas: string; aksi: strin
   besar: { alas: 'size-[min(10rem,40vw)]', tuas: 'size-[45%]', aksi: '[--k:min(3.25rem,14vw)] [--m:min(6.5rem,26vw)]' },
 }
 
+/** Bagian tengah analog yang tidak dihitung sebagai geseran, dari jarak gesernya. */
+const DIAM = 0.18
 /** Analog di pojok bawah. Geserannya langsung diteruskan ke dunia 3D tanpa merender ulang React. */
 export function Analog({ ukuran, onGeser }: { ukuran: Setelan['ukuran']; /** x ke kanan, y ke depan, masing-masing -1 sampai 1. null = dilepas. */ onGeser: (a: { x: number; y: number } | null) => void }) {
   const alas = useRef<HTMLDivElement>(null), tuas = useRef<HTMLSpanElement>(null), jari = useRef<number | null>(null)
@@ -27,8 +29,9 @@ export function Analog({ ukuran, onGeser }: { ukuran: Setelan['ukuran']; /** x k
     const m = Math.hypot(x, y)
     if (m > 1) { x /= m; y /= m }
     tuas.current!.style.translate = `${x * jauh}px ${y * jauh}px`
-    // Getaran kecil jari di tengah tidak dihitung sebagai arah.
-    onGeser(m < 0.18 ? { x: 0, y: 0 } : { x, y: -y })
+    // Getaran kecil jari di tengah tidak dihitung sebagai arah. Di luarnya kekuatannya mulai lagi dari nol, jadi untanya tidak menyentak.
+    const s = Math.max(0, (Math.min(1, m) - DIAM) / (1 - DIAM)) / (Math.min(1, m) || 1)
+    onGeser({ x: x * s, y: -y * s })
   }
   const terbaru = useRef(lepas)
   terbaru.current = lepas
