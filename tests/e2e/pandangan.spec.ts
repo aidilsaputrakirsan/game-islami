@@ -59,3 +59,22 @@ test('selama kisah kameranya turun dulu, lalu naik lagi sesudahnya', async ({ pa
   await lanjut(page, 3)
   await naik(page)
 })
+test('saat unta duduk dan kameranya bergeser ke samping, tulisan nama beliau ﷺ tidak pernah tampak terpotong', async ({ page }) => {
+  await isiSimpanan(page, 1, 'sedang', 4, false, { analog: false })
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Lanjutkan dari/ }).click()
+  await expect(mata(page)).toBeVisible()
+  await page.waitForTimeout(700)
+  await page.evaluate(() => (window as any).__dunia.aksi('duduk'))
+  await expect.poll(() => page.evaluate(() => (window as any).__dunia.unta.turun as number), { timeout: 6_000 }).toBe(1)
+  await page.waitForTimeout(500)
+  const terpotong = await page.evaluate(() => {
+    const d = (window as any).__dunia, V = d.kamera.position.constructor
+    return d.tulisan.filter((m: any) => m?.visible).map((m: any) => {
+      m.geometry.computeBoundingBox()
+      const b = m.geometry.boundingBox, x = [b.min.x, b.max.x].map((s) => { const v = m.localToWorld(new V(s, (b.min.y + b.max.y) / 2, 0)).project(d.kamera); return v.z < 1 ? v.x : NaN })
+      return x.some((s) => Math.abs(s) < 1) && x.some((s) => !(Math.abs(s) <= 1))
+    }).filter(Boolean).length as number
+  })
+  expect(terpotong).toBe(0)
+})

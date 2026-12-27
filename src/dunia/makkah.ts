@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { campur, pengacak } from './acak'
-import { benda, kain, tenda } from './benda'
+import { benda, butirKurma, gabung, kain, tenda } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
-import { bahanJendela, gabung, permukiman, redupkan, setempat } from './kampung'
+import { bahanJendela, permukiman, redupkan, setempat } from './kampung'
 import { lapang } from './medan'
 import { sumur } from './padang'
 import { KARANG, PELAMPUNG } from './pelayaran'
@@ -21,7 +21,7 @@ export const LUBANG = [-1.15, 1.15]
 
 /** Pohon kurma. Alasnya di titik nol, dan tingginya sekitar `t` meter. */
 export function pohonKurma(t: number, benih: number, berbuah = true) {
-  const g = new T.Group(), r = pengacak(benih), batang = mat('#8a6a4a'), daun = mat('#6f8f3d', { side: T.DoubleSide }), muda = mat('#86a64a', { side: T.DoubleSide })
+  const g = new T.Group(), r = pengacak(benih), batang = mat('#8a6a4a'), daun = mat('#6f8f3d', { side: T.DoubleSide }), muda = mat('#86a64a', { side: T.DoubleSide }), tangkai = mat('#e2b04a')
   const condong = (r() - 0.5) * 0.5, RUAS = 7, di = (k: number) => new T.Vector3(condong * k * k * t * 0.32, k * t, 0)
   for (let i = 0; i < RUAS; i++) {
     const a = di(i / RUAS), b = di((i + 1) / RUAS), o = new T.Mesh(new T.CylinderGeometry(0.15 * campur(1.1, 0.8, i / RUAS), 0.12 * campur(1.1, 0.8, i / RUAS), a.distanceTo(b) * 1.04, 7), batang)
@@ -45,10 +45,17 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
     o.rotation.y = (i / banyak) * Math.PI * 2 + r() * 0.3
     g.add(o)
   }
-  if (berbuah) for (let i = 0; i < 3; i++) {
-    const a = i * 2.1 + r(), o = new T.Mesh(pahat(new T.IcosahedronGeometry(0.17, 1).scale(1, 1.5, 1), 0.06, benih + i), mat('#b5662c'))
-    o.position.copy(puncak).add(new T.Vector3(Math.cos(a) * 0.3, -0.34, Math.sin(a) * 0.3))
+  // Tandannya berupa butir-butir di ujung tangkai kuning, sama dengan kurma di keranjang.
+  if (berbuah) for (let i = 0; i < 4; i++) {
+    const a = i * 1.6 + r(), luar = new T.Vector3(Math.cos(a), 0, Math.sin(a)), ujung = puncak.clone().addScaledVector(luar, 0.42).setY(puncak.y - 0.42), pangkal = puncak.clone().addScaledVector(luar, 0.08)
+    const o = new T.Mesh(new T.CylinderGeometry(0.02, 0.025, pangkal.distanceTo(ujung), 5), tangkai)
+    o.position.copy(pangkal).lerp(ujung, 0.5)
+    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), pangkal.sub(ujung).normalize())
     g.add(o)
+    for (let k = 0; k < 9; k++) {
+      const s = k * 2.4, l = 0.05 * Math.sqrt(k)
+      g.add(butirKurma(k + i, ujung.clone().add(new T.Vector3(Math.cos(s) * l, 0.09 - k * 0.032, Math.sin(s) * l)), new T.Vector3(-Math.cos(s) * 0.5, 1, -Math.sin(s) * 0.5), 0.95))
+    }
   }
   return gabung(g)
 }

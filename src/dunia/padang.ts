@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { campur, pengacak } from './acak'
-import { benda, papanNama } from './benda'
+import { benda, gabung, papanNama } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
-import { bahanJendela, gabung, pagarKandang, permukiman, redupkan, setempat } from './kampung'
+import { bahanJendela, pagarKandang, permukiman, redupkan, setempat } from './kampung'
 import { lapang } from './medan'
 
 export type Padang = ReturnType<typeof buatPadang>

@@ -9,8 +9,23 @@ import type { Ctx, Kegiatan } from './kegiatan'
 type Jenis = 'biji' | 'tanah' | 'air'
 const mat = (color: string) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: 1 })
 const bayang = (g: T.Group) => { g.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true }); return g }
-/** Biji kurma, dibuat jauh lebih besar dari aslinya supaya mudah disentuh. */
-const biji = () => { const o = new T.Mesh(new T.IcosahedronGeometry(0.16, 2).scale(2.1, 0.85, 0.85).translate(0, 0.15, 0), mat('#b27c49')), alur = new T.Mesh(new T.IcosahedronGeometry(0.1, 1).scale(2.6, 0.22, 0.14).translate(0, 0.272, 0.01), mat('#6d4323')); return bayang(new T.Group().add(o, alur)) }
+/** Biji kurma yang mulai bertunas, dibuat jauh lebih besar dari aslinya supaya mudah disentuh. Warnanya krem dan kedua ujungnya runcing, supaya jelas bahwa ini biji. */
+const biji = () => {
+  const kulit = new T.SphereGeometry(0.17, 12, 8), p = kulit.attributes.position, g = new T.Group(), daun = mat('#7fa83c')
+  for (let i = 0; i < p.count; i++) { const t = p.getX(i) / 0.17, l = 1 - 0.45 * Math.abs(t) ** 1.6; p.setXYZ(i, p.getX(i) * 2, p.getY(i) * l, p.getZ(i) * l) }
+  kulit.computeVertexNormals()
+  const batang = new T.Mesh(new T.CylinderGeometry(0.018, 0.026, 0.2, 5).translate(0, 0.1, 0), daun)
+  g.add(new T.Mesh(kulit.translate(0, 0.16, 0), mat('#ecd3a0')), new T.Mesh(new T.SphereGeometry(0.1, 8, 5).scale(2.3, 0.18, 0.16).translate(0, 0.316, 0.035), mat('#c49a5e')))
+  batang.position.set(0.04, 0.3, -0.03)
+  g.add(batang)
+  for (const s of [-1, 1]) {
+    const d = new T.Mesh(new T.ConeGeometry(0.06, 0.24, 4).scale(1, 1, 0.3).translate(0, 0.12, 0), daun)
+    d.position.set(0.04, 0.48, -0.03)
+    d.rotation.z = -0.75 * s
+    g.add(d)
+  }
+  return bayang(g)
+}
 const gundukan = (r: number, benih: number) => new T.Mesh(pahat(new T.SphereGeometry(r, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1), 0.06, benih), mat('#7d5836'))
 const tanah = () => { const isi = gundukan(0.35, 31); isi.position.y = 0.3; return bayang(new T.Group().add(new T.Mesh(new T.CylinderGeometry(0.4, 0.29, 0.34, 11).translate(0, 0.17, 0), mat('#c79a55')), isi)) }
 const BUAT: Record<Jenis, () => T.Group> = { biji, tanah, air: benda.air }

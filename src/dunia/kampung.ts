@@ -1,31 +1,12 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, pengacak } from './acak'
-import { benda, kain } from './benda'
+import { benda, gabung, kain } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
 import { diSamping, lapang, tinggi } from './medan'
 
 export type Kampung = ReturnType<typeof buatKampung>
 const DINDING = ['#b7936b', '#a5835f', '#c4a27a', '#b08d68']
-
-/** Menggabung benda diam yang bahannya sama menjadi satu mesh, supaya HP tidak menggambar ratusan benda kecil. */
-export function gabung(grup: T.Group) {
-  const kumpulan = new Map<string, { bahan: T.MeshStandardMaterial; geo: T.BufferGeometry[] }>()
-  grup.updateMatrixWorld(true)
-  grup.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return
-    const m = o.material as T.MeshStandardMaterial, kunci = m.map || m.emissiveIntensity !== 1 ? m.uuid : `${m.color.getHex()} ${m.side}`
-    const k = kumpulan.get(kunci) ?? { bahan: m, geo: [] }
-    k.geo.push((o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrixWorld))
-    kumpulan.set(kunci, k)
-  })
-  return new T.Group().add(...[...kumpulan.values()].map(({ bahan, geo }) => {
-    const o = new T.Mesh(mergeGeometries(geo), bahan)
-    o.castShadow = o.receiveShadow = true
-    return o
-  }))
-}
 
 /** Rumah batu berbentuk kotak. Pintunya menghadap +z. */
 function rumah(l: number, t: number, d: number, benih: number, cahaya: T.Material) {

@@ -984,8 +984,8 @@ export class Dunia {
     // Dari belakang unta terlihat sempit, dari samping panjang.
     const badan = naik ? 0.24 : campur(0.7, 1.8, Math.abs(Math.sin(hadap - Math.atan2(ux, uz))))
     const separuh = Math.atan(LEBAR_NAMA / 2 / nama)
-    // Tulisannya juga harus muat utuh. Di layar tegak, kitab yang dekat membuatnya terpotong tepi layar.
-    if (naik) {
+    // Tulisannya juga harus muat utuh. Dari punggung unta, atau dari samping unta yang duduk, kitab yang dekat membuatnya terpotong tepi layar.
+    if (naik || (p === this.pos && Math.abs(this.samping.kini) > 0.05)) {
       const l = this.kamera.getWorldDirection(this.v), miring = Math.abs(Math.atan2(l.x * dz - l.z * dx, l.x * dx + l.z * dz))
       if (miring < 1.6 && miring + separuh > Math.atan(Math.tan((this.kamera.fov * Math.PI) / 360) * this.kamera.aspect)) return true
     }
