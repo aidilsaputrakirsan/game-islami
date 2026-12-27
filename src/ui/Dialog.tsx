@@ -26,10 +26,10 @@ export function Dialog({ judul, tutup, kaki, ringkas, children }: { judul: strin
   )
 }
 
-export function Tombol({ children, onClick, jenis = 'utama', penuh, disabled }: { children: ReactNode; onClick: () => void; jenis?: 'utama' | 'kedua'; penuh?: boolean; disabled?: boolean }) {
+export function Tombol({ children, onClick, jenis = 'utama', penuh, kecil, disabled }: { children: ReactNode; onClick: () => void; jenis?: 'utama' | 'kedua'; penuh?: boolean; /** Tulisannya boleh menjadi dua baris, supaya muat di samping tombol utama. */ kecil?: boolean; disabled?: boolean }) {
   const gaya = jenis === 'utama' ? 'bg-fajar text-diatas-fajar hover:brightness-110' : 'bg-lapis text-tinta hover:bg-garis'
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl px-6 py-2.5 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-45 ${gaya} ${penuh ? 'w-full' : ''}`}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-45 ${kecil ? 'px-4 py-1 text-base text-balance' : 'px-6 py-2.5 text-lg/tight'} ${gaya} ${penuh ? 'w-full' : ''}`}>
       {children}
     </button>
   )

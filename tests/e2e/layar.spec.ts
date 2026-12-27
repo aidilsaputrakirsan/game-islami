@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { BAB, type NomorBab } from '../../src/data/bab'
+import { BAB, BAB_NANTI, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { awasi, dekati, isiSimpanan, jedaGambar } from './bantu'
 
 // Dijalankan di dua mesin: Chrome Android dan WebKit, mesin yang dipakai semua browser di iPhone.
@@ -11,6 +11,27 @@ async function masuk(page: Page, selesai: number, tingkat?: string, bab?: NomorB
 }
 const belakang = async (page: Page) => { const v = page.viewportSize()!; await page.touchscreen.tap(v.width / 2, v.height * 0.86) }
 
+for (const arah of ['tegak', 'rebah']) test(`layar judul ${arah}: tombol mulai selalu terlihat, dan bab yang belum dibuat bertanda Segera tanpa bisa dipilih`, async ({ page }) => {
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  // Kemajuan di tengah bab memunculkan dua tombol, jadi ini keadaan yang paling penuh.
+  await isiSimpanan(page, 2, 'kecil', 2)
+  await page.goto('/')
+  const terlihat = async () => {
+    await expect(page.getByRole('heading', { name: 'Jejak Sirah' })).toBeInViewport({ ratio: 1 })
+    for (const nama of ['Lanjutkan dari bacaan 3', 'Ulangi dari awal']) await expect(page.getByRole('button', { name: nama })).toBeInViewport({ ratio: 1 })
+  }
+  await terlihat()
+  const nanti = page.getByRole('list', { name: 'Bab yang segera hadir' }).getByRole('listitem')
+  await expect(nanti).toHaveCount(BAB_NANTI.length)
+  await expect(nanti.first(), 'terlihat sebagian tanpa menggulir').toBeInViewport()
+  for (const [i, b] of BAB_NANTI.entries()) await expect(nanti.nth(i)).toContainText(new RegExp(`Bab ${b.nomor}.*Segera.*${b.judul}`))
+  await expect(page.locator('input[name=bab]')).toHaveCount(DAFTAR_BAB.length)
+  await nanti.last().scrollIntoViewIfNeeded()
+  await expect(nanti.last()).toBeInViewport({ ratio: 1 })
+  await nanti.last().tap()
+  await expect(page.getByRole('radio', { name: /Bab 2/ })).toBeChecked()
+  await terlihat()
+})
 test('ketukan di atas teks narator sampai ke dunia di belakangnya', async ({ page }) => {
   await masuk(page, 3)
   await page.evaluate(() => { (window as any).__dunia.pindahKe(0.62); (window as any).__toko.setState({ teks: '01-mulai' }) })

@@ -19,17 +19,20 @@ import { TEPI, TEPI_MAIN } from './ui/tepi'
 function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => void }) {
   const selesai = useToko((s) => s.selesai), jumlah = useBab().pos.length, tegak = useTegak()
   return (
-    <main className={`pointer-events-none absolute inset-0 flex flex-col justify-end select-none [--tepi:1.25rem] md:justify-center md:[--tepi:3.5rem] pendek:justify-center pendek:[--tepi:0.75rem] ${TEPI}`}>
-      <div className="pointer-events-auto max-w-lg rounded-2xl bg-lembar p-6 md:p-9 pendek:max-w-xl pendek:px-6 pendek:py-4">
-        <h1 className="font-judul text-5xl leading-none md:text-6xl pendek:text-3xl">Jejak Sirah</h1>
-        <div className="mt-5 pendek:mt-2"><PilihBab /></div>
-        <p className="mt-5 mb-3 font-bold pendek:mt-2 pendek:mb-1.5">Siapa yang bermain?</p>
-        <PilihUmur />
-        <div className="mt-7 flex flex-wrap gap-3 pendek:mt-3">
-          <Tombol disabled={!siap} onClick={() => mulai()}>{!siap ? 'Menyiapkan medan…' : selesai === 0 ? 'Mulai perjalanan' : selesai === jumlah ? 'Kunjungi lagi' : `Lanjutkan dari bacaan ${selesai + 1}`}</Tombol>
-          {siap && selesai > 0 && <Tombol jenis="kedua" onClick={() => mulai(true)}>Ulangi dari awal</Tombol>}
+    <main className={`pointer-events-none absolute inset-0 flex flex-col justify-end select-none [--tepi:1.25rem] md:justify-center md:[--tepi:1.5rem] md:pl-14 pendek:justify-center pendek:pl-[max(var(--tepi),env(safe-area-inset-left))] pendek:[--tepi:0.75rem] ${TEPI}`}>
+      {/* Daftar babnya bisa digulir kalau layarnya pendek, jadi tombol mulai selalu terlihat. Di HP rebah daftarnya pindah ke kiri. */}
+      <div className="pointer-events-auto flex max-h-full max-w-lg flex-col rounded-2xl bg-lembar p-5 md:p-7 pendek:grid pendek:max-w-3xl pendek:grid-cols-[1.2fr_1fr] pendek:grid-rows-[auto_1fr] pendek:gap-x-5 pendek:p-4">
+        <h1 className="font-judul text-4xl leading-none md:text-5xl pendek:col-start-2 pendek:text-4xl">Jejak Sirah</h1>
+        <div className="gulir mt-3 min-h-0 flex-1 pb-5 pendek:col-start-1 pendek:row-span-2 pendek:row-start-1 pendek:mt-0"><PilihBab /></div>
+        <div className="pendek:col-start-2 pendek:self-end">
+          <p className="mb-1.5 font-bold">Siapa yang bermain?</p>
+          <PilihUmur />
+          <div className="mt-4 flex gap-2.5 pendek:mt-3">
+            <Tombol disabled={!siap} onClick={() => mulai()}>{!siap ? 'Menyiapkan medan…' : selesai === 0 ? 'Mulai perjalanan' : selesai === jumlah ? 'Kunjungi lagi' : `Lanjutkan dari bacaan ${selesai + 1}`}</Tombol>
+            {siap && selesai > 0 && <Tombol jenis="kedua" kecil onClick={() => mulai(true)}>Ulangi dari awal</Tombol>}
+          </div>
+          {layarSentuh && tegak && !bisaKunciRebah && <p className="mt-3 flex items-center gap-2 text-sm text-samar"><span className="text-fajar"><Ikon g="putarHp" /></span>Putar HP ke samping supaya lebih luas.</p>}
         </div>
-        {layarSentuh && tegak && !bisaKunciRebah && <p className="mt-5 flex items-center gap-3 text-base text-samar"><span className="text-fajar"><Ikon g="putarHp" /></span>Putar HP ke samping supaya pandangannya lebih luas.</p>}
       </div>
     </main>
   )

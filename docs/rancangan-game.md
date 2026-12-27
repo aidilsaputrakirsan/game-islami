@@ -6,6 +6,8 @@ Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda)
 
 Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Tahap 1 berisi sembilan bab dan 49 peristiwa.
 
+Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Segera" dan tidak bisa dipilih. Judulnya diambil dari riset. Daftarnya bisa digulir di layar pendek, jadi tombol mulai selalu terlihat.
+
 ### Kegiatan di Bab 1
 
 | Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
@@ -201,7 +203,7 @@ Untuk menambah bacaan, tambahkan sumbernya di `scripts/ambil-sumber.mjs`, jalank
 
 Untuk menambah bab:
 
-1. Tulis datanya di `src/data/babN.ts`, lalu daftarkan di `src/data/bab.ts`.
+1. Tulis datanya di `src/data/babN.ts`, lalu daftarkan di `src/data/bab.ts` dan hapus dari `BAB_NANTI`.
 2. Tambahkan bentang alamnya di `src/dunia/medan.ts` dengan nomor yang sama: jalur, tinggi tanah, letak pos, arah matahari, dan kamera judul. Hanya satu bentang yang aktif dalam satu waktu, dan dunia 3D dibuat ulang saat bab diganti.
 3. Tulis kalimat naratornya di `src/data/narasi.ts` dengan awalan `bN-`.
 
@@ -222,8 +224,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 3
 
-- 174 uji isi, medan, narasi, dan soal kegiatan lulus.
-- 97 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 175 uji isi, medan, narasi, dan soal kegiatan lulus.
+- 101 uji permainan otomatis lulus di Chrome dan WebKit, dan 1 dilewati karena cubitan hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk ketiga bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.

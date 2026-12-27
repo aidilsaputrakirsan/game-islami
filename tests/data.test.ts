@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { BAB } from '../src/data/bab'
+import { BAB, BAB_NANTI, DAFTAR_BAB } from '../src/data/bab'
 import { ayatMenurutKunci } from '../src/data/ayat'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { JEDA } from '../src/data/jeda'
@@ -13,6 +13,11 @@ const baca = (n: string) => JSON.parse(readFileSync(berkas(n), 'utf8'))
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
 const tanpaHarakat = (t: string) => rapi(t).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, '')
 
+it('daftar bab lengkap dari 1 sampai 9, dan judul bab yang belum dibuat sama dengan risetnya', () => {
+  expect([...DAFTAR_BAB, ...BAB_NANTI.map((b) => b.nomor)]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+  const riset = readFileSync(new URL('../docs/riset-sirah-tahap-1.md', import.meta.url), 'utf8')
+  for (const b of BAB_NANTI) expect(riset).toContain(`\n### Bab ${b.nomor}. ${b.judul}\n`)
+})
 for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
   it('sesuai skema, dan setiap pos punya rujukan', () => expect(() => Bab.parse(bab)).not.toThrow())
   it('nama beliau ﷺ baru muncul di pos yang haditsnya tentang kelahiran, atau sejak awal bab', () => {

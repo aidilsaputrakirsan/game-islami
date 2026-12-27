@@ -35,6 +35,8 @@ button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit
 :focus-visible { outline: 3px solid var(--fajar); outline-offset: 3px; }
 /* Isi panel menerima fokus hanya supaya bisa digulir dengan papan tombol. */
 [tabindex='-1']:focus-visible { outline: none; }
+/* Daftar yang bisa digulir. Tepi bawahnya memudar, supaya kelihatan masih ada isinya. */
+.gulir { position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent); }
 canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
 dialog { color: var(--tinta); }
