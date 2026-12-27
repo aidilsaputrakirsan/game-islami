@@ -1,6 +1,6 @@
 # Naskah narator Bab 4
 
-Naskah ini untuk pengisi suara. Ada 20 kalimat: 17 bernomor antara 93 dan 119, dan 3 kalimat pergantian babak bernomor 195 sampai 197 yang belum direkam. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 20 kalimat: 17 bernomor antara 93 dan 119, dan 3 kalimat pergantian babak bernomor 195 sampai 197. Semuanya sudah direkam dan dipasang. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 

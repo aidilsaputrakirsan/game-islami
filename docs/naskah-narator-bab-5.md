@@ -1,6 +1,6 @@
 # Naskah narator Bab 5
 
-Naskah ini untuk pengisi suara. Ada 34 kalimat, nomor 161 sampai 194: 24 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Nomor 161 sampai 188 sudah direkam dan dipasang. Yang belum direkam nomor 189 sampai 194, semuanya untuk narator.
+Naskah ini untuk pengisi suara. Ada 34 kalimat, nomor 161 sampai 194: 24 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Semuanya sudah direkam dan dipasang.
 
 Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali", dan jawaban salam warga memakai rekaman yang sudah ada.
 
@@ -128,7 +128,7 @@ Ketiganya dibaca **narator**. Kalimatnya terdengar saat layar berganti dari satu
 
 ## Tambahan: melihat dari dekat
 
-Keenamnya dibaca **narator**. Kalimatnya terdengar kalau pemain mendekati Ka'bah, sumur, atau masjid, lalu menekan tombol Lihat. Sebelum direkam, kalimatnya dibacakan suara bawaan perangkat.
+Keenamnya dibaca **narator**. Kalimatnya terdengar kalau pemain mendekati Ka'bah, sumur, atau masjid, lalu menekan tombol Lihat.
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
