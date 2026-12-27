@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator Bab 1 dan Bab 3 sudah direkam, sedangkan Bab 2 belum. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator ketiga bab sudah direkam. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -70,7 +70,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua 41 kalimat Bab 3 dan 31 kalimat Bab 1 sudah ada rekamannya. Kalimat Bab 2 (19 kalimat, nomor 73 sampai 91) belum direkam. Selama rekamannya belum ada, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya: 31 di Bab 1, 19 di Bab 2, dan 41 di Bab 3. Kalau nanti ada kalimat baru yang belum direkam, suara bahasa Indonesia bawaan perangkat yang membacakannya. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -213,6 +213,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 4. Uji coba ke anak dan tinjauan ustaz. Rekaman narator sudah selesai.
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
-7. ~~Bab 2.~~ Selesai, tinggal rekaman naratornya.
+7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
 8. Enam bab lainnya dengan pola yang sama.
 9. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
