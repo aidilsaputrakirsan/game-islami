@@ -38,6 +38,14 @@ export async function jari(page: Page, sentuh: boolean) {
 }
 type Jari = Awaited<ReturnType<typeof jari>>
 
+/**
+ * Menunggu sebentar sampai beberapa gambar benar-benar tampil. Menunggu waktunya saja tidak cukup:
+ * kalau laptop sibuk dan gambarnya macet, kamera yang masih berpindah tampak seperti sudah diam.
+ */
+export async function jedaGambar(page: Page, ms: number) {
+  const gambar = page.evaluate(() => new Promise<void>((usai) => { let sisa = 5; const f = () => { if (--sisa) requestAnimationFrame(f); else usai() }; requestAnimationFrame(f) }))
+  await Promise.all([page.waitForTimeout(ms), gambar])
+}
 const keadaan = (page: Page) => page.evaluate(() => {
   const s = (window as any).__toko.getState(), d = (window as any).__dunia
   return { kegiatan: s.kegiatan as string | null, panel: s.panel as string | null, dekat: s.dekat as boolean, maju: s.maju, petunjuk: d.petunjuk() as { dari: Titik; ke?: Titik } | null }
@@ -57,13 +65,14 @@ export async function jalan(page: Page, j: Jari, detik = 25) {
 export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   const dialog = page.getByRole('dialog')
   let lama: Titik | null = null
-  for (const batas = Date.now() + 30_000; Date.now() < batas; ) {
+  // Lima kebaikan butuh sekitar 25 detik di laptop yang sibuk, jadi batasnya dibuat longgar.
+  for (const batas = Date.now() + 45_000; Date.now() < batas; ) {
     if (await dialog.isVisible()) return
     const p = (await keadaan(page)).petunjuk
     // Kamera ditunggu sampai diam, seperti pemain yang melihat dulu sebelum menyentuh.
     const diam = p && lama && Math.hypot(p.dari.x - lama.x, p.dari.y - lama.y) < 6
     lama = p?.dari ?? null
-    if (!diam) { await page.waitForTimeout(120); continue }
+    if (!diam) { await jedaGambar(page, 120); continue }
     if (p) {
       for (const t of [p.dari, p.ke ?? p.dari]) {
         const v = page.viewportSize()!
@@ -72,7 +81,7 @@ export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
       if (cara === 'geser' && p.ke) await j.geser(p.dari, p.ke)
       else await j.ketuk(p.dari)
     }
-    await page.waitForTimeout(200)
+    await jedaGambar(page, 200)
   }
   throw new Error('Kegiatan tidak selesai: ' + JSON.stringify(await keadaan(page)))
 }
@@ -115,7 +124,7 @@ export async function letakBarang(page: Page, jenis: string): Promise<Titik> {
   }, jenis)
   let lama = await letak()
   for (let i = 0; i < 40; i++) {
-    await page.waitForTimeout(150)
+    await jedaGambar(page, 150)
     const kini = await letak(), diam = Math.hypot(kini.x - lama.x, kini.y - lama.y) < 1
     lama = kini
     if (diam) break

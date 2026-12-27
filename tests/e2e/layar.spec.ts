@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { BAB, type NomorBab } from '../../src/data/bab'
-import { awasi, dekati, isiSimpanan } from './bantu'
+import { awasi, dekati, isiSimpanan, jedaGambar } from './bantu'
 
 // Dijalankan di dua mesin: Chrome Android dan WebKit, mesin yang dipakai semua browser di iPhone.
 const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, aspek: d.kamera.aspect as number } })
@@ -118,7 +118,7 @@ for (const bab of [1, 2, 3] as const) for (const tingkat of ['kecil', 'sedang'])
     // Ditunggu sampai kamera diam, karena letak di layar baru berarti setelah itu.
     const kamera = () => page.evaluate(() => (window as any).__dunia.kamera.position.toArray() as number[])
     let lama = await kamera()
-    for (let i = 0; i < 40; i++) { await page.waitForTimeout(150); const kini = await kamera(), gerak = Math.hypot(...kini.map((x, j) => x - lama[j])); lama = kini; if (gerak < 0.03) break }
+    for (let i = 0; i < 40; i++) { await jedaGambar(page, 150); const kini = await kamera(), gerak = Math.hypot(...kini.map((x, j) => x - lama[j])); lama = kini; if (gerak < 0.03) break }
     expect(await tertutup(), `kegiatan ke-${no + 1} di ${v.width}x${v.height}`).toEqual([])
   }
 })

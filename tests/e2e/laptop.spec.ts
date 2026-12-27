@@ -44,6 +44,7 @@ test('umur 5–7: turun dari gua sampai ke perkemahan', async ({ page }) => {
 })
 
 test('umur 5–7: lima kebaikan dengan menggeser', async ({ page }) => {
+  test.setTimeout(70_000)
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 4)
   await page.goto('/')
