@@ -64,9 +64,9 @@ const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi
   3: [],
   4: [{ dari: 0.21, ke: 0.31, sisi: -8.4, busana: 'ridaMerah' }, { dari: 0.48, ke: 0.56, sisi: -8.6, busana: 'gembala' }],
   5: [
-    { dari: 0.22, ke: 0.36, sisi: 8.6, busana: 'gamisNila' }, { dari: 0.44, ke: 0.52, sisi: -8.8, busana: 'gembala' },
+    { dari: 0.22, ke: 0.36, sisi: 8.6, busana: 'gamisNila' }, { dari: 0.42, ke: 0.54, sisi: 8.8, busana: 'gembala' },
     { babak: 2, dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisCokelat' },
-    { babak: 3, dari: 0.12, ke: 0.22, sisi: -8.8, busana: 'gembala' }, { babak: 3, dari: 0.4, ke: 0.52, sisi: 8.8, busana: 'gamisNila' },
+    { babak: 3, dari: 0.2, ke: 0.28, sisi: -8.8, busana: 'gembala' }, { babak: 3, dari: 0.4, ke: 0.52, sisi: 8.8, busana: 'gamisNila' },
   ],
 }
 /** Letak pendamping terhadap bingkai kegiatannya: ke kanan (bagian dari lebar bingkai) dan ke belakang (meter). */

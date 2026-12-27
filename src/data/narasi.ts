@@ -212,6 +212,14 @@ export const NARASI = {
   'b5-73-bagi-kisah': 'Rasulullah ﷺ mempersaudarakan Abdurrahman bin Auf dengan Sa\'d bin ar-Rabi\'. Sa\'d menawarkan separuh hartanya untuk saudara barunya itu. Abdurrahman mendoakan Sa\'d, lalu bertanya di mana pasar. Ia berdagang di sana, dan pulang membawa keju dan minyak samin.',
 
   'b5-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Hijrah sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ, dan saling menolong seperti para sahabat.',
+
+  // Yang bisa dilihat dari dekat di sekitar Ka'bah dan masjid. Dasar haditsnya ada di data/lihat.ts.
+  'b5-90-hajar': 'Ini Hajar Aswad, batu di sudut Ka\'bah. Kata Umar bin Khattab, batu ini tidak bisa memberi manfaat. Ia mengusapnya karena pernah melihat Rasulullah ﷺ mengusapnya.',
+  'b5-91-pintu': 'Pintu Ka\'bah tinggi dari tanah. Dulu, orang Quraisy yang meninggikannya, supaya mereka bisa memilih siapa yang boleh masuk.',
+  'b5-92-hijr': 'Di balik pagar melengkung ini ada Hijr. Hijr termasuk bagian Ka\'bah. Dulu, orang Quraisy kekurangan biaya, jadi bagian ini tidak ikut dibangun.',
+  'b5-93-zamzam': 'Ini sumur Zamzam. Dulu, lembah ini tidak punya air. Lalu Allah memunculkan air di sini, untuk Ismail kecil dan ibunya.',
+  'b5-94-mirbad': 'Di tanah ini, kurma dijemur sampai kering. Pemiliknya dua anak yatim, Sahl dan Suhail. Mereka ingin memberikan tanah ini kepada Rasulullah ﷺ, untuk dibangun masjid.',
+  'b5-95-masjid': 'Masjid Rasulullah ﷺ dulu sederhana sekali. Dindingnya dari bata, atapnya dari pelepah kurma, dan tiangnya dari batang kurma.',
 } as const
 export type IdNarasi = keyof typeof NARASI
 /** Kalimat-kalimat sebuah kisah. Tanda kutip penutup ikut kalimat sebelumnya. */

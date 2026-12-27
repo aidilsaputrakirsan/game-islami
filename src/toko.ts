@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { BAB, babakKe, DAFTAR_BAB, type NomorBab } from './data/bab'
+import type { IdLihat } from './data/lihat'
 import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import type { Sikap } from './dunia/Dunia'
@@ -72,6 +73,9 @@ type Toko = {
   dekatWarga: number | null
   /** Percakapan yang sedang berlangsung. langkah: 0 = pemain memberi salam, 1 = dijawab, 2 = ia berbicara. */
   obrolan: { i: number; langkah: number } | null
+  /** Yang sekarang bisa dilihat dari dekat, dan yang sedang dilihat. */
+  dekatLihat: IdLihat | null
+  melihat: IdLihat | null
   suara: boolean
   setelan: Setelan
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
@@ -102,12 +106,12 @@ function dariLama(isi: string | null) {
   } catch { return null }
 }
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
-const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, pindah: null } as const
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, pindah: null } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, suara: true, setelan: SETELAN, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, suara: true, setelan: SETELAN, tanpa3d: false,
       masuk: (ulang) => set((s) => {
         const selesai = ulang ? 0 : s.selesai, babak = babakKe(s.bab, selesai)
         // Mengulang bab bisa memindahkan pemain ke babak pertama. Layarnya ditutup dulu selama dunianya diganti.

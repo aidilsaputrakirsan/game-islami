@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { bab5 } from '../../src/data/bab5'
+import { LIHAT } from '../../src/data/lihat'
 import { NARASI } from '../../src/data/narasi'
 import { awasi, dekati, isiSimpanan, jalan, jari, jedaGambar, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
 
@@ -200,7 +201,7 @@ test('layar babak baru membuka setelah rekaman naratornya selesai, dan tidak mac
   await expect(tirai).toHaveCount(0)
   expect(await suara()).not.toContain(`mulai ${bab5.babak![3].ucap}`)
 })
-test('mengulang bab dari babak terakhir kembali ke pinggir Makkah', async ({ page }) => {
+test('mengulang bab dari babak terakhir kembali ke Makkah', async ({ page }) => {
   const masalah = awasi(page)
   await isiSimpanan(page, 7, 'kecil', 5)
   await page.goto('/')
@@ -232,4 +233,107 @@ test('masjidnya dibangun sedikit demi sedikit selama kisahnya dibacakan, dan tet
   await page.reload()
   await page.getByRole('button', { name: 'Lanjutkan dari bacaan 7' }).click()
   expect(await bata(), 'setelah dibuka lagi, masjidnya tetap utuh').toBe(jadi)
+})
+
+/** Kamera tidak pernah berada di dalam bangunan. Dicek terus selama unta berjalan. */
+const kameraDiLuar = (page: Page) => page.evaluate(() => {
+  const w = window as any, d = w.__dunia
+  w.__masuk = 0
+  w.__jaga = setInterval(() => { const k = d.kamera.position; if (d.dalamBangunan(k.x, k.z, k.y)) w.__masuk++ }, 50)
+})
+const kameraMasuk = (page: Page) => page.evaluate(() => { clearInterval((window as any).__jaga); return (window as any).__masuk as number })
+
+for (const tunggang of [false, true]) test(`mendorong lurus ke depan cukup untuk sampai ke setiap kitab, ${tunggang ? 'dari punggung unta' : 'dari belakang unta'}`, async ({ page }) => {
+  test.setTimeout(80_000)
+  const masalah = awasi(page)
+  await isiSimpanan(page, 0, 'kecil', 5, false, { analog: true, tunggang })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  for (const no of [0, 4, 5, 6]) {
+    await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
+    // Mulai dari kitab sebelumnya, seperti pemain yang baru menyelesaikan kisahnya.
+    await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no); d.cepat = 2 }, no)
+    await kameraDiLuar(page)
+    await page.keyboard.down('ArrowUp')
+    await expect.poll(() => page.evaluate(() => (window as any).__dunia.dekat as boolean), { timeout: 20_000, message: `kitab ${no + 1}` }).toBe(true)
+    await page.keyboard.up('ArrowUp')
+    expect(await kameraMasuk(page)).toBe(0)
+  }
+  expect(masalah).toEqual([])
+})
+test("di pertigaan pemain bisa berbelok ke Ka'bah, dan panahnya tetap menunjukkan jalan ke kitab", async ({ page }) => {
+  await mulai(page, 0)
+  await page.evaluate(() => { const d = (window as any).__dunia; d.cepat = 2; d.pos.x = 1.5; d.pos.z = 66 })
+  // Membelok sampai untanya menghadap ke cabang, seperti pemain yang melihat jalannya. Lama menekannya tidak tetap, karena bergantung pada laju gambarnya.
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(() => { const d = (window as any).__dunia, t = d.hijrah.tengara.lihat.pintu.tempat, beda = d.hadap - Math.atan2(t.x - d.pos.x, t.z - d.pos.z); return Math.abs(Math.atan2(Math.sin(beda), Math.cos(beda))) < 0.45 }, null, { polling: 'raf' })
+  await page.keyboard.up('ArrowLeft')
+  await page.keyboard.down('ArrowUp')
+  // Dicek di setiap gambar, karena untanya hanya sebentar berada di depan pintunya.
+  await page.waitForFunction(() => { const d = (window as any).__dunia, t = d.hijrah.tengara.lihat.pintu.tempat; return Math.hypot(d.pos.x - t.x, d.pos.z - t.z) < 9 }, null, { polling: 'raf', timeout: 12_000 })
+  await page.keyboard.up('ArrowUp')
+  // Dari sana pun, mengikuti ketukan yang ditunjuk gambar tangan tetap membawa unta ke kitabnya.
+  await jalan(page, await jari(page, false), 30)
+  expect(await page.evaluate(() => (window as any).__toko.getState().kegiatan)).toBe('ikat')
+})
+for (const { nama, no, pusat, sisi, lihat } of [
+  { nama: "Ka'bah", no: 0, pusat: { x: -28, z: 12 }, sisi: 14, lihat: ['hajar', 'hijr', 'pintu', 'zamzam'] },
+  { nama: 'tanah masjid', no: 5, pusat: { x: -18, z: -14 }, sisi: 16.5, lihat: ['mirbad'] },
+]) test(`${nama} bisa dikelilingi dengan analog, tanpa menembus dinding`, async ({ page }) => {
+  await isiSimpanan(page, no, 'kecil', 5, false, { analog: true })
+  await page.goto('/')
+  await page.getByRole('button', { name: /Mulai perjalanan|Lanjutkan/ }).click()
+  await kameraDiLuar(page)
+  const hasil = await page.evaluate(async ({ pusat, sisi }) => {
+    const d = (window as any).__dunia, t = (window as any).__toko, ada = new Set<string>(), letak = () => ({ a: Math.atan2(d.pos.x - pusat.x, d.pos.z - pusat.z), r: Math.hypot(d.pos.x - pusat.x, d.pos.z - pusat.z) })
+    d.cepat = 2
+    d.pos.x = pusat.x + sisi; d.pos.z = pusat.z
+    let lama = letak().a, putar = 0, dekat = 99
+    for (const t0 = performance.now(); performance.now() - t0 < 20_000 && Math.abs(putar) < Math.PI * 2; ) {
+      const { a, r } = letak()
+      putar += Math.atan2(Math.sin(a - lama), Math.cos(a - lama)); lama = a; dekat = Math.min(dekat, r)
+      // Berjalan menyamping dari bangunannya, sedikit mendekat kalau terlalu jauh.
+      const mau = a - Math.PI / 2 - Math.max(-0.5, Math.min(0.5, (r - sisi) * 0.12)), layar = d.edar.sudut + Math.PI - mau
+      d.geserTuas({ x: Math.sin(layar), y: Math.cos(layar) })
+      if (t.getState().dekatLihat) ada.add(t.getState().dekatLihat)
+      await new Promise((r) => setTimeout(r, 40))
+    }
+    d.geserTuas(null)
+    return { putar: Math.abs(putar), dekat, ada: [...ada].sort() }
+  }, { pusat, sisi })
+  expect(hasil.putar).toBeGreaterThanOrEqual(Math.PI * 2)
+  expect(hasil.dekat).toBeGreaterThan(6.5)
+  expect(hasil.ada).toEqual(lihat)
+  expect(await kameraMasuk(page)).toBe(0)
+})
+test('melihat dari dekat: naratornya menjelaskan, haditsnya tampil, dan kemajuannya tidak berubah', async ({ page }) => {
+  const masalah = awasi(page), kartu = page.getByRole('dialog')
+  await mulai(page, 0)
+  const datangi = (id: string) => page.evaluate((id) => { const d = (window as any).__dunia, l = d.hijrah.tengara.lihat[id], b = l.bingkai.dari, r = Math.min(l.jangkau * 0.8, 13); d.sasaran = null; d.pos.x = l.tempat.x + (b.x / Math.hypot(b.x, b.z)) * r; d.pos.z = l.tempat.z + (b.z / Math.hypot(b.x, b.z)) * r }, id)
+  for (const id of ['zamzam', 'hijr'] as const) {
+    await datangi(id)
+    await page.getByRole('button', { name: 'Lihat dari dekat' }).click()
+    await expect(kartu.getByRole('heading', { name: LIHAT[id].judul })).toBeVisible()
+    await expect(kartu.getByText(NARASI[LIHAT[id].ucap])).toBeVisible()
+    await expect(kartu.getByText(LIHAT[id].kutipan.rujukan.label)).toBeVisible()
+    // Selama melihat, tidak ada orang di gambar, dan nama beliau ﷺ juga tidak ikut tampil di sana.
+    await page.waitForTimeout(700)
+    expect(await page.evaluate(() => { const d = (window as any).__dunia; return { orang: d.warga.semua.some((a: any) => a.o.grup.visible), nama: d.tulisan.some((m: any) => m?.visible) } })).toEqual({ orang: false, nama: false })
+    if (id === 'zamzam') await kartu.getByRole('button', { name: 'Jalan lagi' }).click()
+    else await page.keyboard.press('Escape')
+    await expect(kartu).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Lihat dari dekat' }), 'yang baru dilihat tidak ditawarkan lagi').toHaveCount(0)
+  }
+  expect(await page.evaluate(() => (window as any).__toko.getState().selesai)).toBe(0)
+  // Di Madinah, tanahnya masih tempat menjemur kurma sampai kisah masjidnya selesai.
+  await lompat(page, 5)
+  await datangi('mirbad')
+  await page.getByRole('button', { name: 'Lihat dari dekat' }).click()
+  await expect(kartu.getByRole('heading', { name: LIHAT.mirbad.judul })).toBeVisible()
+  await kartu.getByRole('button', { name: 'Jalan lagi' }).click()
+  await lompat(page, 6)
+  await datangi('masjid')
+  await page.getByRole('button', { name: 'Lihat dari dekat' }).click()
+  await expect(kartu.getByRole('heading', { name: LIHAT.masjid.judul })).toBeVisible()
+  expect(masalah).toEqual([])
 })

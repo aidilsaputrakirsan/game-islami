@@ -6,7 +6,7 @@ import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat } from './kampung'
 import { buatCamar, buatLaut, MUKA_LAUT } from './laut'
 import { buatPerahu, pohonKurma } from './makkah'
-import { diLapang, diSamping, hijau, lapang, letakPos, letakRumah, terdekat, tinggi } from './medan'
+import { diLapang, diSamping, hijau, lapang, letakPos, letakRumah, luar, terdekat, tinggi } from './medan'
 import { buatGuaBukit, buatKabah, buatMasjid, type Tengara } from './tengara'
 
 export type Hijrah = ReturnType<typeof buatHijrah>
@@ -16,28 +16,30 @@ const bayang = <O extends T.Object3D>(o: O) => { o.traverse((m) => { if (m insta
 /** Tinggi alas yang rata di atas tanah yang paling tinggi, supaya tikar dan barangnya tidak tertembus. */
 const alasRata = ({ titik }: Tempat, x: number, z: number) => Math.max(...[-1, -0.5, 0, 0.5, 1].flatMap((a) => [-1, -0.5, 0, 0.5, 1].map((b) => titik(a * x, b * z).y))) + 0.14
 
-/** Benar kalau titik ini menutupi pandangan dari jalan ke rumah atau ke masjid. */
-const menutupi = (x: number, z: number) => lapang.filter((l) => l.rumah || l.nama === 'tengara').some((l) => {
-  const q = terdekat(l.x, l.z), dx = q.x - l.x, dz = q.z - l.z, t = Math.max(0, Math.min(1, ((x - l.x) * dx + (z - l.z) * dz) / (dx * dx + dz * dz)))
+/** Benar kalau titik ini menutupi pandangan ke pintu sebuah rumah. */
+const menutupi = (x: number, z: number) => lapang.filter((l) => l.rumah).some((l) => {
+  const q = l.ke ? { x: l.ke[0], z: l.ke[1] } : terdekat(l.x, l.z), dx = q.x - l.x, dz = q.z - l.z, t = Math.max(0, Math.min(1, ((x - l.x) * dx + (z - l.z) * dz) / (dx * dx + dz * dz)))
   return Math.hypot(x - l.x - dx * t, z - l.z - dz * t) < l.jari - 1.5
 })
 /** Kebun kurma di Madinah. Tiga bentuk pohon dipakai berulang-ulang, dan hanya sebagian kecil yang berbuah, supaya ringan. */
 function buatKebun(r: () => number) {
   const grup = new T.Group(), letak: { x: number; z: number }[] = []
-  for (let i = 0; i < 2400 && letak.length < 68; i++) {
-    const x = campur(-60, 60, r()), z = campur(-140, 146, r()), t = terdekat(x, z)
-    // Makin hijau tanahnya, makin rapat pohonnya. Di perkampungan pohonnya jarang.
-    if (t.d < t.lebar + 3 || hijau(x, z) < 0.12 + r() * 0.5 || diLapang(x, z, 1.4) || menutupi(x, z)) continue
+  for (let i = 0; i < 4000 && letak.length < 80; i++) {
+    const x = campur(-66, 60, r()), z = campur(-140, 146, r())
+    // Makin hijau tanahnya, makin rapat pohonnya. Di perkampungan pohonnya jarang, dan di jalan serta pelataran tidak ada.
+    if (luar(x, z) < 3 || hijau(x, z) < 0.12 + r() * 0.5 || diLapang(x, z, 1.4) || menutupi(x, z)) continue
     if (letakPos.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || letak.some((l) => Math.hypot(l.x - x, l.z - z) < 5.5)) continue
     letak.push({ x, z })
   }
   // Yang berbuah dipilih yang paling dekat jalan. Butir kurmanya banyak, dan dari jauh tidak kelihatan.
-  const BERBUAH = 5, dekat = new Map(letak.map((l) => [l, terdekat(l.x, l.z).d]))
+  const BERBUAH = 5, dekat = new Map(letak.map((l) => [l, luar(l.x, l.z)]))
   letak.sort((a, b) => dekat.get(a)! - dekat.get(b)!)
   const o = new T.Object3D()
-  for (let v = 0; v < 3; v++) {
-    const milik = letak.filter((_, i) => (i < BERBUAH ? 0 : 1 + (i % 2)) === v)
-    for (const m of pohonKurma([5.2, 4.5, 5.8][v], 31 + v, v === 0).children as T.Mesh[]) {
+  // Tiap bentuk dibagi lagi menurut letaknya, supaya kebun yang jauh di belakang pemain tidak ikut digambar.
+  for (let v = 0; v < 3; v++) for (const m of pohonKurma([5.2, 4.5, 5.8][v], 31 + v, v === 0).children as T.Mesh[]) {
+    for (const [dari, ke] of [[-200, -30], [-30, 62], [62, 200]]) {
+      const milik = letak.filter((l, i) => (i < BERBUAH ? 0 : 1 + (i % 2)) === v && l.z >= dari && l.z < ke)
+      if (!milik.length) continue
       const banyak = new T.InstancedMesh(m.geometry, m.material, milik.length)
       milik.forEach((l, i) => { o.position.set(l.x, tinggi(l.x, l.z) - 0.1, l.z); o.rotation.y = i * 2.4; o.scale.setScalar(0.88 + hash(i, v) * 0.3); o.updateMatrix(); banyak.setMatrixAt(i, o.matrix) })
       banyak.castShadow = banyak.receiveShadow = true
@@ -262,15 +264,15 @@ function tempatBagi({ grup, diam }: Wadah) {
   return { tempat, alas, diNampan, siapSaji, setel(jadi: boolean) { siapSaji.visible = jadi } }
 }
 
-/** Kambing yang merumput di dekat jalan: u, sisi, dan arah hadapnya. */
+/** Kambing yang merumput di luar jalan dan pelataran: x, z, dan arah hadapnya. */
 const KAMBING: Record<number, [number, number, number][]> = {
-  0: [[0.47, -12.5, 0.6], [0.485, -14.6, 2.2], [0.5, -11.8, -1.1], [0.83, 11.5, 0.3], [0.85, 13.6, 2.6]],
-  3: [[0.155, 12.4, 0.8], [0.17, 14.8, 2.4], [0.18, 11.9, -0.9], [0.84, 11.6, 2]],
+  0: [[15, 68, 0.6], [18.4, 65.4, 2.2], [14.6, 63.6, -1.1], [-47, -13, 0.3], [-44.6, -17, 2.6]],
+  3: [[37, 87, 0.8], [40, 84, 2.4], [36.6, 81, -0.9], [-26, -62, 2]],
 }
 function buatKawanan(babak: number) {
   const grup = new T.Group(), warna = ['#7a5a44', '#efe6d6', '#8a6a50', '#d9c7a6', '#e9dfcd']
-  const kawanan = (KAMBING[babak] ?? []).map(([u, sisi, arah], i) => {
-    const k = buatKambing(warna[i], babak * 40 + i * 5 + 3), p = diSamping(u, sisi)
+  const kawanan = (KAMBING[babak] ?? []).map(([x, z, arah], i) => {
+    const k = buatKambing(warna[i], babak * 40 + i * 5 + 3), p = { x, z }
     k.grup.position.set(p.x, tinggi(p.x, p.z), p.z)
     k.grup.rotation.y = arah
     k.grup.scale.setScalar(i % 3 === 1 ? 0.74 : 1.05)
@@ -296,7 +298,7 @@ function buatArmada() {
 }
 
 /**
- * Isi keempat babak hijrah: pinggir Makkah, bukit batu, tepi laut, dan Madinah. Semuanya ilustrasi, bukan peta jalan hijrah.
+ * Isi keempat babak hijrah: Makkah, bukit batu, tepi laut, dan Madinah. Semuanya ilustrasi, bukan peta jalan hijrah.
  * Ka'bah, gua, dan masjidnya digambarkan tanpa orang. Benda di tempat kegiatan milik warga biasa, bukan benda di dalam hadits.
  */
 export function buatHijrah(babak: number) {

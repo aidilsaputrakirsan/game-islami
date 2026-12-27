@@ -4,16 +4,16 @@ import type { Bab } from './skema'
 export const bab5: Bab = {
   nomor: 5,
   judul: 'Hijrah',
-  gambar: 'Diorama perjalanan dari pinggir Makkah, melewati bukit batu dan tepi laut, sampai ke Madinah',
+  gambar: 'Diorama perjalanan dari Makkah, melewati bukit batu dan tepi laut, sampai ke Madinah',
   mulai: 'b5-01-mulai',
   tamat: 'b5-80-tamat',
   babak: [
-    { judul: 'Di pinggir Makkah', dari: 0, gambar: 'kota' },
+    { judul: 'Di Makkah', dari: 0, gambar: 'kota' },
     { judul: 'Malam di bukit batu', dari: 1, gambar: 'bukit', ucap: 'b5-21-babak-malam' },
     { judul: 'Tiga malam kemudian', dari: 2, gambar: 'laut', ucap: 'b5-34-babak-laut' },
     { judul: 'Sampai di Madinah', dari: 4, gambar: 'kebun', ucap: 'b5-53-babak-madinah' },
   ],
-  ilustrasi: 'Bentuk bukit, laut, kebun, rumah, dan warganya adalah ilustrasi, bukan peta jalan hijrah. Ka\'bah, gua, dan masjid digambar menurut sedikit keterangan yang ada di hadits. Ukuran, warna, dan letaknya hanya ilustrasi. Ketiganya digambarkan tanpa orang, dan berhala yang dulu ada di sekitar Ka\'bah tidak digambarkan. Masjid Quba juga tidak digambarkan, karena bentuknya tidak disebut di hadits yang dipakai. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit malam dan subuh hanya mengikuti haditsnya, yang menyebut tiga malam di gua dan berangkat lagi pada waktu subuh.',
+  ilustrasi: 'Bentuk bukit, laut, kebun, rumah, dan warganya adalah ilustrasi, bukan peta jalan hijrah. Ka\'bah, gua, dan masjid digambar menurut sedikit keterangan yang ada di hadits. Sudut Hajar Aswad, pintu, dan Hijr mengikuti letaknya yang masih ada sekarang, sedangkan warna, bentuk batu, dan jarak ke rumah-rumahnya hanya ilustrasi. Berjalan mengelilingi Ka\'bah di game ini hanya untuk melihat-lihat, bukan thawaf. Ketiga tempat itu digambarkan tanpa orang di dekatnya, dan berhala yang dulu ada di sekitar Ka\'bah tidak digambarkan. Masjid Quba juga tidak digambarkan, karena bentuknya tidak disebut di hadits yang dipakai. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit malam dan subuh hanya mengikuti haditsnya, yang menyebut tiga malam di gua dan berangkat lagi pada waktu subuh.',
   penutup: {
     ringkasan: "Kamu sudah mengenal kisah hijrah Rasulullah ﷺ dari Makkah ke Madinah: bekal yang diikat Asma', tiga malam di gua, penunjuk jalan yang mahir, Suraqah yang berubah menjadi penolong, gembiranya penduduk Madinah, membangun masjid, sampai persaudaraan Muhajirin dan Anshar. Semua haditsnya tersimpan di catatan.",
     takDimuat: {
@@ -26,7 +26,7 @@ export const bab5: Bab = {
     {
       id: 'bekal-dari-asma',
       judul: "Bekal dari Asma'",
-      tempat: 'Pinggir Makkah',
+      tempat: 'Makkah',
       kutipan: {
         arab: 'صَنَعْتُ سُفْرَةً لِلنَّبِيِّ ﷺ وَأَبِي بَكْرٍ، حِينَ أَرَادَا الْمَدِينَةَ، فَقُلْتُ لِأَبِي: مَا أَجِدُ شَيْئًا أَرْبِطُهُ إِلَّا نِطَاقِي، قَالَ: فَشُقِّيهِ، فَفَعَلْتُ، فَسُمِّيتُ ذَاتَ النِّطَاقَيْنِ',
         rujukan: { label: 'Shahih al-Bukhari 3907', sumber: 'bukhari-3907' },
@@ -51,8 +51,22 @@ export const bab5: Bab = {
         teks: "Tentang gambar Ka'bah: pintunya tinggi dari tanah. Nabi ﷺ pernah ingin menurunkannya sampai ke tanah, tetapi tidak melakukannya karena kaumnya belum lama meninggalkan jahiliah.",
         arab: 'لولا أن قَوْمَكِ حَدِيثُو عَهْدٍ بِجَاهِلِيَّةٍ (أَوَ قَالَ بِكُفْرٍ) لَأَنْفَقْتُ كَنْزَ الْكَعْبَةِ فِي سَبِيلِ اللَّهِ، وَلَجَعَلْتُ بَابَهَا بِالْأَرْضِ',
         rujukan: { label: 'Shahih Muslim 1333', sumber: 'muslim-1333' },
+      }, {
+        teks: 'Tentang tumbuhan di gambar: di Makkah ada tumbuhan berduri, dan Nabi ﷺ melarangnya dipotong. Rumput idzkhir dikecualikan, karena dipakai para pandai besi dan untuk rumah mereka.',
+        arab: 'لَا يُعْضَدُ شَوْكُهُ',
+        rujukan: { label: 'Shahih al-Bukhari 1834', sumber: 'bukhari-1834' },
       }],
       ulama: [{
+        nama: 'Ibnu Hajar',
+        teks: "Tentang gambar Ka'bah: ia menukil riwayat bahwa tinggi Ka'bah pada masa Nabi ﷺ delapan belas hasta. Gambarnya memakai ukuran itu, sekitar 8,6 meter.",
+        arab: 'وَكَانَتِ الْكَعْبَةُ عَلَى عَهْدِ النَّبِيِّ ﷺ ثَمَانِيَةَ عَشْرَ ذِرَاعًا',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-3-442' },
+      }, {
+        nama: 'Ibnu Hajar',
+        teks: 'Hijr sudah ada pada masa Nabi ﷺ, seperti disebut jelas di banyak hadits shahih.',
+        arab: 'وَلَمْ يَزَلِ الْحِجْرُ مَوْجُودًا فِي عَهْدِ النَّبِيِّ ﷺ كَمَا صَرَّحَ بِهِ كَثِيرٌ مِنَ الْأَحَادِيثِ الصَّحِيحَةِ',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-3-448' },
+      }, {
         nama: 'Ibnu Hajar',
         teks: 'Membawa perlengkapan perjalanan, seperti tempat air dan bekal, tidak mengurangi tawakal kepada Allah.',
         arab: 'وفيه استصحاب آلة السفر كالإداوة والسفرة ولا يقدح ذلك في التوكل',
@@ -67,7 +81,7 @@ export const bab5: Bab = {
       kisah: 'b5-13-ikat-kisah',
       adegan: ['tengara', 'karya', 'kitab', 'kitab'],
       kegiatan: 'ikat',
-      catatan: "Bekal yang kamu ikat milik seorang musafir, bukan bekal di dalam hadits, dan orang itu bukan tokoh di dalam kisah. Asma' adalah putri Abu Bakar, kakak Aisyah. Ka'bah di kejauhan hanya ilustrasi: warna kain, ukuran, dan letak pintunya tidak disebut di hadits yang dipakai.",
+      catatan: "Bekal yang kamu ikat milik seorang musafir, bukan bekal di dalam hadits, dan orang itu bukan tokoh di dalam kisah. Asma' adalah putri Abu Bakar, kakak Aisyah. Ka'bah di gambar adalah ilustrasi: warna kain dan bentuk batunya tidak disebut di hadits yang dipakai. Berjalan di sekitarnya hanya untuk melihat-lihat, bukan thawaf.",
     },
     {
       id: 'di-gua-tsur',
@@ -255,7 +269,7 @@ export const bab5: Bab = {
       kisah: 'b5-63-bata-kisah',
       adegan: ['tengara', 'tengara', 'tengara', 'kampung'],
       kegiatan: 'bata',
-      catatan: 'Bata yang kamu cetak untuk rumah tetangga, bukan untuk masjid di dalam hadits. Masjid di gambar adalah ilustrasi: ukuran dan jumlah tiangnya tidak disebut di hadits yang dipakai. Kubah dan menara tidak digambarkan, karena juga tidak disebut di sana. Terjemahan di atas menulis "batu-batu", sedangkan teks Arabnya menyebut labin, yaitu bata dari tanah liat.',
+      catatan: 'Bata yang kamu cetak untuk rumah tetangga, bukan untuk masjid di dalam hadits. Sebelum masjidnya dibangun, tanahnya tempat menjemur kurma, seperti disebut di hadits yang sama. Masjid di gambar adalah ilustrasi: ukuran dan jumlah tiangnya tidak disebut di hadits yang dipakai. Kubah dan menara tidak digambarkan, karena juga tidak disebut di sana. Terjemahan di atas menulis "batu-batu", sedangkan teks Arabnya menyebut labin, yaitu bata dari tanah liat.',
     },
     {
       id: 'persaudaraan',

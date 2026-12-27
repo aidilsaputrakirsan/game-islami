@@ -1,6 +1,6 @@
 # Naskah narator Bab 5
 
-Naskah ini untuk pengisi suara. Ada 28 kalimat, nomor 161 sampai 188: 18 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Semuanya sudah direkam dan dipasang.
+Naskah ini untuk pengisi suara. Ada 34 kalimat, nomor 161 sampai 194: 24 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Nomor 161 sampai 188 sudah direkam dan dipasang. Yang belum direkam nomor 189 sampai 194, semuanya untuk narator.
 
 Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali", dan jawaban salam warga memakai rekaman yang sudah ada.
 
@@ -28,6 +28,9 @@ Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali",
 | Suraqah | Su-raa-qah |
 | Anshar | An-shaar, dengan "sh" tebal seperti pada "shalat" |
 | Muhajirin | Mu-haa-ji-riin |
+| Hajar Aswad | Ha-jar As-wad |
+| Hijr | Hijr, satu suku kata, dengan r yang jelas |
+| Sahl dan Suhail | Sahl, satu suku kata, dan Su-hail |
 | Abdurrahman bin Auf | 'Ab-dur-rah-maan bin 'Auf |
 | Sa'd bin ar-Rabi' | Sa'd bin ar-Ra-bii', dengan hentian pendek setelah "Sa" |
 
@@ -123,6 +126,19 @@ Ketiganya dibaca **narator**. Kalimatnya terdengar saat layar berganti dari satu
 | 187 | `b5-34-babak-laut.mp3` | Tiga malam sudah berlalu. Subuh datang, dan jalannya sekarang menyusuri tepi laut. | Lega, menyambut pagi |
 | 188 | `b5-53-babak-madinah.mp3` | Setelah perjalanan yang jauh, kita sampai di Madinah. Banyak sekali pohon kurmanya. | Gembira, hangat |
 
+## Tambahan: melihat dari dekat
+
+Keenamnya dibaca **narator**. Kalimatnya terdengar kalau pemain mendekati Ka'bah, sumur, atau masjid, lalu menekan tombol Lihat. Sebelum direkam, kalimatnya dibacakan suara bawaan perangkat.
+
+| No | Nama berkas | Teks yang dibaca | Nada |
+|---|---|---|---|
+| 189 | `b5-90-hajar.mp3` | Ini Hajar Aswad, batu di sudut Ka'bah. Kata Umar bin Khattab, batu ini tidak bisa memberi manfaat. Ia mengusapnya karena pernah melihat Rasulullah shallallahu 'alaihi wa sallam mengusapnya. | Tenang, menjelaskan |
+| 190 | `b5-91-pintu.mp3` | Pintu Ka'bah tinggi dari tanah. Dulu, orang Quraisy yang meninggikannya, supaya mereka bisa memilih siapa yang boleh masuk. | Bercerita |
+| 191 | `b5-92-hijr.mp3` | Di balik pagar melengkung ini ada Hijr. Hijr termasuk bagian Ka'bah. Dulu, orang Quraisy kekurangan biaya, jadi bagian ini tidak ikut dibangun. | Bercerita. "Hijr" dibaca pendek, dengan r yang jelas |
+| 192 | `b5-93-zamzam.mp3` | Ini sumur Zamzam. Dulu, lembah ini tidak punya air. Lalu Allah memunculkan air di sini, untuk Ismail kecil dan ibunya. | Lembut, penuh syukur |
+| 193 | `b5-94-mirbad.mp3` | Di tanah ini, kurma dijemur sampai kering. Pemiliknya dua anak yatim, Sahl dan Suhail. Mereka ingin memberikan tanah ini kepada Rasulullah shallallahu 'alaihi wa sallam, untuk dibangun masjid. | Hangat |
+| 194 | `b5-95-masjid.mp3` | Masjid Rasulullah shallallahu 'alaihi wa sallam dulu sederhana sekali. Dindingnya dari bata, atapnya dari pelepah kurma, dan tiangnya dari batang kurma. | Hangat, kagum |
+
 ## Dasar isi
 
 | Bagian | Hadits dan penjelasan ulama |
@@ -135,6 +151,11 @@ Ketiganya dibaca **narator**. Kalimatnya terdengar saat layar berganti dari satu
 | Membangun masjid | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900). Batanya dari tanah liat menurut [Fathul Bari 7/246](https://shamela.ws/book/1673/4074) |
 | Muhajirin dan Anshar bersaudara | [Shahih al-Bukhari 3780](https://shamela.ws/book/1681/5733) |
 | Pergantian babak | Tiga malam, berangkat waktu subuh, jalan tepi laut, dan Madinah yang berpohon kurma dari [Shahih al-Bukhari 3905](https://shamela.ws/book/1681/5899) |
+| Hajar Aswad | [Shahih al-Bukhari 1605](https://shamela.ws/book/1681/2582) |
+| Pintu Ka'bah dan Hijr | [Shahih al-Bukhari 1584](https://shamela.ws/book/1681/2546) |
+| Sumur Zamzam | [Shahih al-Bukhari 3364](https://shamela.ws/book/1681/5226) |
+| Tempat menjemur kurma | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900) |
+| Masjid dari bata, pelepah, dan batang kurma | [Shahih al-Bukhari 446](https://shamela.ws/book/1681/751) |
 | Pesan nelayan | [Shahih al-Bukhari 2072](https://shamela.ws/book/1681/3298) |
 | Pesan pemetik kurma | [Shahih al-Bukhari 2442](https://shamela.ws/book/1681/3878) |
 

@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { awalBabak, BAB, babakKe, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
 import { MUKA_LAUT } from '../src/dunia/laut'
-import { batasi, diJalur, jalur, lapang, lautan, letakPos, pakaiMedan, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
+import { banyakPohon, batasi, bebas, cabang, diJalur, jalur, lapang, lautan, letakPos, luar, pakaiMedan, PANJANG, pelataran, terdekat, tinggi } from '../src/dunia/medan'
+import { arahJalan, diKotak, keluarKotak, Peta, SELA, terhalang } from '../src/dunia/peta'
 
 /** Satu baris untuk tiap dunia: bab tanpa babak punya satu, Bab 5 punya empat. */
 const DUNIA = DAFTAR_BAB.flatMap((nomor) => Array.from({ length: jumlahBabak(nomor) }, (_, babak) => ({ nomor, babak, awal: awalBabak(nomor, babak), nama: `Bab ${nomor}${jumlahBabak(nomor) > 1 ? `, babak ${babak + 1}` : ''}` })))
@@ -32,8 +33,8 @@ for (const { nomor, babak, awal, nama } of DUNIA) describe(`medan ${nama}`, () =
   it('pemain tidak bisa keluar jalur, sejauh apa pun didorong', () => {
     for (let i = 0; i < 400; i++) {
       const x = Math.sin(i * 12.9) * 200, z = Math.cos(i * 78.2) * 200
-      const b = batasi(x, z), n = terdekat(b.x, b.z)
-      expect(n.d).toBeLessThanOrEqual(n.lebar + 1.5)
+      const b = batasi(x, z)
+      expect(luar(b.x, b.z)).toBeLessThanOrEqual(1.5)
     }
   })
   it('rehal tidak berdesakan dan tidak berada di tempat lapang', () => {
@@ -74,6 +75,57 @@ describe('babak', () => {
       if (adegan.includes('kampung')) expect(lapang.some((l) => l.rumah), `Bab ${nomor} babak ${babak + 1}`).toBe(true)
       expect(adegan.includes('tengara'), `Bab ${nomor} babak ${babak + 1}`).toBe(lapang.some((l) => l.nama === 'tengara'))
     }
+  })
+})
+for (const { nomor, babak, nama } of DUNIA.filter((d) => { pakaiMedan(d.nomor, d.babak); return bebas() })) describe(`area yang bisa dikelilingi di ${nama}`, () => {
+  let peta: Peta
+  const tengah = () => lapang.find((l) => l.nama === 'tengara')!
+  beforeAll(() => { pakaiMedan(nomor, babak); peta = new Peta() })
+  it('ada jalan memutar yang lapang di sekeliling bangunannya', () => {
+    const { x, z, kotak } = tengah(), jari = pelataran[0].jari - 4
+    expect(Math.hypot(kotak!.p, kotak!.l) / 2 + SELA).toBeLessThan(jari)
+    for (let a = 0; a < 360; a += 5) {
+      const p = { x: x + Math.sin((a * Math.PI) / 180) * jari, z: z + Math.cos((a * Math.PI) / 180) * jari }
+      expect(luar(p.x, p.z), `sudut ${a}`).toBeLessThan(-1)
+      expect(terhalang(p.x, p.z), `sudut ${a}`).toBe(false)
+    }
+  })
+  it('unta tidak bisa masuk ke bangunannya, dari arah mana pun', () => {
+    const l = tengah()
+    for (let i = 0; i < 300; i++) {
+      const p = { x: l.x + Math.sin(i * 12.9) * 11, z: l.z + Math.cos(i * 78.2) * 11 }, q = keluarKotak(l, p) ?? p, k = diKotak(l, q)
+      expect(Math.hypot(Math.max(0, Math.abs(k.x) - l.kotak!.p / 2), Math.max(0, Math.abs(k.z) - l.kotak!.l / 2))).toBeGreaterThan(SELA - 0.01)
+    }
+  })
+  it('di pertigaannya ada dua jalan ke arah yang berbeda, dan cabangnya tidak buntu', () => {
+    for (const c of cabang) for (const t of [c.titik[0], c.titik.at(-1)!]) expect(luar(t.x, t.z)).toBeLessThan(-2)
+    const n = arahJalan(cabang[0].titik[1])
+    expect(n.length).toBe(2)
+    expect(Math.abs(n[0].ax * n[1].ax + n[0].az * n[1].az)).toBeLessThan(0.98)
+  })
+  it('semua tempat yang bisa dilalui tersambung ke tiap kitab, tanpa petak yang terlewat', () => {
+    for (const p of letakPos) {
+      const semua = peta.semua(peta.ke(p.x, p.z)), putus = semua.filter((t) => !Number.isFinite(t.jauh))
+      expect(putus.length / semua.length, `${putus.length} dari ${semua.length} petak`).toBeLessThan(0.01)
+    }
+  })
+  it('petunjuk arahnya mengikuti jalan utama ke tiap kitab, dan bisa ditemukan dari sekeliling bangunannya', () => {
+    letakPos.forEach((p, i) => {
+      const alir = peta.ke(p.x, p.z), awal = diJalur(letakPos[i - 1]?.u ?? 0), lurus = (p.u - (letakPos[i - 1]?.u ?? 0)) * PANJANG
+      expect(peta.jarak(alir, awal), `kitab ${i + 1}`).toBeGreaterThan(lurus * 0.8)
+      expect(peta.jarak(alir, awal), `kitab ${i + 1}`).toBeLessThan(lurus * 1.25)
+      for (let a = 0; a < 360; a += 30) {
+        // Diikuti selangkah demi selangkah, seperti unta yang berjalan sendiri.
+        let q = { x: tengah().x + Math.sin((a * Math.PI) / 180) * (pelataran[0].jari - 4), z: tengah().z + Math.cos((a * Math.PI) / 180) * (pelataran[0].jari - 4) }, n = 0
+        for (; n < 200 && Math.hypot(q.x - p.x, q.z - p.z) > 3; n++) { q = peta.langkah(alir, q, 7); expect(terhalang(q.x, q.z, 0)).toBe(false) }
+        expect(n, `kitab ${i + 1} dari sudut ${a}`).toBeLessThan(200)
+      }
+    })
+  })
+})
+describe('tumbuhan', () => {
+  it('di daerah Makkah pohonnya jarang', () => {
+    for (const { nomor, babak, nama } of DUNIA) { pakaiMedan(nomor, babak); if (!(nomor === 5 && babak === 2)) expect(banyakPohon(), nama).toBeLessThanOrEqual(8) }
   })
 })
 describe('laut di Bab 5', () => {

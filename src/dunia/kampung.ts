@@ -32,9 +32,9 @@ function peneduh(l: number, warna: string, garis: string) {
   return g
 }
 
-/** Bidang setempat di sebuah tempat lapang: x sejajar jalur, z menuju jalur. */
-export function setempat(l: { u: number; x: number; z: number }) {
-  const dekat = diSamping(l.u, 0), putar = Math.atan2(dekat.x - l.x, dekat.z - l.z), c = Math.cos(putar), s = Math.sin(putar)
+/** Bidang setempat di sebuah tempat lapang: x sejajar jalur, z menuju jalur, atau menuju titik yang dihadapinya. */
+export function setempat(l: { u: number; x: number; z: number; ke?: [number, number] }) {
+  const dekat = l.ke ? { x: l.ke[0], z: l.ke[1] } : diSamping(l.u, 0), putar = Math.atan2(dekat.x - l.x, dekat.z - l.z), c = Math.cos(putar), s = Math.sin(putar)
   return {
     putar,
     /** Dari titik setempat ke titik dunia, menempel di tanah. */

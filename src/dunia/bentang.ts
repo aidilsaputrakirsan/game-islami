@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, derau, fbm, halus, hash, pengacak } from './acak'
-import { batuan, diJalur, diLapang, hijau, hitam, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
+import { banyakPohon, batuan, cabang, diJalur, diLapang, hijau, hitam, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
 /** Batu hitam di kedua sisi Madinah. */
@@ -24,13 +24,14 @@ export function buatTanah(ruas: number) {
   for (let i = 0; i < q.count; i += 3) {
     const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3
     const y0 = q.getY(i), curam = Math.max(Math.abs(y0 - q.getY(i + 1)), Math.abs(y0 - q.getY(i + 2)))
-    const { d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z, 1)
+    const { d, lebar, kasar } = tinggiDanJalur(x, z), gunung = batuan(x, z, 1)
     c.copy(pasir).lerp(padang, hijau(x, z) * 0.75).lerp(batuMuda, gunung)
     c.lerp(batuKelabu, gunung * halus(-0.1, 0.6, derau(x * 0.07 + 20, z * 0.07)) * 0.8)
     c.lerp(batuTua, gunung * halus(0.7, 2.6, curam) * 0.8)
     c.lerp(batuHitam, hitam(x, z) * 0.85)
-    c.lerp(tapak, (1 - halus(lebar * 0.55, lebar + 0.9, d)) * 0.85)
-    c.multiplyScalar(0.86 + hash(i, 7) * 0.22)
+    // Pelataran tidak punya jalan yang rata. Tanahnya belang, bekas pijakan yang tidak beraturan.
+    c.lerp(tapak, (1 - halus(lebar * 0.55, lebar + 0.9, d)) * campur(0.85, 0.12 + 0.6 * halus(-0.25, 0.45, fbm(x * 0.09 + 31, z * 0.09)), kasar))
+    c.multiplyScalar(campur(0.86, 0.82, kasar) + hash(i, 7) * 0.22)
     for (let k = 0; k < 3; k++) c.toArray(w, (i + k) * 3)
   }
   geo.setAttribute('color', new T.BufferAttribute(w, 3))
@@ -112,13 +113,15 @@ export function buatBatu(banyak: number, kosong: (u: number) => boolean = () => 
 
 /** Batu kecil di kedua tepi jalur sebagai penuntun, dan kerikil di atasnya. */
 export function buatTepiJalur() {
-  const grup = new T.Group(), n = 330
+  const grup = new T.Group(), n = 330, tepi = cabang.flatMap((c) => c.titik.slice(1).flatMap((q, i) => { const p = c.titik[i], d = Math.hypot(q.x - p.x, q.z - p.z); return [0, 0.5].map((t) => ({ x: campur(p.x, q.x, t), z: campur(p.z, q.z, t), ax: (q.x - p.x) / d, az: (q.z - p.z) / d, lebar: c.lebar })) }))
   let i = 0
-  grup.add(sebar(pahat(new T.DodecahedronGeometry(1, 0), 0.35, 4), matBatu('#ffffff'), n, 61, (r, o, w) => {
-    const k = i++
-    if (k >= n) return false
-    const p = diJalur((k + r() * 0.8) / n * 0.965), sisi = (k % 2 ? 1 : -1) * (p.lebar + 0.55 + r() * 0.5), s = 0.13 + r() * r() * 0.34
-    const x = p.x - p.az * sisi, z = p.z + p.ax * sisi
+  grup.add(sebar(pahat(new T.DodecahedronGeometry(1, 0), 0.35, 4), matBatu('#ffffff'), n + tepi.length * 2, 61, (r, o, w) => {
+    const k = i++, m = k - n
+    if (m >= tepi.length * 2) return false
+    const p = m < 0 ? diJalur((k + r() * 0.8) / n * 0.965) : tepi[m >> 1], sisi = (k % 2 ? 1 : -1) * (p.lebar + 0.55 + r() * 0.5), s = 0.13 + r() * r() * 0.34
+    const x = p.x - p.az * sisi, z = p.z + p.ax * sisi, t = tinggiDanJalur(x, z)
+    // Di pertigaan dan di pelataran tidak ada batu tepi, supaya jalannya terlihat terbuka.
+    if (t.d < t.lebar + 0.2) return false
     o.position.set(x, tinggi(x, z) + s * 0.3, z)
     o.scale.set(s * (1 + r() * 0.5), s * (0.7 + r() * 0.4), s)
     o.rotation.set(0, r() * 6.3, 0)
@@ -136,16 +139,18 @@ export function buatTepiJalur() {
   return grup
 }
 
-/** Pohon akasia dan semak di lembah. */
+/** Pohon berduri, semak, dan rumput di lembah. */
 export function buatTumbuhan() {
   const grup = new T.Group()
   const batang = pahat(new T.CylinderGeometry(0.1, 0.22, 3, 5, 3).translate(0, 1.5, 0), 0.16, 8)
   const tajuk = pahat(new T.IcosahedronGeometry(1, 1).scale(2.3, 0.5, 2.3), 0.34, 9)
   const letak: { x: number; y: number; z: number; s: number; a: number }[] = []
   const r = pengacak(77)
-  for (let i = 0; i < 160 && letak.length < 20; i++) {
+  // Di daerah Makkah pohonnya jarang dan kecil. Yang disebut haditsnya tumbuhan berduri (al-Bukhari 1834) dan rumput idzkhir (al-Bukhari 1889).
+  const banyak = banyakPohon(), gersang = banyak < 20
+  for (let i = 0; i < 160 && letak.length < banyak; i++) {
     const { x, z } = tumbuh(r, false), t = tinggiDanJalur(x, z)
-    if (t.d > t.lebar + 3 && !diLapang(x, z, 3) && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: 0.8 + r() * 0.7, a: r() * 6 })
+    if (t.d > t.lebar + 3 && !diLapang(x, z, 3) && letak.every((l) => Math.hypot(l.x - x, l.z - z) > 9)) letak.push({ x, z, y: t.y, s: (0.8 + r() * 0.7) * (gersang ? 0.72 : 1), a: r() * 6 })
   }
   const pasang = (geo: T.BufferGeometry, mat: T.Material, dy: number, dx: number, k: number) => {
     let i = 0
@@ -159,10 +164,10 @@ export function buatTumbuhan() {
       return true
     })
   }
-  const hijau = new T.MeshStandardMaterial({ color: '#6f7a45', flatShading: true, roughness: 1 })
+  const hijau = new T.MeshStandardMaterial({ color: gersang ? '#7d7c4c' : '#6f7a45', flatShading: true, roughness: 1 })
   grup.add(pasang(batang, matBatu('#5d4634'), -0.1, 0, 1), pasang(tajuk, hijau, 3.05, 0.2, 1), pasang(tajuk, hijau, 2.6, 1.3, 0.6))
   const semak = pahat(new T.IcosahedronGeometry(0.5, 0), 0.3, 12)
-  grup.add(sebar(semak, new T.MeshStandardMaterial({ color: '#8c8a58', flatShading: true, roughness: 1 }), 150, 33, (acak, o, w) => {
+  grup.add(sebar(semak, new T.MeshStandardMaterial({ color: gersang ? '#928563' : '#8c8a58', flatShading: true, roughness: 1 }), gersang ? 60 : 150, 33, (acak, o, w) => {
     const { x, z } = tumbuh(acak, true), t = tinggiDanJalur(x, z)
     if (t.d < t.lebar * 0.8 + 0.8 || diLapang(x, z)) return false
     o.position.set(x, t.y + 0.1, z)
@@ -171,16 +176,30 @@ export function buatTumbuhan() {
     w.setHSL(0, 0, 0.75 + acak() * 0.25)
     return true
   }))
+  if (gersang) {
+    const idzkhir = sebar(rumpun(1.5), new T.MeshStandardMaterial({ color: '#b3a468', flatShading: true, roughness: 1 }), 110, 35, (acak, o, w) => {
+      const { x, z } = tumbuh(acak, true), t = tinggiDanJalur(x, z)
+      if (t.d < t.lebar + 0.3 || diLapang(x, z, -1)) return false
+      o.position.set(x, t.y - 0.03, z)
+      o.scale.setScalar(0.8 + acak() * 0.8)
+      o.rotation.set(0, acak() * 6, 0)
+      w.setHSL(0.13, 0.2, 0.75 + acak() * 0.25)
+      return true
+    })
+    idzkhir.castShadow = false
+    grup.add(idzkhir)
+  }
   return grup
 }
+/** Serumpun rumput. mekar = seberapa lebar helainya merebah. */
+const rumpun = (mekar = 1) => mergeGeometries(Array.from({ length: 7 }, (_, i) => {
+  const a = i * 2.4, r = 0.05 * Math.sqrt(i)
+  return new T.ConeGeometry(0.045, 0.42 + (i % 3) * 0.12, 3).translate(0, 0.24, 0).rotateX(Math.sin(a) * r * 3.4 * mekar).rotateZ(-Math.cos(a) * r * 3.4 * mekar).translate(Math.cos(a) * r, 0, Math.sin(a) * r)
+}))
 
 /** Rumpun rumput di padang. Di bentang yang tandus tidak ada yang tumbuh. */
 export function buatRumput(banyak: number) {
-  const helai = mergeGeometries(Array.from({ length: 7 }, (_, i) => {
-    const a = i * 2.4, r = 0.05 * Math.sqrt(i)
-    return new T.ConeGeometry(0.045, 0.42 + (i % 3) * 0.12, 3).translate(0, 0.24, 0).rotateX(Math.sin(a) * r * 3.4).rotateZ(-Math.cos(a) * r * 3.4).translate(Math.cos(a) * r, 0, Math.sin(a) * r)
-  }))
-  const mesh = sebar(helai, new T.MeshStandardMaterial({ color: '#8f9c4a', flatShading: true, roughness: 1 }), banyak, 71, (r, o, w) => {
+  const mesh = sebar(rumpun(), new T.MeshStandardMaterial({ color: '#8f9c4a', flatShading: true, roughness: 1 }), banyak, 71, (r, o, w) => {
     const { x, z } = tumbuh(r, true), t = tinggiDanJalur(x, z)
     if (t.d < t.lebar + 0.4 || hijau(x, z) < 0.25 + r() * 0.5 || diLapang(x, z, -1.2)) return false
     o.position.set(x, t.y - 0.02, z)

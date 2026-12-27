@@ -62,6 +62,8 @@ test('tombol lanjut menunggu kisahnya habis, dan kalimat yang belum terdengar ti
 })
 for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: setelah kisahnya selesai, tidak ada kalimat kisah yang terdengar lagi di jalan`, async ({ page }) => {
   const { pos } = BAB[nomor]
+  // Tiap pos butuh sekitar 6 detik, termasuk layar pergantian babak.
+  test.setTimeout(20_000 + pos.length * 9_000)
   await isiSimpanan(page, 0, 'kecil', nomor)
   await page.goto('/')
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()

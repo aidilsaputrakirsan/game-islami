@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam semua. Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam, kecuali enam kalimat "Lihat dari dekat" di Bab 5 (nomor 189 sampai 194). Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -89,10 +89,10 @@ Bab ini terbagi menjadi empat babak, dan tiap babak punya dunia 3D sendiri:
 
 | Babak | Pos | Waktu | Yang dilihat di jalan |
 |---|---|---|---|
-| Di pinggir Makkah | Bekal dari Asma' | Siang | Rumah, kambing, dan Ka'bah |
+| Di Makkah | Bekal dari Asma' | Siang | Ka'bah yang bisa dikelilingi, sumur Zamzam, rumah, dan kambing |
 | Malam di bukit batu | Tiga malam di gua | Malam | Bukit batu dan mulut gua |
 | Tiga malam kemudian | Penunjuk jalan, Suraqah | Subuh sampai pagi | Laut, perahu, dan burung camar |
-| Sampai di Madinah | Tiba di Madinah, membangun masjid, persaudaraan | Siang | Kebun kurma, batu hitam, rumah, dan masjid |
+| Sampai di Madinah | Tiba di Madinah, membangun masjid, persaudaraan | Siang | Kebun kurma, batu hitam, rumah, tempat menjemur kurma, dan masjid yang bisa dikelilingi |
 
 Rancangan pertamanya memuat semua tempat itu di satu jalan. Jarak antarkitab jadi hanya sekitar 4 detik, sehingga pergantian tempatnya lewat begitu saja. Sekarang jarak ke tiap kitab sekitar 12 sampai 15 detik. Di antara dua babak unta berjalan pergi, layarnya meredup, lalu muncul judul babak berikutnya dan satu kalimat narator. Pemain berjalan sendiri dengan untanya dan tidak pernah digambarkan ikut rombongan Rasulullah ﷺ.
 
@@ -102,11 +102,33 @@ Ka'bah, gua, dan masjid digambarkan sebagai ilustrasi atas permintaan pemilik ga
 
 | Gambar | Yang diambil dari hadits | Yang hanya ilustrasi |
 |---|---|---|
-| Ka'bah | Ditutup kain ([Bukhari 1592](https://shamela.ws/book/1681/2559)) dan pintunya tinggi dari tanah ([Muslim 1333](https://shamela.ws/book/1727/3169)) | Warna kain, ukuran, dan sisi pintunya. Berhala di sekitarnya tidak digambarkan |
+| Ka'bah | Ditutup kain ([Bukhari 1592](https://shamela.ws/book/1681/2559)), pintunya tinggi dari tanah ([Bukhari 1584](https://shamela.ws/book/1681/2546), [Muslim 1333](https://shamela.ws/book/1727/3169)), dan Hijr sudah ada di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546), [Fathul Bari 3/448](https://shamela.ws/book/1673/2115)). Tingginya 18 hasta, sekitar 8,6 meter, menurut riwayat yang dinukil [Fathul Bari 3/442](https://shamela.ws/book/1673/2109) | Warna kain, susunan batu, dan panjang lebarnya, yang memakai ukuran bangunan sekarang (11,7 × 10,1 meter). Berhala di sekitarnya tidak digambarkan |
+| Hajar Aswad dan Zamzam | Keduanya disebut di [Bukhari 1605](https://shamela.ws/book/1681/2582) dan [Bukhari 3364](https://shamela.ws/book/1681/5226) | Bentuk batunya, dan bentuk serta letak sumurnya |
 | Gua | Ada di Gunung Tsur ([Bukhari 3905](https://shamela.ws/book/1681/5899)), dan orang di dekatnya bisa melihat ke dalam ([Bukhari 3653](https://shamela.ws/book/1681/5576)) | Bentuk batu dan letaknya. Guanya kosong, tanpa merpati dan sarang laba-laba |
 | Masjid | Dinding bata tanah liat, atap pelepah, tiang batang kurma ([Bukhari 446](https://shamela.ws/book/1681/751)), dan sisi pintu dari batu ([Bukhari 428](https://shamela.ws/book/1681/720)) | Ukuran dan jumlah tiang. Kubah dan menara tidak digambarkan |
+| Tempat menjemur kurma | Tanah masjidnya dulu dipakai menjemur kurma, milik dua anak yatim ([Bukhari 3906](https://shamela.ws/book/1681/5900)) | Tikar, letak kurma, dan dinding rendahnya |
 
 Dinding dan atap masjidnya muncul bertahap selama kisahnya dibacakan. Yang membangunnya tidak ditampilkan. Masjid Quba tidak digambarkan, karena bentuknya tidak disebut di hadits yang dipakai.
+
+Sisi-sisi Ka'bah mengikuti bangunannya sekarang. Dilihat dari depan pintunya, Hajar Aswad ada di sudut kiri, pintunya dekat sudut itu, dan Hijr di sisi kanan. Gambar pertamanya terbalik: Hijr ada di kiri.
+
+#### Area yang bisa dijelajahi
+
+Babak "Di Makkah" dan "Sampai di Madinah" tidak lagi satu jalan lurus. Ka'bah dan masjid punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan.
+
+- **Pemain bebas berjalan.** Arah analog mengikuti layar, dan kameranya menyusul pelan. Dari pertigaan pemain bisa langsung ke kitabnya atau mampir dulu ke pelataran.
+- **Anak kecil tidak tersesat.** Mendorong analog lurus ke depan tetap membawa unta sampai ke kitab. Panah dan gambar tangan selalu menunjukkan jalan ke sana, juga saat kitabnya ada di belakang kamera.
+- **Bangunannya tidak bisa ditembus.** Unta menyusuri dindingnya, dan kameranya mendekat kalau ada dinding di belakangnya.
+- **Tanahnya dibuat kasar,** berupa pasir dan batu seperti jalan biasa, bukan lantai yang rata.
+- **Berkeliling di sini bukan thawaf.** Game tidak menghitung putaran, tidak memberi hadiah, dan catatannya menjelaskan hal itu.
+
+Di dekat enam benda muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`.
+
+#### Tumbuhan
+
+Daerah Makkah dibuat gersang di semua bab. Pohonnya kecil, berduri, dan jarang. Sisanya semak berduri dan rumput idzkhir. Dasarnya [Bukhari 1834](https://shamela.ws/book/1681/2933), yang menyebut tumbuhan berduri dan idzkhir di tanah haram, dan [Bukhari 1889](https://shamela.ws/book/1681/3017), yang menyebut idzkhir dan jalil dalam syair Bilal. Pohon kurma hanya ada di Madinah.
+
+Kaktus tidak dipakai. [Asalnya dari benua Amerika](https://gd.eppo.int/reporting/article-5554), jadi belum ada di Makkah pada masa itu.
 
 ### Tingkat umur
 
@@ -399,11 +421,11 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 402 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
-- 266 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 422 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
+- 273 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di Bab 5 jarak ke tiap kitab, pergantian babak, dan pembangunan masjid yang bertahap ikut diuji. Beban gambar terberatnya di babak Madinah, sekitar 375 ribu segitiga di ukuran HP. Bab 4 sekitar 326 ribu.
+- Di Bab 5 jarak ke tiap kitab, pergantian babak, dan pembangunan masjid yang bertahap ikut diuji. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Area Ka'bah dan masjid diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan. Bab 4 sekitar 326 ribu.
 - Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.

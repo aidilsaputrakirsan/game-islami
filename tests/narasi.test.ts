@@ -18,6 +18,6 @@ describe('narasi', () => {
     for (const k of kunci) expect(NARASI[k].replaceAll('Rasulullah ﷺ', ''), k).not.toContain('Rasulullah')
   })
   it('kalimat ajakan cukup pendek untuk anak lima tahun', () => {
-    for (const k of kunci) if (!/kisah|mulai|tamat|50-/.test(k)) expect(NARASI[k].split(' ').length, k).toBeLessThanOrEqual(18)
+    for (const k of kunci) if (!/kisah|mulai|tamat|50-|^b5-9/.test(k)) expect(NARASI[k].split(' ').length, k).toBeLessThanOrEqual(18)
   })
 })

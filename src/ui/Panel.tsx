@@ -154,6 +154,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
         {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
         <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${bisaDisentuh ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
         <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
+        <Baris t="Melihat dari dekat" d="Di beberapa tempat, misalnya di dekat Ka'bah dan sumur, tekan Lihat" />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>

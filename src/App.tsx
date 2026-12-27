@@ -14,6 +14,7 @@ import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
 import { Ikon } from './ui/Ikon'
 import { Kisah } from './ui/Kisah'
+import { Lihat } from './ui/Lihat'
 import { Obrolan } from './ui/Obrolan'
 import { Panel } from './ui/Panel'
 import { PilihBab } from './ui/PilihBab'
@@ -89,7 +90,7 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, dekatWarga, obrolan, bab: nomorBab, babak, pindah, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, dekatWarga, obrolan, dekatLihat, melihat, bab: nomorBab, babak, pindah, masuk, buka } = useToko()
   const bab = useBab(), jumlah = bab.pos.length, pos = bab.pos[selesai]
 
   /** Anak 5–7 tahun mengandalkan suara. Setelah kalimatnya terdengar sampai habis, teksnya mengecil menjadi ikon pengeras. */
@@ -105,10 +106,17 @@ export function App() {
   /** Memberi salam kepada orang di tepi jalan. Tidak wajib, dan tidak mengubah kemajuan. */
   const sapa = useCallback((i: number | null) => {
     const s = useToko.getState()
-    if (i === null || s.obrolan || s.panel || s.kegiatan || s.bersiap) return
+    if (i === null || s.obrolan || s.melihat || s.panel || s.kegiatan || s.bersiap) return
     getar(14)
     diberiTahu.current = true
     useToko.setState({ obrolan: { i, langkah: 0 }, teks: null })
+  }, [])
+  /** Melihat Ka'bah, sumur, atau masjid dari dekat. Juga tidak wajib. */
+  const lihat = useCallback(() => {
+    const s = useToko.getState()
+    if (!s.dekatLihat || s.obrolan || s.melihat || s.panel || s.kegiatan || s.bersiap) return
+    getar(14)
+    useToko.setState({ melihat: s.dekatLihat, teks: null })
   }, [])
 
   // Dunia 3D dibuat ulang setiap kali bab atau babaknya diganti, karena bentang alamnya berbeda.
@@ -140,6 +148,7 @@ export function App() {
           ucap('05-salam-dulu')
         },
         onSapa: (i) => sapa(i),
+        onDekatLihat: (dekatLihat) => useToko.setState({ dekatLihat }),
         tuntun: (dekat, geser) => {
           const a = tengah('analog')
           if (!a) return null
@@ -189,7 +198,7 @@ export function App() {
     return () => { clearTimeout(awal); clearTimeout(tunggu); d?.buang(); dunia.current = null }
   }, [ucap, sapa, nomorBab, babak])
 
-  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap && !obrolan && !pindah
+  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap && !obrolan && !melihat && !pindah
   const [judulPenuh, setJudulPenuh] = useState(true)
   useEffect(() => {
     if (!berjalan) return
@@ -213,6 +222,7 @@ export function App() {
     return () => clearTimeout(t)
   }, [pindah])
   useEffect(() => dunia.current?.mengobrol(obrolan), [obrolan])
+  useEffect(() => dunia.current?.mengamati(melihat), [melihat])
   useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
@@ -331,7 +341,7 @@ export function App() {
   }, [mulai, nomorBab, selesai, jumlah])
   const tutup = useCallback(() => buka(null), [buka])
   const bukaTirai = useCallback(() => { useToko.setState({ pindah: null, teks: null }); if (useToko.getState().selesai === 0) pembukaKini.current() }, [])
-  const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), [])
+  const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), []), usaiMelihat = useCallback(() => useToko.setState({ melihat: null }), [])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
   const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
   const keJudul = useCallback(() => {
@@ -342,7 +352,7 @@ export function App() {
   const cerita = bercerita({ panel, tingkat, tanpa3d }) && !!pos
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
-  const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, pendamping = kegiatan && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[kegiatan] : undefined
+  const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, bisaLihat = berjalan && !bisaMulai && !bisaSapa && dekatLihat !== null, pendamping = kegiatan && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[kegiatan] : undefined
   const kontrol = analog && berjalan, namaAksi = pos?.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'
 
   return (
@@ -351,7 +361,8 @@ export function App() {
       <Watermark />
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
       {mulai && obrolan && !panel && <Obrolan key={`obrolan-${obrolan.i}`} {...obrolan} tutup={usaiObrolan} />}
-      {mulai && !cerita && !obrolan && !pindah && (
+      {mulai && melihat && !panel && <Lihat key={melihat} id={melihat} tutup={usaiMelihat} />}
+      {mulai && !cerita && !obrolan && !melihat && !pindah && (
         <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none ${TEPI_MAIN}`}>
           <div className="flex items-start justify-between gap-3">
             {kegiatan ? (
@@ -381,7 +392,7 @@ export function App() {
           {/* Di layar tegak teksnya di atas analog. Di layar yang lebar, teksnya di antara analog dan tombol aksi. */}
           <div className={kontrol ? 'grid grid-cols-[auto_1fr_auto] items-end gap-3 px-1.5 pb-2' : `flex flex-col items-center gap-3 ${maju?.periksa ? 'pendek:pr-46' : ''}`}>
             {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-1' : 'col-start-3'}`}><Analog ukuran={setelan.ukuran} onGeser={geserTuas} /></div>}
-            {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : bisaSapa ? 'Salam' : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else if (bisaSapa) sapa(dekatWarga); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
+            {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : bisaSapa ? 'Salam' : bisaLihat ? 'Lihat' : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else if (bisaSapa) sapa(dekatWarga); else if (bisaLihat) lihat(); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
             {maju && !bersiap && (
               <div className="flex items-center justify-center gap-3">
                 <div className="empty:hidden pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>
@@ -394,6 +405,9 @@ export function App() {
             )}
             {!kontrol && bisaSapa && (
               <button type="button" onClick={() => sapa(dekatWarga)} className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-xl bg-fajar px-7 text-xl font-bold text-diatas-fajar hover:brightness-110"><Ikon g="salam" />Beri salam</button>
+            )}
+            {!kontrol && bisaLihat && (
+              <button type="button" onClick={lihat} className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-xl bg-fajar px-7 text-xl font-bold text-diatas-fajar hover:brightness-110"><Ikon g="mata" />Lihat dari dekat</button>
             )}
             {/* Hanya pengerasnya yang menerima sentuhan. Ketukan di atas teks diteruskan ke dunia di belakangnya. */}
             {jelajah && (cari || teks) && (

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BAB, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
 import { INFO_SUMBER } from '../src/data/infoSumber'
+import { LIHAT } from '../src/data/lihat'
 import { kalimat, NARASI } from '../src/data/narasi'
 import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, SUARA_WARGA, ucapanWarga } from '../src/data/warga'
 import { diSamping, letakPos, pakaiMedan, terdekat } from '../src/dunia/medan'
@@ -58,6 +59,19 @@ describe('ucapan warga', () => {
     const ada = DAFTAR_BAB.flatMap((n) => BAB[n].pos.flatMap((p) => p.adegan.flatMap((a, i) => (a === 'warga' ? [`${p.kisah} ${i + 1}`] : []))))
     expect(ada).toEqual(boleh)
     for (const b of boleh) { const [id, n] = b.split(' '); expect(kalimat(id as keyof typeof NARASI)[+n - 1], b).not.toMatch(/Khadijah|Abu Bakar|sahabat/) }
+  })
+})
+describe('yang bisa dilihat dari dekat', () => {
+  for (const [id, l] of Object.entries(LIHAT)) it(`${l.judul}: haditsnya dari Bukhari atau Muslim dan sama persis dengan edisi cetak`, () => {
+    const { sumber, label } = l.kutipan.rujukan, s = JSON.parse(readFileSync(new URL(`../data/sumber/${sumber}.json`, import.meta.url), 'utf8'))
+    expect(sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+    expect(label.match(/\d+$/)![0]).toBe(sumber.split('-')[1])
+    expect(rapi(s.teks), id).toContain(rapi(l.kutipan.arab))
+    expect(INFO_SUMBER[sumber]).toEqual({ juz: s.juz, halaman: s.halaman, url: s.url, edisi: s.edisi })
+    // Dibacakan sambil berdiri di depannya, jadi kalimatnya pendek.
+    expect(NARASI[l.ucap].split(/\s+/).length, id).toBeLessThanOrEqual(28)
+    for (const k of kalimat(l.ucap)) expect(k.split(/\s+/).length, k).toBeLessThanOrEqual(16)
+    expect(baca('bab-5'), id).toContain(`\`${l.ucap}.mp3\``)
   })
 })
 for (const bab of DAFTAR_BAB) describe(`letak warga Bab ${bab}`, () => {

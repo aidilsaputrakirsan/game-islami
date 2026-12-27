@@ -4,6 +4,7 @@ import { campur, derau, fbm, halus, jepit } from './acak'
 const RUAS = 360
 type Titik = { x: number; y: number; z: number; s: number; lebar: number }
 type XZ = { x: number; z: number }
+type Kotak = { p: number; l: number; /** Tinggi bangunannya. */ t: number }
 
 /** Bentang alam satu bab. Bentuk dan ukurannya ilustrasi, bukan peta sebenarnya. */
 type Bentang = {
@@ -29,7 +30,15 @@ type Bentang = {
   /** Letak pos: u di jalur, dan sisi dalam meter agar tidak menghalangi jalan. */
   pos: [number, number][]
   /** Tempat yang dibiarkan kosong dari batu dan tumbuhan, dan tidak bisa ditembus unta. */
-  lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true }[]
+  lapang: ({ nama?: string; jari: number; rumah?: true; /** Bangunan persegi yang bisa dikelilingi sampai dekat dindingnya. */ kotak?: Kotak } & ({ u: number; sisi: number } | { x: number; z: number; /** Titik yang dihadapi bagian depannya. */ ke: [number, number] }))[]
+  /** Jalan lain yang bercabang dari jalan utama. */
+  cabang?: { titik: [number, number][]; lebar: number }[]
+  /** Tanah lapang yang bisa dijelajahi ke segala arah. */
+  pelataran?: { x: number; z: number; jari: number }[]
+  /** Tinggi tanah di cabang dan pelataran. Wajib ada kalau keduanya dipakai. */
+  dasar?: (x: number, z: number) => number
+  /** Banyaknya pohon berduri. Kosong = 20. */
+  pohon?: number
   /** Letak dan arah kamera di layar judul. */
   judul: { dari: [number, number, number]; ke: [number, number, number] }
   /** Arah datangnya sinar matahari, dalam radian. */
@@ -44,6 +53,7 @@ const JARI = 84, TINGGI = 50, PUTARAN = 4.6, AKHIR = 19
 const LEMBAH = 0.16
 const profil = (r: number) => TINGGI * Math.pow(jepit(1 - r / JARI, 0, 1), 1.3)
 const jabalNur: Bentang = {
+  pohon: 4,
   jalur(k) {
     let r: number, y: number, sudut: number
     if (k < LEMBAH) {
@@ -87,6 +97,7 @@ const tengah = (z: number) => 17 * Math.sin(z * 0.036 + 0.5)
 /** Jarak ke garis tengah lembah. Garisnya diteruskan ke luar jalur, jadi kedua ujung lembah tetap terbuka. */
 const dariTengah = (x: number, z: number) => Math.abs(x - tengah(z)) + 7 * fbm(x * 0.03 + 5, z * 0.03)
 const lembahMakkah: Bentang = {
+  pohon: 5,
   jalur(k) { const z = campur(100, -100, k); return { x: tengah(z), y: 1.1 * Math.sin(z * 0.045), z } },
   lebar: () => 7.5,
   alam(x, z) {
@@ -116,6 +127,7 @@ const belok = (z: number) => 20 * Math.sin(z * 0.043 + 0.9)
 const dariJalan = (x: number, z: number) => Math.abs(x - belok(z)) + 10 * fbm(x * 0.024 - 3, z * 0.024 + 8)
 const gelombang = (z: number) => 1.7 * Math.sin(z * 0.034 + 1)
 const padangGembala: Bentang = {
+  pohon: 8,
   jalur(k) { const z = campur(100, -100, k); return { x: belok(z), y: gelombang(z), z } },
   lebar: () => 7,
   alam(x, z) {
@@ -150,6 +162,7 @@ const longgar4 = (z: number) => campur(25, 15, halus(-30, -92, z))
 /** Jarak ke tengah sebuah tempat lapang bab ini. */
 const kePusat = (i: number, x: number, z: number) => (lapang[i] ? Math.hypot(x - lapang[i].x, z - lapang[i].z) : Infinity)
 const bukitMakkah: Bentang = {
+  pohon: 5,
   jalur(k) { const z = campur(100, -100, k); return { x: liku(z), y: landai(z), z } },
   lebar: (u) => campur(7, 5.4, halus(0.8, 0.95, u)),
   alam(x, z) {
@@ -185,6 +198,31 @@ const bukitMakkah: Bentang = {
   waktu: (selesai) => [1, 1, 1, 0.97, 0.93, 0.87, 0.13, 0.13, 0.6][selesai] ?? 1,
 }
 
+/** Garis lengkung yang melewati semua titiknya. */
+const kurva = (t: [number, number][]) => (k: number) => {
+  const n = t.length - 1, s = jepit(k, 0, 1) * n, i = Math.min(Math.floor(s), n - 1), v = s - i
+  const di = (j: 0 | 1) => {
+    const [a, b, c, d] = [t[Math.max(0, i - 1)][j], t[i][j], t[i + 1][j], t[Math.min(n, i + 2)][j]]
+    return 0.5 * (2 * b + (c - a) * v + (2 * a - 5 * b + 4 * c - d) * v * v + (3 * b - a - 3 * c + d) * v * v * v)
+  }
+  const x = di(0), z = di(1)
+  return { x, y: dataran(x, z), z }
+}
+/** Tanah dasar lembah yang hampir rata. */
+const dataran = (x: number, z: number) => 0.45 * Math.sin(z * 0.035 + 0.4) + 0.35 * Math.sin(x * 0.045 - 1)
+/** Bukit yang baru naik setelah jarak `w` dari tempat yang bisa dijalani. */
+const bukitDi = (x: number, z: number, w: number, benih: number, tinggi = 1) => {
+  const d = Math.max(0, luar(x, z) + 6 * fbm(x * 0.03 + benih, z * 0.03 - 4)), puncak = 32 + 17 * fbm(x * 0.019 - 6, z * 0.019 + benih)
+  return (puncak * Math.pow(halus(w, w + 54, d), 1.14) + tebingSisi(x, z, d, w, benih)) * tinggi + 0.5 * fbm(x * 0.05 + 7, z * 0.05)
+}
+const batuanDi = (w: number) => (x: number, z: number, longgar = 0) => halus(w - longgar, w + 15 + longgar, luar(x, z) + 6 * fbm(x * 0.03 + 11, z * 0.03 - 4))
+/** Tumbuhan yang tersebar di sekitar jalan, tidak di gunungnya. */
+const tumbuhDi = ([x0, x1]: [number, number], [z0, z1]: [number, number]) => (r: () => number, semak: boolean) => {
+  let p = { x: 0, z: 0 }
+  for (let i = 0; i < 12; i++) { p = { x: campur(x0, x1, r()), z: campur(z0, z1, r()) }; const d = luar(p.x, p.z); if (d > (semak ? 1.5 : 6) && d < (semak ? 26 : 22)) break }
+  return p
+}
+
 // Bab 5 punya empat babak, dan tiap babak punya bentangnya sendiri. Semuanya ilustrasi, bukan peta jalan hijrah.
 /** Tebing dan puncak di kedua sisi jalan, mulai dari jarak `w`. */
 const tebingSisi = (x: number, z: number, d: number, w: number, benih: number) =>
@@ -192,29 +230,35 @@ const tebingSisi = (x: number, z: number, d: number, w: number, benih: number) =
 /** Letak sebuah tempat lapang menurut namanya. Belum ada selama bentangnya masih disusun. */
 const tempatnya = (nama: string) => lapang.find((l) => l.nama === nama)
 
-// Babak 1: Makkah. Lembahnya lebar di sekitar Ka'bah, lalu menyempit di antara bukit batu.
-const jalanKeluar = (z: number) => 12 * Math.sin(z * 0.034 + 0.2)
-const dariKeluar = (x: number, z: number) => Math.abs(x - jalanKeluar(z)) + 6 * fbm(x * 0.03 + 11, z * 0.03 - 4)
-const lebarMakkah = (z: number) => campur(19, 50, halus(12, 56, z))
-const pinggirMakkah: Bentang = {
-  jalur(k) { const z = campur(98, -52, k); return { x: jalanKeluar(z), y: 0.7 * Math.sin(z * 0.04), z } },
-  lebar: () => 7,
-  alam(x, z) {
-    const d = dariKeluar(x, z), w = lebarMakkah(z), puncak = 32 + 17 * fbm(x * 0.019 - 6, z * 0.019 + 9)
-    return 0.7 * Math.sin(z * 0.04) + puncak * Math.pow(halus(w, w + 54, d), 1.14) + tebingSisi(x, z, d, w, 8) + 0.5 * fbm(x * 0.05 + 7, z * 0.05)
-  },
+// Babak 1: Makkah. Ka'bah berdiri di tengah dasar lembah yang terbuka, dan rumah-rumahnya mengelilinginya dari jauh.
+// Di pertigaan, jalannya bercabang ke Ka'bah dan ke kitab. Keduanya bertemu lagi sebelum kitab, jadi tidak ada jalan buntu.
+const KABAH = { x: -28, z: 12, ke: [-8, 56] as [number, number] }
+/** Hijr: setengah lingkaran yang titik tengahnya `maju` meter dari dinding kanan Ka'bah, dan jari-jarinya sampai ke pagarnya. */
+export const HIJR = { maju: 2.2, jari: 4.9 }
+/** Titik di sekitar Ka'bah. x = ke kanan orang yang menghadap pintunya, z = menjauh dari pintunya. */
+const dariKabah = (x: number, z: number) => { const a = Math.atan2(KABAH.ke[0] - KABAH.x, KABAH.ke[1] - KABAH.z); return { x: KABAH.x + x * Math.cos(a) + z * Math.sin(a), z: KABAH.z - x * Math.sin(a) + z * Math.cos(a) } }
+const sekitarKabah: Bentang = {
+  jalur: kurva([[5, 86], [2, 72], [0, 60], [12, 46], [25, 32], [32, 14], [33, -4], [28, -22], [18, -40], [10, -58]]),
+  lebar: () => 6.5,
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 17, 8),
+  dasar: (x, z) => dataran(x, z),
   lereng: () => 9,
-  batuan(x, z, longgar = 0) { const w = lebarMakkah(z); return halus(w - longgar, w + 15 + longgar, dariKeluar(x, z)) },
+  batuan: batuanDi(17),
   mendaki: () => 0,
-  tumbuh(r, semak) {
-    const z = campur(-90, 130, r()), s = r() < 0.5 ? -1 : 1
-    return { x: jalanKeluar(z) + s * (semak ? 9 + r() * 26 : 13 + r() * 15), z }
-  },
+  pohon: 4,
+  tumbuh: tumbuhDi([-84, 62], [-84, 112]),
+  cabang: [{ titik: [[1, 62], [-7, 53], [-15, 44], [-20, 34]], lebar: 6 }, { titik: [[-6, 13], [8, 13], [20, 17], [31, 18]], lebar: 5.5 }],
+  pelataran: [{ x: KABAH.x, z: KABAH.z, jari: 26 }],
   pos: [[0.6, -4.2]],
-  // Ka'bah berdiri di dasar lembah yang terbuka, dan rumah-rumahnya menjauh dari sana.
-  lapang: [{ nama: 'bekal', u: 0.64, sisi: 11.8, jari: 2.8 }, { nama: 'tengara', u: 0.2, sisi: 27, jari: 11.5 }, { u: 0.09, sisi: -21, jari: 9, rumah: true }, { u: 0.29, sisi: -24, jari: 9, rumah: true }, { u: 0.415, sisi: 21, jari: 9, rumah: true }],
-  judul: { dari: [-9, 13, 128], ke: [10, 3, 40] },
-  matahari: 1.95,
+  lapang: [
+    { nama: 'bekal', u: 0.645, sisi: 11.6, jari: 2.8 },
+    { nama: 'tengara', ...KABAH, jari: 0, kotak: { p: 11.7, l: 10.1, t: 8.6 } },
+    { nama: 'hijr', ...dariKabah(5.85 + HIJR.maju, 0), ke: KABAH.ke, jari: HIJR.jari + 1.5 }, { nama: 'zamzam', ...dariKabah(-11.5, 11.5), ke: KABAH.ke, jari: 2 },
+    { x: 4, z: 30, ke: [-2, 60], jari: 8, rumah: true }, { x: -62, z: 30, ke: [-28, 12], jari: 9, rumah: true }, { x: -64, z: -4, ke: [-28, 12], jari: 9, rumah: true },
+    { x: -34, z: -27, ke: [-28, 12], jari: 9, rumah: true }, { x: 4, z: -10, ke: [-28, 12], jari: 8, rumah: true }, { x: 47, z: 31, ke: [27, 28], jari: 8, rumah: true },
+  ],
+  judul: { dari: [-2, 15, 84], ke: [-24, 2, 12] },
+  matahari: 1.2,
   waktu: () => 0.95,
 }
 
@@ -223,6 +267,7 @@ const tanjakan = (z: number) => 15 * Math.sin(z * 0.045 + 1)
 const naikBukit = (z: number) => 11 * halus(78, -60, z) + 0.5 * Math.sin(z * 0.06)
 const dariTanjakan = (x: number, z: number) => Math.abs(x - tanjakan(z)) + 5 * fbm(x * 0.035 - 8, z * 0.035 + 3)
 const bukitMalam: Bentang = {
+  pohon: 4,
   jalur(k) { const z = campur(76, -64, k); return { x: tanjakan(z), y: naikBukit(z), z } },
   lebar: () => 6,
   alam(x, z) {
@@ -277,36 +322,37 @@ const tepiLaut: Bentang = {
 }
 
 // Babak 4: Madinah, kebun kurma di antara dua hamparan batu hitam (Shahih al-Bukhari 3905).
-const kelok = (z: number) => 25 * Math.sin(z * 0.05 + 0.4)
-const dariKelok = (x: number, z: number) => Math.abs(x - 0.75 * kelok(z)) + 6 * fbm(x * 0.03 - 5, z * 0.03 + 12)
-const rataMadinah = (z: number) => 0.5 * Math.sin(z * 0.036 + 1.3)
+// Masjidnya berdiri di tengah pelataran. Selain jalan utama, ada jalan memutar lewat kebun kurma yang berujung di pelataran itu juga.
+const MASJID = { x: -18, z: -14 }
 /** Kebunnya paling rimbun di awal jalan, lalu menipis di perkampungan. */
-const kebunKurma = (z: number) => campur(0.3, 1, halus(-10, 34, z))
+const kebunKurma = (z: number) => campur(0.3, 1, halus(-4, 34, z))
 const madinah: Bentang = {
-  jalur(k) { const z = campur(118, -118, k); return { x: kelok(z), y: rataMadinah(z), z } },
-  lebar: () => 7,
-  alam(x, z) {
-    const d = dariKelok(x, z), w = 58, puncak = 13 + 9 * fbm(x * 0.02 + 3, z * 0.02 - 5)
-    return rataMadinah(z) + puncak * Math.pow(halus(w, w + 48, d), 1.2) + tebingSisi(x, z, d, w + 4, 22) * 0.45 + 0.5 * fbm(x * 0.05 - 4, z * 0.05)
-  },
-  hijau: (x, z) => kebunKurma(z) * halus(58, 36, dariKelok(x, z)) * (0.62 + 0.38 * fbm(x * 0.05 - 9, z * 0.05)),
-  hitam: (x, z) => halus(52, 66, dariKelok(x, z)),
+  jalur: kurva([[-14, 122], [6, 110], [22, 94], [27, 74], [22, 54], [12, 36], [8, 14], [9, -10], [3, -30], [-8, -44], [-12, -62], [-2, -80], [14, -92], [28, -108], [34, -126]]),
+  lebar: () => 6.5,
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 34, 22, 0.42),
+  dasar: (x, z) => dataran(x, z),
+  hijau: (x, z) => kebunKurma(z) * halus(38, 20, luar(x, z)) * (0.62 + 0.38 * fbm(x * 0.05 - 9, z * 0.05)),
+  hitam: (x, z) => halus(30, 42, luar(x, z)),
   lereng: () => 9,
-  batuan: (x, z, longgar = 0) => halus(56 - longgar, 70 + longgar, dariKelok(x, z)),
+  batuan: batuanDi(32),
   mendaki: () => 0,
-  tumbuh(r, semak) {
-    const z = campur(-140, 140, r()), s = r() < 0.5 ? -1 : 1
-    return { x: kelok(z) + s * (semak ? 9 + r() * 30 : 15 + r() * 26), z }
-  },
-  pos: [[0.3, 4.2], [0.6, -4.2], [0.89, 4]],
-  lapang: [{ nama: 'teduh', u: 0.33, sisi: -12.8, jari: 3.6 }, { nama: 'bata', u: 0.635, sisi: 12.6, jari: 3.4 }, { nama: 'bagi', u: 0.92, sisi: -12, jari: 2.8 }, { nama: 'tengara', u: 0.55, sisi: -25, jari: 11.5 }, { u: 0.44, sisi: 24, jari: 9, rumah: true }, { u: 0.73, sisi: 24, jari: 9, rumah: true }, { u: 0.78, sisi: -24, jari: 9, rumah: true }, { u: 0.97, sisi: 22, jari: 9, rumah: true }],
-  judul: { dari: [26, 15, 136], ke: [4, 1, 40] },
+  pohon: 6,
+  tumbuh: tumbuhDi([-76, 76], [-140, 140]),
+  cabang: [{ titik: [[22, 92], [6, 84], [-14, 78], [-32, 62], [-38, 40], [-34, 20], [-28, 6]], lebar: 5 }],
+  pelataran: [{ ...MASJID, jari: 28 }],
+  pos: [[0.305, 4.2], [0.615, -4], [0.905, 4]],
+  lapang: [
+    { nama: 'teduh', u: 0.335, sisi: -12.4, jari: 3.6 }, { nama: 'bata', u: 0.65, sisi: 12.4, jari: 3.4 }, { nama: 'bagi', u: 0.93, sisi: -11.8, jari: 2.8 },
+    { nama: 'tengara', ...MASJID, ke: [-10, 30], jari: 0, kotak: { p: 20.5, l: 17, t: 3.3 } },
+    { x: 38, z: 6, ke: [8, 4], jari: 9, rumah: true }, { x: -58, z: -8, ke: [-18, -14], jari: 9, rumah: true }, { x: -46, z: -46, ke: [-18, -14], jari: 9, rumah: true }, { x: 24, z: -58, ke: [-6, -56], jari: 9, rumah: true }, { x: -14, z: -100, ke: [8, -88], jari: 9, rumah: true },
+  ],
+  judul: { dari: [10, 16, 74], ke: [-14, 1, -10] },
   matahari: 1.2,
   waktu: (selesai) => [1, 1, 0.96, 0.92][selesai] ?? 1,
 }
 
 /** Bentang tiap bab. Bab yang punya babak memakai satu bentang untuk tiap babaknya. */
-const BENTANG: Record<NomorBab, Bentang[]> = { 1: [lembahMakkah], 2: [padangGembala], 3: [jabalNur], 4: [bukitMakkah], 5: [pinggirMakkah, bukitMalam, tepiLaut, madinah] }
+const BENTANG: Record<NomorBab, Bentang[]> = { 1: [lembahMakkah], 2: [padangGembala], 3: [jabalNur], 4: [bukitMakkah], 5: [sekitarKabah, bukitMalam, tepiLaut, madinah] }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
@@ -314,7 +360,12 @@ export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
 /** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts, dan di Bab 4 ada di makkah.ts. Di Bab 5 tempatnya dicari menurut namanya. */
-export let lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true; x: number; z: number }[] = []
+export let lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true; kotak?: Kotak; ke?: [number, number]; x: number; z: number }[] = []
+/** Cabang jalan, sudah dipecah menjadi titik-titik yang rapat. */
+export let cabang: { titik: XZ[]; lebar: number }[] = []
+export let pelataran: { x: number; z: number; jari: number }[] = []
+/** Benar kalau pemain bisa berjalan ke segala arah, tidak hanya sepanjang satu garis. */
+export const bebas = () => pelataran.length > 0
 /** Tempat rumah-rumah. */
 export const letakRumah = () => lapang.filter((l) => l.rumah)
 
@@ -330,7 +381,13 @@ export function pakaiMedan(nomor: NomorBab, babak = 0) {
   PANJANG = jalur[RUAS].s
   lapang = []
   for (const t of jalur) t.lebar = b.lebar(t.s / PANJANG)
-  lapang = b.lapang.map((l) => ({ ...l, ...diSamping(l.u, l.sisi) }))
+  cabang = (b.cabang ?? []).map(({ titik, lebar }) => { const g = kurva(titik), n = titik.length * 8; return { lebar, titik: Array.from({ length: n + 1 }, (_, i) => g(i / n)) } })
+  pelataran = b.pelataran ?? []
+  lapang = b.lapang.map((l) => {
+    if ('u' in l) return { ...l, ...diSamping(l.u, l.sisi) }
+    const n = terdekat(l.x, l.z), p = diJalur(n.u)
+    return { ...l, u: n.u, sisi: -(l.x - p.x) * p.az + (l.z - p.z) * p.ax }
+  })
   letakPos = b.pos.map(([u, sisi]) => {
     const { x, z } = diSamping(u, sisi)
     return { u, x, z, y: tinggi(x, z) }
@@ -344,6 +401,7 @@ export const mendaki = (u: number) => b.mendaki(u)
 export const tumbuh = (r: () => number, semak: boolean) => b.tumbuh(r, semak)
 export const waktuLangit = (selesai: number) => b.waktu(selesai, letakPos.length)
 export const kameraJudul = () => b.judul
+export const banyakPohon = () => b.pohon ?? 20
 export const arahMatahari = () => b.matahari
 /** Benar kalau titik ini berada di tempat yang harus dibiarkan kosong. */
 export const diLapang = (x: number, z: number, jeda = 0) => lapang.some((l) => Math.hypot(x - l.x, z - l.z) < l.jari + 2 + jeda)
@@ -378,18 +436,44 @@ export function terdekat(x: number, z: number, hasil: Dekat = { u: 0, d: 0, x: 0
 }
 
 const bantu: Dekat = { u: 0, d: 0, x: 0, y: 0, z: 0, lebar: 0 }
+/** Titik terdekat di sebuah cabang, dan arah jalannya di sana. */
+export function diCabang(c: (typeof cabang)[number], x: number, z: number) {
+  let min = Infinity, px = 0, pz = 0, ax = 0, az = 1
+  for (let i = 0; i < c.titik.length - 1; i++) {
+    const p = c.titik[i], q = c.titik[i + 1], dx = q.x - p.x, dz = q.z - p.z, l = dx * dx + dz * dz, t = jepit(((x - p.x) * dx + (z - p.z) * dz) / l, 0, 1)
+    const cx = p.x + dx * t, cz = p.z + dz * t, d = (x - cx) ** 2 + (z - cz) ** 2
+    if (d < min) { min = d; px = cx; pz = cz; ax = dx / Math.sqrt(l); az = dz / Math.sqrt(l) }
+  }
+  return { d: Math.sqrt(min), x: px, z: pz, ax, az }
+}
+/** Jarak ke tempat terdekat yang bisa dijalani. Negatif = di dalamnya. */
+export function luar(x: number, z: number) {
+  const n = terdekat(x, z, { ...bantu })
+  let e = n.d - n.lebar
+  for (const c of cabang) e = Math.min(e, diCabang(c, x, z).d - c.lebar)
+  for (const p of pelataran) e = Math.min(e, Math.hypot(x - p.x, z - p.z) - p.jari)
+  return e
+}
+/** d dan lebar = jarak ke tengah jalan dan lebar jalannya. Di cabang dan pelataran nilainya disamakan dengan jalan utama, jadi d < lebar selalu berarti bisa dijalani. kasar = 1 di pelataran, yang tanahnya tidak serata jalan. */
 export function tinggiDanJalur(x: number, z: number) {
-  const n = terdekat(x, z, bantu)
-  const w = 1 - halus(n.lebar + 0.6, n.lebar + b.lereng(n.u), n.d)
-  return { y: campur(b.alam(x, z), n.y, w), d: n.d, lebar: n.lebar, u: n.u }
+  const n = terdekat(x, z, bantu), { u, lebar } = n
+  let e = n.d - lebar, dasar = n.y, kasar = 0
+  for (const c of cabang) { const k = diCabang(c, x, z).d - c.lebar; if (k < e) { e = k; dasar = b.dasar!(x, z) } }
+  for (const p of pelataran) { const k = Math.hypot(x - p.x, z - p.z) - p.jari; if (k < e) { e = k; kasar = halus(0, -4, k); dasar = b.dasar!(x, z) + kasar * 0.16 * fbm(x * 0.31, z * 0.31 + 5) } }
+  const w = 1 - halus(0.6, b.lereng(u), e)
+  return { y: campur(b.alam(x, z), dasar, w), d: Math.max(0, e + lebar), lebar, u, kasar }
 }
 export const tinggi = (x: number, z: number) => tinggiDanJalur(x, z).y
 /** Menahan pemain agar tetap di jalur. Posisi di luar batas digeser ke tepi terdekat. */
 export function batasi(x: number, z: number) {
   const n = terdekat(x, z, bantu)
   if (n.d <= n.lebar) return { x, z, u: n.u }
-  const k = n.lebar / n.d
-  return { x: n.x + (x - n.x) * k, z: n.z + (z - n.z) * k, u: n.u }
+  let k = n.lebar / n.d, e = n.d - n.lebar, hasil = { x: n.x + (x - n.x) * k, z: n.z + (z - n.z) * k, u: n.u }
+  for (const [p, d, lebar] of [...cabang.map((c) => { const q = diCabang(c, x, z); return [q, q.d, c.lebar] as const }), ...pelataran.map((q) => [q, Math.hypot(x - q.x, z - q.z), q.jari] as const)]) {
+    if (d <= lebar) return { x, z, u: n.u }
+    if (d - lebar < e) { e = d - lebar; k = lebar / d; hasil = { x: p.x + (x - p.x) * k, z: p.z + (z - p.z) * k, u: n.u } }
+  }
+  return hasil
 }
 
 /** Titik di samping jalur. Sisi dalam meter: positif = kanan orang yang mendaki. */
