@@ -68,6 +68,15 @@ test('umur 5–7 tahun: kegiatannya dimulai sendiri kalau tombolnya tidak diteka
   await page.waitForTimeout(4_600)
   expect(await kegiatan(page)).toBeNull()
 })
+test('pembuka untuk pemain analog disambung kalimat tentang analog, bukan tentang mengetuk jalan', async ({ page }) => {
+  await isiSimpanan(page, 0, 'kecil', 1, true, {})
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  await expect(page.getByText('Ayo menyusuri lembah Makkah')).toBeVisible()
+  await expect(page.getByText('Ketuk jalannya')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => ((window as any).__suara ?? []).join(', ') as string), { timeout: 15_000 }).toContain('selesai b1-01-mulai, mulai 04-analog')
+  await expect(page.getByText('Geser lingkaran di bawah layar')).toBeAttached()
+})
 test('ketukan di jalan tetap bisa dipakai bersama analog', async ({ page }) => {
   await masuk(page, 0, 'sedang', 2)
   const awal = (await dunia(page)).u, titik = () => page.evaluate(() => (window as any).__dunia.petunjuk().dari as { x: number; y: number; tampak: boolean })

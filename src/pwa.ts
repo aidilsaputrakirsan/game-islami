@@ -69,7 +69,8 @@ export function siapkanPwa() {
   if (!import.meta.env.PROD || !bisaLuring) return
   const daftar = async () => {
     try {
-      await navigator.serviceWorker.register('./sw.js')
+      // Cloudflare menyimpan sw.js sampai 4 jam. Tanpa nomor versi, pemain bisa menerima daftar berkas lama yang sudah tidak ada di server.
+      await navigator.serviceWorker.register(`./sw.js?v=${document.documentElement.dataset.versi}`)
       await navigator.serviceWorker.ready
       const ada = await tersimpan()
       ubah({ luring: true, suara: alamat.filter((u) => ada.has(u)).length })

@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator ketiga bab sudah direkam, kecuali satu kalimat baru tentang analog. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), dan Bab 3 (Gua Hira) bisa dimainkan sampai tamat. Kalimat narator ketiga bab sudah direkam. Ketiganya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -92,7 +92,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Rekamannya ada 91: 31 di Bab 1, 19 di Bab 2, dan 41 di Bab 3. Yang belum direkam hanya `04-analog`. Kalimat tanpa rekaman dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, dan [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 92 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, dan satu tentang analog yang dipakai semua bab. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -131,7 +131,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 |---|---|
 | Kode, gaya, font, ikon (sekitar 1,5 MB) | Disimpan saat game pertama kali dibuka |
 | Rekaman narator (sekitar 10 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
-| Versi baru | Halaman terbaru didahulukan. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
+| Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
 | iPhone | Bagikan, lalu Tambah ke Layar Utama. Gamenya perlu dibuka sekali dari ikonnya selagi ada internet, karena simpanannya terpisah dari Safari |
 
@@ -267,7 +267,7 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 ## Hasil uji Bab 1 sampai Bab 3
 
 - 175 uji isi, medan, narasi, dan soal kegiatan lulus.
-- 135 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 138 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Semua kitab di ketiga bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
@@ -285,6 +285,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 5. ~~Kegiatan untuk tiga pos sisanya di Bab 3.~~ Selesai.
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
 7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
-8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, tinggal satu rekaman.
+8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, termasuk rekaman naratornya.
 9. Enam bab lainnya dengan pola yang sama.
 10. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

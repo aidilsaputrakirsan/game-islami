@@ -49,7 +49,7 @@ test('volume narator berlaku untuk rekaman, dan contohnya terdengar saat digeser
   await page.goto('/')
   await gerigi(page).tap()
   await page.getByRole('slider', { name: 'Narator' }).press('ArrowLeft')
-  await expect.poll(() => page.evaluate(() => (window as any).__suara as string[])).toContain('mulai 03-bagus')
+  await expect.poll(() => page.evaluate(() => ((window as any).__suara ?? []) as string[])).toContain('mulai 03-bagus')
   // Volume 4 dari 10 = 0,16, karena dikuadratkan.
   await expect.poll(() => page.evaluate(() => (window as any).__pintu.some((g: GainNode) => Math.abs(g.gain.value - 0.16) < 0.005))).toBe(true)
   await page.getByRole('switch', { name: 'Nyalakan suara' }).tap()

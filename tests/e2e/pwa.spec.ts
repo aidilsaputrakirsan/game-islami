@@ -21,9 +21,17 @@ test('tanpa internet: game tetap terbuka, bisa dimainkan, dan naratornya bersuar
   await expect(mulai(page)).toBeEnabled({ timeout: 10_000 })
   await mulai(page).tap()
   await expect(page.locator('#analog')).toBeVisible()
-  await expect.poll(() => page.evaluate(() => (window as any).__suara as string[]), { timeout: 8_000 }).toContain('mulai b1-01-mulai')
+  await expect.poll(() => page.evaluate(() => ((window as any).__suara ?? []) as string[]), { timeout: 8_000 }).toContain('mulai b1-01-mulai')
   // Huruf Arab dan judulnya juga ikut tersimpan.
   expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'error').length })).toBe(0)
+})
+test('halaman meminta service worker yang versinya sama', async ({ page }) => {
+  await page.goto('/')
+  await siapLuring(page)
+  const { versi, alamat } = await page.evaluate(async () => ({ versi: document.documentElement.dataset.versi!, alamat: (await navigator.serviceWorker.ready).active!.scriptURL }))
+  expect(versi).toMatch(/^[0-9a-f]{12}$/)
+  expect(alamat).toMatch(new RegExp(`/sw\\.js\\?v=${versi}$`))
+  expect(await cache(page)).toContain(`jejak-sirah:inti:${versi}`)
 })
 test('versi baru membersihkan simpanan lama, dan tidak menyentuh milik aplikasi lain', async ({ page }) => {
   await page.goto('/ikon-64.png')

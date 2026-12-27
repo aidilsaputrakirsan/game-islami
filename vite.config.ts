@@ -13,10 +13,13 @@ const pwa = (): Plugin => ({
     const baca = (n: string) => readFileSync(join(dir!, n)), semua = (readdirSync(dir!, { recursive: true }) as string[]).filter((n) => statSync(join(dir!, n)).isFile()).sort()
     // Huruf selain Latin dan Arab tidak dipakai di game, jadi tidak ikut diunduh di awal. latin-ext tetap perlu, karena spasi milik Amiri ada di sana.
     const inti = semua.filter((n) => !/\.mp3$|^(index\.html|sw\.js|\.nojekyll)$/.test(n) && (!/\.woff2?$/.test(n) || /-(latin|latin-ext|arabic)-\d.*\.woff2$/.test(n)))
-    const contoh = readFileSync(new URL('scripts/sw.js', import.meta.url), 'utf8'), halaman = baca('index.html').toString()
-    const sidik = createHash('sha256').update(contoh).update(halaman)
+    const contoh = readFileSync(new URL('scripts/sw.js', import.meta.url), 'utf8'), mentah = baca('index.html').toString()
+    const sidik = createHash('sha256').update(contoh).update(mentah)
     for (const n of inti) sidik.update(n).update(baca(n))
-    const isi = { VERSI: sidik.digest('hex').slice(0, 12), INTI: JSON.stringify(inti), SUARA: JSON.stringify(semua.filter((n) => n.endsWith('.mp3'))), HALAMAN: JSON.stringify(halaman) }
+    // Halaman memuat versinya sendiri, supaya bisa meminta sw.js yang cocok dengannya (lihat src/pwa.ts).
+    const VERSI = sidik.digest('hex').slice(0, 12), halaman = mentah.replace('__VERSI__', VERSI)
+    writeFileSync(join(dir!, 'index.html'), halaman)
+    const isi = { VERSI, INTI: JSON.stringify(inti), SUARA: JSON.stringify(semua.filter((n) => n.endsWith('.mp3'))), HALAMAN: JSON.stringify(halaman) }
     writeFileSync(join(dir!, 'sw.js'), contoh.replace(/__(VERSI|INTI|SUARA|HALAMAN)__/g, (_, k: keyof typeof isi) => isi[k]))
   },
 })
