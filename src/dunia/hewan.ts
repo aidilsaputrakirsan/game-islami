@@ -212,6 +212,45 @@ export function sikapDuduk(t: number) {
   return { condong, y: PANGKAL * (1 - Math.cos(condong)) - turun, z: -PANGKAL * Math.sin(condong), depan: kaki[0], belakang: kaki[1] }
 }
 
+/** Rangka kayu pelana unta (rahl): tiang silang di depan dan belakang punuk, dihubungkan bilah di kedua sisinya. */
+function rangkaPelana() {
+  const g = new T.Group(), kayu = mat('#6e4628'), bulat = new T.SphereGeometry(0.062, 8, 6)
+  for (const [z, atas] of [[0.5, 2.88], [-0.62, 2.8]]) {
+    for (const s of [-1, 1]) g.add(ruas([0.47 * s, 1.9, z], [-0.07 * s, atas, z], 0.046, 0.036, kayu))
+    const knop = new T.Mesh(bulat, kayu)
+    knop.position.set(0, atas - 0.02, z)
+    g.add(knop)
+  }
+  for (const s of [-1, 1]) g.add(ruas([0.43 * s, 2.02, 0.56], [0.43 * s, 2.02, -0.68], 0.042, 0.042, kayu))
+  return g
+}
+
+/** Tali yang melengkung di antara dua titik. Bentuknya dihitung ulang setiap kali kepala unta bergerak. */
+function buatTali(tebal: number, warna: string) {
+  const N = 12, S = 5, pos = new T.Float32BufferAttribute(new Float32Array((N + 1) * S * 3), 3), geo = new T.BufferGeometry(), muka: number[] = []
+  for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) { const a = i * S + k, b = i * S + ((k + 1) % S); muka.push(a, b, a + S, b, b + S, a + S) }
+  geo.setAttribute('position', pos)
+  geo.setIndex(muka)
+  const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, side: T.DoubleSide }))
+  mesh.frustumCulled = false
+  const p = new T.Vector3(), q = new T.Vector3(), sisi = new T.Vector3(), tegak = new T.Vector3()
+  /** kendur = seberapa jauh tengahnya melorot. samping = tengahnya menjauh dari leher. */
+  const rentang = (a: T.Vector3, b: T.Vector3, kendur: number, samping: number) => {
+    const di = (t: number, o: T.Vector3) => { const l = 4 * t * (1 - t); o.lerpVectors(a, b, t); o.y -= l * kendur; o.x += l * samping; return o }
+    for (let i = 0; i <= N; i++) {
+      di(i / N, p)
+      di(Math.min(1, i / N + 0.02), q).sub(di(Math.max(0, i / N - 0.02), tegak)).normalize()
+      sisi.set(1, 0, 0).cross(q).normalize()
+      tegak.copy(q).cross(sisi)
+      for (let k = 0; k < S; k++) { const s = (k / S) * Math.PI * 2, c = Math.cos(s) * tebal, d = Math.sin(s) * tebal; pos.setXYZ(i * S + k, p.x + sisi.x * c + tegak.x * d, p.y + sisi.y * c + tegak.y * d, p.z + sisi.z * c + tegak.z * d) }
+    }
+    pos.needsUpdate = true
+  }
+  return { mesh, rentang }
+}
+
+/** Tempat duduk penunggang dan tinggi matanya dari sana, sebelum diskalakan. */
+const DUDUK = new T.Vector3(0, 2.7, -0.5), MATA = 0.88
 export type Unta = ReturnType<typeof buatUnta>
 /** Unta menghadap ke +z. Kulitnya satu mesh utuh yang digerakkan tulang. Wajahnya sengaja tidak dirinci. */
 export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skala?: number; warna?: string; pelana?: boolean } = {}) {
@@ -250,10 +289,29 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
       tutup.position.set(0.63 * s, 1.88, -0.04)
       ;(s > 0 ? tas : badan).add(kantong, tutup)
     }
-    badan.add(tas)
+    badan.add(tas, rangkaPelana())
+  }
+  /** Tali kekang dari moncong ke tiang pelana. */
+  const kekang = pelana ? buatTali(0.024, '#e0c38c') : null, moncong = new T.Vector3(0.1, 2.76, 2.25).sub(new T.Vector3(0, 2.8, 1.86)), ikat = new T.Vector3(0.05, 2.82, 0.52), ujung = new T.Vector3()
+  if (kekang) {
+    badan.add(kekang.mesh)
+    const tali = mat('#a8402f')
+    // Halter: satu lingkar di moncong, satu di belakang telinga, dan penghubungnya di kedua pipi.
+    for (const [y, z, r, x, m] of [[2.775, 2.24, 0.098, 1, 0.24], [2.87, 1.8, 0.132, 1.02, 0.1]]) {
+      const l = new T.Mesh(new T.TorusGeometry(r, 0.016, 5, 14), tali)
+      l.scale.set(x, 1.05, 1)
+      l.position.set(0, y - 2.8, z - 1.86)
+      l.rotation.x = m
+      kepala.add(l)
+    }
+    // Jambul di ubun-ubunnya, supaya dari belakang pun jelas bahwa itu kepala unta.
+    kepala.add(gumpal(0.1, [0.95, 0.5, 1.25], [0, 0.165, 0], mat('#8a6238'), 5))
+    for (const s of [-1, 1]) kepala.add(ruas([0.1 * s, -0.03, 0.38], [0.135 * s, 0.05, -0.05], 0.014, 0.014, tali))
   }
   grup.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true })
 
+  let sikap = sikapDuduk(0)
+  const m = new T.Matrix4(), putar = new T.Quaternion(), miringnya = new T.Euler(), satu = new T.Vector3(1, 1, 1), geser = new T.Vector3()
   let fase = 0, tunduk = 0, turun = 0, cepat = 0, merumput = 0, menoleh = 0, sisaMakan = 0, sisaElus = 0, arahElus = 1
   return {
     grup, tas,
@@ -261,6 +319,28 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
     duduk: false,
     /** 0 = berdiri, 1 = duduk. */
     get turun() { return turun },
+    /** Seberapa jauh kepalanya menunduk ke rumput (0–1) dan menoleh ke pemain (-1 sampai 1). */
+    get merumput() { return merumput },
+    get menoleh() { return menoleh },
+    /** Letak kepalanya di dunia. */
+    letakKepala: (ke: T.Vector3) => kepala.localToWorld(ke.set(0, 0.05, 0.15)),
+    /**
+     * Letak mata orang yang menunggang unta ini, di dunia. goyang = 0 tanpa ayunan langkah, 1 dengan ayunannya.
+     * Punggung penunggang tetap tegak walaupun untanya condong, jadi hanya tempat duduknya yang ikut miring penuh.
+     */
+    mata(ke: T.Vector3, goyang: number) {
+      geser.set(0, campur(sikap.y, badan.position.y, goyang), sikap.z)
+      m.compose(geser, putar.setFromEuler(miringnya.set(sikap.condong, 0, badan.rotation.z * goyang)), satu)
+      ke.copy(DUDUK).applyMatrix4(m)
+      // Selama untanya makan, penunggangnya melongok ke samping. Lurus ke depan kepalanya tertutup leher.
+      ke.x += 0.85 * merumput
+      ke.y += MATA * Math.cos(sikap.condong * 0.3)
+      ke.z += MATA * Math.sin(sikap.condong * 0.3)
+      return grup.localToWorld(ke)
+    },
+    /** Kemiringan badannya: condong ke depan saat duduk dan berdiri, dan oleng ke samping saat melangkah. */
+    get condong() { return sikap.condong },
+    get oleng() { return badan.rotation.z },
     /** Sedang melakukan sesuatu selain berdiri atau berjalan. */
     get sibuk() { return this.duduk || turun > 0 || sisaMakan > 0 || sisaElus > 0 },
     /** Berdiri tegak tanpa peralihan, misalnya saat untanya dipindahkan ke tempat lain. */
@@ -279,7 +359,7 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
       cepat += ((this.duduk ? 1 / 2.3 : -1 / 1.8) * tergesa - cepat) * (1 - Math.exp(-dt * 9 * tergesa))
       turun = jepit(turun + cepat * dt, 0, 1)
       if (turun === (cepat > 0 ? 1 : 0)) cepat = 0
-      const sikap = sikapDuduk(turun)
+      sikap = sikapDuduk(turun)
       fase += (dt * laju * 1.55) / skala / (1 + lari * 0.45)
       for (const { paha, betis, s, d } of kaki) {
         const f = fase + (s > 0 ? Math.PI : 0) + (d > 0 ? 0 : 0.5), p = d > 0 ? sikap.depan : sikap.belakang
@@ -311,6 +391,11 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
       kepala.rotation.y = menoleh * 0.6 + Math.sin(jam * 0.43) * 0.12 * turun
       ekor.rotation.z = Math.sin(jam * 2.1) * 0.22 * (1 - turun * 0.6)
       ekor.rotation.x = turun * 1.05
+      if (!kekang) return
+      kepala.updateWorldMatrix(true, false)
+      badan.worldToLocal(kepala.localToWorld(ujung.copy(moncong)))
+      const rentang = jepit((ujung.distanceTo(ikat) - 1.9) / 1.1, 0, 1)
+      kekang.rentang(ujung, ikat, campur(0.3, 0.02, rentang), campur(0.2, 0.05, rentang))
     },
   }
 }

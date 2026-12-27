@@ -1,0 +1,299 @@
+import * as T from 'three'
+import type { NomorBab } from '../data/bab'
+import type { JenisKegiatan } from '../data/skema'
+import { PENDAMPING, SAPAAN } from '../data/warga'
+import { jepit, pengacak } from './acak'
+import { benda } from './benda'
+import { gabung, setempat } from './kampung'
+import type { Bingkai } from './kegiatan'
+import type { Kemah } from './kemah'
+import type { Makkah } from './makkah'
+import { diJalur, diSamping, letakRumah, PANJANG, tinggi } from './medan'
+import { bahanOrang, buatOrang, BUSANA, type Gaya, type NamaBusana, type Orang } from './orang'
+
+type Titik = { x: number; z: number }
+type Anggota = {
+  o: Orang
+  /** Arah hadapnya saat tidak ada apa-apa. */
+  arah: number
+  gaya: Gaya
+  teman?: Anggota
+  /** Ruas jalan yang ditempuhnya bolak-balik. */
+  rute?: T.Vector3[]
+  ke: number
+  jeda: number
+  /** Nomornya di SAPAAN kalau ia bisa disapa. */
+  sapa?: number
+  /** Orang di sekitar rumah. Hanya mereka yang tampak saat kisahnya menyebut penduduk Makkah. */
+  rumah?: boolean
+  kerudung?: boolean
+  /** Sisa waktu melambai, dan apakah pemain sudah pernah dilihatnya di dekat situ. */
+  lambai: number
+  kenal: boolean
+}
+/** Yang perlu diketahui warga setiap saat. */
+export type Suasana = {
+  /** semua = kehidupan biasa, rumah = hanya warga yang diam di sekitar rumah, kosong = tidak ada siapa-siapa. */
+  tampak: 'semua' | 'rumah' | 'kosong'
+  kamera: T.Vector3
+  /** Letak unta pemain, dan titik yang dipandang orang saat melihat pemain. */
+  unta: T.Vector3
+  pemain: T.Vector3
+  /** Pemain sedang bermain, jadi orang-orang boleh menanggapinya. */
+  main: boolean
+  /** Narator atau warga sedang bicara. */
+  bicara: boolean
+  obrolan: { i: number; langkah: number } | null
+}
+
+/**
+ * Tempat orang yang bisa disapa: letaknya di jalur, seberapa jauh ke samping, dan apa yang ada di dekatnya.
+ * Semuanya jauh dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu.
+ */
+export const LETAK_SAPA: Record<NomorBab, { u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal'; teman?: NamaBusana }[]> = {
+  1: [{ u: 0.185, sisi: -6.6, hiasan: 'tikar', teman: 'ridaMerah' }, { u: 0.635, sisi: 6.4, hiasan: 'tempayan' }],
+  2: [{ u: 0.415, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { u: 0.625, sisi: -6, hiasan: 'batu' }],
+  3: [{ u: 0.072, sisi: -5.6, hiasan: 'roti' }, { u: 0.212, sisi: -3.4, hiasan: 'bekal' }],
+  4: [{ u: 0.385, sisi: 6, hiasan: 'kurma' }, { u: 0.635, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
+}
+/** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
+const PEJALAN: Record<NomorBab, { dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
+  1: [{ dari: 0.22, ke: 0.36, sisi: -9.4, busana: 'gamisNila' }, { dari: 0.79, ke: 0.93, sisi: -8.8, busana: 'gembala' }],
+  2: [{ dari: 0.6, ke: 0.73, sisi: 8.6, busana: 'ridaHijau' }, { dari: 0.83, ke: 0.95, sisi: -8.6, busana: 'gamisPutih' }],
+  3: [],
+  4: [{ dari: 0.21, ke: 0.31, sisi: -8.4, busana: 'ridaMerah' }, { dari: 0.48, ke: 0.56, sisi: -8.6, busana: 'gembala' }],
+}
+/** Letak pendamping terhadap bingkai kegiatannya: ke kanan (bagian dari lebar bingkai) dan ke belakang (meter). */
+const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: number; gaya: Gaya; duduk?: boolean }>> = {
+  nasab: { kanan: 0.34, belakang: 1.7, gaya: 'kerja', duduk: true },
+  kambing: { kanan: 0.29, belakang: 1.7, gaya: 'diam' },
+  giring: { kanan: 0.17, belakang: 3.5, gaya: 'diam' },
+  timbang: { kanan: 0.13, belakang: 2.1, gaya: 'diam' },
+  dinding: { kanan: -0.62, belakang: 0.4, gaya: 'diam' },
+  bekal: { kanan: 0.3, belakang: 2.2, gaya: 'diam' },
+  jalan: { kanan: 0.4, belakang: 2.6, gaya: 'diam' },
+  perahu: { kanan: 0.47, belakang: 3.9, gaya: 'diam' },
+  air: { kanan: 0.42, belakang: 1.4, gaya: 'simak' },
+  tanam: { kanan: 0, belakang: 1, gaya: 'kerja', duduk: true },
+}
+/** Dari jarak ini orang di tepi jalan bisa disapa. */
+export const JARAK_SAPA = 7.6
+const putarDekat = (dari: number, ke: number, k: number) => dari + Math.atan2(Math.sin(ke - dari), Math.cos(ke - dari)) * k
+const menghadap = (a: Titik, b: Titik) => Math.atan2(b.x - a.x, b.z - a.z)
+
+/**
+ * Warga biasa di sekitar jalan dan rumah. Mereka menghilang selama kisah diceritakan dan selama hari gelap,
+ * supaya tidak ada yang disangka tokoh di dalam kisah.
+ */
+export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; makkah?: Makkah } = {}) {
+  const grup = new T.Group(), bahan = bahanOrang(), semua: Anggota[] = [], hiasan = new T.Group(), r = pengacak(bab * 13 + 5)
+  let benih = bab * 100
+  const tambah = (busana: NamaBusana, p: Titik, arah: number, lain: Partial<Anggota> & { duduk?: boolean; tongkat?: boolean } = {}) => {
+    const { duduk, tongkat, ...isi } = lain, o = buatOrang(BUSANA[busana], benih++, bahan, { duduk, tongkat })
+    o.grup.position.set(p.x, tinggi(p.x, p.z), p.z)
+    o.grup.rotation.y = arah
+    grup.add(o.grup)
+    const a: Anggota = { o, arah, gaya: 'diam', ke: 0, jeda: 0, lambai: 0, kenal: false, ...isi }
+    semua.push(a)
+    return a
+  }
+  /** Dua orang yang bercakap-cakap. */
+  const berdua = (a: NamaBusana, pa: Titik, b: NamaBusana, pb: Titik, lain: Parameters<typeof tambah>[3] = {}) => {
+    const x = tambah(a, pa, menghadap(pa, pb), { gaya: 'bicara', ...lain }), y = tambah(b, pb, menghadap(pb, pa), { gaya: 'bicara', ...lain })
+    x.teman = y
+    y.teman = x
+    return [x, y] as const
+  }
+  const taruh = (o: T.Object3D, p: Titik, naik = 0, putar = r() * 6) => { o.position.set(p.x, tinggi(p.x, p.z) + naik, p.z); o.rotation.y = putar; hiasan.add(o) }
+
+  // Kehidupan di sekitar rumah: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat.
+  letakRumah().forEach((l, i) => {
+    const { titik, putar } = setempat(l), rumah = true, lain = i % 2 === 1
+    if (lain) {
+      const tikar = benda.tikar(2.1, 1.3, ['#3f6f86', '#8d5a43'][i >> 1], '#e8dcc0')
+      taruh(tikar, titik(2.3, 4.9), 0.05, putar)
+      berdua('gamisCokelat', titik(1.75, 4.9), 'ridaHijau', titik(2.95, 4.95), { duduk: true, rumah })
+      berdua('jilbabTua', titik(-3.7, 4.4), 'jilbabBata', titik(-2.75, 4.75), { rumah, kerudung: true })
+    } else {
+      berdua('gamisPutih', titik(-3.4, 5.2), 'gamisZaitun', titik(-2.3, 5.6), { rumah })
+      tambah('jilbabNila', titik(-0.45, 3), putar + Math.PI - 0.2, { gaya: 'kerja', rumah })
+    }
+    const a = titik(6.4, 6.3), b = titik(-6, 7.4)
+    tambah(lain ? 'gembalaTua' : 'ridaMerah', a, menghadap(a, b), { rute: [a, titik(0.4, 6.9), b], rumah })
+  })
+
+  for (const p of PEJALAN[bab]) {
+    const n = Math.max(2, Math.round(((p.ke - p.dari) * PANJANG) / 5)), rute = Array.from({ length: n + 1 }, (_, i) => { const q = diSamping(p.dari + ((p.ke - p.dari) * i) / n, p.sisi); return new T.Vector3(q.x, tinggi(q.x, q.z), q.z) })
+    tambah(p.busana, rute[0], menghadap(rute[0], rute[1]), { rute, tongkat: false })
+  }
+
+  LETAK_SAPA[bab].forEach((l, i) => {
+    const p = diSamping(l.u, l.sisi), j = diJalur(l.u), arah = Math.atan2(j.x - p.x, j.z - p.z), luar = Math.sign(l.sisi)
+    /** Titik di dekatnya: maju sepanjang jalan, dan menjauh dari jalan. */
+    const dekat = (maju: number, jauh: number) => diSamping(l.u + maju / PANJANG, l.sisi + luar * jauh)
+    const teman = l.hiasan === 'tikar' ? dekat(-1.3, 0.5) : dekat(-1.25, 0.15)
+    const a = tambah(SAPAAN[bab][i].busana, p, arah, { sapa: i, gaya: l.teman ? 'bicara' : l.hiasan === 'tempayan' ? 'kerja' : 'diam' })
+    if (l.teman) { const b = tambah(l.teman, teman, menghadap(teman, p), { gaya: 'bicara', duduk: l.hiasan === 'tikar' }); a.teman = b; b.teman = a }
+    if (l.hiasan === 'tikar') taruh(benda.tikar(1.9, 1.3, '#3f6f86', '#e8dcc0'), teman, 0.05, arah)
+    if (l.hiasan === 'tempayan') for (const [m, x, s] of [[0.95, 0.5, 0.72], [1.55, 0.05, 0.6]]) { const o = benda.tempayan(); o.scale.setScalar(s); taruh(o, dekat(m, x)) }
+    if (l.hiasan === 'kurma') for (const [m, x] of [[1.05, -0.1], [1.75, 0.35], [1.25, 0.75]]) { const o = benda.kurma(); o.scale.setScalar(0.85); taruh(o, dekat(m, x)) }
+    if (l.hiasan === 'batu') for (const [m, x, s] of [[1.2, 0.3, 0.8], [1.95, 0.6, 1], [1.5, 1.1, 0.65]]) { const o = benda.batu(); o.scale.setScalar(s); taruh(o, dekat(m, x)) }
+    if (l.hiasan === 'roti') { taruh(benda.tikar(1.5, 1.1, '#8d5a43', '#e8dcc0'), dekat(1.35, 0.1), 0.05, arah); for (const m of [1, 1.7]) taruh(benda.roti(), dekat(m, 0.1), 0.08) }
+    if (l.hiasan === 'bekal') { taruh(benda.buntalan('#7d5a43'), dekat(0.95, 0.3)); const o = benda.buntalan('#6c7b67'); o.scale.setScalar(0.8); taruh(o, dekat(1.6, 0.6)) }
+  })
+
+  // Perkemahan di Bab 3, serta lembah kecil dan kebun di Bab 4, juga ada penghuninya.
+  if (kemah) {
+    const a = kemah.titik(-6.7, -1.8), b = kemah.titik(-1.7, -3.7)
+    tambah('gamisCokelat', a, menghadap(a, kemah.titik(0, 2)))
+    tambah('gembalaTua', b, menghadap(b, kemah.titik(0.4, 0)), { duduk: true })
+  }
+  if (makkah) {
+    const a = makkah.lembah.titik(4.7, 1.5), b = makkah.lembah.titik(-1.1, -3.6), c = makkah.kebun.titik(-5, -4.4)
+    tambah('gembala', a, menghadap(a, makkah.lembah.titik(2.5, 1.9)), { tongkat: true })
+    tambah('gamisZaitun', b, menghadap(b, makkah.lembah.titik(0, 2)), { duduk: true })
+    tambah('gamisCokelat', c, menghadap(c, makkah.kebun.titik(-3.7, -2.6)), { gaya: 'kerja' })
+  }
+  if (hiasan.children.length) grup.add(gabung(hiasan))
+
+  let kini = 0, saring: 'semua' | 'rumah' = 'semua'
+  let damping: { a: Anggota; bahan: T.MeshStandardMaterial; pudar: number; pergi: boolean } | null = null
+  const sapaan = semua.filter((a) => a.sapa !== undefined).sort((a, b) => a.sapa! - b.sapa!)
+  const kepala = (a: Anggota, v: T.Vector3) => v.copy(a.o.grup.position).setY(a.o.grup.position.y + a.o.mata), lihat = new T.Vector3()
+  const bersihkan = () => {
+    if (!damping) return
+    damping.a.o.grup.removeFromParent()
+    damping.a.o.grup.traverse((o) => { if (o instanceof T.SkinnedMesh) { o.geometry.dispose(); o.skeleton.dispose() } })
+    damping.bahan.dispose()
+    damping = null
+  }
+
+  function hidupkan(a: Anggota, dt: number, jam: number, s: Suasana) {
+    const { o } = a, g = o.grup, p = g.position, jarak = Math.hypot(s.unta.x - p.x, s.unta.z - p.z)
+    let gaya = a.gaya, arah = a.arah, pandang: T.Vector3 | null = null, laju = 0
+    if (a.teman) {
+      // Bergantian bicara. Yang satu berisyarat, yang lain menyimak.
+      const giliran = Math.floor(jam / 4.6 + (a.arah > a.teman.arah ? 0 : 1)) % 2 === 0
+      gaya = giliran ? 'bicara' : 'simak'
+      pandang = kepala(a.teman, lihat)
+    }
+    if (a.rute) {
+      const tuju = a.rute[a.ke], dx = tuju.x - p.x, dz = tuju.z - p.z, d = Math.hypot(dx, dz)
+      if (a.jeda > 0) a.jeda -= dt
+      else if (d < 0.25) {
+        a.ke++
+        // Di ujung rutenya ia berhenti sebentar, lalu kembali lewat jalan yang sama.
+        if (a.ke >= a.rute.length) { a.rute.reverse(); a.ke = 1; a.jeda = 3 + (a.arah % 1) * 2 }
+      } else if (!(s.main && jarak < 2.8)) {
+        laju = 1.05
+        arah = a.arah = Math.atan2(dx, dz)
+        // Ia melambat selama masih berputar, supaya tidak berjalan miring.
+        const lurus = jepit(Math.cos(arah - g.rotation.y), 0, 1), maju = Math.min(d, laju * lurus * dt)
+        p.x += (dx / d) * maju
+        p.z += (dz / d) * maju
+        p.y = tinggi(p.x, p.z)
+      }
+    }
+    const diajak = s.obrolan && a.sapa === s.obrolan.i
+    if (diajak) {
+      gaya = s.obrolan!.langkah === 0 ? 'simak' : s.obrolan!.langkah === 1 ? 'sapa' : s.bicara ? 'bicara' : 'diam'
+      pandang = s.pemain
+      arah = menghadap(p, s.unta)
+    } else if (s.main && jarak < 7.5) {
+      // Orang yang dilewati menoleh, dan melambai sekali.
+      if (!a.kenal) { a.kenal = true; a.lambai = 2 }
+      if (a.lambai > 0) { a.lambai -= dt; gaya = laju ? gaya : 'sapa' }
+      if (a.lambai > 0 || !a.teman) pandang = s.pemain
+      if (a.sapa !== undefined) arah = putarDekat(arah, menghadap(p, s.unta), 0.6)
+    } else if (jarak > 13) a.kenal = false
+    o.gaya = gaya
+    o.laju = laju
+    o.lihat = pandang
+    if (!o.duduk) g.rotation.y = putarDekat(g.rotation.y, arah, 1 - Math.exp(-dt * 3.2))
+    o.gerak(dt, jam)
+  }
+
+  return {
+    grup, semua, sapaan,
+    /** Benda diam di dekat orangnya, supaya unta mengitarinya. */
+    *halang(): Generator<Titik & { r: number }> {
+      if (kini < 0.3 || saring === 'rumah') return
+      for (const a of semua) if (a.sapa !== undefined || a.rute) yield { x: a.o.grup.position.x, z: a.o.grup.position.z, r: 1.35 }
+    },
+    /** Nomor orang terdekat yang bisa disapa dari sini. */
+    dekat(p: Titik): number | null {
+      if (kini < 0.9 || saring === 'rumah') return null
+      const a = sapaan.find((x) => Math.hypot(x.o.grup.position.x - p.x, x.o.grup.position.z - p.z) < JARAK_SAPA)
+      return a?.sapa ?? null
+    },
+    /** Orang yang ditunjuk jari, kalau ia bisa disapa. */
+    kena(sinar: T.Ray): number | null {
+      if (kini < 0.9 || saring === 'rumah') return null
+      const a = sapaan.find((x) => sinar.distanceSqToPoint(kepala(x, lihat).setY(lihat.y - 0.55)) < 0.75 ** 2)
+      return a?.sapa ?? null
+    },
+    letak: (i: number) => kepala(sapaan[i], new T.Vector3()),
+    /** Benar kalau ada orang yang tampak bertumpuk dengan tulisan nama di arah ini. */
+    segaris(kamera: T.Vector3, dx: number, dz: number, lebar: number) {
+      if (kini < 0.05) return false
+      const nama = Math.hypot(dx, dz)
+      return semua.some((a) => {
+        if (!a.o.grup.visible) return false
+        const ux = a.o.grup.position.x - kamera.x, uz = a.o.grup.position.z - kamera.z, d = Math.hypot(ux, uz)
+        if (d > nama + 14) return false
+        return Math.abs(Math.atan2(ux * dz - uz * dx, ux * dx + uz * dz)) < Math.atan(0.45 / d) + Math.atan(lebar / 2 / nama) + 0.03
+      })
+    },
+    /** Bingkai ke dua orang yang mengobrol di dekat rumah, untuk kalimat tentang penduduk Makkah. */
+    bingkaiRumah(p: Titik): Bingkai | null {
+      const ada = semua.filter((a) => a.rumah && a.teman && a.gaya === 'bicara' && !a.kerudung)
+      if (!ada.length) return null
+      const a = ada.reduce((x, y) => (Math.hypot(x.o.grup.position.x - p.x, x.o.grup.position.z - p.z) < Math.hypot(y.o.grup.position.x - p.x, y.o.grup.position.z - p.z) ? x : y)), b = a.teman!
+      const pusat = a.o.grup.position.clone().lerp(b.o.grup.position, 0.5), l = letakRumah().reduce((x, y) => (Math.hypot(x.x - pusat.x, x.z - pusat.z) < Math.hypot(y.x - pusat.x, y.z - pusat.z) ? x : y)), { putar } = setempat(l)
+      return { pusat: pusat.add(new T.Vector3(Math.cos(putar) * 1.6, 1.5, -Math.sin(putar) * 1.6)), dari: new T.Vector3(Math.sin(putar + 0.3), 0.2, Math.cos(putar + 0.3)), lebar: 7.4, tinggi: 4.6 }
+    },
+    /** Memanggil orang yang menemani sebuah kegiatan. */
+    dampingi(jenis: JenisKegiatan, b: Bingkai) {
+      bersihkan()
+      const siapa = PENDAMPING[jenis], l = LETAK_DAMPING[jenis]
+      if (!siapa || !l) return
+      const d = Math.hypot(b.dari.x, b.dari.z) || 1, fx = b.dari.x / d, fz = b.dari.z / d
+      const p = { x: b.pusat.x + fz * b.lebar * l.kanan - fx * l.belakang, z: b.pusat.z - fx * b.lebar * l.kanan - fz * l.belakang }
+      const sendiri = bahanOrang(), o = buatOrang(BUSANA[siapa.busana], 900 + jenis.length * 7, sendiri, { duduk: l.duduk }), arah = Math.atan2(b.pusat.x + b.dari.x * 2.2 - p.x, b.pusat.z + b.dari.z * 2.2 - p.z)
+      o.grup.position.set(p.x, tinggi(p.x, p.z), p.z)
+      o.grup.rotation.y = arah
+      sendiri.opacity = 0
+      grup.add(o.grup)
+      damping = { a: { o, arah, gaya: l.gaya, ke: 0, jeda: 0, lambai: 0, kenal: true }, bahan: sendiri, pudar: 0, pergi: false }
+    },
+    pulangkan() { if (damping) damping.pergi = true },
+    gerak(dt: number, jam: number, s: Suasana) {
+      // Saringannya hanya berganti selagi tidak ada yang tampak, supaya orangnya tidak hilang tiba-tiba.
+      if (kini === 0 && s.tampak !== 'kosong') saring = s.tampak
+      const mau = s.tampak === saring
+      kini = jepit(kini + (mau ? dt : -dt) / 0.45, 0, 1)
+      bahan.opacity = kini
+      for (const a of semua) {
+        const p = a.o.grup.position, d = Math.hypot(p.x - s.kamera.x, p.z - s.kamera.z)
+        // Saat kisah, orang yang lewat disembunyikan karena bisa berjalan tepat di depan kamera.
+        const ya = kini > 0 && d < 100 && (saring === 'semua' || (!!a.rumah && !a.rute))
+        a.o.grup.visible = ya
+        if (!ya) continue
+        a.o.badan.castShadow = kini > 0.6 && d < 60
+        // Yang jauh tidak perlu digerakkan, karena gerakannya tidak terlihat.
+        if (d < 62 || a.rute) hidupkan(a, dt, jam, s)
+      }
+      if (!damping) return
+      damping.pudar = jepit(damping.pudar + ((damping.pergi || !mau ? -1 : 1) * dt) / 0.5, 0, 1)
+      damping.bahan.opacity = damping.pudar
+      if (damping.pergi && !damping.pudar) return bersihkan()
+      const { a } = damping
+      a.o.badan.castShadow = damping.pudar > 0.6
+      a.o.gaya = s.bicara ? (Math.floor(jam / 3.2) % 2 ? 'bicara' : 'tunjuk') : a.gaya
+      if (a.o.duduk && a.o.gaya === 'tunjuk') a.o.gaya = 'bicara'
+      a.o.lihat = s.bicara ? s.kamera : null
+      a.o.gerak(dt, jam)
+    },
+  }
+}
+export type Warga = ReturnType<typeof buatWarga>

@@ -89,6 +89,7 @@ export function Setelan({ tutup }: { tutup: () => void }) {
         </Bagian>
       )}
       <Bagian judul="Tampilan">
+        <Sakelar nama="Naik di punggung unta" ket="Dunianya terlihat dari atas unta. Geser layar untuk menengok." nyala={s.tunggang} onUbah={(tunggang) => atur({ tunggang })} />
         <Sakelar nama="Hemat baterai" ket="Gambarnya lebih sederhana. Nyalakan kalau HP cepat panas atau tersendat." nyala={s.hemat} onUbah={(hemat) => atur({ hemat })} />
         {/* Panelnya ditutup dulu, karena halaman yang menjadi layar penuh menutupi dialog yang sudah terbuka. */}
         {bisaPenuh && <Sakelar nama="Layar penuh" nyala={penuh} onUbah={(ya) => { tutup(); void layarPenuh(ya) }} />}

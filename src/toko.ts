@@ -23,8 +23,10 @@ export type Setelan = {
   /** Gambar lebih sederhana dan 30 gambar per detik, supaya baterainya awet. */
   hemat: boolean
   getar: boolean
+  /** Dunia dilihat dari punggung unta, bukan dari belakangnya. */
+  tunggang: boolean
 }
-export const SETELAN: Setelan = { narator: 10, alam: 10, analog: layarSentuh, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true }
+export const SETELAN: Setelan = { narator: 10, alam: 10, analog: layarSentuh, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true, tunggang: false }
 const PILIHAN: { [K in keyof Setelan]?: Setelan[K][] } = { sisi: ['kiri', 'kanan'], ukuran: ['kecil', 'sedang', 'besar'] }
 /** Simpanan yang rusak atau dari versi lain diganti nilai bawaan, satu per satu. */
 export function setelanSah(simpan: unknown): Setelan {
@@ -58,6 +60,10 @@ type Toko = {
   sikap: Sikap
   /** Untanya sedang duduk dulu sebelum kegiatan atau kisahnya dimulai. */
   bersiap: boolean
+  /** Nomor orang di tepi jalan yang sekarang bisa disapa. */
+  dekatWarga: number | null
+  /** Percakapan yang sedang berlangsung. langkah: 0 = pemain memberi salam, 1 = dijawab, 2 = ia berbicara. */
+  obrolan: { i: number; langkah: number } | null
   suara: boolean
   setelan: Setelan
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
@@ -86,12 +92,12 @@ function dariLama(isi: string | null) {
   } catch { return null }
 }
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
-const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false } as const
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, suara: true, setelan: SETELAN, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, suara: true, setelan: SETELAN, tanpa3d: false,
       masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
       pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
       keluar: () => set({ ...HENING, mulai: false, teks: null }),

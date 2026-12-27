@@ -3,6 +3,7 @@ import { aturKeras, bangunkan } from './audio'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
 import type { Adegan, JenisKegiatan } from './data/skema'
+import { PENDAMPING, ucapanWarga } from './data/warga'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { aturGetar, bisaKunciRebah, getar, layarPenuh, layarSentuh, useTegak } from './layar'
@@ -13,15 +14,18 @@ import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
 import { Ikon } from './ui/Ikon'
 import { Kisah } from './ui/Kisah'
+import { Obrolan } from './ui/Obrolan'
 import { Panel } from './ui/Panel'
 import { PilihBab } from './ui/PilihBab'
 import { PilihUmur } from './ui/PilihUmur'
+import { Potret } from './ui/Potret'
 import { TEPI, TEPI_MAIN } from './ui/tepi'
 
 /** Ikonnya kecil, tetapi daerah sentuhnya diperluas untuk jari anak. */
 const TombolGerigi = ({ gaya }: { gaya: string }) => (
   <button type="button" aria-label="Pengaturan" onClick={() => useToko.getState().buka('setelan')} className={`pointer-events-auto relative grid size-11 shrink-0 place-items-center rounded-full before:absolute before:-inset-y-2 before:inset-x-0 hover:bg-lapis ${gaya}`}><Ikon g="gerigi" /></button>
 )
+const gantiPandangan = () => { const { setelan, atur } = useToko.getState(); atur({ tunggang: !setelan.tunggang }) }
 /** Titik tengah sebuah tombol di layar, untuk petunjuk tangan. */
 function tengah(id: string) {
   const k = document.getElementById(id)?.getBoundingClientRect()
@@ -80,7 +84,7 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, bab: nomorBab, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, dekatWarga, obrolan, bab: nomorBab, masuk, buka } = useToko()
   const bab = useBab(), jumlah = bab.pos.length, pos = bab.pos[selesai]
 
   /** Anak 5–7 tahun mengandalkan suara. Setelah kalimatnya terdengar sampai habis, teksnya mengecil menjadi ikon pengeras. */
@@ -90,6 +94,15 @@ export function App() {
     useToko.setState({ teks: id, sebagian })
     setTeksKecil(false)
     ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil'); lalu?.() }, sebagian)
+  }, [])
+  const diberiTahu = useRef(false)
+  /** Memberi salam kepada orang di tepi jalan. Tidak wajib, dan tidak mengubah kemajuan. */
+  const sapa = useCallback((i: number | null) => {
+    const s = useToko.getState()
+    if (i === null || s.obrolan || s.panel || s.kegiatan || s.bersiap) return
+    getar(14)
+    diberiTahu.current = true
+    useToko.setState({ obrolan: { i, langkah: 0 }, teks: null })
   }, [])
   /** Kisah yang baru saja didengar anak. Kalimat intinya diulang sekali di jalan, setelah sepertiga perjalanan. */
   const ingatan = useRef<{ id: IdNarasi; inti: number[]; awal: number } | null>(null)
@@ -120,6 +133,16 @@ export function App() {
         },
         onUcap: (id) => ucap(id),
         onSikap: (sikap) => useToko.setState({ sikap }),
+        onPandangan: gantiPandangan,
+        onDekatWarga: (dekatWarga) => {
+          useToko.setState({ dekatWarga })
+          // Sekali saja, anak diberi tahu bahwa yang berkendara memberi salam lebih dulu.
+          const s = useToko.getState()
+          if (dekatWarga === null || diberiTahu.current || s.tingkat !== 'kecil' || sedangBicara()) return
+          diberiTahu.current = true
+          ucap('05-salam-dulu')
+        },
+        onSapa: (i) => sapa(i),
         tuntun: (dekat, mundur) => {
           const a = tengah('analog')
           if (!a) return null
@@ -149,6 +172,7 @@ export function App() {
       dunia.current = d
       d.atur(useToko.getState().selesai, false)
       d.aturHemat(useToko.getState().setelan.hemat)
+      d.aturTunggang(useToko.getState().setelan.tunggang)
       if (import.meta.env.MODE !== 'production') Object.assign(window, { __dunia: d, __toko: useToko })
       return d
     }
@@ -162,9 +186,9 @@ export function App() {
       setSiap(true)
     }, 40)
     return () => { clearTimeout(awal); clearTimeout(tunggu); d?.buang(); dunia.current = null }
-  }, [ucap, nomorBab])
+  }, [ucap, sapa, nomorBab])
 
-  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap
+  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap && !obrolan
   const [judulPenuh, setJudulPenuh] = useState(true)
   useEffect(() => {
     if (!berjalan) return
@@ -180,7 +204,8 @@ export function App() {
     return () => clearTimeout(t)
   }, [teks, sebagian, kegiatan, panel])
   useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
-  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat) }, [setelan])
+  useEffect(() => dunia.current?.mengobrol(obrolan), [obrolan])
+  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
   useEffect(() => {
@@ -287,6 +312,7 @@ export function App() {
     return () => { clearTimeout(bunyi); clearTimeout(hapus); setKeping(null) }
   }, [mulai, nomorBab, selesai, jumlah])
   const tutup = useCallback(() => buka(null), [buka])
+  const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), [])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
   const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
   const keJudul = useCallback(() => {
@@ -298,13 +324,15 @@ export function App() {
   const cerita = bercerita({ panel, tingkat, tanpa3d }) && !!pos
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
+  const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, pendamping = kegiatan && teks && !cari && ucapanWarga(NARASI[teks]) ? PENDAMPING[kegiatan] : undefined
   const kontrol = analog && berjalan, namaAksi = pos?.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'
 
   return (
     <>
       <canvas key={nomorBab} ref={kanvas} className="absolute inset-0 size-full" aria-label={bab.gambar} />
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
-      {mulai && !cerita && (
+      {mulai && obrolan && !panel && <Obrolan key={`obrolan-${obrolan.i}`} {...obrolan} tutup={usaiObrolan} />}
+      {mulai && !cerita && !obrolan && (
         <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none ${TEPI_MAIN}`}>
           <div className="flex items-start justify-between gap-3">
             {kegiatan ? (
@@ -324,7 +352,9 @@ export function App() {
                 </div>
               </div>
             ) : <span />}
-            <div className="flex shrink-0 gap-2.5">
+            {/* Di layar tegak yang sempit, tombol pandangan turun ke baris kedua supaya judul bacaannya tidak terpotong. */}
+            <div className="flex w-24.5 shrink-0 flex-wrap justify-end gap-2.5 lapang:w-auto">
+              {berjalan && !tanpa3d && <button type="button" aria-label="Naik di punggung unta" aria-pressed={setelan.tunggang} onClick={gantiPandangan} className={`pointer-events-auto relative order-last grid size-11 shrink-0 place-items-center rounded-full before:absolute before:-inset-y-1 before:inset-x-0 lapang:order-none ${setelan.tunggang ? 'bg-fajar text-diatas-fajar' : 'bg-lembar hover:bg-lapis'}`}><Ikon g="mata" /></button>}
               <TombolGerigi gaya="bg-lembar" />
               <button type="button" aria-label="Menu" onClick={() => buka('menu')} className="pointer-events-auto relative grid size-11 shrink-0 place-items-center rounded-full bg-lembar before:absolute before:-inset-y-2 before:-right-2 before:left-0 hover:bg-lapis"><Ikon g="menu" /></button>
             </div>
@@ -332,16 +362,23 @@ export function App() {
           {/* Di layar tegak teksnya di atas analog. Di layar yang lebar, teksnya di antara analog dan tombol aksi. */}
           <div className={kontrol ? 'grid grid-cols-[auto_1fr_auto] items-end gap-3 px-1.5 pb-2' : 'flex flex-col items-center gap-3'}>
             {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-1' : 'col-start-3'}`}><Analog ukuran={setelan.ukuran} onGeser={geserTuas} /></div>}
-            {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
+            {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : bisaSapa ? 'Salam' : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else if (bisaSapa) sapa(dekatWarga); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
             {maju && !bersiap && <div className="pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>}
             {!kontrol && bisaMulai && (batal || tinggalBaca) && (
               <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{namaAksi}</button>
             )}
+            {!kontrol && bisaSapa && (
+              <button type="button" onClick={() => sapa(dekatWarga)} className="pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-xl bg-fajar px-7 text-xl font-bold text-diatas-fajar hover:brightness-110"><Ikon g="salam" />Beri salam</button>
+            )}
             {/* Hanya pengerasnya yang menerima sentuhan. Ketukan di atas teks diteruskan ke dunia di belakangnya. */}
             {jelajah && (cari || teks) && (
               <div className={`flex max-w-xl items-center justify-self-center rounded-3xl bg-lembar md:max-w-3xl ${kontrol ? 'col-span-3 row-start-1 lapang:col-span-1 lapang:col-start-2' : ''} ${teksKecil ? '' : 'py-0.5 pr-5 pl-1'}`}>
-                <button type="button" onClick={() => ucap(teks ?? '56-kebaikan-cari', undefined, true, sebagian)} aria-label="Dengarkan lagi" className="pointer-events-auto grid size-12 shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis"><Ikon g="pengeras" /></button>
+                <button type="button" onClick={() => ucap(teks ?? '56-kebaikan-cari', undefined, true, sebagian)} aria-label="Dengarkan lagi" className={`pointer-events-auto grid shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis ${pendamping ? 'relative my-1.5 mr-3 ml-1.5 size-14 pendek:size-12' : 'size-12'}`}>
+                  {/* Saat ada yang menemani kegiatannya, ajakannya datang dari orang itu. */}
+                  {pendamping ? <><Potret busana={pendamping.busana} className="size-full" /><span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-fajar text-diatas-fajar [&_svg]:size-4"><Ikon g="pengeras" /></span></> : <Ikon g="pengeras" />}
+                </button>
                 <p aria-live="polite" className={teksKecil ? 'sr-only' : 'text-[1.0625rem] leading-snug text-pretty md:text-xl pendek:text-lg pendek:leading-tight'}>
+                  {pendamping && <strong className="block text-base text-fajar pendek:text-sm">{pendamping.peran}</strong>}
                   {cari && <strong className="block text-fajar">{cari}</strong>}
                   {cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && teksNarasi(teks, sebagian)}
                 </p>

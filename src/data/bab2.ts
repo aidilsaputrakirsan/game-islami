@@ -7,7 +7,7 @@ export const bab2: Bab = {
   gambar: 'Diorama padang gembala di luar Makkah',
   mulai: 'b2-01-mulai',
   tamat: 'b2-80-tamat',
-  ilustrasi: 'Bentuk padang, kandang, sumur, dan rumah adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka\'bah dan Arafah tidak digambarkan. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
+  ilustrasi: 'Bentuk padang, kandang, sumur, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka\'bah dan Arafah tidak digambarkan. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
   penutup: {
     ringkasan: 'Kamu sudah mengenal masa muda Rasulullah ﷺ: menggembala kambing, dikenal jujur, ikut mengangkut batu untuk Ka\'bah, wukuf di Arafah, dan menikah dengan Khadijah. Semua haditsnya tersimpan di catatan.',
     takDimuat: {
@@ -42,7 +42,7 @@ export const bab2: Bab = {
       }],
       status: 'shahih',
       kisah: 'b2-14-giring-kisah',
-      adegan: ['karya', 'karya', 'kampung'],
+      adegan: ['karya', 'karya', 'warga'],
       inti: [0],
       kegiatan: 'giring',
       kuisBesar: true,

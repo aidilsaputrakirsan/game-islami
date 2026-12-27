@@ -18,6 +18,7 @@ import { batasi, diJalur, diSamping, kameraJudul, lapang, letakPos, mendaki, pak
 import { buatMakkah, type Makkah } from './makkah'
 import { buatPadang, type Padang } from './padang'
 import { Angin } from './suara'
+import { buatWarga, type Warga } from './warga'
 
 type Titik = { x: number; y: number }
 export type Pandu = { sudut: number; jarak: number }
@@ -33,6 +34,12 @@ type Opsi = {
   onKegiatanSelesai: () => void
   /** Dipanggil saat unta diminta duduk, berdiri, atau berlari, supaya tombolnya ikut berganti. */
   onSikap: (s: Sikap) => void
+  /** Dipanggil saat pemain menekan tombol V untuk berganti pandangan. */
+  onPandangan: () => void
+  /** Orang di tepi jalan yang sekarang bisa disapa, atau null. */
+  onDekatWarga: (i: number | null) => void
+  /** Pemain mengetuk orangnya langsung. */
+  onSapa: (i: number) => void
 }
 export type Sikap = { duduk: boolean; lari: boolean }
 const LAJU = 7
@@ -40,6 +47,8 @@ const LAJU = 7
 const SAMPAI = 3.6
 /** Seberapa jauh sebuah tempat dari tengah jalur, dalam meter. Positif = kanan orang yang mendaki. */
 const sisiJalur = (t: { x: number; z: number }, p: ReturnType<typeof diJalur>) => -(t.x - p.x) * p.az + (t.z - p.z) * p.ax
+/** Dari punggung unta pandangannya sedikit menunduk, supaya kepala untanya terlihat di depan. */
+const TUNDUK = -0.1
 const putarDekat = (dari: number, ke: number, k: number) => dari + Math.atan2(Math.sin(ke - dari), Math.cos(ke - dari)) * k
 
 export class Dunia {
@@ -61,6 +70,13 @@ export class Dunia {
   private padang?: Padang
   private kampung?: Kampung
   private makkah?: Makkah
+  /** Orang-orang di jalan dan di sekitar rumah. */
+  private warga: Warga
+  private dekatWarga: number | null = null
+  /** Orang yang baru saja diajak bicara. Ajakan salamnya baru muncul lagi setelah pemain pergi dan kembali. */
+  private disapa: number | null = null
+  /** Orang yang sedang diajak bicara, dan sudah sampai langkah berapa. */
+  private obrolan: { i: number; langkah: number } | null = null
   private tujuan: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>
   private kendali: Kendali
   private kegiatan: Kegiatan | null = null
@@ -100,6 +116,20 @@ export class Dunia {
   /** Unta duduk dulu di tempat menunggunya, baru kegiatan atau kisahnya dimulai. */
   private tunggu: { lalu: () => void; sejak: number } | null = null
 
+  /**
+   * Pandangan dari punggung unta. lekat = 0 kameranya di belakang unta, 1 menempel di mata penunggang.
+   * arah = ke mana wajah pemain menghadap, tengok = tolehan dari geseran jari, kitab = seberapa jauh pandangannya beralih ke kitab.
+   */
+  private tunggang = { mau: false, lekat: 0, arah: 0, lereng: 0, kitab: 0, putar: 0, tengok: { y: 0, p: 0 } }
+  /** Titik sentuhan terakhir, dan jari yang sedang dipakai untuk berjalan, bukan untuk menengok. */
+  private sentuh = { x: 0, y: 0 }
+  private jariJalan: object | null = null
+
+  /** Tempat unta duduk saat kegiatannya dibatalkan. Bisa belasan meter dari kitab, jadi selama ia belum pergi dari situ kegiatannya masih bisa dimulai. */
+  private batalDi: { x: number; z: number } | null = null
+
+  /** Letak kamera sebelum ditempelkan ke punggung unta. */
+  private kejar = new T.Vector3()
   private lihatDari = new T.Vector3()
   private lihatKe = new T.Vector3()
   private sudutKamera = 0
@@ -156,6 +186,8 @@ export class Dunia {
       this.kampung = buatKampung()
       this.adegan.add(buatBatu(kecil ? 120 : 230), this.kampung.grup)
     }
+    this.warga = buatWarga(bab, { kemah: this.kemah, makkah: this.makkah })
+    this.adegan.add(this.warga.grup)
     this.penanda = letakPos.map((p) => {
       const j = diJalur(p.u)
       return buatPenanda(p.x, p.z, p.u === 1 ? Math.atan2(p.x, p.z) : Math.atan2(j.x - p.x, j.z - p.z))
@@ -172,12 +204,20 @@ export class Dunia {
     this.tujuan.visible = false
     this.adegan.add(this.tujuan)
     this.kendali = new Kendali(kanvas, {
-      tekan: (x, y) => { this.disentuh(); if (this.tunggu) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else this.tunjuk(x, y) },
-      geser: (x, y, naik) => { this.disentuh(); if (this.tunggu) return; if (this.kegiatan) this.kegiatan.geser(this.bidik(x, y), naik); else this.tunjuk(x, y) },
-      lepas: (ketuk) => { if (!this.tunggu) this.kegiatan?.lepas(ketuk) },
-      langkah: (spasi) => { this.disentuh(); if (this.tunggu) return; if (this.kegiatan) this.kegiatan.langkah(); else if (spasi) this.aksi('duduk') },
+      // Dari punggung unta, menggeser jari berarti menengok. Mengetuk atau menahan jari tetap berarti berjalan ke sana.
+      tekan: (x, y) => { this.disentuh(); this.sentuh = { x, y }; if (this.tunggu || this.obrolan) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else if (!this.menunggang) this.tunjuk(x, y) },
+      geser: (x, y, naik, kanan) => {
+        this.disentuh()
+        if (this.obrolan) return
+        if (this.kegiatan && !this.tunggu) this.kegiatan.geser(this.bidik(x, y), naik)
+        else if (this.menunggang && this.jariJalan !== this.kendali.tahan) this.tengok(kanan, naik)
+        else if (!this.tunggu) this.tunjuk(x, y)
+      },
+      lepas: (ketuk) => { if (this.tunggu || this.obrolan) return; if (this.kegiatan) this.kegiatan.lepas(ketuk); else if (ketuk && this.menunggang && this.main) this.tunjuk(this.sentuh.x, this.sentuh.y) },
+      langkah: (spasi) => { this.disentuh(); if (this.tunggu || this.obrolan) return; if (this.kegiatan) this.kegiatan.langkah(); else if (spasi) this.aksi('duduk'); else if (this.dekatWarga !== null) opsi.onSapa(this.dekatWarga) },
       aksi: (a) => this.aksi(a),
       lari: (ya) => this.aturSikap({ lari: ya }),
+      pandangan: () => opsi.onPandangan(),
     })
     this.waktu = this.target = waktuLangit(0)
     this.pindahKe(0)
@@ -224,10 +264,10 @@ export class Dunia {
   }
   /** Yang bisa dilakukan unta lewat tombol di seberang analog. */
   aksi(a: AksiUnta) {
-    if (!this.main || this.kegiatan || this.tunggu) return
+    if (!this.main || this.kegiatan || this.tunggu || this.obrolan) return
     this.disentuh()
     this.pernah = true
-    if (a !== 'lari' && this.laju < 0.6 && !this.samping.ya) this.kesamping()
+    if (a !== 'lari' && this.laju < 0.6 && !this.samping.ya && !this.menunggang) this.kesamping()
     if (a === 'duduk') { this.sasaran = null; this.unta.henti(); this.aturSikap({ duduk: !this.unta.duduk, lari: false }) }
     else if (a === 'lari') this.aturSikap({ lari: !this.lari })
     else if (a === 'elus') this.unta.elus(this.samping.ya ? this.samping.arah : Math.sign(Math.sin(this.sudutKamera - this.hadap)) || 1)
@@ -239,6 +279,18 @@ export class Dunia {
     this.unta.duduk = duduk
     this.lari = lari
     this.opsi.onSikap({ duduk, lari })
+  }
+  /** ya = dunia dilihat dari punggung unta. Kegiatan dan kisah tetap memakai kameranya sendiri. */
+  aturTunggang(ya: boolean) {
+    this.tunggang.mau = ya
+    this.samping.ya = false
+  }
+  private get menunggang() { return this.tunggang.mau && this.mulai && (!!this.tunggu || (!this.kegiatan && !this.pandang)) }
+  private tengok(kanan: number, naik: number) {
+    const { tengok } = this.tunggang
+    this.pernah = true
+    tengok.y = jepit(tengok.y - kanan * 2, -2.2, 2.2)
+    tengok.p = jepit(tengok.p + naik * 1.3, -0.55, 0.5)
   }
   private kesamping() {
     const nilai = [1, -1].map((s) => {
@@ -265,6 +317,17 @@ export class Dunia {
     this.ukur()
   }
 
+  /** Bercakap-cakap dengan orang di tepi jalan. langkah: 0 = pemain memberi salam, 1 = ia menjawab, 2 = ia berbicara. null = selesai. */
+  mengobrol(o: { i: number; langkah: number } | null) {
+    this.obrolan = o
+    if (o) this.disapa = o.i
+    this.sasaran = null
+    this.tuasHenti = !!this.tuas
+    this.unta.henti()
+    this.aturSikap({ lari: false })
+    this.disentuh()
+  }
+
   /** Mengembalikan isi bab ke keadaan yang sesuai dengan kemajuan. */
   private setelIsi() {
     const n = Math.max(this.selesai, this.beres)
@@ -280,7 +343,7 @@ export class Dunia {
     this.pos.set(p.x, p.y, p.z)
     this.u = u
     this.laju = 0
-    this.sasaran = this.tunggu = null
+    this.sasaran = this.tunggu = this.obrolan = null
     this.unta.tegakkan()
     this.lari = false
     this.opsi.onSikap({ duduk: false, lari: false })
@@ -290,7 +353,7 @@ export class Dunia {
   }
   mulaiDari(selesai: number) {
     this.mulai = true
-    this.beres = 0
+    this.beres = this.tunggang.lekat = 0
     this.pandang = this.karya = null
     this.buangKegiatan(true)
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
@@ -303,7 +366,7 @@ export class Dunia {
   /** Kembali ke layar judul, misalnya untuk memilih bab lain. */
   keJudul() {
     this.mulai = false
-    this.tunggu = null
+    this.tunggu = this.obrolan = null
     this.beres = 0
     this.pandang = this.karya = null
     this.aturDekat(false)
@@ -312,8 +375,8 @@ export class Dunia {
     this.atur(this.selesai, false)
     this.setelIsi()
     this.opsi.onTangan(null)
-    this.angkat = 0
-    this.kamera.fov = this.lensa()
+    this.angkat = this.kesisi = this.tunggang.lekat = 0
+    this.kamera.fov = this.lensaKini()
     this.pasangLensa()
   }
 
@@ -338,9 +401,11 @@ export class Dunia {
       },
     })
     this.adegan.add(this.kegiatan.grup)
+    this.warga.dampingi(jenis, this.kegiatan.bingkai())
   }
   akhiriKegiatan(tuntas: boolean) {
     this.tunggu = null
+    this.batalDi = !tuntas && this.kegiatan && this.dekat ? { x: this.pos.x, z: this.pos.z } : null
     const menetap = tuntas && !!this.kegiatan?.menetap, k = this.kegiatan
     if (tuntas && k) { const b = k.kenang?.() ?? k.bingkai(); this.karya = { ...b, pusat: b.pusat.clone(), dari: b.dari.clone() } }
     this.buangKegiatan(!menetap)
@@ -354,6 +419,7 @@ export class Dunia {
     const g = this.kegiatan?.grup
     this.kegiatan?.buang?.()
     this.kegiatan = null
+    this.warga.pulangkan()
     if (!g) return
     if (bersih) g.removeFromParent()
     else this.bekas.push(g)
@@ -368,11 +434,13 @@ export class Dunia {
     this.render.setPixelRatio(this.rasio)
     this.render.setSize(l, t, false)
     this.kamera.aspect = l / t
-    this.kamera.fov = this.lensa()
+    this.kamera.fov = this.lensaKini()
     this.pasangLensa()
   }
   /** Layar tegak butuh sudut lebih lebar saat berjalan. Saat kegiatan sudutnya kecil, supaya barang di tepi tidak tampak melar. */
   private lensa() { return this.kamera.aspect >= 1 ? 50 : this.kegiatan || this.pandang ? 56 : 70 }
+  /** Dari punggung unta sudutnya lebih lebar, seperti mata sungguhan yang melihat ke sekeliling. */
+  private lensaKini() { return this.menunggang ? (this.kamera.aspect >= 1 ? 62 : 76) : this.lensa() }
   /** HP yang direbahkan: tombol di atas dan teks di bawah memakan banyak tinggi layar. */
   private pendek() { return this.kamera.aspect > 1 && this.ukuran.t < 500 }
   private ukuran = { l: 1, t: 1 }
@@ -384,7 +452,8 @@ export class Dunia {
   }
   /** Mencari titik tanah yang ditunjuk, lalu menyuruh unta ke titik jalur terdekatnya. Titik di belakang unta memutar pandangan. */
   private tunjuk(x: number, y: number) {
-    const s = this.bidik(x, y), v = this.v
+    const s = this.bidik(x, y), v = this.v, orang = this.warga.kena(s)
+    if (orang !== null && orang === this.dekatWarga && !this.kendali.tahan?.jauh) return this.opsi.onSapa(orang)
     let d = 2
     for (; d < 90; d += Math.max(0.35, d * 0.03)) { s.at(d, v); if (v.y < tinggi(v.x, v.z)) break }
     const n = terdekat(v.x, v.z), jauh = 34 / PANJANG
@@ -393,7 +462,7 @@ export class Dunia {
     const p = diJalur(u), sisi = Math.abs(u - n.u) > 1e-6 ? 0 : sisiJalur(v, p), kitab = letakPos[this.selesai]
     this.pernah = true
     // Unta sudah berdiri di depan kitabnya, jadi tidak perlu berjalan lebih dekat lagi.
-    if (this.dekat && kitab && Math.hypot(v.x - kitab.x, v.z - kitab.z) < 2.4) return
+    if (this.dekat && !this.batalDi && kitab && Math.hypot(v.x - kitab.x, v.z - kitab.z) < 2.4) return
     if ((u - this.u) * this.arah * PANJANG < -2.5) {
       const jari = this.kendali.tahan
       // Ketukan beruntun atau jari yang masih menahan tidak membalik pandangan dua kali. Unta terus maju ke arah barunya.
@@ -426,7 +495,8 @@ export class Dunia {
   private jalan(dt: number) {
     const k = this.kendali.arah(), p = diJalur(this.u), jari = this.tuas ? null : this.kendali.tahan
     // Jari yang ditahan terus memandu unta, walaupun tidak bergeser.
-    if (jari && this.hitung % 6 === 0) { this.disentuh(); this.tunjuk(jari.x, jari.y) }
+    if (jari && this.menunggang && !jari.jauh && performance.now() - jari.sejak > 260) this.jariJalan = jari
+    if (jari && this.hitung % 6 === 0 && (!this.menunggang || this.jariJalan === jari)) { this.disentuh(); this.tunjuk(jari.x, jari.y) }
     // Panah bawah juga memutar pandangan, sekali setiap ditekan.
     if (k.y < 0 && !this.tombolBalik) this.balik()
     this.tombolBalik = k.y < 0
@@ -447,11 +517,17 @@ export class Dunia {
       else {
         // Perjalanan turun gunung sengaja lebih cepat, karena tidak ada pos di lereng.
         mau = LAJU * (mendaki(this.u) > 0.5 && this.arah < 0 ? 1.7 : 1) * this.cepat * kuat * (this.lari ? 1.6 : 1) * (akhir ? Math.min(1, 0.35 + d / 3) : 1)
-        this.hadap = putarDekat(this.hadap, Math.atan2(dx, dz), 1 - Math.exp(-dt * 7))
+        if (this.menunggang) mau *= Math.max(0.1, Math.cos(this.belok(Math.atan2(dx, dz), dt, 2.2)))
+        else this.hadap = putarDekat(this.hadap, Math.atan2(dx, dz), 1 - Math.exp(-dt * 7))
         const maju = Math.min(d, this.laju * dt)
         this.pos.x += (dx / d) * maju
         this.pos.z += (dz / d) * maju
       }
+    }
+    if (this.menunggang && !this.sasaran && !this.unta.sibuk) {
+      // Unta yang berhenti menghadap ke jalan berikutnya. Di depan kitab ia menyerong, supaya kitab dan namanya tidak tertutup kepalanya.
+      const jalur = Math.atan2(p.ax * this.arah, p.az * this.arah), kitab = this.dekat && pos ? Math.atan2(pos.x - this.pos.x, pos.z - this.pos.z) : null
+      this.belok(kitab === null ? jalur : kitab + (Math.sin(jalur - kitab) >= 0 ? 0.62 : -0.62), dt, 1.5)
     }
     this.laju = campur(this.laju, mau, 1 - Math.exp(-dt * 6))
     this.rintang(dt)
@@ -465,8 +541,24 @@ export class Dunia {
         // Hanya dihentikan sekali saat sampai, supaya pemain yang memilih "Nanti dulu" bisa berjalan pergi.
         if (!this.dekat) { this.sasaran = null; this.tuasHenti = !!this.tuas; this.aturSikap({ lari: false }); getar(30) }
         this.aturDekat(true)
-      } else if (lurus > SAMPAI + 1.5) this.aturDekat(false)
+      } else if (lurus > SAMPAI + 1.5 && !(this.batalDi && Math.hypot(this.pos.x - this.batalDi.x, this.pos.z - this.batalDi.z) < 3)) {
+        this.batalDi = null
+        this.aturDekat(false)
+      }
     } else this.aturDekat(false)
+    if (this.hitung % 6) return
+    const orang = this.warga.dekat(this.pos)
+    if (orang === null) this.disapa = null
+    this.aturDekatWarga(this.dekat || orang === this.disapa ? null : orang)
+  }
+  private aturDekatWarga(i: number | null) { if (i !== this.dekatWarga) this.opsi.onDekatWarga((this.dekatWarga = i)) }
+  /** Memutar unta dengan kecepatan terbatas, supaya pemain di punggungnya tidak pusing. Mengembalikan sisa sudutnya. */
+  private belok(ke: number, dt: number, maks: number) {
+    const sisa = Math.atan2(Math.sin(ke - this.hadap), Math.cos(ke - this.hadap)), t = this.tunggang
+    const mau = Math.sign(sisa) * Math.min(maks * this.cepat, Math.abs(sisa) * 4)
+    t.putar = campur(t.putar, mau, 1 - Math.exp(-dt * 7))
+    this.hadap += t.putar * dt
+    return sisa
   }
   /** Unta mengitari rehal, perkemahan, dan rumah, tidak menembusnya. */
   private rintang(dt: number) {
@@ -479,6 +571,7 @@ export class Dunia {
     }
     for (let i = 0; i <= this.selesai && i < letakPos.length; i++) dorong(letakPos[i].x, letakPos[i].z, 1.7)
     for (const l of lapang) dorong(l.x, l.z, l.jari)
+    for (const o of this.warga.halang()) dorong(o.x, o.z, o.r)
   }
   /** Unta berjalan sendiri ke tempat menunggu selama kegiatan dan kisah. */
   private parkir(dt: number) {
@@ -504,7 +597,7 @@ export class Dunia {
     if (!t) return
     const lurus = Math.hypot(t.x - this.pos.x, t.z - this.pos.z), jarak = Math.abs(t.u - this.u) * PANJANG
     const arah = jarak < 10 ? t : diJalur(this.u + (Math.sign(t.u - this.u) * 8) / PANJANG)
-    const lihat = Math.atan2(this.lihatKe.x - this.lihatDari.x, this.lihatKe.z - this.lihatDari.z)
+    const mata = this.menunggang ? this.kamera.getWorldDirection(this.v) : this.v.subVectors(this.lihatKe, this.lihatDari), lihat = Math.atan2(mata.x, mata.z)
     const sudut = Math.atan2(arah.x - this.pos.x, arah.z - this.pos.z) - lihat
     this.opsi.onPandu({ sudut: Math.atan2(Math.sin(sudut), Math.cos(sudut)), jarak: Math.max(jarak, lurus) })
   }
@@ -542,11 +635,40 @@ export class Dunia {
     if (k === 1 && !lembut) this.pasangKamera(1)
   }
   private pasangKamera(k: number) {
-    this.kamera.position.lerp(this.lihatDari, k)
+    this.kejar.lerp(this.lihatDari, k)
     this.arahPandang.lerp(this.lihatKe, k)
+    this.kamera.position.copy(this.kejar)
     this.kamera.lookAt(this.arahPandang)
   }
   private arahPandang = new T.Vector3()
+  private mata = new T.Vector3()
+
+  /** Menempelkan kamera ke mata pemain di punggung unta. Ayunan langkahnya terasa, tetapi kecil supaya tidak membuat pusing. */
+  private naiki(dt: number) {
+    const t = this.tunggang, { unta, mata } = this, goyang = this.tenang.matches ? 0 : 1, k = 1 - Math.exp(-dt * 5), jalan = this.laju > 0.6, jari = this.kendali.tahan
+    if (!this.menunggang) {
+      // Kameranya berangkat dari tempatnya sekarang, tidak kembali dulu ke belakang unta.
+      if (t.lekat) { this.kejar.copy(this.kamera.position); this.arahPandang.copy(this.kejar).addScaledVector(this.kamera.getWorldDirection(this.v), 9); t.lekat = 0 }
+      return
+    }
+    if (!t.lekat) { t.arah = this.hadap; t.tengok = { y: 0, p: 0 }; t.kitab = 0 }
+    t.lekat = goyang ? Math.min(1, t.lekat + dt / 0.9) : 1
+    // Begitu untanya berjalan, pandangannya kembali ke depan.
+    if (jalan && !(jari && jari !== this.jariJalan)) { const s = Math.exp(-dt * 1.8); t.tengok.y *= s; t.tengok.p *= s }
+    // Yang dipandang saat berhenti: orang yang diajak bicara, atau kitab yang sudah di depan mata.
+    const orang = this.obrolan && this.warga.letak(this.obrolan.i), pos = orang ?? letakPos[this.selesai], kitab = !!orang || (this.dekat && !jalan && !!pos), j = diJalur(this.u + (this.arah * 9) / PANJANG)
+    t.kitab = campur(t.kitab, kitab ? 1 : 0, 1 - Math.exp(-dt * 2.4))
+    t.lereng = campur(t.lereng, Math.atan((j.y - this.pos.y) / 9) * 0.75, 1 - Math.exp(-dt * 2))
+    t.arah = putarDekat(t.arah, this.hadap, k)
+    const kesana = pos ? Math.atan2(Math.sin(Math.atan2(pos.x - this.pos.x, pos.z - this.pos.z) - t.arah), Math.cos(Math.atan2(pos.x - this.pos.x, pos.z - this.pos.z) - t.arah)) : 0
+    const a = t.arah + t.tengok.y + (orang ? kesana * 0.92 : jepit(kesana, -0.8, 0.8) * 0.55) * t.kitab + unta.menoleh * 0.5 - unta.merumput * 0.3
+    const p = jepit(TUNDUK + t.lereng * (1 - t.kitab) + t.tengok.p - 0.12 * t.kitab - unta.merumput * 0.5 - Math.abs(unta.menoleh) * 0.16 - unta.condong * 0.4 * goyang, -1.2, 0.9)
+    unta.mata(mata, goyang)
+    const w = halus(0, 1, t.lekat), ke = this.v.set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p)).multiplyScalar(9).add(mata)
+    this.kamera.position.lerpVectors(this.kejar, mata, w)
+    this.kamera.lookAt(ke.lerp(this.arahPandang, 1 - w))
+    this.kamera.rotateZ(-unta.oleng * 0.5 * goyang * w)
+  }
 
   /** Menempatkan kamera supaya bingkainya muat di layar. */
   private bingkaikan(b: Bingkai, dari: T.Vector3, ke: T.Vector3, rapat = 1) {
@@ -631,6 +753,7 @@ export class Dunia {
     if (!this.tenang.matches && this.kamera.position.distanceTo(ke) < 20) return
     if (this.pandang) { this.lihatDari.copy(this.pandang.dari); this.lihatKe.copy(this.pandang.lihat) }
     this.pasangKamera(1)
+    if (this.menunggang) { Object.assign(this.tunggang, { lekat: 1, arah: this.hadap, kitab: 0, tengok: { y: 0, p: 0 } }); this.kamera.fov = this.lensaKini() }
   }
   private hitungPandang() {
     const { jenis, ke, dari, lihat } = this.pandang!, p = letakPos[Math.min(this.selesai, letakPos.length - 1)], rapat = 1 - 0.06 * ke
@@ -642,6 +765,10 @@ export class Dunia {
       lihat.set(l.x, tinggi(l.x, l.z) + 1.6, l.z)
       dari.set(l.x + ((q.x - l.x) / d) * 21, lihat.y + 5.5, l.z + ((q.z - l.z) / d) * 21)
       return tanah(3)
+    }
+    if (jenis === 'warga') {
+      const b = this.warga.bingkaiRumah(p)
+      if (b) { this.bingkaikan(b, dari, lihat, rapat); return tanah(1.2) }
     }
     if (jenis === 'gunung') {
       const g = letakPos.find((t) => t.u === 1) ?? p, r = Math.hypot(p.x, p.z) || 1
@@ -672,17 +799,21 @@ export class Dunia {
 
   /** Selama kegiatan, gambar digeser ke atas supaya barangnya tidak tertutup teks di bawah layar. */
   private angkatGambar(dt: number) {
-    const mau = this.pandang ? (this.pendek() ? 0.16 : 0.13) : !this.kegiatan ? 0 : this.pendek() ? 0.03 : 0.09, lensa = this.lensa(), k = 1 - Math.exp(-dt * 3)
-    if (Math.abs(mau - this.angkat) < 0.001 && Math.abs(lensa - this.kamera.fov) < 0.05) return
+    const mau = this.obrolan ? (this.pendek() ? 0 : this.menunggang ? 0.1 : 0.19) : this.menunggang ? 0 : this.pandang ? (this.pendek() ? 0.16 : 0.13) : !this.kegiatan ? 0 : this.pendek() ? 0.03 : 0.09, lensa = this.lensaKini(), k = 1 - Math.exp(-dt * 3)
+    // Di HP rebah, kartu percakapannya ada di kanan, jadi orangnya digeser ke kiri.
+    const sisi = this.obrolan && this.pendek() ? 0.23 : 0
+    if (Math.abs(mau - this.angkat) < 0.001 && Math.abs(sisi - this.kesisi) < 0.001 && Math.abs(lensa - this.kamera.fov) < 0.05) return
+    this.kesisi = campur(this.kesisi, sisi, k)
     this.angkat = campur(this.angkat, mau, k)
     this.kamera.fov = campur(this.kamera.fov, lensa, k)
     this.pasangLensa()
   }
   private pasangLensa() {
     const { l, t } = this.ukuran
-    this.kamera.setViewOffset(l, t, 0, this.angkat * t, l, t)
+    this.kamera.setViewOffset(l, t, this.kesisi * l, this.angkat * t, l, t)
   }
   private angkat = 0
+  private kesisi = 0
 
   private keLayar(p: T.Vector3) {
     const v = this.v.copy(p).project(this.kamera), k = this.kanvas.getBoundingClientRect()
@@ -714,6 +845,7 @@ export class Dunia {
   private tangan(dt: number) {
     this.sepi += dt
     this.senyap = sedangBicara() ? 0 : this.senyap + dt
+    if (this.obrolan) return this.opsi.onTangan(null)
     const mulai = this.pernah || (this.kegiatan && this.sepi > 30) ? 7 : 1.6
     const t0 = letakPos[this.selesai], diam = this.main && this.sepi > mulai && this.laju < 0.3
     const tuntun = this.main && !this.kegiatan && !this.tunggu && t0 ? this.opsi.tuntun(this.dekat, !this.dekat && (t0.u - this.u) * this.arah < 0) : null
@@ -752,6 +884,7 @@ export class Dunia {
       if (this.main) this.kegiatan.perbarui(dt, this.jam)
       this.parkir(dt)
     } else if (this.pandang) this.parkir(dt)
+    else if (this.obrolan) this.laju = campur(this.laju, 0, 1 - Math.exp(-dt * 6))
     else if (this.main) this.jalan(dt)
     else this.laju = 0
     this.pos.y = campur(this.pos.y, tinggi(this.pos.x, this.pos.z), 1 - Math.exp(-dt * 12))
@@ -760,11 +893,19 @@ export class Dunia {
     const { turun } = this.unta, sx = Math.sin(this.hadap) * 0.7, sz = Math.cos(this.hadap) * 0.7
     const miring = turun ? Math.atan((tinggi(this.pos.x + sx, this.pos.z + sz) - tinggi(this.pos.x - sx, this.pos.z - sz)) / 1.4) : 0
     // Bangunnya sedikit lebih cepat kalau pemain sudah ingin berjalan, atau kalau untanya harus menyingkir dari kisah.
-    this.unta.gerak(dt, this.laju, this.jam, this.cepat * (this.pandang ? 1.8 : this.sasaran || this.tunggu ? 1.35 : 1), miring)
+    // Unta yang berputar di tempat tetap melangkahkan kakinya.
+    const putar = this.menunggang && !this.tunggu ? Math.abs(this.tunggang.putar) * 0.7 : 0
+    this.unta.gerak(dt, Math.max(this.laju, putar), this.jam, this.cepat * (this.pandang ? 1.8 : this.sasaran || this.tunggu ? 1.35 : 1), miring)
     this.kemah?.gerak(dt, this.jam)
     this.kampung?.gerak(this.jam, this.waktu)
     this.padang?.gerak(dt, this.jam, this.waktu)
     this.makkah?.gerak(this.jam, this.waktu)
+    this.warga.gerak(dt, this.jam, {
+      // Selama kisah, dan selama malam, tidak ada siapa-siapa. Kecuali kalimatnya memang tentang penduduk Makkah.
+      tampak: this.pandang ? (this.pandang.jenis === 'warga' ? 'rumah' : 'kosong') : this.waktu < 0.4 ? 'kosong' : 'semua',
+      kamera: this.kamera.position, unta: this.pos, pemain: this.menunggang ? this.kamera.position : this.unta.letakKepala(this.wajah),
+      main: this.main && this.mulai, bicara: this.hitung % 8 ? this.bicara : (this.bicara = sedangBicara()), obrolan: this.obrolan,
+    })
 
     if (!this.mulai) {
       // Layar judul: kamera bergeser pelan sambil memandang tempat bab ini.
@@ -777,9 +918,11 @@ export class Dunia {
         const b = this.kegiatan?.bingkai(), a = this.sudutKamera + 0.5, dari = b ? b.dari.clone().normalize().setY(Math.max(0.3, Math.min(0.5, b.dari.y))) : new T.Vector3(Math.sin(a), 0.4, Math.cos(a))
         this.bingkaikan({ pusat: new T.Vector3(this.pos.x, this.pos.y + 0.9, this.pos.z), dari, lebar: 4.8, tinggi: 4.4 }, this.lihatDari, this.lihatKe)
       } else if (this.kegiatan) this.bingkaikan(this.kegiatan.bingkai(), this.lihatDari, this.lihatKe)
+      else if (this.obrolan && !this.menunggang) this.bingkaiObrolan()
       else if (this.pandang) { this.hitungPandang(); this.lihatDari.copy(this.pandang.dari); this.lihatKe.copy(this.pandang.lihat) }
       else this.arahKamera(1 - Math.exp(-dt * 2.6))
-      this.pasangKamera(1 - Math.exp(-dt * (this.kegiatan || this.tunggu ? 2.4 : this.pandang ? 1.7 : 7)))
+      this.pasangKamera(1 - Math.exp(-dt * (this.kegiatan || this.tunggu || this.obrolan ? 2.4 : this.pandang ? 1.7 : 7)))
+      this.naiki(dt)
       this.angkatGambar(dt)
       this.tangan(dt)
       if (this.hitung % 5 === 0) this.pandu()
@@ -802,6 +945,16 @@ export class Dunia {
     this.render.render(this.adegan, this.kamera)
   }
 
+  private wajah = new T.Vector3()
+  private bicara = false
+  /** Unta pemain dan orang yang diajak bicara terlihat bersama, dari arah jalan. */
+  private bingkaiObrolan() {
+    const tegak = this.kamera.aspect < 0.8, ke = tegak ? 0.9 : 0.62, o = this.warga.letak(this.obrolan!.i), dx = o.x - this.pos.x, dz = o.z - this.pos.z, d = Math.hypot(dx, dz) || 1, k = this.kejar
+    // Dari dua sisi yang mungkin, dipilih yang lebih dekat ke tempat kameranya sekarang.
+    const sisi = Math.sign((k.x - o.x) * dz - (k.z - o.z) * dx) || 1, dari = new T.Vector3((dz / d) * sisi - (dx / d) * 0.75, 0.22, -(dx / d) * sisi - (dz / d) * 0.75)
+    this.bingkaikan({ pusat: new T.Vector3(campur(this.pos.x, o.x, ke), o.y - 0.25, campur(this.pos.z, o.z, ke)), dari, lebar: tegak ? 4 : d * 0.8 + 2.6, tinggi: 4.6 }, this.lihatDari, this.lihatKe)
+  }
+
   /**
    * Tulisannya selalu menghadap pemain, dan ditulis pelan-pelan saat pertama kali muncul.
    * Unta milik pemain, jadi nama beliau ﷺ tidak boleh tampak di atasnya, walaupun hanya karena kebetulan segaris.
@@ -815,7 +968,7 @@ export class Dunia {
       if (!m) return
       const p = this.penanda[i].grup, dx = p.position.x - k.x, dz = p.position.z - k.z
       // Selama kegiatan dan saat untanya bersiap duduk, tulisannya disembunyikan, kecuali di kegiatan yang memang menuliskannya. Selama kisah, hanya kitabnya sendiri yang bertuliskan nama.
-      const tampil = this.tunggu ? false : this.kegiatan ? this.jenis === 'lentera' : (!this.pandang || (this.pandang.jenis === 'kitab' && i === this.selesai && !(lain && this.segarisUnta(dx, dz, lain, lain.hadap)))) && !this.segarisUnta(dx, dz)
+      const tampil = this.tunggu ? false : this.kegiatan ? this.jenis === 'lentera' : (!this.pandang || (this.pandang.jenis === 'kitab' && i === this.selesai && !(lain && this.segarisUnta(dx, dz, lain, lain.hadap)))) && !this.segarisUnta(dx, dz) && !this.warga.segaris(k, dx, dz, LEBAR_NAMA)
       m.material.opacity = campur(m.material.opacity, tampil ? 1 : 0, 1 - Math.exp(-dt * 9))
       m.visible = t.kini > 0 && m.material.opacity > 0.02
       m.rotation.y = Math.atan2(-dx, -dz) - p.rotation.y
@@ -824,12 +977,20 @@ export class Dunia {
 
   /** Benar kalau tulisan di arah ini bertumpuk dengan unta di layar. */
   private segarisUnta(dx: number, dz: number, p: { x: number; z: number } = this.pos, hadap = this.hadap) {
-    const ux = p.x - this.kamera.position.x, uz = p.z - this.kamera.position.z, unta = Math.hypot(ux, uz), nama = Math.hypot(dx, dz)
+    // Dari punggung unta, yang terlihat hanya kepala dan lehernya.
+    const naik = p === this.pos && this.tunggang.lekat === 1, u = naik ? this.unta.letakKepala(this.v) : p
+    const ux = u.x - this.kamera.position.x, uz = u.z - this.kamera.position.z, unta = Math.hypot(ux, uz), nama = Math.hypot(dx, dz)
     const beda = Math.abs(Math.atan2(ux * dz - uz * dx, ux * dx + uz * dz))
     // Dari belakang unta terlihat sempit, dari samping panjang.
-    const badan = campur(0.7, 1.8, Math.abs(Math.sin(hadap - Math.atan2(ux, uz))))
+    const badan = naik ? 0.24 : campur(0.7, 1.8, Math.abs(Math.sin(hadap - Math.atan2(ux, uz))))
+    const separuh = Math.atan(LEBAR_NAMA / 2 / nama)
+    // Tulisannya juga harus muat utuh. Di layar tegak, kitab yang dekat membuatnya terpotong tepi layar.
+    if (naik) {
+      const l = this.kamera.getWorldDirection(this.v), miring = Math.abs(Math.atan2(l.x * dz - l.z * dx, l.x * dx + l.z * dz))
+      if (miring < 1.6 && miring + separuh > Math.atan(Math.tan((this.kamera.fov * Math.PI) / 360) * this.kamera.aspect)) return true
+    }
     // Ditambah sedikit jarak, supaya tulisannya sudah hilang sebelum bersentuhan.
-    return beda < Math.atan(badan / unta) + Math.atan(LEBAR_NAMA / 2 / nama) + 0.09
+    return beda < Math.atan(badan / unta) + separuh + 0.09
   }
 
   /** Menurunkan ketajaman, lalu mematikan bayangan, kalau perangkat kewalahan. */

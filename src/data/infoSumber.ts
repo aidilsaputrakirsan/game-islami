@@ -64,4 +64,13 @@ export const INFO_SUMBER: Record<string, { /** Kosong untuk kitab satu jilid. */
   'bukhari-3889': { juz: 5, halaman: 54, url: 'https://shamela.ws/book/1681/5881', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'fath-7-221': { juz: 7, halaman: 221, url: 'https://shamela.ws/book/1673/4049', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
   'fath-7-189': { juz: 7, halaman: 189, url: 'https://shamela.ws/book/1673/4017', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'bukhari-12': { juz: 1, halaman: 12, url: 'https://shamela.ws/book/1681/27', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-481': { juz: 1, halaman: 103, url: 'https://shamela.ws/book/1681/811', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-2076': { juz: 3, halaman: 57, url: 'https://shamela.ws/book/1681/3303', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-2363': { juz: 3, halaman: 111, url: 'https://shamela.ws/book/1681/3751', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-2989': { juz: 4, halaman: 56, url: 'https://shamela.ws/book/1681/4733', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-5392': { juz: 7, halaman: 71, url: 'https://shamela.ws/book/1681/8056', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-6018': { juz: 8, halaman: 11, url: 'https://shamela.ws/book/1681/9017', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-6021': { juz: 8, halaman: 11, url: 'https://shamela.ws/book/1681/9022', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-6232': { juz: 8, halaman: 52, url: 'https://shamela.ws/book/1681/9331', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
 }

@@ -3,12 +3,18 @@
  * Awalan `b1-` menandai Bab 1, `b2-` Bab 2, dan seterusnya. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
  * Angka pertamanya adalah nomor pos, dan dipakai untuk mengunduh rekaman lebih awal.
  * Narator hanya bercerita. Ia tidak memerankan Rasulullah ﷺ, malaikat, keluarga, atau sahabat.
+ * Kalimat `06` sampai `09`, `b1-02`, `b1-03`, dan seterusnya adalah ucapan warga biasa di jalan, dengan suara laki-laki atau perempuan. Dasar haditsnya ada di warga.ts.
  */
 export const NARASI = {
   '01-mulai': 'Assalamu\'alaikum. Ayo kita mendaki Jabal Nur bersama untamu. Ketuk jalannya, dan untamu akan berjalan ke sana.',
   '02-ayo-jalan': 'Ketuk jalan di depan untamu.',
   '03-bagus': 'Masya Allah, bagus sekali!',
   '04-analog': 'Geser lingkaran di bawah layar, dan untamu akan berjalan.',
+  '05-salam-dulu': 'Ada orang di tepi jalan. Kita sedang berkendara, jadi kita yang memberi salam lebih dulu.',
+  '06-salam-jawab': 'Wa\'alaikumussalam warahmatullah.',
+  '09-salam-jawab-ibu': 'Wa\'alaikumussalam warahmatullah.',
+  '07-makan': 'Makananku cukup untuk berdua. Kalau dibagi, cukup juga untuk bertiga.',
+  '08-salam-semua': 'Berbagilah makanan, dan beri salam kepada siapa saja, yang kamu kenal ataupun tidak.',
 
   '10-fajar-ajak': 'Langit masih gelap, dan lembah belum terlihat jelas. Geser jarimu ke atas, supaya fajar datang.',
   '11-fajar-bantu': 'Geser ke atas, pelan-pelan.',
@@ -58,6 +64,9 @@ export const NARASI = {
 
   'b1-01-mulai': 'Assalamu\'alaikum. Ayo menyusuri lembah Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika masih kecil. Ketuk jalannya, dan untamu akan berjalan ke sana.',
 
+  'b1-02-tamu': 'Silakan singgah kapan saja. Tamu itu harus dimuliakan.',
+  'b1-03-minum': 'Untamu sudah minum? Menolong hewan yang haus itu ada pahalanya.',
+
   'b1-10-nasab-ajak': 'Ada tiga nampan anyaman. Susun dari yang paling besar.',
   'b1-11-nasab-ajak-nama': 'Dengarkan urutannya: Kinanah, lalu Quraisy, lalu Bani Hasyim. Susun nampannya sesuai urutan itu.',
   'b1-12-nasab-bantu': 'Ketuk nampannya, atau geser ke dalam lingkaran.',
@@ -96,6 +105,9 @@ export const NARASI = {
 
   'b2-01-mulai': 'Assalamu\'alaikum. Ayo menyusuri padang gembala bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika masih muda. Ketuk jalannya, dan untamu akan berjalan ke sana.',
 
+  'b2-02-jual': 'Kalau berjual beli, bersikaplah baik dan mudah. Semoga Allah merahmati orang yang begitu.',
+  'b2-03-bangunan': 'Lihat batu-batu ini, saling menguatkan. Orang beriman juga begitu.',
+
   'b2-10-giring-ajak': 'Kambing-kambing ini terpencar. Ayo giring semuanya ke kandang.',
   'b2-11-giring-ajak-sabar': 'Giring semua kambing ke kandang. Sabar, ya, karena kambing mudah terpencar lagi.',
   'b2-12-giring-bantu': 'Ketuk kambingnya, atau geser ke kandang.',
@@ -120,6 +132,9 @@ export const NARASI = {
 
   'b2-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah ﷺ.',
   'b4-01-mulai': 'Assalamu\'alaikum. Ayo berjalan di antara bukit-bukit Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika mengajak orang-orang kepada Allah. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+
+  'b4-02-baik': 'Setiap kebaikan itu sedekah. Kebaikan apa yang kamu lakukan hari ini?',
+  'b4-03-jalan': 'Kalau ada batu yang menghalangi jalan, singkirkan, ya. Itu juga sedekah.',
 
   'b4-10-bukit-ajak': 'Ada apa, ya, di balik bukit ini? Geser jarimu ke atas untuk naik.',
   'b4-11-bukit-ajak-cari': 'Dari bawah sini, lembahnya tidak terlihat. Naiklah, lalu cari lima hal di balik bukit.',

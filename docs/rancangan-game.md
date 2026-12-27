@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), dan Bab 4 (Dakwah di Makkah) bisa dimainkan sampai tamat. Kalimat narator keempat bab sudah direkam. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), dan Bab 4 (Dakwah di Makkah) bisa dimainkan sampai tamat. Kalimat narator keempat bab sudah direkam. Ucapan warga di jalan juga sudah, dengan suara laki-laki dan perempuan. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -93,6 +93,7 @@ Anak seumur ini sering tidak mau membaca panel penuh teks atau mendengar penjela
 Aturan pemandangannya:
 
 - Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, rumah, dan gunung. Tokoh di dalam kisah tidak pernah digambarkan.
+- Semua warga menghilang selama kisah. Pengecualiannya adegan `warga`, yang memperlihatkan orang biasa di dekat rumah. Adegan ini hanya dipakai di kalimat tentang penduduk Makkah atau orang Quraisy secara umum: satu kalimat di kisah menggembala, satu di kisah Bukit Shafa, dan dua di kisah boikot.
 - Unta pemain menepi selama kisah. Di pemandangan lembah dan gunung untanya selalu di luar gambar, supaya tidak disangka unta tokoh di dalam kisah.
 - Nama beliau ﷺ hanya tampil saat kitabnya disorot, dan arah kameranya dipilih supaya nama itu tidak bertumpuk dengan unta.
 
@@ -109,7 +110,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, dan [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 119 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, 27 di Bab 4, dan satu tentang analog yang dipakai semua bab. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, dan [naskah-narator-warga.md](naskah-narator-warga.md) untuk ucapan warga. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 130 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, 27 di Bab 4, satu tentang analog yang dipakai semua bab, dan 11 untuk warga. Ucapan warga sedikit dikeraskan saat diputar, karena rekamannya lebih pelan dari narator. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -125,6 +126,7 @@ Di perangkat sentuh, analog dan tombol aksi menyala sejak awal untuk semua umur.
 | Unta sampai | Tombol besar berganti menjadi "Mulai" atau "Baca" dan menyala |
 | Tombol besar ditekan di depan kitab | Unta berjalan ke tempat menunggunya dan duduk dulu, lalu kegiatan atau kisahnya terbuka. Lamanya sekitar 2 sampai 3 detik |
 | Umur 5–7 tahun, tombolnya tidak ditekan selama 4 detik | Kegiatannya dimulai sendiri |
+| Kegiatan dibatalkan lewat "Nanti dulu" | Tombolnya tetap menyala selama unta belum pergi dari tempat duduknya, walaupun kitabnya belasan meter dari situ |
 | Pemain diam | Gambar tangan menunjukkan gerakan analog, atau tombol aksi kalau unta sudah sampai |
 | Analog dimatikan | Kegiatan langsung dimulai saat unta sampai, seperti sebelumnya |
 
@@ -136,6 +138,7 @@ Di perjalanan, tombol di seberang analog dipakai untuk bermain dengan unta:
 | Beri makan | Unta menunduk dan merumput sekitar 4 detik | E |
 | Elus unta | Unta menoleh ke pemain dan mengangguk | Q |
 | Lari | Lebih cepat 1,6 kali sampai analognya dilepas | Shift, ditahan |
+| Beri salam (menggantikan tombol besar di dekat orang) | Membuka percakapan dengan orang itu | Enter |
 
 - Kamera bergeser ke samping selama unta duduk, makan, atau dielus, karena dari belakang gerakannya tertutup badan. Kamera memilih sisi yang lebih lapang.
 - Unta yang duduk berdiri sendiri saat pemain mendorong analog atau mengetuk jalan.
@@ -144,13 +147,46 @@ Di perjalanan, tombol di seberang analog dipakai untuk bermain dengan unta:
 
 Analog dan tombol aksi menghilang selama kegiatan dan kisah, karena di sana pemain menyentuh barangnya langsung. Browser tidak mengirim `click` untuk jari kedua selama jari pertama masih menahan analog, jadi tombol aksi juga menerima `pointerup`.
 
+### Dari atas punggung unta
+
+Ikon mata di atas layar, atau tombol V, memindahkan kamera ke punggung unta. Pilihan ini juga ada di pengaturan dan tersimpan. Bawaannya tetap dari belakang unta, karena di sana anak lebih mudah melihat jalannya.
+
+| Keadaan | Perilaku |
+|---|---|
+| Unta berjalan | Leher, kepala, dan tali kekangnya bergerak, dan pandangan berayun mengikuti langkahnya |
+| Unta duduk atau berdiri | Pandangan ikut turun atau naik, condong ke depan dan ke belakang seperti menunggang sungguhan |
+| Unta makan | Penunggang melongok ke samping supaya kepala untanya kelihatan |
+| Jari digeser di layar | Menengok ke kiri, kanan, atas, atau bawah. Mengetuk atau menahan jari tetap berarti berjalan |
+| Kegiatan dan kisah | Kamera kembali ke pandangan biasa, lalu naik lagi sesudahnya |
+| Perangkat meminta gerakan dikurangi | Ayunannya dimatikan, supaya pemain yang mudah pusing tetap nyaman |
+
+Tulisan nama beliau ﷺ disembunyikan kalau segaris dengan kepala unta atau tidak muat utuh di layar.
+
+### Warga dan percakapan
+
+Jalan dan rumah di Bab 1, 2, dan 4 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan perkemahan. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
+
+- **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1 dan penjual kurma di Bab 4 perempuan. Di Bab 2 dan 3 semuanya laki-laki, supaya tidak ada yang disangka Khadijah.
+- **Menemani kegiatan.** Beberapa kegiatan ditemani seseorang, misalnya pemilik kambing atau tukang batu. Petunjuk kegiatan tampil sebagai ucapannya, dengan gambar kecil orang itu. Lentera, fajar, usia, dan hening tidak ditemani.
+- **Ucapan.** Ucapan warga adalah kalimat game untuk pemain, bukan kutipan orang di masa itu. Kalimat yang menyebut Rasulullah ﷺ, Khadijah, atau Waraqah selalu milik narator (`ucapanWarga` di `src/data/warga.ts`).
+- **Letak.** Orang yang bisa disapa selalu lebih dari 7 meter dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu. Kalau dari kamera keduanya tetap segaris, tulisannya disembunyikan.
+
+Jenis pakaiannya mengikuti yang disebut di hadits shahih. Warna dan potongannya ilustrasi.
+
+| Pakaian | Dasar |
+|---|---|
+| Gamis, serban, sirwal, burnus, khuf | [Shahih al-Bukhari 1542](https://shamela.ws/book/1681/2484) |
+| Kain bergaris dari Yaman (hibarah) | [Shahih al-Bukhari 5813](https://shamela.ws/book/1681/8701) |
+| Kerudung perempuan | [Shahih al-Bukhari 4758](https://shamela.ws/book/1681/7024) dan [4759](https://shamela.ws/book/1681/7025) |
+| Sandal bertali | [Shahih al-Bukhari 5857](https://shamela.ws/book/1681/8767) |
+
 ### Pengaturan
 
 Ikon gerigi ada di layar judul dan di kanan atas selama bermain, jadi cukup sekali tekan. Isinya:
 
 - **Suara:** nyala atau mati, volume narator, serta volume angin dan ketukan.
 - **Kontrol:** analog, letaknya di kiri atau kanan, ukurannya, dan getar. Getar hanya ada di Android, karena iPhone tidak mengizinkannya untuk halaman web.
-- **Tampilan:** hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik) dan layar penuh.
+- **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), dan layar penuh.
 - **Umur pemain**, **Aplikasi**, dan tombol untuk mengembalikan pengaturan awal.
 
 Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu per satu.
@@ -214,8 +250,8 @@ Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pi
 |---|---|
 | Rasulullah ﷺ, para nabi, dan malaikat tidak ditampilkan dalam bentuk apa pun: tubuh, siluet, bayangan, cahaya, atau suara | Majma' Fiqh Rabithah mengharamkan penggambaran para nabi dan sahabat ([teks keputusan](https://islamqa.info/ar/answers/163107)); Darul Ifta Mesir juga mengharamkan pemeranan para nabi ([fatwa 13236](https://dar-alifta.org/ar/fatwa/details/13236)) |
 | Sahabat dan keluarga Nabi juga tidak ditampilkan | Diperselisihkan. Darul Ifta Mesir membolehkan sebagian sahabat dengan syarat, sedangkan Majma' Fiqh melarang. Game memakai pendapat yang lebih hati-hati |
-| Tidak ada manusia sama sekali di dalam adegan pada tahap 1 | Menghindari salah paham bahwa suatu sosok adalah sahabat |
-| Tulisan emas "محمد ﷺ" ada di atas kitab, tidak pernah di atas unta. Tulisannya tidak bercahaya, dan memudar selama kegiatan atau saat segaris dengan unta di layar | Tulisan itu judul kisahnya, bukan penanda tempat beliau berada. Unta digerakkan pemain, jadi nama di atasnya akan memberi kesan pemain menggerakkan beliau ﷺ. Fatwa khusus tentang tulisan nama di game belum ditemukan, jadi ini kehati-hatian dan perlu ditanyakan ke ustaz |
+| Warga biasa boleh tampil, dengan wajah polos tanpa mata, hidung, dan mulut. Mereka tidak bernama, dan menghilang selama kisah, kecuali di kalimat tentang penduduk Makkah atau orang Quraisy secara umum | Ustaz yang ditanya pemilik game membolehkan karakter manusia asalkan tanpa wajah dan mata (Desember 2026). Izin itu tidak menyebut sahabat atau keluarga Nabi, jadi dua aturan di atas tetap berlaku. Orang disembunyikan saat kisah supaya tidak disangka tokohnya |
+| Tulisan emas "محمد ﷺ" ada di atas kitab, tidak pernah di atas unta atau orang. Tulisannya tidak bercahaya, dan memudar selama kegiatan atau saat segaris dengan unta atau orang di layar | Tulisan itu judul kisahnya, bukan penanda tempat beliau berada. Unta digerakkan pemain, jadi nama di atasnya akan memberi kesan pemain menggerakkan beliau ﷺ. Fatwa khusus tentang tulisan nama di game belum ditemukan, jadi ini kehati-hatian dan perlu ditanyakan ke ustaz |
 | Penanda pos berupa kitab di atas rehal, bukan titik cahaya | Cahaya di dalam gua bisa disalahartikan sebagai simbol malaikat atau Nabi ﷺ |
 | Pemain selalu menjadi dirinya sendiri. Untanya milik pemain, bukan unta siapa pun di dalam kisah | Pemain tidak memerankan Nabi ﷺ atau sahabat |
 | Wahyu, ibadah, dan wafatnya Nabi ﷺ tidak dijadikan permainan | Menjaga adab |
@@ -223,7 +259,7 @@ Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pi
 | Perang tidak dimainkan. Pemain mempelajari medan dan pelajarannya | Menjaga adab dan menghindari ucapan atau adegan karangan |
 | Tanpa musik. Game memakai suara angin, ketukan kayu, dan narator | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
 
-Fatwa yang khusus membahas game sirah 3D tanpa sosok belum ditemukan. Keputusan Majma' Fiqh juga menolak alasan "demi dakwah" untuk pemeranan, jadi konsep ini sebaiknya ditunjukkan ke ustaz atau MUI sebelum dirilis.
+Fatwa yang khusus membahas game sirah 3D belum ditemukan. Keputusan Majma' Fiqh juga menolak alasan "demi dakwah" untuk pemeranan, jadi konsep ini sebaiknya ditunjukkan ke ustaz atau MUI sebelum dirilis.
 
 ## Tech stack
 

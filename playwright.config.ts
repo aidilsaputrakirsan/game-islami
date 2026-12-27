@@ -12,8 +12,8 @@ export default defineConfig({
     serviceWorkers: 'block' },
   webServer: { command: 'npx vite preview --outDir dist-uji --port 4392 --strictPort', url: 'http://localhost:4392', reuseExistingServer: false },
   projects: [
-    { name: 'laptop', use: { ...devices['Desktop Chrome'], ...gpu, viewport: { width: 1280, height: 760 } }, testMatch: /laptop|umum|kisah|bab\d/ },
-    { name: 'hp', use: { ...devices['Pixel 7'], ...gpu }, testMatch: /hp|layar|analog|setelan/ },
+    { name: 'laptop', use: { ...devices['Desktop Chrome'], ...gpu, viewport: { width: 1280, height: 760 } }, testMatch: /laptop|umum|kisah|bab\d|pandangan|warga/ },
+    { name: 'hp', use: { ...devices['Pixel 7'], ...gpu }, testMatch: /hp|layar|analog|setelan|pandangan|warga/ },
     // WebKit adalah mesin Safari dan semua browser di iPhone. Pasang sekali dengan: npx playwright install webkit
     { name: 'iphone', use: { ...devices['iPhone 15'] }, testMatch: /layar|analog/ },
     { name: 'pwa', use: { ...devices['Pixel 7'], ...gpu, serviceWorkers: 'allow' }, testMatch: /pwa/ },

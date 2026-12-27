@@ -65,8 +65,8 @@ const Kecil = ({ nama, g, nyala, gaya, f }: { nama: string; g: 'rumput' | 'hati'
  * Tombol di pojok seberang analog. Yang besar mengikuti keadaan: di jalan untuk duduk dan berdiri, di depan kitab untuk memulai.
  * Yang kecil melingkarinya, seperti di kebanyakan game.
  */
-export function Aksi({ ukuran, kiri, sikap, ajak, onUtama, onAksi }: { ukuran: Setelan['ukuran']; /** Kelompoknya berada di kiri layar. */ kiri: boolean; sikap: Sikap; /** Nama langkah berikutnya, kalau untanya sudah sampai di kitab. */ ajak: 'Mulai kegiatan' | 'Baca' | null; onUtama: () => void; onAksi: (a: AksiUnta) => void }) {
-  const nama = ajak ?? (sikap.duduk ? 'Berdiri' : 'Duduk')
+export function Aksi({ ukuran, kiri, sikap, ajak, onUtama, onAksi }: { ukuran: Setelan['ukuran']; /** Kelompoknya berada di kiri layar. */ kiri: boolean; sikap: Sikap; /** Nama langkah berikutnya, kalau untanya sudah sampai di kitab atau di dekat orang yang bisa disapa. */ ajak: 'Mulai kegiatan' | 'Baca' | 'Salam' | null; onUtama: () => void; onAksi: (a: AksiUnta) => void }) {
+  const nama = (ajak === 'Salam' ? 'Beri salam' : ajak) ?? (sikap.duduk ? 'Berdiri' : 'Duduk')
   return (
     <div id="kelompok-aksi" className={`grid grid-rows-[var(--k)_var(--m)] gap-1.5 ${kiri ? 'grid-cols-[var(--m)_var(--k)]' : 'grid-cols-[var(--k)_var(--m)]'} ${BESAR[ukuran].aksi}`}>
       <Kecil nama="Elus unta" g="hati" f={() => onAksi('elus')} gaya={`row-start-1 translate-y-[22%] ${kiri ? 'col-start-2 -translate-x-[22%]' : 'col-start-1 translate-x-[22%]'}`} />
@@ -76,7 +76,7 @@ export function Aksi({ ukuran, kiri, sikap, ajak, onUtama, onAksi }: { ukuran: S
         type="button" id="aksi" aria-label={nama} {...tekan(onUtama)}
         className={`pointer-events-auto row-start-2 grid size-(--m) place-content-center justify-items-center rounded-full text-base leading-tight font-bold active:scale-95 [&_svg]:size-8 ${kiri ? 'col-start-1' : 'col-start-2'} ${ajak ? 'ajak bg-fajar text-diatas-fajar hover:brightness-110' : 'analog aksi'}`}
       >
-        <Ikon g={ajak === 'Baca' ? 'buku' : ajak ? 'tangan' : sikap.duduk ? 'unta' : 'untaDuduk'} />
+        <Ikon g={ajak === 'Baca' ? 'buku' : ajak === 'Salam' ? 'salam' : ajak ? 'tangan' : sikap.duduk ? 'unta' : 'untaDuduk'} />
         {ajak ? ajak.split(' ')[0] : nama}
       </button>
     </div>

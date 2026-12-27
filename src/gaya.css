@@ -66,6 +66,13 @@ dialog::backdrop { background: transparent; }
   @keyframes naik { from { opacity: 0; transform: translateY(28px); } }
   .ajak { animation: ajak 1.5s ease-in-out infinite; }
   @keyframes ajak { 50% { box-shadow: 0 0 0 0.5rem color-mix(in oklab, var(--color-fajar) 35%, transparent); } }
+  .titik-titik i { animation: angguk 1.2s ease-in-out infinite; }
+  .titik-titik i:nth-child(2) { animation-delay: 0.15s; }
+  .titik-titik i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes angguk { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
   @keyframes masuk { from { opacity: 0; transform: translate(var(--geser-x, 0), var(--geser-y, 28px)); } }
 }
+/* Tiga titik di balon percakapan, selama orangnya mendengarkan salam pemain. */
+.titik-titik { display: inline-flex; gap: 0.35rem; padding: 0.5em 0.1em; }
+.titik-titik i { width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-samar); }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 500px) { dialog { --geser-x: 36px; --geser-y: 0px; } }

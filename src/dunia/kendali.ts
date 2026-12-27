@@ -1,12 +1,15 @@
 type Terima = {
   tekan(x: number, y: number): void
-  geser(x: number, y: number, naik: number): void
+  /** naik dan kanan = pergeseran sejak panggilan terakhir, dibagi tinggi layar. */
+  geser(x: number, y: number, naik: number, kanan: number): void
   /** ketuk = jari hampir tidak bergeser sejak menyentuh layar. */
   lepas(ketuk: boolean): void
   /** Enter atau spasi. */
   langkah(spasi: boolean): void
   aksi(a: AksiUnta): void
   lari(ya: boolean): void
+  /** Berganti antara melihat unta dari belakang dan dari punggungnya. */
+  pandangan(): void
 }
 export type AksiUnta = 'duduk' | 'makan' | 'elus' | 'lari'
 const TOMBOL: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
@@ -15,7 +18,7 @@ const TOMBOL: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1]
 export class Kendali {
   aktif = false
   private tombol = new Set<string>()
-  private jari: { id: number; x: number; y: number; x0: number; y0: number; jauh: boolean } | null = null
+  private jari: { id: number; x: number; y: number; x0: number; y0: number; jauh: boolean; sejak: number } | null = null
   private henti = new AbortController()
 
   constructor(kanvas: HTMLElement, private terima: Terima) {
@@ -26,6 +29,7 @@ export class Kendali {
       // Enter dan spasi milik tombol HTML yang sedang difokuskan, bukan milik dunia 3D.
       else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); terima.langkah(e.code === 'Space') }
       else if (!e.repeat && (e.code === 'KeyE' || e.code === 'KeyQ')) terima.aksi(e.code === 'KeyE' ? 'makan' : 'elus')
+      else if (!e.repeat && e.code === 'KeyV') terima.pandangan()
       else if (!e.repeat && e.key === 'Shift') terima.lari(true)
     }, o)
     addEventListener('keyup', (e) => { this.tombol.delete(e.code); if (e.key === 'Shift') terima.lari(false) }, o)
@@ -34,17 +38,17 @@ export class Kendali {
       // Jari kedua diabaikan, karena anak kecil sering tidak sengaja menempelkan telapak tangan.
       if (!this.aktif || this.jari) return
       kanvas.setPointerCapture(e.pointerId)
-      this.jari = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, jauh: false }
+      this.jari = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, jauh: false, sejak: performance.now() }
       terima.tekan(e.clientX, e.clientY)
     }, o)
     kanvas.addEventListener('pointermove', (e) => {
       const j = this.jari
       if (j?.id !== e.pointerId) return
-      const naik = (j.y - e.clientY) / kanvas.clientHeight
+      const naik = (j.y - e.clientY) / kanvas.clientHeight, kanan = (e.clientX - j.x) / kanvas.clientHeight
       j.x = e.clientX
       j.y = e.clientY
       j.jauh ||= Math.hypot(j.x - j.x0, j.y - j.y0) > 14
-      if (j.jauh) terima.geser(j.x, j.y, naik)
+      if (j.jauh) terima.geser(j.x, j.y, naik, kanan)
     }, o)
     const usai = (e: PointerEvent) => {
       if (this.jari?.id !== e.pointerId) return

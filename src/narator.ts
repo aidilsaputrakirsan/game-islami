@@ -53,6 +53,8 @@ export function diam() {
 /** Benar selama narator masih bicara, supaya petunjuk tidak memotong kalimatnya. */
 export const sedangBicara = () => (bicara && berbunyi()) || !!globalThis.speechSynthesis?.speaking
 
+/** Rekaman warga sekitar 2,5 dB lebih pelan dari narator. Dikeraskan saat diputar supaya setara, dan puncaknya tetap tidak pecah. */
+const penguat = (id: string) => (/^(0[6-9]|b\d-0[2-9])-/.test(id) ? 1.33 : 1)
 /** Memutar rekaman dari detik tertentu. Tanpa `sampai`, diputar sampai habis. */
 async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampai?: number) {
   const ini = giliran, c = konteks()
@@ -64,7 +66,9 @@ async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampa
     if (ini !== giliran) return
     const s = (sumber = new AudioBufferSourceNode(c, { buffer }))
     s.onended = () => { if (ini !== giliran) return; bicara = false; sumber = null; catat('selesai ' + id); usai() }
-    s.connect(saluran('narator'))
+    const kuat = penguat(id)
+    if (kuat === 1) s.connect(saluran('narator'))
+    else s.connect(new GainNode(c, { gain: kuat })).connect(saluran('narator'))
     // Kalau suara belum diizinkan, kalimat ini menunggu di awal dan berbunyi begitu layar disentuh.
     s.start(0, dari, (sampai ?? buffer.duration) - dari)
     awal = c.currentTime - dari

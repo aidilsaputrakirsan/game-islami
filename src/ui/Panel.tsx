@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
+import { SALAM_DULU } from '../data/warga'
 import { bisaDisentuh, bisaPenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { useBab, useToko } from '../toko'
@@ -151,14 +152,23 @@ function Tentang({ tutup }: { tutup: () => void }) {
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
         <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta' : 'Ketuk tanah di belakang unta'} />
         {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
-        <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, Enter untuk langkah berikutnya" />
+        <Baris t="Naik di punggung unta" d="Tekan ikon mata di atas. Geser layar untuk menengok, ketuk jalannya untuk berjalan" />
+        <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
+        <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
       <p className="mt-2">{bisaPenuh ? 'Buka Pengaturan lewat ikon gerigi di kanan atas, lalu nyalakan Layar penuh. Di HP Android, layarnya ikut direbahkan.'
         : "Putar HP ke samping supaya pandangannya lebih luas. iPhone tidak menyediakan layar penuh untuk halaman web. Supaya bilah browsernya hilang, pilih Bagikan, lalu Tambah ke Layar Utama, dan buka game dari ikonnya. Kemajuan di sana dicatat terpisah."}</p>
       <h3 className="mt-7 font-judul text-xl">Adab tampilan</h3>
-      <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Tidak ada sosok manusia di dalam game. Pemain selalu menjadi dirinya sendiri, dan untanya adalah unta pemain, bukan unta siapa pun di dalam kisah. Lingkaran di tanah hanya penunjuk tempat. Tulisan emas nama beliau ﷺ di atas kitab menandai kisah yang dibaca, bukan tempat beliau berada.</p>
+      <p className="mt-2">Rasulullah ﷺ, malaikat, keluarga, dan sahabat tidak digambarkan dalam bentuk apa pun. Pemain selalu menjadi dirinya sendiri, dan untanya adalah unta pemain, bukan unta siapa pun di dalam kisah. Lingkaran di tanah hanya penunjuk tempat. Tulisan emas nama beliau ﷺ di atas kitab menandai kisah yang dibaca, bukan tempat beliau berada.</p>
+      <p className="mt-2">Orang yang kamu temui di jalan dan di dekat rumah adalah warga biasa tanpa nama, dan wajahnya sengaja polos. Tidak ada yang menggambarkan sahabat atau keluarga beliau ﷺ. Mereka tidak tampak selama kisah diceritakan, kecuali saat kalimatnya tentang penduduk Makkah atau orang Quraisy secara umum. Ucapan mereka kalimat dari game untuk pemain, bukan kutipan orang di masa itu, dan dasar haditsnya selalu ditulis di bawahnya.</p>
       <p className="mt-2">{bab.ilustrasi}</p>
+      <h3 className="mt-7 font-judul text-xl">Pakaian warga</h3>
+      <p className="mt-2">Jenis pakaiannya mengikuti yang disebut dalam hadits shahih: gamis, serban, dan sirwal (Shahih al-Bukhari 1542), kain bergaris dari Yaman (5813), kerudung (4758), dan sandal bertali (5857). Warna dan potongannya ilustrasi.</p>
+      <h3 className="mt-7 font-judul text-xl">Adab memberi salam</h3>
+      <p className="mt-2">Pemain memberi salam lebih dulu karena ia sedang berkendara.</p>
+      <p lang="ar" dir="rtl" className="mt-2 font-arab text-2xl leading-loose">{SALAM_DULU.arab}</p>
+      <p className="mt-1 text-base text-samar">{SALAM_DULU.rujukan.label}</p>
       <h3 className="mt-7 font-judul text-xl">Sumber</h3>
       <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, Syarh Shahih Muslim an-Nawawi, dan Ma Sya'a wa Lam Yatsbut, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com, Islam Q&A, dan hadithprophet.com. Yang terakhir tidak menyebut nama penerjemahnya, jadi hanya dipakai untuk hadits yang belum ada di dua sumber lainnya. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>
     </Dialog>

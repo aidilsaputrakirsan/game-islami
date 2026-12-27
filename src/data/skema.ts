@@ -31,9 +31,10 @@ export const Pos = z.strictObject({
   kisah: narasi,
   /**
    * Yang diperlihatkan kamera di tiap kalimat kisah, untuk umur 5–7 tahun.
-   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah, gunung = Jabal Nur, lembah = pemandangan luas.
+   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, lembah = pemandangan luas.
+   * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
-  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung'])).min(1),
+  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga'])).min(1),
   /** Kalimat inti (dari 0), diulang sekali saat unta berjalan ke bacaan berikutnya. Harus berurutan. */
   inti: z.array(z.int().min(0)).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */

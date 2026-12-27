@@ -82,6 +82,21 @@ const SHAMELA = [
   ['fath-7-197', 1673, 4025, 'وقعا في ليلة واحدة في اليقظة'],
   ['bukhari-3889', 1681, 5881, '٣٨٨٩ - '],
   ['fath-7-221', 1673, 4049, 'وقع بيننا الميثاق'],
+  // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
+  ['bukhari-12', 1681, 27, '١٢ - '],
+  ['bukhari-481', 1681, 811, '٤٨١ - '],
+  ['bukhari-1542', 1681, 2484, '١٥٤٢ - '],
+  ['bukhari-2076', 1681, 3303, '٢٠٧٦ - '],
+  ['bukhari-2363', 1681, 3751, '٢٣٦٣ - '],
+  ['bukhari-2989', 1681, 4733, '٢٩٨٩ - '],
+  ['bukhari-4758', 1681, 7024, '٤٧٥٨ - '],
+  ['bukhari-4759', 1681, 7025, '٤٧٥٩ - '],
+  ['bukhari-5392', 1681, 8056, '٥٣٩٢ - '],
+  ['bukhari-5813', 1681, 8701, '٥٨١٣ - '],
+  ['bukhari-5857', 1681, 8767, '٥٨٥٧ - '],
+  ['bukhari-6018', 1681, 9017, '٦٠١٨ - '],
+  ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
+  ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
 const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]

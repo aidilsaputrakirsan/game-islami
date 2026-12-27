@@ -163,7 +163,7 @@ for (const bab of [1, 2, 3, 4] as const) for (const arah of ['tegak', 'rebah']) 
     for (const [i, jenis] of p.adegan.entries()) {
       if (p.adegan.length > 1) await page.getByRole('button', { name: `Kalimat ${i + 1}` }).tap()
       // Kamera dan untanya langsung ditaruh di tujuan akhirnya, supaya tidak perlu ditunggu.
-      await page.evaluate(() => { const d = (window as any).__dunia; if (d.tepi) { d.pos.x = d.tepi.x; d.pos.z = d.tepi.z } d.kamera.position.copy(d.pandang.dari); d.arahPandang.copy(d.pandang.lihat) })
+      await page.evaluate(() => { const d = (window as any).__dunia; if (d.tepi) { d.pos.x = d.tepi.x; d.pos.z = d.tepi.z } d.kejar.copy(d.pandang.dari); d.arahPandang.copy(d.pandang.lihat) })
       await jedaGambar(page, i ? 500 : 1100)
       const hasil = await page.evaluate((no) => {
         const d = (window as any).__dunia, q = d.penanda[no].grup.position, V = d.kamera.position.constructor, m = d.tulisan[no]

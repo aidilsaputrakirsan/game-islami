@@ -54,7 +54,9 @@ for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan anal
   expect((await unta()).turun).toBeGreaterThan(0.5)
   await expect(petunjuk).toBeVisible()
   await page.getByRole('button', { name: 'Nanti dulu' }).tap()
-  // Setelah dibatalkan, pemain bisa berjalan pergi.
+  // Setelah dibatalkan, kegiatannya masih bisa dimulai dari tempat unta duduk, dan pemain juga bisa berjalan pergi.
+  // Ditunggu dulu, karena tombolnya pernah hanya tampak sekejap: unta ini duduk belasan meter dari kitabnya.
+  await page.waitForTimeout(800)
   await expect(aksi).toBeEnabled()
   await a.dorong(0, 1)
   await expect(aksi).toHaveCount(0, { timeout: 8_000 })

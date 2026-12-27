@@ -7,7 +7,7 @@ export const bab4: Bab = {
   gambar: 'Diorama bukit-bukit batu di sekitar Makkah',
   mulai: 'b4-01-mulai',
   tamat: 'b4-90-tamat',
-  ilustrasi: "Bentuk bukit, kolam, kebun, dan rumah adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka'bah, Bukit Shafa, Aqabah, Baitul Maqdis, dan perjalanan Mi'raj tidak digambarkan. Langit malam di akhir bab hanya mengikuti haditsnya, yang menyebut malam. Urutan bacaan di bab ini mengikuti urutan umum kitab sirah, sedangkan haditsnya sendiri tidak selalu menyebut tahun.",
+  ilustrasi: "Bentuk bukit, kolam, kebun, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka'bah, Bukit Shafa, Aqabah, Baitul Maqdis, dan perjalanan Mi'raj tidak digambarkan. Langit malam di akhir bab hanya mengikuti haditsnya, yang menyebut malam. Urutan bacaan di bab ini mengikuti urutan umum kitab sirah, sedangkan haditsnya sendiri tidak selalu menyebut tahun.",
   penutup: {
     ringkasan: "Kamu sudah mengenal masa dakwah Rasulullah ﷺ di Makkah: menyeru dari Bukit Shafa, disakiti dan dibela Abu Bakar, para sahabat hijrah ke Habasyah, keluarga beliau diboikot, wafatnya Abu Thalib dan Khadijah, sabar ketika ditolak, Isra dan Mi'raj, sampai Bai'at Aqabah. Semua haditsnya tersimpan di catatan.",
     takDimuat: {
@@ -44,7 +44,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-14-bukit-kisah',
-      adegan: ['lembah', 'karya', 'kitab', 'kitab'],
+      adegan: ['lembah', 'karya', 'warga', 'kitab'],
       inti: [1, 2],
       kegiatan: 'bukit',
       kuisBesar: true,
@@ -162,7 +162,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-44-air-kisah',
-      adegan: ['kampung', 'kampung', 'kitab'],
+      adegan: ['warga', 'warga', 'kitab'],
       inti: [0],
       kegiatan: 'air',
       kuisBesar: true,
