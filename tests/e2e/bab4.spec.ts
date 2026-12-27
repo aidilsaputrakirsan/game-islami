@@ -153,3 +153,28 @@ test('dunia Bab 4 mengikuti kemajuan, dan kegiatan yang dibatalkan kembali seper
   expect(await perahu(0)).toBe(true)
   expect(await isi()).toEqual({ bendera: 5, mangkuk: 0, pohon: 0 })
 })
+for (const [jenis, selesai] of [['tanam', 5], ['air', 3]] as const) test(`airnya jatuh ke tempat yang benar, bukan ke arah orangnya: ${jenis}`, async ({ page }) => {
+  await isiSimpanan(page, selesai, 'kecil', 4)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Lanjutkan dari/ }).click()
+  await dekati(page, selesai)
+  await expect.poll(() => page.evaluate(() => (window as any).__dunia.kegiatan?.grup.getObjectByName('pancuran') !== undefined)).toBe(true)
+  const hasil = await page.evaluate(async (jenis) => {
+    const d = (window as any).__dunia, m = d.makkah, tujuan = (jenis === 'tanam' ? m.lubang : m.mangkuk.map((x: any) => x.grup.position)) as { x: number; z: number }[]
+    const pancur = d.kegiatan.grup.getObjectByName('pancuran'), orang = d.warga.grup.children.at(-1).position, jauh = (a: any, b: any) => Math.hypot(a.x - b.x, a.z - b.z)
+    const kena = new Set<number>(), h = { meleset: 0, keOrang: Infinity }, mulai = performance.now()
+    while (performance.now() - mulai < 14_000 && kena.size < tujuan.length) {
+      d.kegiatan?.langkah()
+      await new Promise((r) => requestAnimationFrame(r))
+      if (!pancur.visible) continue
+      const n = tujuan.findIndex((t) => jauh(t, pancur.position) < 0.35)
+      if (n < 0) h.meleset++
+      else kena.add(n)
+      h.keOrang = Math.min(h.keOrang, jauh(orang, pancur.position))
+    }
+    return { ...h, kena: kena.size, semua: tujuan.length }
+  }, jenis)
+  expect(hasil.kena, 'semua tempat kebagian air').toBe(hasil.semua)
+  expect(hasil.meleset, 'air di luar tempatnya').toBe(0)
+  expect(hasil.keOrang, 'jarak air dari orangnya').toBeGreaterThan(1.2)
+})

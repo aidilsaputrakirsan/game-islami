@@ -74,7 +74,7 @@ const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: nu
   jalan: { kanan: 0.4, belakang: 2.6, gaya: 'diam' },
   perahu: { kanan: 0.47, belakang: 3.9, gaya: 'diam' },
   air: { kanan: 0.42, belakang: 1.4, gaya: 'simak' },
-  tanam: { kanan: 0, belakang: 1, gaya: 'kerja', duduk: true },
+  tanam: { kanan: 0, belakang: 2.5, gaya: 'kerja', duduk: true },
 }
 /** Dari jarak ini orang di tepi jalan bisa disapa. */
 export const JARAK_SAPA = 7.6

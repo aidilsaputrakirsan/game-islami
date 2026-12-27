@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { campur, halus } from './acak'
-import { lingkaran } from './barang'
+import { lingkaran, pancuran } from './barang'
 import type { Ctx, Kegiatan } from './kegiatan'
 import { PENUH } from './makkah'
 import { papanAngka } from './padang'
@@ -18,10 +18,8 @@ export function air({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   mangkuk.forEach((m) => m.isi(0))
   letakKendi()
   const kanan = titik(1, 0).sub(titik(0, 0)).setY(0).normalize(), letak = mangkuk.map((m) => m.grup.position)
-  const pancur = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 1, 7).translate(0, -0.5, 0), new T.MeshStandardMaterial({ color: '#7cc3d3', roughness: 0.2, transparent: true, opacity: 0.85 }))
-  pancur.visible = false
-  const cincin = lingkaran(0.66)
-  grup.add(pancur, cincin)
+  const pancur = pancuran(), cincin = lingkaran(0.66)
+  grup.add(pancur.o, cincin)
   if (!kecil) perlu.forEach((n, i) => { const p = papanAngka(n, 0, 0), a = new T.Group(); p.position.set(0, 0.2, 0.72); a.position.copy(letak[i]); a.rotation.y = putar; a.add(p); grup.add(a) })
   const lapori = () => lapor.maju({ isi: isi.filter((n, i) => n === perlu[i]).length, total: perlu.length })
   /** Mangkuk yang isinya paling tertinggal dari takarannya. */
@@ -69,12 +67,11 @@ export function air({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
       miring = campur(miring, tuang >= 0 && t > 0.3 && t < 0.86 ? 1.25 : 0, k)
       kendi.rotation.set(0, putar, -miring)
       const mengalir = tuang >= 0 && miring > 0.95
-      pancur.visible = mengalir
+      pancur.o.visible = mengalir
       if (mengalir) {
         kendi.updateMatrixWorld()
         mulut.set(0.1, 0.78, 0).applyMatrix4(kendi.matrixWorld)
-        pancur.position.copy(mulut)
-        pancur.scale.set(1, Math.max(0.05, mulut.y - letak[tuang].y - 0.14), 1)
+        pancur.alir(mulut, letak[tuang].y + 0.14)
       }
       mangkuk.forEach((m, i) => {
         const mau = isi[i] + (i === tuang ? halus(0.42, 0.95, t) : 0)

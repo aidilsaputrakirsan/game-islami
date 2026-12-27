@@ -103,6 +103,17 @@ export class Barang {
   }
 }
 
+/** Air yang jatuh lurus dari mulut kendi atau kantong. */
+export function pancuran() {
+  const o = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 1, 7).translate(0, -0.5, 0), new T.MeshStandardMaterial({ color: '#7cc3d3', roughness: 0.2, transparent: true, opacity: 0.85 }))
+  o.visible = false
+  o.name = 'pancuran'
+  return {
+    o,
+    alir(mulut: T.Vector3, bawah: number) { o.visible = true; o.position.copy(mulut); o.scale.set(1, Math.max(0.05, mulut.y - bawah), 1) },
+  }
+}
+
 /** Lingkaran di tanah yang menunjukkan tempat tujuan. */
 export function lingkaran(r: number) {
   const o = new T.Mesh(new T.RingGeometry(r * 0.88, r, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc27d', transparent: true, opacity: 0.9, depthWrite: false }))

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { sedangBicara } from '../narator'
 import { halus } from './acak'
-import { Barang, type Butir, lingkaran } from './barang'
+import { Barang, type Butir, lingkaran, pancuran } from './barang'
 import { benda } from './benda'
 import { pahat } from './bentang'
 import type { Ctx, Kegiatan } from './kegiatan'
@@ -30,6 +30,9 @@ const gundukan = (r: number, benih: number) => new T.Mesh(pahat(new T.SphereGeom
 const tanah = () => { const isi = gundukan(0.35, 31); isi.position.y = 0.3; return bayang(new T.Group().add(new T.Mesh(new T.CylinderGeometry(0.4, 0.29, 0.34, 11).translate(0, 0.17, 0), mat('#c79a55')), isi)) }
 const BUAT: Record<Jenis, () => T.Group> = { biji, tanah, air: benda.air }
 
+/** Miringnya kantong saat menuang, dan letak mulutnya di model `benda.air`. */
+const MIRING = 1.9, MULUT = 0.92
+
 /** Menanam kurma, lalu menunggu. Ini latihan sabar dan berharap, bukan adegan dari hadits. */
 export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   const { kebun: { titik, putar }, lubang, alasKebun, tanaman } = ada!, kecil = tingkat === 'kecil'
@@ -40,7 +43,9 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   const lapori = () => lapor.maju({ isi: sampai, total: daftar.length, rincian: kecil ? undefined : URUT.map((j) => ({ nama: { biji: 'Biji', tanah: 'Tanah', air: 'Air' }[j], isi: barang.semua.filter((b) => b.jenis === j && b.keadaan === 'jadi').length, butuh: 2 })) })
   /** Lubang yang sedang dikerjakan. Satu lubang dituntaskan dulu, baru pindah ke lubang berikutnya. */
   const aktif = () => Math.min(lubang.length - 1, Math.floor(ke / URUT.length))
-  const tuang: { b: Butir; t: number }[] = []
+  const tuang: { b: Butir; t: number }[] = [], pancur = pancuran(), mulut = new T.Vector3()
+  /** Kantongnya datang dari sisi luar tiap lubang, jadi airnya tidak pernah mengarah ke petani di antara keduanya. */
+  const kanan = titik(1, 0).sub(titik(0, 0)).setY(0).normalize(), sisi = (n: number) => (n ? 1 : -1)
   const barang: Barang = new Barang({
     angkat: () => lapor.bunyi('angkat'),
     sasaran: () => lubang[aktif()],
@@ -50,7 +55,9 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
       const n = aktif()
       b.o.userData.lubang = n
       ke++
-      return lubang[n].clone().setY(lubang[n].y + (b.jenis === 'air' ? 0.75 : 0.05))
+      // Setelah miring, mulut kantongnya tepat di atas lubang.
+      if (b.jenis === 'air') return lubang[n].clone().addScaledVector(kanan, sisi(n) * MULUT * Math.sin(MIRING)).setY(lubang[n].y + 0.75 - MULUT * Math.cos(MIRING))
+      return lubang[n].clone().setY(lubang[n].y + 0.05)
     },
     sampai: (b) => {
       const n = b.o.userData.lubang as number
@@ -71,7 +78,7 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   tikar.position.copy(titik(0, 1.75 + ((baris - 1) * 1.05) / 2).setY(alasKebun))
   tikar.rotation.y = putar
   const cincin = lingkaran(0.66)
-  grup.add(tikar, cincin, barang.grup)
+  grup.add(tikar, cincin, barang.grup, pancur.o)
   const berikut = () => (ke < daftar.length && !barang.semua.some((b) => b.keadaan === 'terbang' || b.keadaan === 'pulang') ? barang.semua.find((b) => b.keadaan === 'diam' && b.jenis === URUT[ke % URUT.length]) : undefined)
   lapori()
   const arah = titik(0, 6).sub(titik(0, 0)).setY(0).normalize(), tunggu = titik(-5.4, 6.6)
@@ -90,13 +97,17 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
       cincin.visible = ke < daftar.length
       cincin.position.copy(lubang[aktif()]).y += 0.24
       cincin.scale.setScalar(1 + Math.sin(jam * 3.4) * 0.06)
+      pancur.o.visible = false
       for (const x of tuang) {
+        const { o } = x.b, n = o.userData.lubang as number
         x.t += dt
-        // Kantong airnya dimiringkan sebentar, lalu tanahnya basah dan kantongnya disimpan.
-        x.b.o.rotation.z = -1.9 * halus(0, 0.35, x.t)
-        if (x.t > 0.8) { x.b.o.visible = false; const o = basah[x.b.o.userData.lubang]; o.visible = true; o.material.color.set('#54371f') }
+        // Kantong airnya dimiringkan sampai airnya mengalir ke lubang, lalu tanahnya basah dan kantongnya disimpan.
+        o.rotation.z = sisi(n) * MIRING * halus(0, 0.4, x.t)
+        if (x.t > 0.36 && x.t < 1.15) { o.updateWorldMatrix(true, false); pancur.alir(mulut.set(0, MULUT, 0).applyMatrix4(o.matrixWorld), lubang[n].y + 0.12) }
+        if (x.t > 0.75) { basah[n].visible = true; basah[n].material.color.set('#54371f') }
+        if (x.t > 1.25) o.visible = false
       }
-      if (tumbuh < 0 && sampai === daftar.length && tuang.every((x) => x.t > 1)) {
+      if (tumbuh < 0 && sampai === daftar.length && tuang.every((x) => x.t > 1.5)) {
         tumbuh = 0
         tikar.visible = false
         for (const x of barang.semua) x.o.visible = false
