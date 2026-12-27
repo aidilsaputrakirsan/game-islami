@@ -250,3 +250,28 @@ test('layar penuh: Android direbahkan otomatis, iPhone diberi petunjuk memutar H
     await expect(saran).toHaveCount(0)
   }
 })
+for (const arah of ['tegak', 'rebah']) test(`tanda pemilik, layar ${arah}: selalu tampak utuh, dan tidak menutupi tombol atau teks apa pun`, async ({ page }) => {
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  await isiSimpanan(page, 2, 'kecil', 3, false, { analog: true })
+  await page.goto('/')
+  const periksa = async (di: string) => {
+    const tanda = page.getByText('myst-tech.com', { exact: true })
+    await expect(tanda, di).toBeInViewport({ ratio: 0.99 })
+    expect(await tanda.evaluate((el) => {
+      const r = document.createRange()
+      r.selectNodeContents(el)
+      // Kotak hurufnya sedikit lebih lebar daripada hurufnya sendiri.
+      const a = r.getBoundingClientRect(), kena = (b: DOMRect) => b.width > 0 && b.left < a.right - 1.5 && b.right > a.left && b.top < a.bottom && b.bottom > a.top
+      return [...document.querySelectorAll('button, a, input, h1, h2, p, svg, .bg-lembar')].filter((b) => b !== el && b.checkVisibility({ opacityProperty: true }) && !b.closest('[aria-hidden]') && kena(b.getBoundingClientRect())).map((b) => b.outerHTML.slice(0, 120))
+    }), di).toEqual([])
+  }
+  const mulai = page.locator('main').getByRole('button', { name: /Lanjutkan dari/ })
+  await expect(mulai).toBeEnabled()
+  await periksa('judul')
+  await mulai.tap()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
+  await periksa('berjalan')
+  await page.evaluate(() => (window as any).__toko.setState({ dikerjakan: 2, panel: 'baca' }))
+  await expect(page.getByRole('button', { name: 'Lanjutkan perjalanan' })).toBeVisible()
+  await periksa('kisah')
+})

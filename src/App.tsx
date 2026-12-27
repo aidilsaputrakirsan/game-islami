@@ -20,6 +20,7 @@ import { PilihBab } from './ui/PilihBab'
 import { PilihUmur } from './ui/PilihUmur'
 import { Potret } from './ui/Potret'
 import { TEPI, TEPI_MAIN } from './ui/tepi'
+import { Watermark } from './ui/Watermark'
 
 /** Ikonnya kecil, tetapi daerah sentuhnya diperluas untuk jari anak. */
 const TombolGerigi = ({ gaya }: { gaya: string }) => (
@@ -322,6 +323,7 @@ export function App() {
   return (
     <>
       <canvas key={nomorBab} ref={kanvas} className="absolute inset-0 size-full" aria-label={bab.gambar} />
+      <Watermark />
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
       {mulai && obrolan && !panel && <Obrolan key={`obrolan-${obrolan.i}`} {...obrolan} tutup={usaiObrolan} />}
       {mulai && !cerita && !obrolan && (

@@ -247,6 +247,10 @@ Browser hanya mengizinkan mode ini di alamat `https`. Alamat `http` situsnya jug
 - Tombol yang tampak kecil tetap punya daerah sentuh minimal 44 piksel, karena jari anak belum tepat.
 - Cubitan untuk memperbesar halaman dimatikan, karena sering tidak sengaja dan membuat layar tersangkut membesar.
 
+### Watermark
+
+Tulisan `myst-tech.com` tampil tegak di tepi kiri layar, di layar judul, saat bermain, dan saat kisah. Jalur tepi itu selalu kosong, jadi tulisannya tidak menutupi tombol, teks hadits, atau nama beliau ﷺ. Kodenya di `src/ui/Watermark.tsx`.
+
 ## Cara menjalankan
 
 Butuh Node 22 (sudah tertulis di `.nvmrc`).
