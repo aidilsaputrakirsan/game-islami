@@ -60,7 +60,7 @@ export const PENDAMPING: Partial<Record<JenisKegiatan, { peran: string; busana: 
  */
 export const SUARA_WARGA: ReadonlySet<IdNarasi> = new Set<IdNarasi>([
   'b1-10-nasab-ajak', 'b1-13-nasab-lain', 'b1-30-kambing-ajak', 'b1-31-kambing-ajak-pilih', 'b1-33-kambing-lain',
-  'b2-10-giring-ajak', 'b2-11-giring-ajak-sabar', 'b2-13-giring-lepas', 'b2-20-timbang-ajak', 'b2-21-timbang-ajak-pas', 'b2-23-timbang-lebih', 'b2-30-dinding-ajak', 'b2-31-dinding-ajak-pas', 'b2-33-dinding-lain',
+  'b2-10-giring-ajak', 'b2-11-giring-ajak-sabar', 'b2-13-giring-lepas', 'b2-20-timbang-ajak', 'b2-21-timbang-ajak-pas', 'b2-23-timbang-lebih', 'b2-25-timbang-kurang', 'b2-30-dinding-ajak', 'b2-31-dinding-ajak-pas', 'b2-33-dinding-lain',
   '20-bekal-ajak', '21-bekal-ajak-tiga-malam', '23-bekal-berat', '24-bekal-cukup', '63-jalan-biarkan',
   'b4-30-perahu-ajak', 'b4-31-perahu-ajak-jalur', 'b4-33-perahu-batu', 'b4-40-air-ajak', 'b4-41-air-ajak-jumlah', 'b4-43-air-cukup', 'b4-60-tanam-ajak', 'b4-61-tanam-ajak-urut', 'b4-63-tanam-lain', 'b4-64-tanam-tumbuh',
 ])

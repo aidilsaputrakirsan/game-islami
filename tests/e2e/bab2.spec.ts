@@ -87,6 +87,7 @@ test('umur 5–7: timbangan yang sudah pas tidak selesai sendiri, jadi anak bisa
   await taruh()
   await pas.click()
   await expect(page.getByText('Masih kurang')).toBeVisible()
+  await expect(page.getByText('Penjual kurma'), 'diucapkan penjualnya sendiri').toBeVisible()
   await taruh()
   await expect(page.getByText('Masih kurang'), 'tegurannya hilang setelah diperbaiki').toHaveCount(0)
   await expect(pas).toHaveClass(/\bajak\b/)

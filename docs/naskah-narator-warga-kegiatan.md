@@ -1,6 +1,6 @@
 # Naskah narator: warga yang menemani kegiatan
 
-Naskah ini untuk pengisi suara. Ada 30 kalimat, nomor 131 sampai 160, semuanya suara laki-laki. Nomor 131 sampai 159 sudah direkam dan dipasang. Tinggal nomor 160. Kalimatnya diucapkan warga yang menemani pemain mengerjakan kegiatan, misalnya pemilik kambing yang minta tolong.
+Naskah ini untuk pengisi suara. Ada 30 kalimat, nomor 131 sampai 160, semuanya suara laki-laki. Semuanya sudah direkam dan dipasang. Kalimatnya diucapkan warga yang menemani pemain mengerjakan kegiatan, misalnya pemilik kambing yang minta tolong.
 
 ## Cara merekam
 
