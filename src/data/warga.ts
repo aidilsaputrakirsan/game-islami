@@ -54,5 +54,10 @@ export const PENDAMPING: Partial<Record<JenisKegiatan, { peran: string; busana: 
   air: { peran: 'Tetangga', busana: 'gamisPutih' },
   tanam: { peran: 'Petani kurma', busana: 'gamisCokelat' },
 }
+/**
+ * Kalimat kegiatan yang sudah direkam dengan suara warga. Hanya kalimat ini yang tampil bersama gambar orangnya.
+ * Selama masih dibacakan narator, gambarnya disembunyikan supaya suara dan orangnya tidak berbeda. Naskahnya ada di docs/naskah-narator-warga-kegiatan.md.
+ */
+export const SUARA_WARGA: ReadonlySet<IdNarasi> = new Set<IdNarasi>([])
 /** Kalimat yang menyebut Rasulullah ﷺ, keluarga beliau, atau Waraqah hanya dibacakan narator, tidak pernah diucapkan warga. */
 export const ucapanWarga = (teks: string) => !/ﷺ|Khadijah|Waraqah/.test(teks)

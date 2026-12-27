@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { BAB, DAFTAR_BAB, type NomorBab } from '../src/data/bab'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { kalimat, NARASI } from '../src/data/narasi'
-import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, ucapanWarga } from '../src/data/warga'
+import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, SUARA_WARGA, ucapanWarga } from '../src/data/warga'
 import { diSamping, letakPos, pakaiMedan, terdekat } from '../src/dunia/medan'
 import { JARAK_SAPA, LETAK_SAPA } from '../src/dunia/warga'
 
@@ -32,6 +32,21 @@ describe('ucapan warga', () => {
   it('naskah pengisi suara memisahkan kalimat laki-laki dan perempuan sesuai orangnya', () => {
     const naskah = readFileSync(new URL('../docs/naskah-narator-warga.md', import.meta.url), 'utf8'), bagian = (judul: string) => naskah.split(`\n## ${judul}\n`)[1].split('\n## ')[0]
     for (const s of semua) for (const id of [s.ucap, jawabSalam(s)]) expect(bagian(perempuan(s.busana) ? 'Suara perempuan' : 'Suara laki-laki'), id).toContain(`\`${id}.mp3\``)
+  })
+  it('warga yang menemani kegiatan hanya meminta tolong dan menanggapi: tanpa petunjuk layar, kisah, atau nasab', () => {
+    const naskah = readFileSync(new URL('../docs/naskah-narator-warga-kegiatan.md', import.meta.url), 'utf8')
+    const baris = [...naskah.matchAll(/^\| (\d+) \| `([^`]+)\.mp3` \| (.+?) \| (.+?) \|/gm)].map(([, no, id, teks, peran]) => ({ no: +no, id: id as keyof typeof NARASI, teks, peran }))
+    expect(baris.map((b) => b.no)).toEqual(baris.map((_, i) => 131 + i))
+    const orang = Object.values(PENDAMPING).map((p) => p.peran)
+    for (const { id, teks, peran } of baris) {
+      expect(NARASI[id], id).toBeDefined()
+      expect(orang, id).toContain(peran)
+      expect(ucapanWarga(teks), id).toBe(true)
+      expect(teks, id).not.toMatch(/ketuk|geser|Kinanah|Quraisy|Hasyim|Nabi|Abu |Jibril/i)
+      // Setelah direkam, teks di layar harus sama dengan yang diucapkan.
+      if (SUARA_WARGA.has(id)) expect(NARASI[id], id).toBe(teks)
+    }
+    for (const id of SUARA_WARGA) expect(baris.map((b) => b.id)).toContain(id)
   })
   it('orang hanya disorot saat kisahnya tentang penduduk Makkah atau orang Quraisy secara umum', () => {
     // Daftarnya ditulis tangan, supaya kalimat baru harus dibaca dulu sebelum boleh memperlihatkan orang.

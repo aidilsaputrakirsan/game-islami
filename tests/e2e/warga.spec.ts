@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { BAB, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { teksNarasi } from '../../src/data/narasi'
-import { SAPAAN } from '../../src/data/warga'
+import { SAPAAN, SUARA_WARGA } from '../../src/data/warga'
 import { pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import { LETAK_SAPA } from '../../src/dunia/warga'
 import type { Setelan } from '../../src/toko'
@@ -90,10 +90,11 @@ test('pada malam hari tidak ada siapa-siapa di jalan', async ({ page }) => {
   await page.waitForTimeout(600)
   await expect(salam(page)).toHaveCount(0)
 })
-test('petunjuk kegiatan diucapkan orang yang menemani, dan ia pergi sebelum kisahnya dibacakan', async ({ page }) => {
+test('orang yang menemani kegiatan berdiri di sana, gambarnya hanya tampil kalau suaranya sendiri yang terdengar, dan ia pergi sebelum kisahnya dibacakan', async ({ page }) => {
   await masuk(page, 2, 0, 'kecil')
   await dekati(page, 0)
-  await expect(page.getByText('Pemilik kambing')).toBeVisible({ timeout: 12_000 })
+  await expect(page.getByText('kandang', { exact: false }).first()).toBeVisible({ timeout: 12_000 })
+  await expect(page.getByText('Pemilik kambing')).toHaveCount(SUARA_WARGA.has('b2-10-giring-ajak') ? 1 : 0)
   const menemani = () => page.evaluate(() => { const d = (window as any).__dunia; return d.warga.grup.children.filter((o: any) => !d.warga.semua.some((a: any) => a.o.grup === o) && o.getObjectByProperty('isSkinnedMesh', true)).length as number })
   expect(await menemani()).toBe(1)
   await kerjakan(page, await jari(page, false), 'ketuk')

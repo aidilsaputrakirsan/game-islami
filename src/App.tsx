@@ -3,7 +3,7 @@ import { aturKeras, bangunkan } from './audio'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
 import type { Adegan, JenisKegiatan } from './data/skema'
-import { PENDAMPING, ucapanWarga } from './data/warga'
+import { PENDAMPING, SUARA_WARGA } from './data/warga'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { aturGetar, bisaKunciRebah, getar, layarPenuh, layarSentuh, useTegak } from './layar'
@@ -324,7 +324,7 @@ export function App() {
   const cerita = bercerita({ panel, tingkat, tanpa3d }) && !!pos
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
-  const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, pendamping = kegiatan && teks && !cari && ucapanWarga(NARASI[teks]) ? PENDAMPING[kegiatan] : undefined
+  const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, pendamping = kegiatan && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[kegiatan] : undefined
   const kontrol = analog && berjalan, namaAksi = pos?.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'
 
   return (
@@ -374,7 +374,7 @@ export function App() {
             {jelajah && (cari || teks) && (
               <div className={`flex max-w-xl items-center justify-self-center rounded-3xl bg-lembar md:max-w-3xl ${kontrol ? 'col-span-3 row-start-1 lapang:col-span-1 lapang:col-start-2' : ''} ${teksKecil ? '' : 'py-0.5 pr-5 pl-1'}`}>
                 <button type="button" onClick={() => ucap(teks ?? '56-kebaikan-cari', undefined, true, sebagian)} aria-label="Dengarkan lagi" className={`pointer-events-auto grid shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis ${pendamping ? 'relative my-1.5 mr-3 ml-1.5 size-14 pendek:size-12' : 'size-12'}`}>
-                  {/* Saat ada yang menemani kegiatannya, ajakannya datang dari orang itu. */}
+                  {/* Gambar orangnya hanya tampil kalau kalimatnya memang diucapkan dengan suaranya. */}
                   {pendamping ? <><Potret busana={pendamping.busana} className="size-full" /><span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-fajar text-diatas-fajar [&_svg]:size-4"><Ikon g="pengeras" /></span></> : <Ikon g="pengeras" />}
                 </button>
                 <p aria-live="polite" className={teksKecil ? 'sr-only' : 'text-[1.0625rem] leading-snug text-pretty md:text-xl pendek:text-lg pendek:leading-tight'}>
