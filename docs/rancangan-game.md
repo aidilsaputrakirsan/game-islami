@@ -108,7 +108,7 @@ npm run dev
 
 ## Menerbitkan
 
-Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/game-islami/`. Kalau ujinya gagal, versi lama tetap tayang. Halamannya diberi `noindex` karena untuk sementara dipakai pribadi. Hapus baris itu di `index.html` kalau nanti dibuka untuk umum.
+Alurnya ada di `.github/workflows/pages.yml`. Setiap push ke `main` diuji, dibangun, lalu terbit di GitHub Pages, alamatnya `https://aidilsaputrakirsan.github.io/jejak-sirah/`. Kalau ujinya gagal, versi lama tetap tayang. Ikonnya dibuat dari [logo.png](logo.png); `ikon-512-aman.png` punya tepi lebih lebar karena Android memotongnya menjadi lingkaran. Halamannya diberi `noindex` karena untuk sementara dipakai pribadi. Hapus baris itu di `index.html` kalau nanti dibuka untuk umum.
 
 Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pilih Source **GitHub Actions**, lalu jalankan ulang alurnya dari tab Actions.
 
