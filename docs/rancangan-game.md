@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), dan Bab 4 (Dakwah di Makkah) bisa dimainkan sampai tamat. Kalimat narator Bab 1 sampai Bab 3 sudah direkam, sedangkan Bab 4 menunggu rekaman. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), dan Bab 4 (Dakwah di Makkah) bisa dimainkan sampai tamat. Kalimat narator keempat bab sudah direkam. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -109,7 +109,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, dan [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Sudah ada 92 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, dan satu tentang analog yang dipakai semua bab. Bab 4 menunggu 27 rekaman, nomor 93 sampai 119. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, dan [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 119 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, 27 di Bab 4, dan satu tentang analog yang dipakai semua bab. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -162,7 +162,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 | Bagian | Cara kerja |
 |---|---|
 | Kode, gaya, font, ikon (sekitar 1,5 MB) | Disimpan saat game pertama kali dibuka |
-| Rekaman narator (sekitar 10 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
+| Rekaman narator (sekitar 15 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
 | iPhone | Bagikan, lalu Tambah ke Layar Utama. Gamenya perlu dibuka sekali dari ikonnya selagi ada internet, karena simpanannya terpisah dari Safari |
@@ -318,6 +318,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 6. ~~Bab 1 dan pilihan bab.~~ Selesai, termasuk rekaman naratornya.
 7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
 8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, termasuk rekaman naratornya.
-9. ~~Bab 4.~~ Selesai, menunggu rekaman naratornya.
+9. ~~Bab 4.~~ Selesai, termasuk rekaman naratornya.
 10. Lima bab lainnya dengan pola yang sama.
 11. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

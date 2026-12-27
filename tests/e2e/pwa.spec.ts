@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { awasi } from './bantu'
 
 const mulai = (page: Page) => page.getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ })
 const siapLuring = (page: Page) => page.waitForFunction(async () => { const r = await navigator.serviceWorker.ready; return r.active?.state === 'activated' && !!navigator.serviceWorker.controller })
+/** Jumlah ukuran semua rekaman, dalam MB. Dihitung dari berkasnya, karena bertambah di tiap bab. */
+const suaraMB = () => { const d = new URL('../../src/narasi/', import.meta.url); return Math.round(readdirSync(d).filter((f) => f.endsWith('.mp3')).reduce((n, f) => n + statSync(new URL(f, d)).size, 0) / 1e6) }
 const cache = (page: Page) => page.evaluate(() => caches.keys())
 
 test('tanpa internet: game tetap terbuka, bisa dimainkan, dan naratornya bersuara', async ({ page, context }) => {
@@ -13,7 +15,7 @@ test('tanpa internet: game tetap terbuka, bisa dimainkan, dan naratornya bersuar
   await page.getByRole('button', { name: 'Pengaturan' }).tap()
   const status = page.getByText('Suara naratornya baru')
   await expect(status).toBeVisible()
-  await page.getByRole('button', { name: /Simpan semua suara \(10 MB\)/ }).tap()
+  await page.getByRole('button', { name: `Simpan semua suara (${suaraMB()} MB)`, exact: true }).tap()
   await expect(page.getByText('Siap. Game dan semua suaranya sudah tersimpan.')).toBeVisible({ timeout: 20_000 })
   expect(masalah).toEqual([])
   await context.setOffline(true)
