@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { BAB, DAFTAR_BAB } from '../src/data/bab'
-import { batasi, diJalur, jalur, lapang, letakPos, pakaiMedan, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
+import { MUKA_LAUT } from '../src/dunia/hijrah'
+import { batasi, diJalur, jalur, lapang, lautan, letakPos, pakaiMedan, PANJANG, terdekat, tinggi } from '../src/dunia/medan'
 
 for (const nomor of DAFTAR_BAB) describe(`medan Bab ${nomor}`, () => {
   beforeAll(() => pakaiMedan(nomor))
@@ -44,5 +45,18 @@ for (const nomor of DAFTAR_BAB) describe(`medan Bab ${nomor}`, () => {
       const n = terdekat(l.x, l.z)
       expect(n.lebar + Math.min(n.lebar, n.d - l.jari)).toBeGreaterThan(4)
     }
+  })
+})
+describe('laut di Bab 5', () => {
+  beforeAll(() => pakaiMedan(5))
+  it('tidak ada tanah yang terendam, dan tidak ada dasar laut yang menyembul', () => {
+    for (let x = -160; x <= 160; x += 2) for (let z = -160; z <= 160; z += 2) {
+      const l = lautan(x, z), y = tinggi(x, z)
+      if (l < 0.02) expect(y, `darat ${x}, ${z}`).toBeGreaterThan(MUKA_LAUT + 0.2)
+      if (l > 0.98) expect(y, `laut ${x}, ${z}`).toBeLessThan(MUKA_LAUT - 0.2)
+    }
+  })
+  it('jalan, kitab, tempat kegiatan, dan rumah semuanya di darat', () => {
+    for (const p of [...jalur, ...letakPos, ...lapang]) expect(lautan(p.x, p.z)).toBeLessThan(0.05)
   })
 })

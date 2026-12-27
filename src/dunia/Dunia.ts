@@ -15,6 +15,7 @@ import { type AksiUnta, Kendali } from './kendali'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
 import { batasi, diJalur, diSamping, kameraJudul, lapang, letakPos, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
+import { buatHijrah, type Hijrah } from './hijrah'
 import { buatMakkah, type Makkah } from './makkah'
 import { buatPadang, type Padang } from './padang'
 import { Angin } from './suara'
@@ -74,6 +75,7 @@ export class Dunia {
   private padang?: Padang
   private kampung?: Kampung
   private makkah?: Makkah
+  private hijrah?: Hijrah
   /** Orang-orang di jalan dan di sekitar rumah. */
   private warga: Warga
   private dekatWarga: number | null = null
@@ -197,6 +199,9 @@ export class Dunia {
     } else if (bab === 4) {
       this.makkah = buatMakkah()
       this.adegan.add(buatBatu(kecil ? 120 : 230), buatRumput(kecil ? 110 : 200), this.makkah.grup)
+    } else if (bab === 5) {
+      this.hijrah = buatHijrah()
+      this.adegan.add(buatBatu(kecil ? 110 : 200), buatRumput(kecil ? 160 : 320), this.hijrah.grup)
     } else {
       this.kampung = buatKampung()
       this.adegan.add(buatBatu(kecil ? 120 : 230), this.kampung.grup)
@@ -353,6 +358,7 @@ export class Dunia {
     this.kampung?.setel()
     this.padang?.setel(n)
     this.makkah?.setel(n)
+    this.hijrah?.setel(n)
   }
 
   /** Meletakkan unta di jalur, menghadap pos berikutnya. */
@@ -411,7 +417,7 @@ export class Dunia {
     this.disentuh()
     const { opsi } = this
     this.kegiatan = buatKegiatan[jenis]({
-      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung, padang: this.padang, makkah: this.makkah,
+      tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung, padang: this.padang, makkah: this.makkah, hijrah: this.hijrah,
       lapor: {
         maju: opsi.onMaju, ucap: opsi.onUcap,
         bunyi: (b) => { this.angin.ketuk(b); if (b !== 'gosok') getar(b === 'keliru' ? [18, 50, 18] : b === 'selesai' ? 45 : 14) },
@@ -797,7 +803,7 @@ export class Dunia {
     const j = diJalur(p.u), depan = Math.atan2(j.x - p.x, j.z - p.z), lain = this.untaKemah(), dari = new T.Vector3(), lihat = new T.Vector3(), kitab = new T.Vector3()
     // Cahaya pelita selalu menghadap kamera, jadi garis pandangnya perlu tahu kameranya.
     this.sinar.camera = this.kamera
-    const benda = [...this.bekas, this.kemah?.grup, this.kampung?.grup, this.padang?.grup, this.makkah?.grup].filter((g) => !!g)
+    const benda = [...this.bekas, this.kemah?.grup, this.kampung?.grup, this.padang?.grup, this.makkah?.grup, this.hijrah?.grup].filter((g) => !!g)
     const nilai = (geser: number) => {
       this.bingkaikan(this.bingkaiKitab(p, depan + geser), dari, lihat)
       const kx = p.x - dari.x, kz = p.z - dari.z, jauh = Math.hypot(kx, kz)
@@ -968,6 +974,7 @@ export class Dunia {
     this.kampung?.gerak(this.jam, this.waktu)
     this.padang?.gerak(dt, this.jam, this.waktu)
     this.makkah?.gerak(this.jam, this.waktu)
+    this.hijrah?.gerak(this.jam, this.waktu)
     this.warga.gerak(dt, this.jam, {
       // Selama kisah, dan selama malam, tidak ada siapa-siapa. Kecuali kalimatnya memang tentang penduduk Makkah.
       tampak: this.pandang ? (this.pandang.jenis === 'warga' ? 'rumah' : 'kosong') : this.waktu < 0.4 ? 'kosong' : 'semua',

@@ -30,6 +30,10 @@ export const SAPAAN: Record<NomorBab, Sapaan[]> = {
     { peran: 'Penjual kurma', busana: 'jilbabNila', ucap: 'b4-02-baik', kutipan: { arab: 'كُلُّ مَعْرُوفٍ صَدَقَةٌ', rujukan: { label: 'Shahih al-Bukhari 6021', sumber: 'bukhari-6021' } } },
     { peran: 'Pejalan kaki', busana: 'gamisCokelat', ucap: 'b4-03-jalan', kutipan: { arab: 'وَيُمِيطُ الْأَذَى عَنِ الطَّرِيقِ صَدَقَةٌ', rujukan: { label: 'Shahih al-Bukhari 2989', sumber: 'bukhari-2989' } } },
   ],
+  5: [
+    { peran: 'Nelayan', busana: 'ridaHijau', ucap: 'b5-02-tangan', kutipan: { arab: 'مَا أَكَلَ أَحَدٌ طَعَامًا قَطُّ، خَيْرًا مِنْ أَنْ يَأْكُلَ مِنْ عَمَلِ يَدِهِ', rujukan: { label: 'Shahih al-Bukhari 2072', sumber: 'bukhari-2072' } } },
+    { peran: 'Pemetik kurma', busana: 'jilbabBata', ucap: 'b5-03-saudara', kutipan: { arab: 'الْمُسْلِمُ أَخُو الْمُسْلِمِ', rujukan: { label: 'Shahih al-Bukhari 2442', sumber: 'bukhari-2442' } } },
+  ],
 }
 export const perempuan = (b: NamaBusana) => b.startsWith('jilbab')
 /** Jawaban salamnya direkam dua kali, dengan suara laki-laki dan perempuan. */
@@ -53,6 +57,11 @@ export const PENDAMPING: Partial<Record<JenisKegiatan, { peran: string; busana: 
   perahu: { peran: 'Tukang perahu', busana: 'ridaHijau' },
   air: { peran: 'Tetangga', busana: 'gamisPutih' },
   tanam: { peran: 'Petani kurma', busana: 'gamisCokelat' },
+  ikat: { peran: 'Musafir', busana: 'gembala' },
+  penanda: { peran: 'Pengembara', busana: 'gembalaTua' },
+  teduh: { peran: 'Penjaga kebun', busana: 'gamisZaitun' },
+  bata: { peran: 'Pembuat bata', busana: 'ridaMerah' },
+  bagi: { peran: 'Tetangga', busana: 'gamisPutih' },
 }
 /**
  * Kalimat kegiatan yang sudah direkam dengan suara warga. Hanya kalimat ini yang tampil bersama gambar orangnya.
@@ -64,5 +73,5 @@ export const SUARA_WARGA: ReadonlySet<IdNarasi> = new Set<IdNarasi>([
   '20-bekal-ajak', '21-bekal-ajak-tiga-malam', '23-bekal-berat', '24-bekal-cukup', '63-jalan-biarkan',
   'b4-30-perahu-ajak', 'b4-31-perahu-ajak-jalur', 'b4-33-perahu-batu', 'b4-40-air-ajak', 'b4-41-air-ajak-jumlah', 'b4-43-air-cukup', 'b4-60-tanam-ajak', 'b4-61-tanam-ajak-urut', 'b4-63-tanam-lain', 'b4-64-tanam-tumbuh',
 ])
-/** Kalimat yang menyebut Rasulullah ﷺ, keluarga beliau, atau Waraqah hanya dibacakan narator, tidak pernah diucapkan warga. */
-export const ucapanWarga = (teks: string) => !/ﷺ|Khadijah|Waraqah/.test(teks)
+/** Kalimat yang menyebut Rasulullah ﷺ, keluarga beliau, sahabat, atau tokoh lain di dalam kisah hanya dibacakan narator, tidak pernah diucapkan warga. */
+export const ucapanWarga = (teks: string) => !/ﷺ|Khadijah|Waraqah|Abu Bakar|Asma'|Suraqah|Abdurrahman|Sa'd|Anshar|Muhajirin/.test(teks)

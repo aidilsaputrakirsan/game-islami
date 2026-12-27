@@ -61,7 +61,7 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
 }
 
 /** Perahu mainan dengan satu layar. Haluannya menghadap +z. */
-function buatPerahu() {
+export function buatPerahu() {
   const g = new T.Group(), kayu = mat('#8d5f38', { side: T.DoubleSide }), tua = mat('#5f3f26'), N = 8, L = 0.72, pos: number[] = [], idx: number[] = []
   for (let i = 0; i <= N; i++) {
     const s = (i / N) * 2 - 1, w = 0.27 * Math.pow(1 - Math.pow(Math.abs(s), 2.4), 0.6), bibir = 0.24 + 0.17 * s * s, z = s * L

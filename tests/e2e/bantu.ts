@@ -108,7 +108,7 @@ export async function lanjut(page: Page, no: number) {
   await tombol.click()
 }
 export async function jawab(page: Page, no: number) {
-  const p = (await babnya(page)).pos[no], t = p.tantangan, dialog = page.getByRole('dialog')
+  const p = (await babnya(page)).pos[no], t = p.tantangan!, dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Jawab tantangan' }).click()
   await expect(dialog.getByText(t.tanya)).toBeVisible()

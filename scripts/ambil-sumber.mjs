@@ -82,12 +82,35 @@ const SHAMELA = [
   ['fath-7-197', 1673, 4025, 'وقعا في ليلة واحدة في اليقظة'],
   ['bukhari-3889', 1681, 5881, '٣٨٨٩ - '],
   ['fath-7-221', 1673, 4049, 'وقع بيننا الميثاق'],
+  // Bab 5
+  ['bukhari-3907', 1681, 5901, '٣٩٠٧ - '],
+  ['bukhari-2979', 1681, 4718, '٢٩٧٩ - '],
+  ['fath-7-11', 1673, 3839, 'ولا يقدح ذلك في التوكل'],
+  ['fath-7-236', 1673, 4064, 'شقت نطاقها نصفين'],
+  ['bukhari-3653', 1681, 5576, '٣٦٥٣ - '],
+  ['nawawi-15-149', 1711, 3420, 'ثالثهما بالنصر والمعونة'],
+  ['awsyan-81', 97932, 80, 'أما بيض حمامتين على الغار'],
+  ['fath-7-238', 1673, 4066, 'إنما سمي خريتا'],
+  ['bukhari-2891', 1681, 4586, '٢٨٩١ - '],
+  ['bukhari-3906', 1681, 5900, '٣٩٠٦ - '],
+  ['fath-7-242', 1673, 4070, 'فلم يرزآني'],
+  ['awsyan-85', 97932, 84, 'وهذا مرسل الحسن'],
+  ['fath-7-243', 1673, 4071, 'ومنازلهم بقباء'],
+  ['bukhari-3925', 1681, 5918, '٣٩٢٥ - '],
+  ['bukhari-3934', 1681, 5929, '٣٩٣٤ - '],
+  ['fath-7-244', 1673, 4072, 'فعرف الناس'],
+  ['bukhari-428', 1681, 720, '٤٢٨ - '],
+  ['fath-7-246', 1673, 4074, 'الطوب المعمول من الطين'],
+  ['bukhari-3780', 1681, 5733, '٣٧٨٠ - '],
+  ['fath-7-270', 1673, 4098, 'ليذهب عنهم وحشة الغربة'],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],
   ['bukhari-1542', 1681, 2484, '١٥٤٢ - '],
+  ['bukhari-2072', 1681, 3298, '٢٠٧٢ - '],
   ['bukhari-2076', 1681, 3303, '٢٠٧٦ - '],
   ['bukhari-2363', 1681, 3751, '٢٣٦٣ - '],
+  ['bukhari-2442', 1681, 3878, '٢٤٤٢ - '],
   ['bukhari-2989', 1681, 4733, '٢٩٨٩ - '],
   ['bukhari-4758', 1681, 7024, '٤٧٥٨ - '],
   ['bukhari-4759', 1681, 7025, '٤٧٥٩ - '],
@@ -98,7 +121,7 @@ const SHAMELA = [
   ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
   ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
@@ -108,11 +131,14 @@ const ISLAMQA = [
 // jadi penggalan yang dipakai dibandingkan dulu dengan teks Arabnya. [nomor halaman, nomor hadits di Shahih al-Bukhari]
 // Penomoran Shahih Muslim di situs ini berbeda, jadi yang dicatat: nomor cetakan 'Abdul Baqi, nomor di situs, dan isi Arab yang wajib ada.
 const HADITHPROPHET = [
-  [30959, 7], [31304, 364], [32506, 1664], [35350, 4770], [34540, 3876], [32440, 1590], [34551, 3887], [34553, 3889],
+  [34569, 3905], [30959, 7], [31304, 364], [32506, 1664], [35350, 4770], [34540, 3876], [32440, 1590], [34551, 3887], [34553, 3889],
   [50606, 1795, 4653, 'من أصلابهم من يعبد الله وحده'],
+  [34570, 3907], [34449, 3780],
 ]
+// Bukhari 3906 adalah lanjutan 3905 dari Ibnu Syihab, dan situs ini menerjemahkan keduanya dalam satu halaman bernomor 3905.
+const SEKALIAN = { 34569: { nomor: 3906, isiArab: 'جاءنا رسل كفار قريش' } }
 // [nomor surat, ayat pertama, ayat terakhir]
-const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1]]
+const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1], [9, 40, 40]]
 
 const ambil = async (url) => {
   const r = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })
@@ -170,7 +196,9 @@ async function hadithprophet([id, nomor, diSitus, isiArab]) {
   const kitab = isiArab ? 'Shahih Muslim' : 'Shahih al-Bukhari'
   const cocok = isiArab ? t.includes(`صحيح مسلم › حديث رقم ${diSitus} مترجم`) && tanpaHarakat(t).includes(isiArab) : t.includes(`صحيح البخاري › حديث رقم ${nomor} مترجم`)
   if (!isi || !cocok) throw new Error(`Bukan ${kitab} ${nomor} (${url})`)
-  await simpan(`hadithprophet-${id}`, { penerbit: 'hadithprophet.com', url, takhrij: `${kitab} ${nomor}`, teks: isi })
+  const lagi = SEKALIAN[id]
+  if (lagi && !tanpaHarakat(t).includes(lagi.isiArab)) throw new Error(`Isi ${kitab} ${lagi.nomor} tidak ada (${url})`)
+  await simpan(`hadithprophet-${id}`, { penerbit: 'hadithprophet.com', url, takhrij: `${kitab} ${nomor}${lagi ? ` dan ${lagi.nomor}` : ''}`, teks: isi })
 }
 async function surah([nomor, dari, sampai]) {
   const [arab, enc, daftar] = await Promise.all([

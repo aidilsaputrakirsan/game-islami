@@ -34,7 +34,7 @@ Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya h
 | Ibnul Qayyim | Zadul Ma'ad | Tahun kelahiran |
 | Ibnu Katsir | As-Sirah an-Nabawiyyah | Perbandingan pendapat tanggal lahir |
 | Adz-Dzahabi | Tarikhul Islam, Siyar A'lam an-Nubala' | Kritik kisah Bahira |
-| An-Nawawi | Al-Minhaj Syarh Shahih Muslim | Penjelasan hadits Muslim di Bab 1 dan Bab 4, termasuk nukilan Qadhi 'Iyadh |
+| An-Nawawi | Al-Minhaj Syarh Shahih Muslim | Penjelasan hadits Muslim di Bab 1, Bab 4, dan Bab 5, termasuk nukilan Qadhi 'Iyadh |
 | Ibnu Hajar | Fathul Bari | Penjelasan hadits Bukhari di Bab 1 sampai 4, tanggal wafat, tambahan az-Zuhri, kritik sanad |
 | Al-Albani | As-Silsilah adh-Dha'ifah, takhrij Fiqhus Sirah | Penilaian sanad kisah populer |
 | Akram Dhiya' al-'Umari | As-Sirah an-Nabawiyyah ash-Shahihah | Sirah dengan kaidah ahli hadits |
@@ -42,7 +42,7 @@ Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya h
 
 Al-'Umari pernah menjadi ketua Program Pascasarjana dan ketua Majelis Ilmiah di Universitas Islam Madinah ([biografi di Shamela](https://shamela.ws/author/1003)).
 
-Untuk Bab 1 sampai Bab 4, penjelasan Ibnu Hajar dan an-Nawawi diambil langsung dari teks Fathul Bari dan Syarh Shahih Muslim. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
+Untuk Bab 1 sampai Bab 5, penjelasan Ibnu Hajar dan an-Nawawi diambil langsung dari teks Fathul Bari dan Syarh Shahih Muslim. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
 
 ## Daftar peristiwa
 
@@ -213,6 +213,28 @@ Ka'b bin Malik hadir pada malam Aqabah ketika berjanji setia kepada Islam.
 ### Bab 5. Hijrah
 
 Lokasi: Gua Tsur, jalur pesisir, Quba
+
+Di game, bab ini dipecah menjadi tujuh bacaan. Dua di antaranya tambahan dari riset awal: bekal dari Asma' dan penunjuk jalan. Angka setelah rujukan adalah juz/halaman.
+
+| Bacaan | Hadits utama | Riwayat lain | Penjelasan ulama |
+|---|---|---|---|
+| 1. Bekal dari Asma' | [Shahih al-Bukhari 3907](https://shamela.ws/book/1681/5901), 5/61 | [3905](https://shamela.ws/book/1681/5899), 5/58 dan [2979](https://shamela.ws/book/1681/4718), 4/54 | Fathul Bari [7/11](https://shamela.ws/book/1673/3839) dan [7/236](https://shamela.ws/book/1673/4064) |
+| 2. Tiga malam di gua | [Shahih al-Bukhari 3653](https://shamela.ws/book/1681/5576), 5/4 | [3905](https://shamela.ws/book/1681/5899), 5/58, [Shahih Muslim 2381](https://shamela.ws/book/1727/6103), 4/1854, serta surat at-Taubah ayat 40 | [Syarh an-Nawawi](https://shamela.ws/book/1711/3420), 15/149 dan [al-'Awsyan](https://shamela.ws/book/97932/80), hlm. 81 |
+| 3. Penunjuk jalan yang mahir | [Shahih al-Bukhari 3905](https://shamela.ws/book/1681/5899), 5/58 | [2891](https://shamela.ws/book/1681/4586), 4/35 | Fathul Bari [7/238](https://shamela.ws/book/1673/4066) |
+| 4. Suraqah minta damai | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900), 5/60 | - | Fathul Bari [7/242](https://shamela.ws/book/1673/4070) dan [al-'Awsyan](https://shamela.ws/book/97932/84), hlm. 85 |
+| 5. Tiba di Madinah | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900), 5/60 | [3925](https://shamela.ws/book/1681/5918), 5/66 dan [3934](https://shamela.ws/book/1681/5929), 5/68 | Fathul Bari [7/243](https://shamela.ws/book/1673/4071) dan [7/244](https://shamela.ws/book/1673/4072) |
+| 6. Membangun masjid | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900), 5/60 | [428](https://shamela.ws/book/1681/720), 1/93 | Fathul Bari [7/246](https://shamela.ws/book/1673/4074) |
+| 7. Muhajirin dan Anshar bersaudara | [Shahih al-Bukhari 3780](https://shamela.ws/book/1681/5733), 5/31 | - | Fathul Bari [7/270](https://shamela.ws/book/1673/4098) |
+
+Hal yang sengaja dijaga di bab ini:
+
+- **Ikat pinggang Asma':** riwayatnya berbeda tentang belahan yang kedua. Bukhari 2979 menyebutnya untuk mengikat kantong air, sedangkan Ibnu Hajar memilih riwayat bahwa Asma' tetap memakainya. Game menampilkan keduanya, dan narator hanya menyebut bagian yang disepakati.
+- **Merpati dan sarang laba-laba di gua:** tidak diceritakan. Al-'Awsyan tidak menemukan ulama yang menshahihkan kisah merpatinya, dan kisah laba-labanya diperselisihkan.
+- **Gelang Kisra untuk Suraqah:** tidak diceritakan, karena sanadnya terputus di al-Hasan al-Bashri.
+- **"Thala'al badru 'alaina":** tidak dimuat sebagai sambutan saat hijrah. Al-'Iraqi dan Ibnu Hajar menjelaskan sanadnya terputus jauh. Penutup bab menyebutkan alasannya.
+- **Tanggal tiba:** haditsnya menyebut hari Senin bulan Rabi'ul Awwal. Tanggalnya diperselisihkan, jadi tidak disebut.
+- **Bata, bukan batu:** terjemahan yang dikutip menulis "batu-batu", sedangkan teks Arabnya labin, yaitu bata dari tanah liat. Game menjelaskannya.
+- **Urusan pernikahan di Bukhari 3780:** tidak dibacakan narator, tetapi catatannya memberi tahu pendamping bahwa bagian itu ada di sumbernya.
 
 **24. Di Gua Tsur** ([Bukhari 3653](https://shamela.ws/book/1681/5576), juz 5 hlm. 4; Muslim 2381)  
 "Apa dugaanmu, wahai Abu Bakar, tentang dua orang yang ketiganya adalah Allah?"
@@ -395,9 +417,9 @@ Kisah runtuhnya balkon istana Kisra dan padamnya api Persia pada malam kelahiran
 
 ## Yang masih perlu dicek manusia
 
-- Kutipan Bukhari untuk 42 peristiwa sudah cocok dengan teks digital cetakan Sulthaniyyah. Kutipan Muslim yang dicek (nomor 2276, 1162, 162, 976, 2436, 1218, 160, 161, 2277, 1780, 207, 1795, dan 1552) juga ditemukan di edisi 'Abdul Baqi. Ustaz atau ahli hadits tetap perlu memeriksanya sebelum rilis.
+- Kutipan Bukhari untuk 42 peristiwa sudah cocok dengan teks digital cetakan Sulthaniyyah. Kutipan Muslim yang dicek (nomor 2276, 1162, 162, 976, 2436, 1218, 160, 161, 2277, 1780, 207, 1795, 1552, dan 2381) juga ditemukan di edisi 'Abdul Baqi. Ustaz atau ahli hadits tetap perlu memeriksanya sebelum rilis.
 - Nomor rujukan tambahan yang ditulis tanpa juz dan halaman belum dicocokkan ke edisi cetak, kecuali nomor Muslim yang disebut di atas.
-- Sembilan terjemahan dari Hadits Prophet (Bukhari 7, 364, 1590, 1664, 3876, 3887, 3889, dan 4770, serta Muslim 1795) tidak diketahui penerjemahnya, jadi perlu didahulukan saat diperiksa. Di Bab 4 sudah ditemukan dua kekeliruan: terjemahan 1590 melewatkan Bani Hasyim, dan terjemahan 4770 salah menyebut nama orang yang menolak seruan. Yang pertama dijelaskan di game, yang kedua tidak dikutip.
+- Dua belas terjemahan dari Hadits Prophet (Bukhari 7, 364, 1590, 1664, 3780, 3876, 3887, 3889, 3905 bersama 3906, 3907, dan 4770, serta Muslim 1795) tidak diketahui penerjemahnya, jadi perlu didahulukan saat diperiksa. Di Bab 4 sudah ditemukan dua kekeliruan: terjemahan 1590 melewatkan Bani Hasyim, dan terjemahan 4770 salah menyebut nama orang yang menolak seruan. Yang pertama dijelaskan di game, yang kedua tidak dikutip.
 - Peletakan Hajar Aswad, gelar al-Amin, dan perjalanan dagang ke Syam belum dimuat di Bab 2. Ketiganya tidak ada di Shahih al-Bukhari maupun Muslim, dan penilaian ulama atas sanadnya belum diteliti.
 - Pilihan penggalan hadits, penjelasan, dan soal di game perlu dibaca ulang oleh orang yang menguasai bahasa Arab.
 - Tahun hijriah tiap perang belum dicantumkan, kecuali yang disebut di haditsnya sendiri. Kalau mau ditampilkan, perlu rujukan tersendiri.

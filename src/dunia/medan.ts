@@ -14,6 +14,8 @@ type Bentang = {
   alam: (x: number, z: number) => number
   /** Seberapa hijau tanahnya, 0 sampai 1. Kosong = tandus. */
   hijau?: (x: number, z: number) => number
+  /** Seberapa dalam sebuah titik berada di laut, 0 sampai 1. Kosong = tidak ada laut. */
+  laut?: (x: number, z: number) => number
   /** Lebar peralihan dari jalur ke tanah asli. */
   lereng: (u: number) => number
   /** Jenis tanah: 0 = pasir, 1 = batu gunung. */
@@ -181,14 +183,57 @@ const bukitMakkah: Bentang = {
   waktu: (selesai) => [1, 1, 1, 0.97, 0.93, 0.87, 0.13, 0.13, 0.6][selesai] ?? 1,
 }
 
-const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 2: padangGembala, 3: jabalNur, 4: bukitMakkah }
+// Bab 5: jalan dari kaki bukit batu, menyusuri tepi laut di sebelah kiri, sampai ke kebun kurma. Bukan peta jalan hijrah.
+const pantai = (z: number) => 13 * Math.sin(z * 0.032 + 0.9)
+const datar = (z: number) => 0.55 + 0.45 * Math.sin(z * 0.041 + 0.4)
+/** Jarak ke kanan jalan. Negatif = ke arah laut. */
+const dariPantai = (x: number, z: number) => x - pantai(z) + 6 * fbm(x * 0.03 + 11, z * 0.03 - 4)
+/** Lautnya melebar seperti kipas makin jauh dari jalan. */
+const dalamLaut = (x: number, z: number) => {
+  const d = Math.max(0, -dariPantai(x, z) - 9.5)
+  return halus(56 + d * 0.8, 38 + d * 0.62, z) * halus(-24 - d * 0.55, -8 - d * 0.4, z) * halus(2, 9, d)
+}
+const kebunKurma = (z: number) => halus(-14, -42, z)
+const jalanPesisir: Bentang = {
+  jalur(k) { const z = campur(100, -100, k); return { x: pantai(z), y: datar(z), z } },
+  lebar: () => 7,
+  alam(x, z) {
+    const s = dariPantai(x, z), d = Math.abs(s), kebun = kebunKurma(z), l = dalamLaut(x, z), w = campur(campur(30, 19, halus(38, 70, z)), 44, kebun), naik = halus(w, w + 54, d)
+    const puncak = campur(32, 15, kebun) + 15 * fbm(x * 0.019 - 6, z * 0.019 + 9)
+    const tebing = (Math.pow(1 - Math.abs(derau(x * 0.07 + 8, z * 0.07 - 3)), 2) * 8 + (1 - Math.abs(derau(x * 0.2 - 6, z * 0.2))) * 2.4) * halus(w + 2, w + 22, d) * (1 - 0.5 * kebun)
+    return campur(datar(z) + puncak * Math.pow(naik, 1.14) + tebing + 0.6 * fbm(x * 0.05 + 7, z * 0.05), datar(z) - 2.2 - 3.1 * halus(20, 60, d), l)
+  },
+  hijau: (x, z) => kebunKurma(z) * halus(50, 28, Math.abs(dariPantai(x, z))) * (0.62 + 0.38 * fbm(x * 0.05 - 9, z * 0.05)),
+  laut: dalamLaut,
+  lereng: () => 9,
+  batuan(x, z, longgar = 0) {
+    const w = campur(campur(30, 19, halus(38, 70, z)), 44, kebunKurma(z))
+    return halus(w - longgar, w + 15 + longgar, Math.abs(dariPantai(x, z))) * (1 - dalamLaut(x, z))
+  },
+  mendaki: () => 0,
+  tumbuh(r, semak) {
+    // Di sepanjang laut tidak ada yang tumbuh di sisi kiri jalan. Kebun kurmanya punya semak lebih banyak, dan pohonnya diatur di hijrah.ts.
+    const z = semak && r() < 0.5 ? campur(-120, -25, r()) : campur(semak ? -140 : -26, 140, r()), s = (z > -30 && z < 62) || r() < 0.5 ? 1 : -1
+    return { x: pantai(z) + s * (semak ? 9 + r() * 26 : 14 + r() * 17), z }
+  },
+  pos: [[0.07, 4.2], [0.2, 4.2], [0.345, -4.2], [0.49, -4.2], [0.62, -4.2], [0.78, 4.2], [0.95, -3.6]],
+  // Alas bekal, batu penanda, tempat berteduh, tempat mencetak bata, dan dua nampan, lalu empat kelompok rumah.
+  // Tidak ada rumah yang persis di belakang kitab, supaya tidak disangka rumah atau masjid di dalam kisahnya.
+  lapang: [{ u: 0.1, sisi: -11.8, jari: 2.8 }, { u: 0.385, sisi: -11.8, jari: 2.8 }, { u: 0.65, sisi: 12.6, jari: 3.6 }, { u: 0.805, sisi: -12.4, jari: 3.4 }, { u: 0.925, sisi: 11.8, jari: 2.8 }, { u: 0.335, sisi: 20, jari: 9, rumah: true }, { u: 0.75, sisi: -25, jari: 9, rumah: true }, { u: 0.7, sisi: 26, jari: 9, rumah: true }, { u: 0.865, sisi: -25, jari: 9, rumah: true }],
+  judul: { dari: [16, 17, 118], ke: [-14, 1, 30] },
+  matahari: 1.2,
+  // Berangkat siang, tiga malam di gua, berangkat lagi waktu subuh, dan tiba saat matahari terik. Semuanya disebut haditsnya.
+  waktu: (selesai) => [0.95, 0.13, 0.66, 0.88, 1, 1, 0.94, 0.9][selesai] ?? 1,
+}
+
+const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 2: padangGembala, 3: jabalNur, 4: bukitMakkah, 5: jalanPesisir }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
-/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts, dan di Bab 4 ada di makkah.ts. */
+/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts, di Bab 4 ada di makkah.ts, dan di Bab 5 ada di hijrah.ts. */
 export let lapang: { u: number; sisi: number; jari: number; rumah?: true; x: number; z: number }[] = []
 /** Tempat rumah-rumah. */
 export const letakRumah = () => lapang.filter((l) => l.rumah)
@@ -212,6 +257,7 @@ export function pakaiMedan(nomor: NomorBab) {
 }
 export const batuan = (x: number, z: number, longgar?: number) => b.batuan(x, z, longgar)
 export const hijau = (x: number, z: number) => b.hijau?.(x, z) ?? 0
+export const lautan = (x: number, z: number) => b.laut?.(x, z) ?? 0
 export const mendaki = (u: number) => b.mendaki(u)
 export const tumbuh = (r: () => number, semak: boolean) => b.tumbuh(r, semak)
 export const waktuLangit = (selesai: number) => b.waktu(selesai, letakPos.length)

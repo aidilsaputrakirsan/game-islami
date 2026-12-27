@@ -50,11 +50,12 @@ export type Suasana = {
  * Tempat orang yang bisa disapa: letaknya di jalur, seberapa jauh ke samping, dan apa yang ada di dekatnya.
  * Semuanya jauh dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu.
  */
-export const LETAK_SAPA: Record<NomorBab, { u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal'; teman?: NamaBusana }[]> = {
+export const LETAK_SAPA: Record<NomorBab, { u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal' | 'ikan'; teman?: NamaBusana }[]> = {
   1: [{ u: 0.185, sisi: -6.6, hiasan: 'tikar', teman: 'ridaMerah' }, { u: 0.635, sisi: 6.4, hiasan: 'tempayan' }],
   2: [{ u: 0.415, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { u: 0.625, sisi: -6, hiasan: 'batu' }],
   3: [{ u: 0.072, sisi: -5.6, hiasan: 'roti' }, { u: 0.212, sisi: -3.4, hiasan: 'bekal' }],
   4: [{ u: 0.385, sisi: 6, hiasan: 'kurma' }, { u: 0.635, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
+  5: [{ u: 0.435, sisi: -6.4, hiasan: 'ikan' }, { u: 0.865, sisi: 5.8, hiasan: 'kurma' }],
 }
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
 const PEJALAN: Record<NomorBab, { dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
@@ -62,6 +63,7 @@ const PEJALAN: Record<NomorBab, { dari: number; ke: number; sisi: number; busana
   2: [{ dari: 0.6, ke: 0.73, sisi: 8.6, busana: 'ridaHijau' }, { dari: 0.83, ke: 0.95, sisi: -8.6, busana: 'gamisPutih' }],
   3: [],
   4: [{ dari: 0.21, ke: 0.31, sisi: -8.4, busana: 'ridaMerah' }, { dari: 0.48, ke: 0.56, sisi: -8.6, busana: 'gembala' }],
+  5: [{ dari: 0.225, ke: 0.315, sisi: -8.6, busana: 'gamisNila' }, { dari: 0.5, ke: 0.6, sisi: 8.8, busana: 'gembala' }],
 }
 /** Letak pendamping terhadap bingkai kegiatannya: ke kanan (bagian dari lebar bingkai) dan ke belakang (meter). */
 const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: number; gaya: Gaya; duduk?: boolean }>> = {
@@ -75,6 +77,11 @@ const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: nu
   perahu: { kanan: 0.47, belakang: 3.9, gaya: 'diam' },
   air: { kanan: 0.42, belakang: 1.4, gaya: 'simak' },
   tanam: { kanan: 0, belakang: 2.5, gaya: 'kerja', duduk: true },
+  ikat: { kanan: 0, belakang: 2.5, gaya: 'simak', duduk: true },
+  penanda: { kanan: 0.31, belakang: 1.9, gaya: 'diam' },
+  teduh: { kanan: 0.17, belakang: 0.5, gaya: 'simak', duduk: true },
+  bata: { kanan: 0, belakang: 2.3, gaya: 'kerja', duduk: true },
+  bagi: { kanan: 0, belakang: 2.4, gaya: 'simak', duduk: true },
 }
 /** Dari jarak ini orang di tepi jalan bisa disapa. */
 export const JARAK_SAPA = 7.6
@@ -110,7 +117,7 @@ export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; mak
   letakRumah().forEach((l, i) => {
     const { titik, putar } = setempat(l), rumah = true, lain = i % 2 === 1
     if (lain) {
-      const tikar = benda.tikar(2.1, 1.3, ['#3f6f86', '#8d5a43'][i >> 1], '#e8dcc0')
+      const tikar = benda.tikar(2.1, 1.3, ['#3f6f86', '#8d5a43'][(i >> 1) % 2], '#e8dcc0')
       taruh(tikar, titik(2.3, 4.9), 0.05, putar)
       berdua('gamisCokelat', titik(1.75, 4.9), 'ridaHijau', titik(2.95, 4.95), { duduk: true, rumah })
       berdua('jilbabTua', titik(-3.7, 4.4), 'jilbabBata', titik(-2.75, 4.75), { rumah, kerudung: true })
@@ -137,6 +144,7 @@ export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; mak
     if (l.hiasan === 'tikar') taruh(benda.tikar(1.9, 1.3, '#3f6f86', '#e8dcc0'), teman, 0.05, arah)
     if (l.hiasan === 'tempayan') for (const [m, x, s] of [[0.95, 0.5, 0.72], [1.55, 0.05, 0.6]]) { const o = benda.tempayan(); o.scale.setScalar(s); taruh(o, dekat(m, x)) }
     if (l.hiasan === 'kurma') for (const [m, x] of [[1.05, -0.1], [1.75, 0.35], [1.25, 0.75]]) { const o = benda.kurma(); o.scale.setScalar(0.85); taruh(o, dekat(m, x)) }
+    if (l.hiasan === 'ikan') for (const [m, x] of [[1.05, 0], [1.8, 0.4]]) taruh(benda.ikan(), dekat(m, x))
     if (l.hiasan === 'batu') for (const [m, x, s] of [[1.2, 0.3, 0.8], [1.95, 0.6, 1], [1.5, 1.1, 0.65]]) { const o = benda.batu(); o.scale.setScalar(s); taruh(o, dekat(m, x)) }
     if (l.hiasan === 'roti') { taruh(benda.tikar(1.5, 1.1, '#8d5a43', '#e8dcc0'), dekat(1.35, 0.1), 0.05, arah); for (const m of [1, 1.7]) taruh(benda.roti(), dekat(m, 0.1), 0.08) }
     if (l.hiasan === 'bekal') { taruh(benda.buntalan('#7d5a43'), dekat(0.95, 0.3)); const o = benda.buntalan('#6c7b67'); o.scale.setScalar(0.8); taruh(o, dekat(1.6, 0.6)) }

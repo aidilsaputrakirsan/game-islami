@@ -1,12 +1,12 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), dan Bab 4 (Dakwah di Makkah) bisa dimainkan sampai tamat. Kalimat narator keempat bab sudah direkam. Ucapan warga di jalan juga sudah, dengan suara laki-laki dan perempuan. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warga di Bab 1 sampai Bab 4 sudah direkam. Rekaman Bab 5 belum ada, jadi kalimatnya sementara dibacakan suara bawaan perangkat. Semuanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
 Pemain mengantar untanya menyusuri diorama 3D tempat-tempat sirah. Di tiap pos, hadits menjadi sesuatu yang dikerjakan, bukan hanya dibaca. Gamenya untuk anak-anak dan keluarga: cukup mudah untuk anak 5 tahun yang belum lancar membaca, dan hadits lengkapnya tersedia untuk pendamping. Tahap 1 berisi sembilan bab dan 49 peristiwa.
 
-Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Segera" dan tidak bisa dipilih. Judulnya diambil dari riset. Daftarnya bisa digulir di layar pendek, jadi tombol mulai selalu terlihat.
+Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Segera" dan tidak bisa dipilih. Judulnya diambil dari riset. Daftarnya bisa digulir di layar pendek, jadi tombol mulai selalu terlihat. Di HP rebah kartunya dua kolom.
 
 ### Kegiatan di Bab 1
 
@@ -71,6 +71,22 @@ Bukit yang dinaiki bukan Bukit Shafa, dan game menyebutkannya. Gangguan, boikot,
 
 Langit bab ini siang di awal dan malam di dua pos terakhir, karena kedua haditsnya menyebut malam. Malam baru turun setelah kisah sebelumnya selesai, supaya kisah Thaif tidak ikut gelap.
 
+### Kegiatan di Bab 5
+
+| Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
+|---|---|---|
+| Bekal dari Asma' | Melipat empat ujung kain ke atas roti dan kurma, lalu mengikatnya dengan tali | Asma' menyiapkan bekal dan mengikatnya dengan belahan ikat pinggangnya |
+| Tiga malam di gua | Tidak dimainkan, hanya dibacakan | Beliau ﷺ menenangkan Abu Bakar |
+| Penunjuk jalan yang mahir | Menyusun lagi batu penanda jalan yang roboh, dari yang paling besar | Penunjuk jalan membawa rombongan lewat tepi laut. Menunjukkan jalan adalah sedekah |
+| Suraqah minta damai | Tidak dimainkan, hanya dibacakan | Pengejaran tidak dijadikan permainan |
+| Tiba di Madinah | Membentangkan tiga kain peneduh untuk para musafir | Abu Bakar meneduhi beliau ﷺ dari terik matahari |
+| Membangun masjid | Mencetak tiga bata dari tanah liat untuk rumah tetangga | Beliau ﷺ ikut mengangkut bata bersama para sahabat |
+| Muhajirin dan Anshar bersaudara | Membagi roti, kurma, dan keju ke dua nampan sampai isinya sama | Sa'd bin ar-Rabi' menawarkan separuh hartanya kepada saudara barunya |
+
+Kegiatannya milik warga biasa, bukan adegan dari hadits, dan game menyebutkannya di catatan tiap pos. Gua Tsur, Masjid Quba, dan Masjid Nabawi tidak digambarkan. Tidak ada rumah yang persis di belakang kitab, supaya tidak disangka rumah atau masjid di dalam kisahnya.
+
+Jalannya berubah dari kaki bukit batu, ke tepi laut di sebelah kiri, lalu ke kebun kurma. Ini ilustrasi, bukan peta jalan hijrah. Langitnya malam di pos gua dan subuh di pos penunjuk jalan, karena haditsnya menyebut tiga malam di gua dan berangkat lagi pada waktu subuh.
+
 ### Tingkat umur
 
 Sejak 27 Desember 2026 game hanya punya satu versi, dan pilihan umurnya dihilangkan. Versinya memakai tingkat yang paling mudah, yang di kode dan dokumen ini disebut **5–7 tahun**. Sebutan itu hanya patokan perancangan. Kepada pemain, game ini disebut "untuk anak-anak dan keluarga" tanpa angka umur, karena umur lain juga bisa memainkannya.
@@ -121,7 +137,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 131 berkas: 91 suara narator dan 40 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 4 sudah ada rekamannya, 131 berkas: 91 suara narator dan 40 suara warga. Bab 5 butuh 25 rekaman lagi. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -189,11 +205,11 @@ Tulisan nama beliau ﷺ disembunyikan kalau segaris dengan kepala unta atau tida
 
 ### Warga dan percakapan
 
-Jalan dan rumah di Bab 1, 2, dan 4 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan perkemahan. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
+Jalan dan rumah di Bab 1, 2, 4, dan 5 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan perkemahan. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
 
-- **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1 dan penjual kurma di Bab 4 perempuan. Di Bab 2 dan 3 semuanya laki-laki, supaya tidak ada yang disangka Khadijah.
+- **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1, penjual kurma di Bab 4, dan pemetik kurma di Bab 5 perempuan. Di Bab 2 dan 3 semuanya laki-laki, supaya tidak ada yang disangka Khadijah.
 - **Menemani kegiatan.** Beberapa kegiatan ditemani seseorang, misalnya pemilik kambing atau tukang batu. Permintaan tolong dan tanggapannya diucapkan orang itu, dengan gambar kecilnya di sebelah teks. Petunjuk menyentuh layar, kisah, nasab, dan lima kebaikan tetap dibacakan narator tanpa gambar orang. Gambarnya hanya tampil untuk kalimat yang sudah direkam dengan suara warga (`SUARA_WARGA` di `src/data/warga.ts`), supaya suara dan orangnya selalu sama. Naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Lentera, fajar, usia, dan hening tidak ditemani.
-- **Ucapan.** Ucapan warga adalah kalimat game untuk pemain, bukan kutipan orang di masa itu. Kalimat yang menyebut Rasulullah ﷺ, Khadijah, atau Waraqah selalu milik narator (`ucapanWarga` di `src/data/warga.ts`).
+- **Ucapan.** Ucapan warga adalah kalimat game untuk pemain, bukan kutipan orang di masa itu. Kalimat yang menyebut Rasulullah ﷺ, keluarga beliau, sahabat, atau tokoh lain di dalam kisah selalu milik narator (`ucapanWarga` di `src/data/warga.ts`).
 - **Letak.** Orang yang bisa disapa selalu lebih dari 7 meter dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu. Kalau dari kamera keduanya tetap segaris, tulisannya disembunyikan.
 
 Jenis pakaiannya mengikuti yang disebut di hadits shahih. Warna dan potongannya ilustrasi.
@@ -360,16 +376,16 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 | Tidak disebut pahala, dan jumlahnya tidak bisa ditambah dengan mengulang | Game tidak menilai ibadah atau keimanan pemain |
 | Tanpa kembang api dan sorak | Beberapa bab berakhir dengan kisah yang sedih, seperti ziarah ke makam ibunda |
 
-## Hasil uji Bab 1 sampai Bab 4
+## Hasil uji Bab 1 sampai Bab 5
 
-- 260 uji isi, medan, narasi, soal kegiatan, dan gerak unta lulus.
-- 165 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 371 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
+- 263 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Semua kitab di keempat bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
+- Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
-- Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk keempat bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
+- Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kelima bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
 - Kode game sekitar 310 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
@@ -384,5 +400,6 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 7. ~~Bab 2.~~ Selesai, termasuk rekaman naratornya.
 8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, termasuk rekaman naratornya.
 9. ~~Bab 4.~~ Selesai, termasuk rekaman naratornya.
-10. Lima bab lainnya dengan pola yang sama.
-11. Uji ulang di iPhone dan Android sungguhan, lalu rilis.
+10. ~~Bab 5.~~ Selesai, kecuali rekaman suaranya.
+11. Empat bab lainnya dengan pola yang sama.
+12. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

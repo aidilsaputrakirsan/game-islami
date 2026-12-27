@@ -7,17 +7,23 @@ import { Barang, lingkaran } from './barang'
 import { benda } from './benda'
 import type { Unta } from './hewan'
 import type { Kampung } from './kampung'
+import type { Hijrah } from './hijrah'
 import { air } from './kegiatanAir'
+import { bagi } from './kegiatanBagi'
+import { bata } from './kegiatanBata'
 import { bukit } from './kegiatanBukit'
 import { cuci } from './kegiatanCuci'
 import { dinding } from './kegiatanDinding'
 import { giring } from './kegiatanGiring'
+import { ikat } from './kegiatanIkat'
 import { jalan } from './kegiatanJalan'
 import { kambing } from './kegiatanKambing'
 import { lentera } from './kegiatanLentera'
 import { nasab } from './kegiatanNasab'
+import { penanda } from './kegiatanPenanda'
 import { perahu } from './kegiatanPerahu'
 import { tanam } from './kegiatanTanam'
+import { teduh } from './kegiatanTeduh'
 import { timbang } from './kegiatanTimbang'
 import { usia } from './kegiatanUsia'
 import type { Kemah } from './kemah'
@@ -28,7 +34,7 @@ import type { Bunyi } from './suara'
 
 export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string; /** Tombol "Sudah pas" tampil. 'ajak' = berdenyut, karena jawabannya memang sudah pas. */ periksa?: 'biasa' | 'ajak' }
 export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; /** Menuliskan nama beliau ﷺ di atas kitab pos ini. */ nama(): void; selesai(): void }
-export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; /** Hanya ada di Bab 2. */ padang?: Padang; /** Hanya ada di Bab 4. */ makkah?: Makkah; lapor: Lapor }
+export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; /** Hanya ada di Bab 2. */ padang?: Padang; /** Hanya ada di Bab 4. */ makkah?: Makkah; /** Hanya ada di Bab 5. */ hijrah?: Hijrah; lapor: Lapor }
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. 'periksa' = tombol "Sudah pas". */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | 'periksa' | null
 
@@ -257,4 +263,4 @@ function hening({ lapor }: Ctx): Kegiatan {
   }
 }
 
-export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam }
+export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam, ikat, penanda, teduh, bata, bagi }

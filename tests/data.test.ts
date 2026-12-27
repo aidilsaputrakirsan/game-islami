@@ -10,7 +10,7 @@ import { Bab } from '../src/data/skema'
 const berkas = (n: string) => new URL(`../data/sumber/${n}.json`, import.meta.url)
 const baca = (n: string) => JSON.parse(readFileSync(berkas(n), 'utf8'))
 // NFC menyamakan urutan kode syaddah dan harakat. Huruf dan harakatnya sendiri tetap wajib sama.
-const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
+const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(][\d٠-٩]+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
 const tanpaHarakat = (t: string) => rapi(t).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, '')
 
 it('daftar bab lengkap dari 1 sampai 9, dan judul bab yang belum dibuat sama dengan risetnya', () => {
@@ -41,7 +41,12 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         expect(rapi(s.teks)).toContain(rapi(p.terjemah.teks))
         // HadeethEnc menilai derajat tiap hadits. Yang lain tidak, jadi halamannya harus memuat hadits Bukhari atau Muslim yang sama.
         if (p.terjemah.sumber.startsWith('hadeethenc')) expect(s.derajat.toLowerCase()).toContain('sahih')
-        else expect(s.takhrij).toBe(p.kutipan.rujukan.label)
+        else {
+          // Satu halaman terjemahan bisa memuat dua hadits yang bersambung, misalnya "Shahih al-Bukhari 3905 dan 3906".
+          const [, kitab, no] = p.kutipan.rujukan.label.match(/^(.+) (\d+)$/)!
+          expect(s.takhrij.startsWith(kitab + ' ')).toBe(true)
+          expect(s.takhrij.match(/\d+/g)).toContain(no)
+        }
       })
       for (const k of [...(p.terkait ?? []), ...(p.ulama ?? [])]) {
         it(`kutipan ${k.rujukan.label} ada di sumbernya`, () => {
@@ -72,6 +77,9 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
       })
       it('jawaban tantangan sah', () => {
         const t = p.tantangan
+        // Mulai Bab 5 hanya ada satu versi, tanpa kuis.
+        if (bab.nomor > 4) return expect(t).toBeUndefined()
+        if (!t) throw new Error('Bab 1–4 punya kuis untuk umur 8 tahun ke atas')
         if (t.jenis === 'pilih') {
           expect(t.benar.every((b) => b < t.opsi.length)).toBe(true)
           expect(t.benar.length).toBeLessThan(t.opsi.length)

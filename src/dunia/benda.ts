@@ -94,6 +94,27 @@ export const benda = {
   },
   /** Tumpukan roti pipih. */
   roti: () => rakit(...[0, 1, 2].map((i) => [pahat(new T.CylinderGeometry(0.38, 0.4, 0.1, 11), 0.035, 60 + i), mat(['#d9a862', '#e2b56f', '#d3a05a'][i]), 0.03 * (i - 1), 0.06 + i * 0.105, 0.02 * i] as [T.BufferGeometry, T.Material, number, number, number])),
+  /** Keju kering (aqith) berbentuk bulatan-bulatan putih, di atas piring anyaman. */
+  keju: () => {
+    const g = rakit([new T.CylinderGeometry(0.42, 0.34, 0.09, 13), mat('#d2a55c'), 0, 0.045, 0], [new T.TorusGeometry(0.4, 0.035, 5, 14), mat('#a87b3c'), 0, 0.09, 0, Math.PI / 2]), putih = [mat('#fbf5e6'), mat('#f1e8d2')]
+    for (let i = 0; i < 8; i++) {
+      const atas = i > 5, a = i * (atas ? Math.PI : 1.05), r = atas ? 0.09 : i ? 0.24 : 0, o = new T.Mesh(pahat(new T.IcosahedronGeometry(0.125, 1).scale(1, 0.82, 1), 0.02, 25 + i), putih[i % 2])
+      o.position.set(Math.cos(a) * r, atas ? 0.36 : 0.18, Math.sin(a) * r)
+      g.add(o)
+    }
+    return bayang(g)
+  },
+  /** Keranjang berisi ikan. Bentuk ikannya polos, tanpa mata. */
+  ikan: () => {
+    const g = rakit([new T.CylinderGeometry(0.42, 0.32, 0.3, 12), mat('#c79a55'), 0, 0.15, 0], [new T.TorusGeometry(0.42, 0.04, 5, 14), mat('#a87b3c'), 0, 0.3, 0, Math.PI / 2]), sisik = [mat('#a9bcc4', { roughness: 0.45 }), mat('#8fa6b2', { roughness: 0.45 })]
+    for (let i = 0; i < 5; i++) {
+      const o = new T.Group().add(new T.Mesh(new T.SphereGeometry(0.11, 8, 6).scale(2.3, 0.75, 1), sisik[i % 2]), new T.Mesh(new T.ConeGeometry(0.12, 0.2, 4).scale(1, 1, 0.35).rotateZ(-Math.PI / 2).translate(-0.31, 0, 0), sisik[i % 2]))
+      o.position.set((i % 3 - 1) * 0.09, 0.32 + i * 0.04, (i - 2) * 0.1)
+      o.rotation.set(0, i * 0.9 + 0.2, 0.12)
+      g.add(o)
+    }
+    return bayang(g)
+  },
   /** Selimut tergulung. */
   selimut: () => rakit([new T.CylinderGeometry(0.24, 0.24, 0.9, 12).rotateZ(Math.PI / 2), kain('#3f6f86', '#f0e2c0', 4), 0, 0.25, 0]),
   batu: () => rakit([pahat(new T.IcosahedronGeometry(0.52, 1), 0.24, 44), matBatu('#8a7b70'), 0, 0.38, 0]),

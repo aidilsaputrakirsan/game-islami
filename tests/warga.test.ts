@@ -8,6 +8,7 @@ import { diSamping, letakPos, pakaiMedan, terdekat } from '../src/dunia/medan'
 import { JARAK_SAPA, LETAK_SAPA } from '../src/dunia/warga'
 
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
+const baca = (nama: string) => readFileSync(new URL(`../docs/naskah-narator-${nama}.md`, import.meta.url), 'utf8')
 const semua = DAFTAR_BAB.flatMap((bab) => SAPAAN[bab].map((s, i) => ({ bab, i, ...s })))
 
 describe('ucapan warga', () => {
@@ -27,16 +28,19 @@ describe('ucapan warga', () => {
   })
   it('laki-laki dan perempuan menjawab salam dengan suaranya sendiri, dan tidak ada perempuan di bab yang mengisahkan Khadijah sebagai pedagang atau penyiap bekal', () => {
     for (const s of semua) expect(jawabSalam(s), s.peran).toBe(perempuan(s.busana) ? '09-salam-jawab-ibu' : '06-salam-jawab')
-    expect(semua.filter((s) => perempuan(s.busana)).map((s) => s.bab)).toEqual([1, 4])
+    expect(semua.filter((s) => perempuan(s.busana)).map((s) => s.bab)).toEqual([1, 4, 5])
   })
   it('naskah pengisi suara memisahkan kalimat laki-laki dan perempuan sesuai orangnya', () => {
-    const naskah = readFileSync(new URL('../docs/naskah-narator-warga.md', import.meta.url), 'utf8'), bagian = (judul: string) => naskah.split(`\n## ${judul}\n`)[1].split('\n## ')[0]
+    const bagian = (judul: string) => ['warga', 'bab-5'].map((n) => baca(n).split(`\n## ${judul}\n`)[1].split('\n## ')[0]).join('\n')
     for (const s of semua) for (const id of [s.ucap, jawabSalam(s)]) expect(bagian(perempuan(s.busana) ? 'Suara perempuan' : 'Suara laki-laki'), id).toContain(`\`${id}.mp3\``)
   })
   it('warga yang menemani kegiatan hanya meminta tolong dan menanggapi: tanpa petunjuk layar, kisah, atau nasab', () => {
-    const naskah = readFileSync(new URL('../docs/naskah-narator-warga-kegiatan.md', import.meta.url), 'utf8')
-    const baris = [...naskah.matchAll(/^\| (\d+) \| `([^`]+)\.mp3` \| (.+?) \| (.+?) \|/gm)].map(([, no, id, teks, peran]) => ({ no: +no, id: id as keyof typeof NARASI, teks, peran }))
-    expect(baris.map((b) => b.no)).toEqual(baris.map((_, i) => 131 + i))
+    const susun = (naskah: string) => [...naskah.matchAll(/^\| (\d+) \| `([^`]+)\.mp3` \| (.+?) \| (.+?) \|/gm)].map(([, no, id, teks, peran]) => ({ no: +no, id: id as keyof typeof NARASI, teks, peran }))
+    const lama = susun(baca('warga-kegiatan')), semua5 = susun(baca('bab-5'))
+    expect(lama.map((b) => b.no)).toEqual(lama.map((_, i) => 131 + i))
+    expect(semua5.map((b) => b.no), 'nomor rekaman Bab 5 melanjutkan nomor terakhir').toEqual(semua5.map((_, i) => 161 + i))
+    // Di naskah Bab 5, ucapan orang di tepi jalan satu tabel dengan pendamping kegiatan. Yang di tepi jalan sudah diperiksa di atas.
+    const baris = [...lama, ...susun(baca('bab-5').split('\n## Suara laki-laki\n')[1].split('\n## ')[0]).filter((b) => !SAPAAN[5].some((s) => s.ucap === b.id))]
     const orang = Object.values(PENDAMPING).map((p) => p.peran)
     for (const { id, teks, peran } of baris) {
       expect(NARASI[id], id).toBeDefined()

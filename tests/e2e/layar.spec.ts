@@ -131,7 +131,8 @@ test('menu di tengah kegiatan tidak membatalkannya', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   await expect(petunjuk).toBeVisible()
 })
-for (const bab of [1, 2, 3, 4] as const) for (const tingkat of ['kecil', 'sedang']) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
+// Mulai Bab 5 hanya ada satu tingkat.
+for (const bab of DAFTAR_BAB) for (const tingkat of bab < 5 ? ['kecil', 'sedang'] : ['kecil']) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, tingkat ${tingkat}: petunjuk tiap kegiatan tidak tertutup tombol atau teks`, async ({ page }) => {
   const v = page.viewportSize()!
   // Tinggi HP rebah setelah dikurangi bilah browser.
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
@@ -177,7 +178,7 @@ for (const tingkat of ['kecil', 'besar']) for (const arah of ['tegak', 'rebah'])
     await pas.tap()
   }
 })
-for (const bab of [1, 2, 3, 4] as const) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, umur 5–7: kitab dan nama beliau ﷺ terlihat utuh di tiap kalimat, dan unta pemain tidak ikut tersorot`, async ({ page }) => {
+for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, umur 5–7: kitab dan nama beliau ﷺ terlihat utuh di tiap kalimat, dan unta pemain tidak ikut tersorot`, async ({ page }) => {
   const masalah = awasi(page)
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
   await masuk(page, 0, 'kecil', bab)

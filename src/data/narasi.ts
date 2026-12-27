@@ -171,6 +171,41 @@ export const NARASI = {
   'b4-80-aqabah-kisah': 'Suatu malam, orang-orang dari Madinah menemui Rasulullah ﷺ di Aqabah. Mereka berjanji setia kepada Islam. Sejak itu, Islam semakin tersebar. Kelak, beliau hijrah ke kota mereka.',
 
   'b4-90-tamat': 'Alhamdulillah, perjalanan kita di Bab Dakwah di Makkah sudah selesai. Semoga kita bisa meneladani kesabaran Rasulullah ﷺ.',
+
+  'b5-01-mulai': 'Assalamu\'alaikum. Kali ini jalannya panjang, dari bukit batu, menyusuri tepi laut, sampai ke kebun kurma. Kita akan mendengar kisah hijrah Rasulullah ﷺ dari Makkah ke Madinah. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+
+  'b5-02-tangan': 'Makanan yang paling baik itu dari hasil kerja tangan kita sendiri. Apa yang sudah bisa kamu kerjakan sendiri?',
+  'b5-03-saudara': 'Sesama muslim itu bersaudara. Siapa yang mau kamu bantu hari ini?',
+
+  'b5-10-ikat-ajak': 'Aku mau pergi jauh. Tolong bungkus bekalku, lalu ikat yang kuat, ya.',
+  'b5-11-ikat-bantu': 'Ketuk ujung kainnya, satu per satu.',
+  'b5-12-ikat-tali': 'Bekalnya sudah terbungkus. Sekarang ketuk talinya.',
+  'b5-13-ikat-kisah': 'Allah mengizinkan Rasulullah ﷺ hijrah ke Madinah, dan Abu Bakar menemani beliau. Asma\', putri Abu Bakar, menyiapkan bekal untuk mereka. Tetapi ia tidak menemukan tali untuk mengikatnya. Maka Asma\' membelah kain ikat pinggangnya, dan bekal itu diikat dengannya.',
+
+  'b5-20-gua-kisah': 'Rasulullah ﷺ dan Abu Bakar bersembunyi di sebuah gua selama tiga malam. Orang-orang yang mencari mereka sampai di dekat gua itu. Abu Bakar khawatir mereka akan terlihat. Rasulullah ﷺ menenangkannya, bahwa Allah bersama mereka berdua.',
+
+  'b5-30-penanda-ajak': 'Batu penanda jalan ini roboh. Tolong susun lagi, ya, supaya tidak ada yang tersesat.',
+  'b5-31-penanda-bantu': 'Mulai dari batu yang paling besar. Ketuk batunya, atau geser ke tempatnya.',
+  'b5-32-penanda-lain': 'Batu itu masih terlalu kecil. Cari yang paling besar dulu.',
+  'b5-33-penanda-kisah': 'Rasulullah ﷺ dan Abu Bakar mengupah seorang penunjuk jalan yang sangat mahir. Setelah tiga malam di gua, mereka berangkat lagi pada waktu subuh. Penunjuk jalan itu membawa mereka lewat jalan di tepi laut.',
+
+  'b5-40-suraqah-kisah': 'Seorang penunggang kuda bernama Suraqah mengejar Rasulullah ﷺ. Ketika ia sudah dekat, kaki kudanya terbenam ke dalam tanah. Suraqah lalu meminta damai, dan menawarkan bekalnya. Rasulullah ﷺ tidak mengambilnya, dan hanya meminta agar perjalanan mereka dirahasiakan.',
+
+  'b5-50-teduh-ajak': 'Siang ini panas sekali. Tolong bentangkan kainnya, supaya para musafir bisa berteduh.',
+  'b5-51-teduh-bantu': 'Ketuk gulungan kainnya, atau tarik ke arahmu.',
+  'b5-52-teduh-kisah': 'Setiap pagi, kaum muslimin di Madinah menunggu kedatangan Rasulullah ﷺ. Mereka baru pulang kalau hari sudah terlalu panas. Ketika beliau tiba, penduduk Madinah gembira sekali. Saat matahari terik, Abu Bakar meneduhi beliau dengan selendangnya.',
+
+  'b5-60-bata-ajak': 'Aku sedang membuat bata untuk rumah tetanggaku. Tolong bantu mencetaknya, ya.',
+  'b5-61-bata-bantu': 'Ketuk tanah liatnya, lalu ketuk cetakannya.',
+  'b5-62-bata-lain': 'Cetakannya masih penuh. Angkat dulu cetakannya, ya.',
+  'b5-63-bata-kisah': 'Di Madinah, Rasulullah ﷺ membangun masjid. Beliau ikut mengangkut bata bersama para sahabat. Sambil bekerja, beliau berdoa untuk kaum Anshar dan Muhajirin. Anshar adalah penduduk Madinah yang menolong, dan Muhajirin adalah orang-orang yang hijrah ke sana.',
+
+  'b5-70-bagi-ajak': 'Tetanggaku baru pindah ke sini. Tolong bagi makanan ini sama rata, untuk rumahku dan rumahnya.',
+  'b5-71-bagi-bantu': 'Ketuk makanannya, atau geser ke salah satu nampan.',
+  'b5-72-bagi-lain': 'Nampan ini sudah dapat. Coba taruh di nampan yang satunya.',
+  'b5-73-bagi-kisah': 'Rasulullah ﷺ mempersaudarakan Abdurrahman bin Auf dengan Sa\'d bin ar-Rabi\'. Sa\'d menawarkan separuh hartanya untuk saudara barunya itu. Abdurrahman mendoakan Sa\'d, lalu bertanya di mana pasar. Ia berdagang di sana, dan pulang membawa keju dan minyak samin.',
+
+  'b5-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Hijrah sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ, dan saling menolong seperti para sahabat.',
 } as const
 export type IdNarasi = keyof typeof NARASI
 /** Kalimat-kalimat sebuah kisah. Tanda kutip penutup ikut kalimat sebelumnya. */

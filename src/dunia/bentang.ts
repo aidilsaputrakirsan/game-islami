@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { derau, fbm, halus, hash, pengacak } from './acak'
-import { batuan, diJalur, diLapang, hijau, tinggi, tinggiDanJalur, tumbuh } from './medan'
+import { campur, derau, fbm, halus, hash, pengacak } from './acak'
+import { batuan, diJalur, diLapang, hijau, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
@@ -44,7 +44,8 @@ export function buatCakrawala() {
     const a = ((i % n) / n) * Math.PI * 2, r = baris[j] + 9 * derau((i % n) * 0.7, j * 5)
     const x = Math.cos(a) * r, z = Math.sin(a) * r
     const y = [-5, 4, 11, 19, 27, 38, 47, 55, 58, 40, -10][j] * (0.5 + 0.95 * (0.5 + 0.5 * fbm(x * 0.017, z * 0.017))) + (j ? 11 * derau(x * 0.045, z * 0.045) + 5 * derau(x * 0.13, z * 0.13) : 0)
-    pos.push(x, y, z)
+    // Di arah laut tidak ada gunung, jadi cakrawalanya terbuka.
+    pos.push(x, campur(y, -22, lautan(x, z)), z)
     c.copy(batuMuda).lerp(batuTua, 0.35 + 0.5 * hash(i, j + 40)).toArray(w, w.length)
   }
   for (let j = 0; j < baris.length - 1; j++) for (let i = 0; i < n; i++) {

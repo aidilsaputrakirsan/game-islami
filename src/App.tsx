@@ -38,7 +38,7 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
   return (
     <main className={`pointer-events-none absolute inset-0 flex flex-col justify-end select-none [--tepi:1.25rem] md:justify-center md:[--tepi:1.5rem] md:pl-14 pendek:justify-center pendek:pl-[max(var(--tepi),env(safe-area-inset-left))] pendek:[--tepi:0.75rem] ${TEPI}`}>
       {/* Daftar babnya bisa digulir kalau layarnya pendek, jadi tombol mulai selalu terlihat. Di HP rebah daftarnya pindah ke kiri. */}
-      <div className="pointer-events-auto flex max-h-full max-w-lg flex-col rounded-2xl bg-lembar p-5 md:p-7 pendek:grid pendek:max-w-3xl pendek:grid-cols-[1.2fr_1fr] pendek:grid-rows-[auto_1fr] pendek:gap-x-5 pendek:p-4">
+      <div className="pointer-events-auto flex max-h-full max-w-lg flex-col rounded-2xl bg-lembar p-5 md:p-7 pendek:grid pendek:max-w-3xl pendek:grid-cols-[1.75fr_1fr] pendek:grid-rows-[auto_1fr] pendek:gap-x-5 pendek:p-4">
         <div className="flex items-center justify-between gap-3 pendek:col-start-2">
           <h1 className="font-judul text-4xl leading-none md:text-5xl pendek:text-4xl">Jejak Sirah</h1>
           <TombolGerigi gaya="-my-1 bg-lapis hover:bg-garis" />
@@ -59,7 +59,7 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
 }
 
 /** Bacaan (dari 0) yang langitnya malam di tiap bab. */
-const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7] }
+const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7], 5: [1] }
 
 /** Teguran untuk barang yang salah. Setelah pemain memperbaikinya, teksnya kembali ke permintaan awal supaya tidak menyuruh hal yang sudah lewat. */
 const TEGURAN = /-(lain|lain-nama|lebih|kurang|berat|cukup|batu|biarkan)$/
@@ -248,6 +248,8 @@ export function App() {
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
       giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
       bukit: kecil ? 'b4-10-bukit-ajak' : 'b4-11-bukit-ajak-cari', perahu: kecil ? 'b4-30-perahu-ajak' : 'b4-31-perahu-ajak-jalur', air: kecil ? 'b4-40-air-ajak' : 'b4-41-air-ajak-jumlah', tanam: kecil ? 'b4-60-tanam-ajak' : 'b4-61-tanam-ajak-urut',
+      // Mulai Bab 5, tiap kegiatan hanya punya satu ajakan.
+      ikat: 'b5-10-ikat-ajak', penanda: 'b5-30-penanda-ajak', teduh: 'b5-50-teduh-ajak', bata: 'b5-60-bata-ajak', bagi: 'b5-70-bagi-ajak',
     }
     const { kegiatan: jenis } = p, awal = (ajakan.current = daftar[jenis])
     setelahDuduk(() => ucap(awal, jenis !== 'kebaikan' ? undefined : () => {

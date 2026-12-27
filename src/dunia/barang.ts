@@ -120,3 +120,57 @@ export function lingkaran(r: number) {
   o.renderOrder = 2
   return o
 }
+
+/** Sesuatu yang ditarik dari satu titik ke titik lain, misalnya ujung kain. Mengetuknya sama dengan menariknya sampai habis. */
+export class Tarikan {
+  /** Sejauh mana tiap ujung sudah tertarik, dari 0 sampai 1. */
+  readonly kini: number[]
+  private mau: number[]
+  private beres: boolean[]
+  private pegang = -1
+  private v = new T.Vector3()
+  private bidang = new T.Plane(new T.Vector3(0, 1, 0))
+  constructor(private ujung: { dari: T.Vector3; ke: T.Vector3 }[], private aturan: { angkat: () => void; sampai: (i: number) => void }, private jari = 0.85) {
+    this.kini = ujung.map(() => 0)
+    this.mau = ujung.map(() => 0)
+    this.beres = ujung.map(() => false)
+  }
+  letak(i: number, v = new T.Vector3()) { return v.lerpVectors(this.ujung[i].dari, this.ujung[i].ke, this.kini[i]) }
+  tekan(sinar: T.Ray) {
+    let min = this.jari ** 2
+    this.pegang = -1
+    this.ujung.forEach((_, i) => {
+      const d = this.mau[i] === 1 ? Infinity : sinar.distanceSqToPoint(this.letak(i, this.v))
+      if (d < min) { min = d; this.pegang = i }
+    })
+    if (this.pegang >= 0) this.aturan.angkat()
+  }
+  geser(sinar: T.Ray) {
+    const i = this.pegang
+    if (i < 0) return
+    const { dari, ke } = this.ujung[i]
+    this.bidang.constant = -(dari.y + ke.y) / 2
+    if (!sinar.intersectPlane(this.bidang, this.v)) return
+    const x = ke.x - dari.x, z = ke.z - dari.z
+    this.mau[i] = Math.min(0.95, Math.max(0, ((this.v.x - dari.x) * x + (this.v.z - dari.z) * z) / (x * x + z * z)))
+  }
+  lepas(ketuk: boolean) {
+    const i = this.pegang
+    this.pegang = -1
+    if (i >= 0) this.mau[i] = ketuk || this.mau[i] > 0.3 ? 1 : 0
+  }
+  tarik(i: number) { this.mau[i] = 1 }
+  /** Ujung yang belum ditarik. -1 = sudah semua, atau masih ada yang bergerak. */
+  berikut() { return this.mau.some((m, i) => m === 1 && !this.beres[i]) ? -1 : this.mau.findIndex((m) => m < 1) }
+  /** Mengembalikan true selama masih ada yang bergerak. */
+  perbarui(dt: number) {
+    let gerak = false
+    this.kini.forEach((k, i) => {
+      if (this.beres[i] || k === this.mau[i]) return
+      gerak = true
+      this.kini[i] = Math.abs(this.mau[i] - k) < 0.012 ? this.mau[i] : k + (this.mau[i] - k) * (1 - Math.exp(-dt * (i === this.pegang ? 16 : 5.5)))
+      if (this.kini[i] === 1) { this.beres[i] = true; this.aturan.sampai(i) }
+    })
+    return gerak
+  }
+}

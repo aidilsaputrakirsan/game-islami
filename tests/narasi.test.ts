@@ -6,7 +6,7 @@ import { type IdNarasi, NARASI, ucapan } from '../src/data/narasi'
 const kunci = Object.keys(NARASI) as IdNarasi[]
 describe('narasi', () => {
   it('naskah untuk pengisi suara sama dengan teks di game', () => {
-    const naskah = ['naskah-narator', 'naskah-narator-bab-1', 'naskah-narator-bab-2', 'naskah-narator-bab-4', 'naskah-narator-warga', 'naskah-narator-warga-kegiatan'].map((n) => readFileSync(new URL(`../docs/${n}.md`, import.meta.url), 'utf8')).join('\n')
+    const naskah = ['naskah-narator', 'naskah-narator-bab-1', 'naskah-narator-bab-2', 'naskah-narator-bab-4', 'naskah-narator-bab-5', 'naskah-narator-warga', 'naskah-narator-warga-kegiatan'].map((n) => readFileSync(new URL(`../docs/${n}.md`, import.meta.url), 'utf8')).join('\n')
     for (const k of kunci) expect(naskah).toContain(`| \`${k}.mp3\` | ${ucapan(k)} |`)
   })
   it('nama berkas rekaman dikenali game', () => {

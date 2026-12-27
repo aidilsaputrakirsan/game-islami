@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { BAB, type NomorBab } from '../../src/data/bab'
+import { BAB, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { NARASI } from '../../src/data/narasi'
 import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
@@ -207,7 +207,7 @@ for (const arah of [1, -1]) test(`dari punggung unta: setelah analog ${arah > 0 
   expect(Math.hypot(lanjut.x - tepi.x, lanjut.z - tepi.z)).toBeGreaterThan(1)
   await a.lepas()
 })
-for (const bab of [1, 2, 3, 4] as const) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
+for (const bab of DAFTAR_BAB) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
   await masuk(page, 0, 'besar', bab)
   const a = await analog(page)
   pakaiMedan(bab)

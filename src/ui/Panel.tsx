@@ -47,7 +47,7 @@ function Baca({ tutup }: { tutup: () => void }) {
   const p = bab.pos[no]
   if (!p) return null
   // Kegiatan sudah menjadi tantangannya. Anak yang belum lancar membaca juga tidak diberi kuis.
-  const kuis = tingkat !== 'kecil' && (!p.kegiatan || tanpa3d || (tingkat === 'besar' && !!p.kuisBesar))
+  const soal = tingkat === 'kecil' ? undefined : p.tantangan, kuis = soal && (!p.kegiatan || tanpa3d || (tingkat === 'besar' && !!p.kuisBesar))
   const lanjut = <Tombol penuh onClick={tuntas}>{no + 1 === bab.pos.length ? 'Selesaikan bab' : 'Lanjutkan perjalanan'}</Tombol>
   return (
     <Dialog
@@ -60,7 +60,7 @@ function Baca({ tutup }: { tutup: () => void }) {
         : <Tombol penuh jenis="kedua" onClick={() => setTahap('isi')}>Baca haditsnya lagi</Tombol>
       }
     >
-      {tahap === 'isi' ? <IsiMenurutUmur p={p} /> : <Tantangan t={p.tantangan} tuntas={benar} onBenar={() => setBenar(true)} />}
+      {tahap === 'isi' || !soal ? <IsiMenurutUmur p={p} /> : <Tantangan t={soal} tuntas={benar} onBenar={() => setBenar(true)} />}
     </Dialog>
   )
 }
