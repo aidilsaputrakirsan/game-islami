@@ -174,6 +174,32 @@ test('babak berganti lewat layar berjudul: untanya berangkat, naratornya selesai
   expect(await page.evaluate(() => (window as any).__toko.getState().pindah)).toBeNull()
   expect(masalah).toEqual([])
 })
+test('layar babak baru membuka setelah rekaman naratornya selesai, dan tidak macet kalau rekamannya tidak terunduh', async ({ page }) => {
+  test.setTimeout(90_000)
+  const tirai = page.locator('.tirai'), suara = () => page.evaluate(() => ((window as any).__suara ?? []) as string[])
+  const keBabak = (n: number) => page.evaluate((isi) => { const t = (window as any).__toko; (window as any).__suara = []; t.setState(isi) }, { selesai: bab5.babak![n].dari, babak: n - 1, panel: null, kegiatan: null, pindah: 'tirai' })
+  await page.route('**/b5-53-babak-madinah*', () => {})
+  await isiSimpanan(page, 0, 'kecil', 5, true)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
+  await tungguBabak(page, 0)
+  for (const n of [1, 2]) {
+    const { ucap, dari } = bab5.babak![n]
+    await keBabak(n)
+    await expect.poll(suara, { timeout: 8_000 }).toContain(`mulai ${ucap}`)
+    await page.waitForTimeout(2_500)
+    expect(await suara(), 'rekamannya masih berbunyi').not.toContain(`selesai ${ucap}`)
+    await expect(tirai).toBeVisible()
+    await expect.poll(suara, { timeout: 8_000 }).toContain(`selesai ${ucap}`)
+    await tungguBabak(page, dari)
+    await expect(tirai).toHaveCount(0)
+  }
+  await keBabak(3)
+  await expect(tirai.getByText(NARASI[bab5.babak![3].ucap!])).toBeVisible()
+  await tungguBabak(page, bab5.babak![3].dari)
+  await expect(tirai).toHaveCount(0)
+  expect(await suara()).not.toContain(`mulai ${bab5.babak![3].ucap}`)
+})
 test('mengulang bab dari babak terakhir kembali ke pinggir Makkah', async ({ page }) => {
   const masalah = awasi(page)
   await isiSimpanan(page, 7, 'kecil', 5)

@@ -59,7 +59,9 @@ export function Tirai({ siap, usai }: { siap: boolean; usai: () => void }) {
     let sisa = 0
     if (ucap) ucapkan(ucap, useToko.getState().suara, () => { sisa = window.setTimeout(() => setTahap('buka'), 500) })
     else sisa = window.setTimeout(() => setTahap('buka'), 1500)
-    return () => { clearTimeout(sisa); diam() }
+    // Layar ini tidak punya tombol. Kalau rekamannya tidak kunjung terunduh, layarnya tetap membuka supaya anak tidak tertahan.
+    const batas = window.setTimeout(() => setTahap('buka'), 14_000)
+    return () => { clearTimeout(sisa); clearTimeout(batas); diam() }
   }, [tahap, ucap])
   return (
     <div role="status" className={`tirai absolute inset-0 overflow-hidden select-none ${tahap === 'buka' ? 'tirai-buka' : ''}`} style={{ background: rupa.langit, color: rupa.tulisan }}>
