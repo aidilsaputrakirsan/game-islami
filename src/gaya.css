@@ -54,7 +54,12 @@ canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
 dialog { color: var(--tinta); }
 dialog::backdrop { background: transparent; }
+/* Layar di antara dua babak. Membukanya dengan memudar, supaya dunia yang baru tidak muncul tiba-tiba. */
+.tirai { transition: opacity 0.55s ease; }
+.tirai-buka { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .tirai { animation: tirai 0.65s ease; }
+  @keyframes tirai { from { opacity: 0; } }
   dialog[open] { animation: masuk 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .keping-baru { animation: pasang 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; transform-origin: 0 -22px; }
   @keyframes pasang { from { opacity: 0; transform: translateY(-26px) scale(1.7); } }

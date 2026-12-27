@@ -32,9 +32,10 @@ export const Pos = z.strictObject({
   /**
    * Yang diperlihatkan kamera di tiap kalimat kisah, untuk umur 5–7 tahun.
    * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, lembah = pemandangan luas.
+   * tengara = bangunan atau tempat yang dikenal di babak ini: Ka'bah, mulut gua, atau masjid yang sedang dibangun. Selalu tanpa orang.
    * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
-  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga'])).min(1),
+  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga', 'tengara'])).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
   kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
@@ -54,6 +55,11 @@ export const Bab = z.strictObject({
   tamat: narasi,
   /** Khusus bab kelahiran: urutan pos (dari 0) yang kegiatannya memunculkan nama beliau ﷺ di atas kitab. Di bab lain namanya ada sejak awal. */
   namaDari: z.int().min(0).optional(),
+  /**
+   * Bab yang kisahnya berpindah tempat dibagi menjadi babak, dan tiap babak punya dunianya sendiri.
+   * dari = pos pertama babak itu, dihitung dari 0. ucap = kalimat narator saat babaknya berganti. Babak pertama dibuka dengan kalimat pembuka bab.
+   */
+  babak: z.array(z.strictObject({ judul: z.string().min(3), dari: z.int().min(0), gambar: z.enum(['kota', 'bukit', 'laut', 'kebun']), ucap: narasi.optional() })).min(2).optional(),
   /** Bagian bentang alam yang hanya ilustrasi, ditampilkan di panduan. */
   ilustrasi: z.string().min(10),
   penutup: z.strictObject({

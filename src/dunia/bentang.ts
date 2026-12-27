@@ -1,9 +1,11 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, derau, fbm, halus, hash, pengacak } from './acak'
-import { batuan, diJalur, diLapang, hijau, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
+import { batuan, diJalur, diLapang, hijau, hitam, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
+/** Batu hitam di kedua sisi Madinah. */
+const batuHitam = new T.Color('#4a4344')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
 
 export function buatTanah(ruas: number) {
@@ -26,6 +28,7 @@ export function buatTanah(ruas: number) {
     c.copy(pasir).lerp(padang, hijau(x, z) * 0.75).lerp(batuMuda, gunung)
     c.lerp(batuKelabu, gunung * halus(-0.1, 0.6, derau(x * 0.07 + 20, z * 0.07)) * 0.8)
     c.lerp(batuTua, gunung * halus(0.7, 2.6, curam) * 0.8)
+    c.lerp(batuHitam, hitam(x, z) * 0.85)
     c.lerp(tapak, (1 - halus(lebar * 0.55, lebar + 0.9, d)) * 0.85)
     c.multiplyScalar(0.86 + hash(i, 7) * 0.22)
     for (let k = 0; k < 3; k++) c.toArray(w, (i + k) * 3)
@@ -44,8 +47,9 @@ export function buatCakrawala() {
     const a = ((i % n) / n) * Math.PI * 2, r = baris[j] + 9 * derau((i % n) * 0.7, j * 5)
     const x = Math.cos(a) * r, z = Math.sin(a) * r
     const y = [-5, 4, 11, 19, 27, 38, 47, 55, 58, 40, -10][j] * (0.5 + 0.95 * (0.5 + 0.5 * fbm(x * 0.017, z * 0.017))) + (j ? 11 * derau(x * 0.045, z * 0.045) + 5 * derau(x * 0.13, z * 0.13) : 0)
-    // Di arah laut tidak ada gunung, jadi cakrawalanya terbuka.
-    pos.push(x, campur(y, -22, lautan(x, z)), z)
+    // Di arah laut tidak ada gunung, jadi cakrawalanya terbuka. Gunungnya melandai ke laut, tidak terpotong tegak.
+    const laut = [-48, -24, 0, 24, 48].reduce((n, d) => n + lautan(x + d, z), 0) / 5
+    pos.push(x, campur(y, -22, laut), z)
     c.copy(batuMuda).lerp(batuTua, 0.35 + 0.5 * hash(i, j + 40)).toArray(w, w.length)
   }
   for (let j = 0; j < baris.length - 1; j++) for (let i = 0; i < n; i++) {
@@ -99,7 +103,7 @@ export function buatBatu(banyak: number, kosong: (u: number) => boolean = () => 
       o.position.set(x, t.y + besar * 0.12, z)
       o.scale.set(besar * (0.8 + r() * 0.6), besar * (0.6 + r() * 0.5), besar * (0.8 + r() * 0.6))
       o.rotation.set(r() * 0.5, r() * 6.3, r() * 0.5)
-      w.copy(batuKelabu).lerp(batuMuda, r())
+      w.copy(batuKelabu).lerp(batuMuda, r()).lerp(batuHitam, hitam(x, z) * 0.85)
       return true
     }))
   }

@@ -20,6 +20,7 @@ import { PilihBab } from './ui/PilihBab'
 import { PilihUmur } from './ui/PilihUmur'
 import { Potret } from './ui/Potret'
 import { TEPI, TEPI_MAIN } from './ui/tepi'
+import { Tirai } from './ui/Tirai'
 import { Watermark } from './ui/Watermark'
 
 /** Ikonnya kecil, tetapi daerah sentuhnya diperluas untuk jari anak. */
@@ -88,7 +89,7 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, dekatWarga, obrolan, bab: nomorBab, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, dekatWarga, obrolan, bab: nomorBab, babak, pindah, masuk, buka } = useToko()
   const bab = useBab(), jumlah = bab.pos.length, pos = bab.pos[selesai]
 
   /** Anak 5–7 tahun mengandalkan suara. Setelah kalimatnya terdengar sampai habis, teksnya mengecil menjadi ikon pengeras. */
@@ -110,11 +111,11 @@ export function App() {
     useToko.setState({ obrolan: { i, langkah: 0 }, teks: null })
   }, [])
 
-  // Dunia 3D dibuat ulang setiap kali babnya diganti, karena bentang alamnya berbeda.
+  // Dunia 3D dibuat ulang setiap kali bab atau babaknya diganti, karena bentang alamnya berbeda.
   useEffect(() => {
     let tunggu = 0, d: Dunia | null = null
     const buat = () => {
-      const d = new Dunia(kanvas.current!, nomorBab, {
+      const d = new Dunia(kanvas.current!, nomorBab, babak, {
         onDekat: (dekat) => useToko.setState({ dekat }),
         // Panah dan tangan diperbarui langsung tanpa merender ulang React.
         onPandu: (p) => {
@@ -170,6 +171,9 @@ export function App() {
       d.atur(useToko.getState().selesai, false)
       d.aturHemat(useToko.getState().setelan.hemat)
       d.aturTunggang(useToko.getState().setelan.tunggang)
+      // Babaknya berganti di tengah permainan, jadi untanya langsung menunggu di awal jalan yang baru.
+      const s = useToko.getState()
+      if (s.mulai) { d.mulaiDari(s.selesai); d.atur(s.selesai, !s.panel && !s.pindah); d.angin.nyala(s.suara) }
       if (import.meta.env.MODE !== 'production') Object.assign(window, { __dunia: d, __toko: useToko })
       return d
     }
@@ -183,9 +187,9 @@ export function App() {
       setSiap(true)
     }, 40)
     return () => { clearTimeout(awal); clearTimeout(tunggu); d?.buang(); dunia.current = null }
-  }, [ucap, sapa, nomorBab])
+  }, [ucap, sapa, nomorBab, babak])
 
-  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap && !obrolan
+  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap && !obrolan && !pindah
   const [judulPenuh, setJudulPenuh] = useState(true)
   useEffect(() => {
     if (!berjalan) return
@@ -200,17 +204,24 @@ export function App() {
     const t = setTimeout(() => useToko.setState({ teks: null }), 3000 + teksNarasi(teks, sebagian).length * 75)
     return () => clearTimeout(t)
   }, [teks, sebagian, kegiatan, panel])
-  useEffect(() => dunia.current?.atur(selesai, jelajah), [selesai, jelajah])
+  useEffect(() => dunia.current?.atur(selesai, jelajah && !pindah), [selesai, jelajah, pindah])
+  // Babaknya selesai: untanya berjalan pergi sambil bintangnya tampil, lalu layarnya ditutup.
+  useEffect(() => {
+    if (pindah !== 'berangkat') return
+    dunia.current?.berangkat()
+    const t = setTimeout(() => useToko.setState({ pindah: 'tirai' }), 3300)
+    return () => clearTimeout(t)
+  }, [pindah])
   useEffect(() => dunia.current?.mengobrol(obrolan), [obrolan])
   useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
   useEffect(() => {
     // Warna panel mengikuti langitnya. Bab 3 dimulai pada malam hari, dan dua bacaan terakhir Bab 4 juga malam.
-    const pagi = mulai && !(MALAM[nomorBab] ?? []).includes(selesai)
+    const pagi = mulai && !(MALAM[nomorBab] ?? []).includes(pindah === 'berangkat' ? selesai - 1 : selesai)
     document.documentElement.dataset.fase = pagi ? 'pagi' : 'malam'
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', pagi ? '#f4f7fa' : '#161d42')
-  }, [mulai, selesai, nomorBab])
+  }, [mulai, selesai, nomorBab, pindah])
   // Kisah dibacakan saat panel dibuka. Di depan ayat, angin ikut hening.
   useEffect(() => {
     const b = babKini(), p = b.pos[useToko.getState().selesai]
@@ -285,17 +296,28 @@ export function App() {
     if (suara) bangunkan()
     if (bisaKunciRebah) void layarPenuh(true)
     masuk(ulang)
-    const n = useToko.getState().selesai
-    dunia.current?.mulaiDari(n)
-    if (n > 0 || tanpa3d) return
+    // Kalau dunianya harus diganti dulu, pembukanya menunggu layarnya terbuka lagi.
+    if (useToko.getState().pindah) return
+    dunia.current?.mulaiDari(useToko.getState().selesai)
+    pembuka()
+  }
+  /** Kalimat pertama narator di awal bab, atau di awal babak kalau pemain melanjutkan dari sana. */
+  const pembuka = () => {
+    const { selesai: n, tanpa3d } = useToko.getState()
+    if (tanpa3d) return
+    const awal = n > 0 && babKini().babak?.find((b) => b.dari === n)?.ucap
+    if (awal) return ucap(awal)
+    if (n > 0) return
     const id = babKini().mulai
     if (!analog) return ucap(id)
     // Kalimat terakhir pembukanya tentang mengetuk jalan. Untuk pemain analog, kalimat itu diganti.
     ucap(id, () => { const s = useToko.getState(); if (s.mulai && !s.panel && !s.kegiatan) ucap('04-analog') }, false, kalimat(id).map((_, i) => i).slice(0, -1))
   }
+  const pembukaKini = useRef(pembuka)
+  pembukaKini.current = pembuka
   // "Ulangi dari awal" di panel tamat juga mengembalikan pemain ke lembah.
   const lama = useRef(selesai)
-  useEffect(() => { if (mulai && selesai === 0 && lama.current > 0) dunia.current?.mulaiDari(0); lama.current = selesai }, [selesai, mulai])
+  useEffect(() => { if (mulai && selesai === 0 && lama.current > 0 && !useToko.getState().pindah) dunia.current?.mulaiDari(0); lama.current = selesai }, [selesai, mulai])
   // Setiap bacaan yang tuntas memasang satu keping bintang. Tampil sebentar di antara dua kegiatan, tidak pernah di tengahnya.
   const [keping, setKeping] = useState<number | null>(null)
   const babLama = useRef({ nomorBab, selesai })
@@ -308,6 +330,7 @@ export function App() {
     return () => { clearTimeout(bunyi); clearTimeout(hapus); setKeping(null) }
   }, [mulai, nomorBab, selesai, jumlah])
   const tutup = useCallback(() => buka(null), [buka])
+  const bukaTirai = useCallback(() => { useToko.setState({ pindah: null, teks: null }); if (useToko.getState().selesai === 0) pembukaKini.current() }, [])
   const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), [])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
   const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
@@ -324,11 +347,11 @@ export function App() {
 
   return (
     <>
-      <canvas key={nomorBab} ref={kanvas} className="absolute inset-0 size-full" aria-label={bab.gambar} />
+      <canvas key={`${nomorBab}-${babak}`} ref={kanvas} className="absolute inset-0 size-full" aria-label={bab.gambar} />
       <Watermark />
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
       {mulai && obrolan && !panel && <Obrolan key={`obrolan-${obrolan.i}`} {...obrolan} tutup={usaiObrolan} />}
-      {mulai && !cerita && !obrolan && (
+      {mulai && !cerita && !obrolan && !pindah && (
         <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none ${TEPI_MAIN}`}>
           <div className="flex items-start justify-between gap-3">
             {kegiatan ? (
@@ -389,7 +412,7 @@ export function App() {
           </div>
         </div>
       )}
-      {keping !== null && berjalan && (
+      {keping !== null && (berjalan || pindah === 'berangkat') && (
         <div role="status" className="muncul-sebentar pointer-events-none absolute inset-x-0 top-[16%] mx-auto w-fit rounded-full bg-lembar p-4 pendek:top-[8%] pendek:p-2">
           <Bintang isi={keping + 1} total={jumlah} baru={keping} className="size-36 pendek:size-28" />
           <span className="sr-only">Keping {keping + 1} dari {jumlah} terpasang</span>
@@ -399,6 +422,7 @@ export function App() {
         <svg viewBox="0 0 24 24" className="size-16 drop-shadow-lg" fill="#fff" stroke="#1a2445" strokeWidth="1.3" strokeLinejoin="round"><path d="M7.2 3.4a1.6 1.6 0 0 1 3.2 0v6.1l.3-.1a1.6 1.6 0 0 1 2.7.6 1.6 1.6 0 0 1 2.7.5 1.6 1.6 0 0 1 2.7 1.2v4.1c0 3.4-2.2 5.7-5.5 5.7h-1c-2 0-3.500-.9-4.600-2.600L4.300 14c-.5-.8-.3-1.700.4-2.200.7-.4 1.500-.300 2.100.300l.4.500z" /></svg>
       </div>
       {(mulai || panel === 'setelan') && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} />)}
+      {mulai && pindah === 'tirai' && <Tirai siap={siap} usai={bukaTirai} />}
     </>
   )
 }

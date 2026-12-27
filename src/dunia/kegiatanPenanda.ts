@@ -5,7 +5,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Menyusun lagi batu penanda jalan yang roboh. Ini latihan menunjukkan jalan, bukan bagian dari hadits. */
 export function penanda({ tingkat, tegak, hijrah: ada, lapor }: Ctx): Kegiatan {
-  const { tempatPenanda: { titik, putar }, alasPenanda: alas, letakBatu, batu, bendera } = ada!, kecil = tingkat === 'kecil', total = PIPIH.length
+  const { tempat: { titik, putar }, alas, letakBatu, batu, bendera } = ada!.penanda!, kecil = tingkat === 'kecil', total = PIPIH.length
   batu.forEach((o) => { o.visible = false })
   bendera.visible = false
   let ke = 0, sampai = 0, tancap = -1, usai = false

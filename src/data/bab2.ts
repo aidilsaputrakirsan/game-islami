@@ -116,7 +116,7 @@ export const bab2: Bab = {
       adegan: ['karya', 'karya', 'kitab'],
       kegiatan: 'dinding',
       kuisBesar: true,
-      catatan: "Yang dikutip adalah bagian awal haditsnya. Dinding yang kamu perbaiki hanya dinding halaman biasa, untuk berlatih bekerja bersama. Ka'bah tidak digambarkan di dalam game.",
+      catatan: "Yang dikutip adalah bagian awal haditsnya. Dinding yang kamu perbaiki hanya dinding halaman biasa, untuk berlatih bekerja bersama. Ka'bah tidak digambarkan di bab ini.",
       tantangan: {
         jenis: 'pilih',
         tanya: "Kapan peristiwa mengangkut batu Ka'bah ini terjadi?",

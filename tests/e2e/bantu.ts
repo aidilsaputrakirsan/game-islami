@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { BAB, type NomorBab } from '../../src/data/bab'
+import { awalBabak, BAB, babakKe, type NomorBab } from '../../src/data/bab'
 import { ayatMenurutKunci } from '../../src/data/ayat'
 import { diJalur, letakPos, pakaiMedan } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
@@ -62,8 +62,9 @@ const keadaan = (page: Page) => page.evaluate(() => {
 })
 /** Berjalan hanya dengan mengetuk titik yang ditunjuk gambar tangan, sampai kegiatan atau bacaan terbuka. */
 export async function jalan(page: Page, j: Jari, detik = 25) {
-  await page.evaluate(() => { (window as any).__dunia.cepat = 3 })
   for (const batas = Date.now() + detik * 1000; Date.now() < batas; ) {
+    // Diulang, karena dunianya bisa berganti di tengah jalan.
+    await page.evaluate(() => { (window as any).__dunia.cepat = 3 })
     const k = await keadaan(page)
     if (k.kegiatan || k.panel) return
     if (k.petunjuk?.dari.tampak) await j.ketuk(k.petunjuk.dari)
@@ -126,10 +127,24 @@ export async function jawab(page: Page, no: number) {
   await expect(dialog.getByRole('status')).toContainText('Benar.')
   await dialog.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ }).click()
 }
+/** Menunggu sampai dunia yang tampil adalah babak tempat pos ke-`no` berada, dan layarnya sudah terbuka. Mengembalikan nomor pos itu di dalam babaknya. */
+export async function tungguBabak(page: Page, no: number) {
+  const bab = (await babnya(page)).nomor as NomorBab, babak = babakKe(bab, no), awal = awalBabak(bab, babak)
+  await expect.poll(() => page.evaluate(() => { const s = (window as any).__toko.getState(), d = (window as any).__dunia; return { pindah: s.pindah, awal: d.awal, pos: d.awal + d.selesai } }), { timeout: 20_000, message: `dunia untuk pos ke-${no + 1}` }).toEqual({ pindah: null, awal, pos: no })
+  pakaiMedan(bab, babak)
+  return no - awal
+}
+/** Memindahkan permainan langsung ke pos ke-`no`, termasuk ke babaknya, tanpa melewati layar pergantian babak. */
+export async function lompat(page: Page, no: number, lain: Record<string, unknown> = {}) {
+  const babak = babakKe((await babnya(page)).nomor as NomorBab, no)
+  await page.evaluate(([isi]) => (window as any).__toko.setState(isi), [{ selesai: no, babak, pindah: null, ...lain }])
+  return tungguBabak(page, no)
+}
 /** Meletakkan unta beberapa meter dari rehal, lalu membiarkannya sampai sendiri. */
 export async function dekati(page: Page, no: number) {
-  pakaiMedan((await babnya(page)).nomor as NomorBab)
-  const p = letakPos[no], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
+  // Babaknya dipasang dulu, karena letakPos diganti isinya oleh pakaiMedan.
+  const di = await tungguBabak(page, no)
+  const p = letakPos[di], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
   await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }
 /** Titik di layar tempat sebuah barang berada, dicari menurut jenisnya, setelah kamera diam. */

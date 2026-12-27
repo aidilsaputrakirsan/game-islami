@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { beforeAll, describe, expect, it } from 'vitest'
-import { BAB, DAFTAR_BAB, type NomorBab } from '../src/data/bab'
+import { describe, expect, it } from 'vitest'
+import { BAB, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { kalimat, NARASI } from '../src/data/narasi'
 import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, SUARA_WARGA, ucapanWarga } from '../src/data/warga'
@@ -61,12 +61,13 @@ describe('ucapan warga', () => {
   })
 })
 for (const bab of DAFTAR_BAB) describe(`letak warga Bab ${bab}`, () => {
-  beforeAll(() => pakaiMedan(bab as NomorBab))
-  it('tiap orang yang bisa disapa punya tempat, dan sebaliknya', () => expect(LETAK_SAPA[bab]).toHaveLength(SAPAAN[bab].length))
+  /** Orang di tiap dunia, dengan bentang yang sesuai. */
+  const tiap = (cek: (l: (typeof LETAK_SAPA)[typeof bab][number]) => void) => { for (let b = 0; b < jumlahBabak(bab); b++) { pakaiMedan(bab, b); for (const l of LETAK_SAPA[bab]) if ((l.babak ?? 0) === b) cek(l) } }
+  it('tiap orang yang bisa disapa punya tempat, dan sebaliknya', () => { expect(LETAK_SAPA[bab]).toHaveLength(SAPAAN[bab].length); let n = 0; tiap(() => n++); expect(n).toBe(SAPAAN[bab].length) })
   it('jauh dari kitab, supaya tulisan nama beliau ﷺ tidak tampak seperti nama orang itu', () => {
-    for (const l of LETAK_SAPA[bab]) { const p = diSamping(l.u, l.sisi); for (const q of letakPos) expect(Math.hypot(p.x - q.x, p.z - q.z), `u ${l.u}`).toBeGreaterThan(7) }
+    tiap((l) => { const p = diSamping(l.u, l.sisi); for (const q of letakPos) expect(Math.hypot(p.x - q.x, p.z - q.z), `u ${l.u}`).toBeGreaterThan(7) })
   })
   it('di tepi jalan: tidak menghalangi unta, tetapi terjangkau untuk disapa', () => {
-    for (const l of LETAK_SAPA[bab]) { const p = diSamping(l.u, l.sisi), n = terdekat(p.x, p.z); expect(n.d, `u ${l.u}`).toBeGreaterThan(3); expect(n.d).toBeLessThan(JARAK_SAPA) }
+    tiap((l) => { const p = diSamping(l.u, l.sisi), n = terdekat(p.x, p.z); expect(n.d, `u ${l.u}`).toBeGreaterThan(3); expect(n.d).toBeLessThan(JARAK_SAPA) })
   })
 })

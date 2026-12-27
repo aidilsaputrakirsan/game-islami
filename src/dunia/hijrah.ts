@@ -2,9 +2,12 @@ import * as T from 'three'
 import { campur, halus, hash, pengacak } from './acak'
 import { benda, butirKurma, gabung, kain } from './benda'
 import { matBatu, pahat } from './bentang'
+import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat } from './kampung'
+import { buatCamar, buatLaut, MUKA_LAUT } from './laut'
 import { buatPerahu, pohonKurma } from './makkah'
-import { diLapang, hijau, lapang, lautan, letakPos, letakRumah, terdekat, tinggi } from './medan'
+import { diLapang, diSamping, hijau, lapang, letakPos, letakRumah, terdekat, tinggi } from './medan'
+import { buatGuaBukit, buatKabah, buatMasjid, type Tengara } from './tengara'
 
 export type Hijrah = ReturnType<typeof buatHijrah>
 type Tempat = ReturnType<typeof setempat>
@@ -13,67 +16,27 @@ const bayang = <O extends T.Object3D>(o: O) => { o.traverse((m) => { if (m insta
 /** Tinggi alas yang rata di atas tanah yang paling tinggi, supaya tikar dan barangnya tidak tertembus. */
 const alasRata = ({ titik }: Tempat, x: number, z: number) => Math.max(...[-1, -0.5, 0, 0.5, 1].flatMap((a) => [-1, -0.5, 0, 0.5, 1].map((b) => titik(a * x, b * z).y))) + 0.14
 
-/** Muka laut. Semua tanah lebih tinggi dari ini, dan semua dasar lautnya lebih rendah. */
-export const MUKA_LAUT = -0.55
-/** Laut yang melebar sampai cakrawala, dengan buih di tepinya. */
-function buatLaut() {
-  const grup = new T.Group(), N = 26, M = 44, pos: number[] = [], warna: number[] = [], idx: number[] = [], c = new T.Color(), dangkal = new T.Color('#86c9bd'), dalam = new T.Color('#2f7f9f')
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) {
-    // Kisinya rapat di dekat pantai, dan renggang di kejauhan.
-    const d = 640 * Math.pow(i / N, 2.2), x = 6 - d, z = campur(-46 - d * 0.55, 72 + d * 0.8, j / M), goyah = i > 1 ? 0.16 : 0
-    const tepi = Math.abs(x) < 160 && Math.abs(z) < 160 ? MUKA_LAUT - tinggi(x, z) : 5
-    pos.push(x + (hash(i, j) - 0.5) * goyah * 8, MUKA_LAUT + (hash(i, j + 900) - 0.5) * goyah, z)
-    c.copy(dangkal).lerp(dalam, halus(0.2, 3.4, tepi)).multiplyScalar(0.95 + hash(j, i) * 0.1).toArray(warna, warna.length)
-    if (i < N && j < M) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, a + 1, b, b + 1) }
-  }
-  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(warna, 3)).setIndex(idx)
-  geo.computeVertexNormals()
-  const air = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.42, side: T.DoubleSide }))
-  air.receiveShadow = true
-
-  const tepi: number[] = [], sisi: number[] = []
-  let n = 0
-  for (let z = 58; z > -44; z -= 1.4) {
-    const x0 = terdekat(0, z).x
-    let x = x0 - 8
-    while (x > x0 - 60 && tinggi(x, z) > MUKA_LAUT) x -= 0.25
-    if (x <= x0 - 60) { n = 0; continue }
-    const l = 0.5 + 0.35 * hash(n, 7) + 0.25 * Math.sin(z * 0.9)
-    tepi.push(x - l, 0, z, x + l * 0.8, 0, z)
-    if (n++) { const a = tepi.length / 3 - 4; sisi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) }
-  }
-  const buih = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(tepi, 3)).setIndex(sisi), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false, side: T.DoubleSide }))
-  buih.position.y = MUKA_LAUT + 0.1
-  grup.add(air, buih)
-  return {
-    grup,
-    gerak(jam: number, waktu: number) {
-      const a = Math.sin(jam * 0.75)
-      air.position.y = a * 0.035
-      buih.position.set(-0.3 + a * 0.45, MUKA_LAUT + 0.1 + a * 0.035, 0)
-      // Buihnya ikut redup di malam hari, karena bahannya tidak terkena cahaya.
-      buih.material.opacity = (0.34 + 0.2 * a) * campur(0.25, 1, halus(0.2, 0.9, waktu))
-    },
-  }
-}
-
-/** Benar kalau titik ini menutupi pandangan dari jalan ke rumah. */
-const menutupiRumah = (x: number, z: number) => letakRumah().some((l) => {
+/** Benar kalau titik ini menutupi pandangan dari jalan ke rumah atau ke masjid. */
+const menutupi = (x: number, z: number) => lapang.filter((l) => l.rumah || l.nama === 'tengara').some((l) => {
   const q = terdekat(l.x, l.z), dx = q.x - l.x, dz = q.z - l.z, t = Math.max(0, Math.min(1, ((x - l.x) * dx + (z - l.z) * dz) / (dx * dx + dz * dz)))
-  return Math.hypot(x - l.x - dx * t, z - l.z - dz * t) < 7.5
+  return Math.hypot(x - l.x - dx * t, z - l.z - dz * t) < l.jari - 1.5
 })
-/** Pohon-pohon kurma di ujung jalan. Tiga bentuk dipakai berulang-ulang, dan hanya sebagian kecil yang berbuah, supaya ringan. */
+/** Kebun kurma di Madinah. Tiga bentuk pohon dipakai berulang-ulang, dan hanya sebagian kecil yang berbuah, supaya ringan. */
 function buatKebun(r: () => number) {
   const grup = new T.Group(), letak: { x: number; z: number }[] = []
-  for (let i = 0; i < 900 && letak.length < 36; i++) {
-    const x = campur(-62, 52, r()), z = campur(-126, -24, r()), t = terdekat(x, z)
-    if (t.d < t.lebar + 3 || hijau(x, z) < 0.3 || lautan(x, z) > 0.05 || diLapang(x, z, 1.4) || menutupiRumah(x, z)) continue
+  for (let i = 0; i < 2400 && letak.length < 68; i++) {
+    const x = campur(-60, 60, r()), z = campur(-140, 146, r()), t = terdekat(x, z)
+    // Makin hijau tanahnya, makin rapat pohonnya. Di perkampungan pohonnya jarang.
+    if (t.d < t.lebar + 3 || hijau(x, z) < 0.12 + r() * 0.5 || diLapang(x, z, 1.4) || menutupi(x, z)) continue
     if (letakPos.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || letak.some((l) => Math.hypot(l.x - x, l.z - z) < 5.5)) continue
     letak.push({ x, z })
   }
+  // Yang berbuah dipilih yang paling dekat jalan. Butir kurmanya banyak, dan dari jauh tidak kelihatan.
+  const BERBUAH = 5, dekat = new Map(letak.map((l) => [l, terdekat(l.x, l.z).d]))
+  letak.sort((a, b) => dekat.get(a)! - dekat.get(b)!)
   const o = new T.Object3D()
   for (let v = 0; v < 3; v++) {
-    const milik = letak.filter((_, i) => (i % 9 ? 1 + (i % 2) : 0) === v)
+    const milik = letak.filter((_, i) => (i < BERBUAH ? 0 : 1 + (i % 2)) === v)
     for (const m of pohonKurma([5.2, 4.5, 5.8][v], 31 + v, v === 0).children as T.Mesh[]) {
       const banyak = new T.InstancedMesh(m.geometry, m.material, milik.length)
       milik.forEach((l, i) => { o.position.set(l.x, tinggi(l.x, l.z) - 0.1, l.z); o.rotation.y = i * 2.4; o.scale.setScalar(0.88 + hash(i, v) * 0.3); o.updateMatrix(); banyak.setMatrixAt(i, o.matrix) })
@@ -237,78 +200,131 @@ const nampanKosong = (tepi: string) => bayang(new T.Group().add(
   new T.Mesh(new T.TorusGeometry(1.0, 0.055, 6, 30).rotateX(Math.PI / 2).translate(0, 0.09, 0), mat(tepi)),
 ))
 
-/**
- * Jalan dari kaki bukit batu, menyusuri tepi laut, sampai ke kebun kurma. Semuanya ilustrasi, bukan peta jalan hijrah.
- * Gua Tsur, Masjid Quba, dan Masjid Nabawi tidak digambarkan. Benda di tempat kegiatan milik warga biasa, bukan benda di dalam hadits.
- */
-export function buatHijrah() {
-  const [tBekal, tPenanda, tTeduh, tBata, tBagi, ...desa] = lapang, grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(83), diam = new T.Group()
-  const laut = buatLaut()
-  grup.add(laut.grup, buatKebun(r), permukiman(desa, cahaya, r))
-  /** Meletakkan sesuatu yang rata di sebuah tempat lapang. */
-  const pasang = (o: T.Object3D, l: Tempat, y: number, x = 0, z = 0) => { o.position.copy(l.titik(x, z)).setY(y); o.rotation.y = l.putar; return o }
+/** Bidang di sebuah tempat lapang yang bernama. */
+const bidang = (nama: string) => setempat(lapang.find((l) => l.nama === nama)!)
+/** Meletakkan sesuatu yang rata di sebuah tempat lapang. */
+const pasang = <O extends T.Object3D>(o: O, l: Tempat, y: number, x = 0, z = 0) => { o.position.copy(l.titik(x, z)).setY(y); o.rotation.y = l.putar; return o }
+/** Tempat sebuah bagian dunia menitipkan bendanya. diam = benda yang tidak bergerak, digabung supaya ringan. */
+type Wadah = { grup: T.Group; diam: T.Group }
 
-  const tempatBekal = setempat(tBekal), alasBekal = alasRata(tempatBekal, 2.1, 1.7), bekal = buatBekal()
-  diam.add(pasang(benda.tikar(4.5, 3.1, '#3f6f86', '#f0e2c0'), tempatBekal, alasBekal, 0.3, 0.1))
-  grup.add(pasang(bekal.grup, tempatBekal, alasBekal + 0.03))
-  for (const [x, z, s] of [[-2.3, -1.9, 0.9], [-1.5, -2.2, 0.7]]) { const o = benda.buntalan(['#7d5a43', '#6c7b67'][+(s < 0.8)]); o.scale.setScalar(s); pasang(o, tempatBekal, tempatBekal.titik(x, z).y, x, z); diam.add(o) }
+function tempatIkat({ grup, diam }: Wadah) {
+  const tempat = bidang('bekal'), alas = alasRata(tempat, 2.1, 1.7), bekal = buatBekal()
+  diam.add(pasang(benda.tikar(4.5, 3.1, '#3f6f86', '#f0e2c0'), tempat, alas, 0.3, 0.1))
+  grup.add(pasang(bekal.grup, tempat, alas + 0.03))
+  for (const [x, z, s] of [[-2.3, -1.9, 0.9], [-1.5, -2.2, 0.7]]) { const o = benda.buntalan(['#7d5a43', '#6c7b67'][+(s < 0.8)]); o.scale.setScalar(s); diam.add(pasang(o, tempat, tempat.titik(x, z).y, x, z)) }
+  return { tempat, alas, bekal, setel(jadi: boolean) { bekal.atur(UJUNG.map(() => +jadi), +jadi) } }
+}
 
-  const tempatPenanda = setempat(tPenanda), alasPenanda = alasRata(tempatPenanda, 0.8, 0.8) - 0.12, batu = PIPIH.map((_, i) => { const o = batuPipih(i); grup.add(o); return o }), bendera = benda.tiang()
+function tempatPenanda({ grup }: Wadah) {
+  const tempat = bidang('penanda'), alas = alasRata(tempat, 0.8, 0.8) - 0.12, batu = PIPIH.map((_, i) => { const o = batuPipih(i); grup.add(o); return o }), bendera = benda.tiang()
   bendera.scale.setScalar(0.85)
   grup.add(bendera)
   /** Letak batu ke-`i`: di susunannya, atau roboh di tanah. */
-  const letakBatu = (i: number, tersusun: boolean) => (tersusun ? tempatPenanda.titik([0, 0.05, -0.04, 0.02][i], 0).setY(alasPenanda + susunan(i)) : tempatPenanda.titik(ROBOH[i][0], ROBOH[i][1], 0.02))
-  const kibar = () => { bendera.position.copy(tempatPenanda.titik(0, 0)).setY(alasPenanda + susunan(PIPIH.length) - 0.06); bendera.rotation.y = tempatPenanda.putar }
+  const letakBatu = (i: number, tersusun: boolean) => (tersusun ? tempat.titik([0, 0.05, -0.04, 0.02][i], 0).setY(alas + susunan(i)) : tempat.titik(ROBOH[i][0], ROBOH[i][1], 0.02))
+  return {
+    tempat, alas, batu, bendera, letakBatu,
+    setel(jadi: boolean) {
+      batu.forEach((o, i) => { o.visible = true; o.position.copy(letakBatu(i, jadi)); o.rotation.y = tempat.putar + i * 1.3 })
+      bendera.visible = jadi
+      bendera.position.copy(tempat.titik(0, 0)).setY(alas + susunan(PIPIH.length) - 0.06)
+      bendera.rotation.y = tempat.putar
+    },
+  }
+}
 
-  const tempatTeduh = setempat(tTeduh), peneduh = buatPeneduh()
-  grup.add(pasang(peneduh.grup, tempatTeduh, alasRata(tempatTeduh, 2.4, 1.6)))
+function tempatTeduh({ grup }: Wadah) {
+  const tempat = bidang('teduh'), peneduh = buatPeneduh()
+  grup.add(pasang(peneduh.grup, tempat, alasRata(tempat, 2.4, 1.6)))
+  return { tempat, peneduh, setel(jadi: boolean) { LEMBAR.forEach((_, i) => peneduh.atur(i, +jadi)) } }
+}
 
-  const tempatBata = setempat(tBata), alasBata = alasRata(tempatBata, 2, 1.9), bata = CETAK.map((x, i) => { const o = buatBata(70 + i); pasang(o, tempatBata, alasBata, x, -0.2); grup.add(o); return o }), kotak = cetakan()
-  diam.add(pasang(new T.Mesh(new T.BoxGeometry(4.3, 0.06, 1.1), mat('#c9ad82')), tempatBata, alasBata - 0.03, 0, -0.2))
+function tempatBata({ grup, diam }: Wadah) {
+  const tempat = bidang('bata'), alas = alasRata(tempat, 2, 1.9), bata = CETAK.map((x, i) => { const o = pasang(buatBata(70 + i), tempat, alas, x, -0.2); grup.add(o); return o }), kotak = cetakan()
+  diam.add(pasang(new T.Mesh(new T.BoxGeometry(4.3, 0.06, 1.1), mat('#c9ad82')), tempat, alas - 0.03, 0, -0.2))
   // Bata yang sudah kering ditumpuk di belakang.
-  for (let i = 0; i < 9; i++) { const baris = i < 4 ? 0 : i < 7 ? 1 : 2, x = 0.75 + (i - [0, 4, 7][baris] + baris * 0.5) * 0.94; diam.add(pasang(buatBata(80 + i, KERING), tempatBata, alasBata + baris * BATA.t, x - 0.6, -2.1)) }
+  for (let i = 0; i < 9; i++) { const baris = i < 4 ? 0 : i < 7 ? 1 : 2, x = 0.75 + (i - [0, 4, 7][baris] + baris * 0.5) * 0.94; diam.add(pasang(buatBata(80 + i, KERING), tempat, alas + baris * BATA.t, x - 0.6, -2.1)) }
   const timbunan = new T.Mesh(pahat(new T.SphereGeometry(0.95, 11, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.15, 0.75, 1), 0.14, 91), mat(LIAT))
-  diam.add(pasang(timbunan, tempatBata, alasBata - 0.08, -2.1, -2))
+  diam.add(pasang(timbunan, tempat, alas - 0.08, -2.1, -2))
   grup.add(kotak.grup)
-  const letakCetakan = (x: number, z: number, naik = 0) => { pasang(kotak.grup, tempatBata, alasBata + naik, x, z) }
+  const letakCetakan = (x: number, z: number, naik = 0) => { pasang(kotak.grup, tempat, alas + naik, x, z) }
+  return { tempat, alas, bata, kotak, letakCetakan, setel(jadi: boolean) { bata.forEach((o) => { o.visible = jadi }); kotak.isi(0); letakCetakan(2.35, 0.75) } }
+}
 
-  const tempatBagi = setempat(tBagi), alasBagi = alasRata(tempatBagi, 2.4, 1.4)
-  diam.add(pasang(benda.tikar(5, 2.5, '#a8402f', '#f0d9a4'), tempatBagi, alasBagi, 0, -0.1))
-  NAMPAN.forEach((x, i) => diam.add(pasang(nampanKosong(['#3f6f86', '#7f9f3f'][i]), tempatBagi, alasBagi + 0.02, x, -0.2)))
+function tempatBagi({ grup, diam }: Wadah) {
+  const tempat = bidang('bagi'), alas = alasRata(tempat, 2.4, 1.4), hidangan = new T.Group()
+  diam.add(pasang(benda.tikar(5, 2.5, '#a8402f', '#f0d9a4'), tempat, alas, 0, -0.1))
+  NAMPAN.forEach((x, i) => diam.add(pasang(nampanKosong(['#3f6f86', '#7f9f3f'][i]), tempat, alas + 0.02, x, -0.2)))
   /** Letak makanan jenis ke-`j` di nampan ke-`i`. */
-  const diNampan = (i: number, j: number) => tempatBagi.titik(NAMPAN[i] + DI_NAMPAN[j][0], -0.2 + DI_NAMPAN[j][1]).setY(alasBagi + 0.1)
-  const hidangan = new T.Group()
-  NAMPAN.forEach((_, i) => MAKANAN.forEach((m, j) => { const o = makanan(m); o.position.copy(diNampan(i, j)); o.rotation.y = tempatBagi.putar; hidangan.add(o) }))
+  const diNampan = (i: number, j: number) => tempat.titik(NAMPAN[i] + DI_NAMPAN[j][0], -0.2 + DI_NAMPAN[j][1]).setY(alas + 0.1)
+  NAMPAN.forEach((_, i) => MAKANAN.forEach((m, j) => { const o = makanan(m); o.position.copy(diNampan(i, j)); o.rotation.y = tempat.putar; hidangan.add(o) }))
   const siapSaji = gabung(hidangan)
   grup.add(siapSaji)
+  return { tempat, alas, diNampan, siapSaji, setel(jadi: boolean) { siapSaji.visible = jadi } }
+}
 
-  // Satu perahu nelayan di laut, dan satu lagi ditarik ke pantai.
-  const perahu = buatPerahu(), tepian = buatPerahu(), arahLaut = tempatPenanda.titik(9.5, -17), pantai = tempatPenanda.titik(8.6, -3.2, 0.12)
-  for (const o of [perahu, tepian]) o.scale.multiplyScalar(2.5)
-  perahu.position.copy(arahLaut)
-  perahu.rotation.y = tempatPenanda.putar + 1.2
-  tepian.position.copy(pantai)
-  tepian.rotation.set(0, tempatPenanda.putar + 2.7, 0.16)
-  grup.add(perahu, tepian, gabung(diam))
+/** Kambing yang merumput di dekat jalan: u, sisi, dan arah hadapnya. */
+const KAMBING: Record<number, [number, number, number][]> = {
+  0: [[0.47, -12.5, 0.6], [0.485, -14.6, 2.2], [0.5, -11.8, -1.1], [0.83, 11.5, 0.3], [0.85, 13.6, 2.6]],
+  3: [[0.155, 12.4, 0.8], [0.17, 14.8, 2.4], [0.18, 11.9, -0.9], [0.84, 11.6, 2]],
+}
+function buatKawanan(babak: number) {
+  const grup = new T.Group(), warna = ['#7a5a44', '#efe6d6', '#8a6a50', '#d9c7a6', '#e9dfcd']
+  const kawanan = (KAMBING[babak] ?? []).map(([u, sisi, arah], i) => {
+    const k = buatKambing(warna[i], babak * 40 + i * 5 + 3), p = diSamping(u, sisi)
+    k.grup.position.set(p.x, tinggi(p.x, p.z), p.z)
+    k.grup.rotation.y = arah
+    k.grup.scale.setScalar(i % 3 === 1 ? 0.74 : 1.05)
+    grup.add(k.grup)
+    return k
+  })
+  return { grup, gerak(jam: number) { for (const k of kawanan) k.gerak(jam) } }
+}
+
+/** Perahu nelayan di laut, dan satu lagi yang ditarik ke pantai. */
+function buatArmada() {
+  const grup = new T.Group(), di = (u: number, sisi: number, naik = 0) => { const p = diSamping(u, sisi); return new T.Vector3(p.x, Math.max(MUKA_LAUT + 0.12, tinggi(p.x, p.z)) + naik, p.z) }
+  const terapung = [[0.24, -34, 0.9, 2.7], [0.52, -27, -0.5, 2.5], [0.7, -46, 2.1, 3], [0.93, -33, 0.2, 2.6]].map(([u, sisi, putar, besar], i) => {
+    const o = buatPerahu(), p = di(u, sisi)
+    o.scale.multiplyScalar(besar)
+    o.position.copy(p)
+    o.rotation.y = putar
+    grup.add(o)
+    return { o, y: MUKA_LAUT + 0.12, fase: i * 1.7 }
+  })
+  for (const [u, sisi, putar] of [[0.655, -13.6, 2.4], [0.13, -13.2, 0.7]]) { const o = buatPerahu(); o.scale.multiplyScalar(2.5); o.position.copy(di(u, sisi, 0.12)); o.rotation.set(0, putar, 0.16); grup.add(o) }
+  return { grup, gerak(jam: number) { for (const { o, y, fase } of terapung) { o.position.y = y + Math.sin(jam * 1.1 + fase) * 0.07; o.rotation.z = Math.sin(jam * 0.9 + fase) * 0.06 } } }
+}
+
+/**
+ * Isi keempat babak hijrah: pinggir Makkah, bukit batu, tepi laut, dan Madinah. Semuanya ilustrasi, bukan peta jalan hijrah.
+ * Ka'bah, gua, dan masjidnya digambarkan tanpa orang. Benda di tempat kegiatan milik warga biasa, bukan benda di dalam hadits.
+ */
+export function buatHijrah(babak: number) {
+  const grup = new T.Group(), diam = new T.Group(), wadah = { grup, diam }, cahaya = bahanJendela(), r = pengacak(83 + babak), laut = babak === 2
+  const ikat = babak === 0 ? tempatIkat(wadah) : undefined, penanda = laut ? tempatPenanda(wadah) : undefined
+  const teduh = babak === 3 ? tempatTeduh(wadah) : undefined, bata = babak === 3 ? tempatBata(wadah) : undefined, bagi = babak === 3 ? tempatBagi(wadah) : undefined
+  const tengara: Tengara | undefined = [buatKabah, buatGuaBukit, undefined, buatMasjid][babak]?.(bidang('tengara'))
+  const kawanan = buatKawanan(babak), bergerak: { grup: T.Group; gerak(jam: number, waktu: number): void }[] = [kawanan]
+  if (laut) bergerak.push(buatLaut(), buatArmada(), buatCamar([diSamping(0.22, -30), diSamping(0.62, -28)]))
+  if (letakRumah().length) grup.add(permukiman(letakRumah(), cahaya, r))
+  if (babak === 3) grup.add(buatKebun(r))
+  if (tengara) grup.add(tengara.grup)
+  grup.add(...bergerak.map((b) => b.grup))
+  if (diam.children.length) grup.add(gabung(diam))
 
   return {
-    grup, bekal, tempatBekal, alasBekal, batu, bendera, letakBatu, kibar, tempatPenanda, alasPenanda, peneduh, tempatTeduh, bata, kotak, letakCetakan, tempatBata, alasBata, tempatBagi, alasBagi, diNampan, siapSaji,
-    /** Menyesuaikan dunia dengan jumlah bacaan yang sudah selesai. */
-    setel(selesai: number) {
-      bekal.atur(UJUNG.map(() => +(selesai > 0)), +(selesai > 0))
-      batu.forEach((o, i) => { o.visible = true; o.position.copy(letakBatu(i, selesai > 2)); o.rotation.y = tempatPenanda.putar + i * 1.3 })
-      bendera.visible = selesai > 2
-      kibar()
-      LEMBAR.forEach((_, i) => peneduh.atur(i, +(selesai > 4)))
-      bata.forEach((o) => { o.visible = selesai > 5 })
-      kotak.isi(0)
-      letakCetakan(2.35, 0.75)
-      siapSaji.visible = selesai > 6
+    grup, ikat, penanda, teduh, bata, bagi, tengara,
+    /** Menyesuaikan dunia dengan jumlah kegiatan yang sudah beres di babak ini. Masjidnya diatur sendiri oleh Dunia. */
+    setel(beres: number) {
+      ikat?.setel(beres > 0)
+      penanda?.setel(beres > 0)
+      teduh?.setel(beres > 0)
+      bata?.setel(beres > 1)
+      bagi?.setel(beres > 2)
     },
-    gerak(jam: number, waktu: number) {
-      laut.gerak(jam, waktu)
-      perahu.position.y = MUKA_LAUT + 0.12 + Math.sin(jam * 1.1) * 0.07
-      perahu.rotation.z = Math.sin(jam * 0.9) * 0.06
+    gerak(dt: number, jam: number, waktu: number) {
+      for (const b of bergerak) b.gerak(jam, waktu)
+      tengara?.gerak?.(dt)
       redupkan(cahaya, waktu)
     },
   }

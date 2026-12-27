@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
-import { BAB, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
+import { awalBabak, BAB, babakKe, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { teksNarasi } from '../../src/data/narasi'
 import { SAPAAN, SUARA_WARGA } from '../../src/data/warga'
 import { pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import { LETAK_SAPA } from '../../src/dunia/warga'
 import type { Setelan } from '../../src/toko'
-import { awasi, dekati, isiSimpanan, jari, kerjakan } from './bantu'
+import { awasi, dekati, isiSimpanan, jari, kerjakan, lompat } from './bantu'
 
 // Orang-orang di jalan dan di dekat rumah. Diuji di laptop dan HP.
 async function masuk(page: Page, bab: NomorBab, selesai: number, tingkat = 'sedang', setelan: Partial<Setelan> = { analog: false }) {
@@ -14,8 +14,11 @@ async function masuk(page: Page, bab: NomorBab, selesai: number, tingkat = 'seda
   await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).click()
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 }
+const kemajuan = (page: Page) => page.evaluate(() => (window as any).__toko.getState().selesai as number)
 async function datangi(page: Page, bab: NomorBab, i: number) {
-  pakaiMedan(bab)
+  const babak = LETAK_SAPA[bab][i].babak ?? 0
+  if (babakKe(bab, await kemajuan(page)) !== babak) await lompat(page, awalBabak(bab, babak))
+  pakaiMedan(bab, babak)
   await page.evaluate((u) => (window as any).__dunia.pindahKe(u), LETAK_SAPA[bab][i].u - 3.5 / PANJANG)
 }
 const salam = (page: Page) => page.getByRole('button', { name: 'Beri salam' })
@@ -27,6 +30,7 @@ for (const bab of DAFTAR_BAB) test(`Bab ${bab}: menyapa orang di jalan, dijawab,
   await masuk(page, bab, 2)
   for (const [i, s] of SAPAAN[bab].entries()) {
     await datangi(page, bab, i)
+    const sebelum = await kemajuan(page)
     await salam(page).click()
     const kartu = page.getByRole('dialog', { name: `Percakapan dengan ${s.peran.toLowerCase()}` })
     await expect(kartu).toContainText("Assalamu'alaikum")
@@ -36,8 +40,8 @@ for (const bab of DAFTAR_BAB) test(`Bab ${bab}: menyapa orang di jalan, dijawab,
     await kartu.getByRole('button', { name: 'Jalan lagi' }).click()
     await expect(kartu).toHaveCount(0)
     await expect(salam(page), 'orang yang baru disapa tidak langsung ditawarkan lagi').toHaveCount(0)
+    expect(await kemajuan(page), 'menyapa tidak mengubah kemajuan').toBe(sebelum)
   }
-  expect(await page.evaluate(() => (window as any).__toko.getState().selesai), 'menyapa tidak mengubah kemajuan').toBe(2)
   expect(masalah).toEqual([])
 })
 for (const [width, height] of [[320, 568], [390, 664], [734, 331], [1280, 760]]) for (const tunggang of [false, true]) test(`layar ${width}×${height}${tunggang ? ' dari punggung unta' : ''}: kartunya muat dan tidak menutupi orangnya`, async ({ page }) => {

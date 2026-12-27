@@ -103,6 +103,10 @@ const SHAMELA = [
   ['fath-7-246', 1673, 4074, 'الطوب المعمول من الطين'],
   ['bukhari-3780', 1681, 5733, '٣٧٨٠ - '],
   ['fath-7-270', 1673, 4098, 'ليذهب عنهم وحشة الغربة'],
+  // Dasar gambar Ka'bah dan masjid di Bab 5.
+  ['bukhari-446', 1681, 751, '٤٤٦ - '],
+  ['bukhari-1592', 1681, 2559, '١٥٩٢ - '],
+  ['muslim-1333', 1727, 3169, 'ولجعلت بابها بالأرض'],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],

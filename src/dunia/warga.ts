@@ -50,20 +50,24 @@ export type Suasana = {
  * Tempat orang yang bisa disapa: letaknya di jalur, seberapa jauh ke samping, dan apa yang ada di dekatnya.
  * Semuanya jauh dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu.
  */
-export const LETAK_SAPA: Record<NomorBab, { u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal' | 'ikan'; teman?: NamaBusana }[]> = {
+export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong = babak pertama. */ babak?: number; u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal' | 'ikan'; teman?: NamaBusana }[]> = {
   1: [{ u: 0.185, sisi: -6.6, hiasan: 'tikar', teman: 'ridaMerah' }, { u: 0.635, sisi: 6.4, hiasan: 'tempayan' }],
   2: [{ u: 0.415, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { u: 0.625, sisi: -6, hiasan: 'batu' }],
   3: [{ u: 0.072, sisi: -5.6, hiasan: 'roti' }, { u: 0.212, sisi: -3.4, hiasan: 'bekal' }],
   4: [{ u: 0.385, sisi: 6, hiasan: 'kurma' }, { u: 0.635, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
-  5: [{ u: 0.435, sisi: -6.4, hiasan: 'ikan' }, { u: 0.865, sisi: 5.8, hiasan: 'kurma' }],
+  5: [{ babak: 2, u: 0.6, sisi: -6.4, hiasan: 'ikan' }, { babak: 3, u: 0.755, sisi: 5.8, hiasan: 'kurma' }],
 }
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
-const PEJALAN: Record<NomorBab, { dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
+const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
   1: [{ dari: 0.22, ke: 0.36, sisi: -9.4, busana: 'gamisNila' }, { dari: 0.79, ke: 0.93, sisi: -8.8, busana: 'gembala' }],
   2: [{ dari: 0.6, ke: 0.73, sisi: 8.6, busana: 'ridaHijau' }, { dari: 0.83, ke: 0.95, sisi: -8.6, busana: 'gamisPutih' }],
   3: [],
   4: [{ dari: 0.21, ke: 0.31, sisi: -8.4, busana: 'ridaMerah' }, { dari: 0.48, ke: 0.56, sisi: -8.6, busana: 'gembala' }],
-  5: [{ dari: 0.225, ke: 0.315, sisi: -8.6, busana: 'gamisNila' }, { dari: 0.5, ke: 0.6, sisi: 8.8, busana: 'gembala' }],
+  5: [
+    { dari: 0.22, ke: 0.36, sisi: 8.6, busana: 'gamisNila' }, { dari: 0.44, ke: 0.52, sisi: -8.8, busana: 'gembala' },
+    { babak: 2, dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisCokelat' },
+    { babak: 3, dari: 0.12, ke: 0.22, sisi: -8.8, busana: 'gembala' }, { babak: 3, dari: 0.4, ke: 0.52, sisi: 8.8, busana: 'gamisNila' },
+  ],
 }
 /** Letak pendamping terhadap bingkai kegiatannya: ke kanan (bagian dari lebar bingkai) dan ke belakang (meter). */
 const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: number; gaya: Gaya; duduk?: boolean }>> = {
@@ -92,7 +96,7 @@ const menghadap = (a: Titik, b: Titik) => Math.atan2(b.x - a.x, b.z - a.z)
  * Warga biasa di sekitar jalan dan rumah. Mereka menghilang selama kisah diceritakan dan selama hari gelap,
  * supaya tidak ada yang disangka tokoh di dalam kisah.
  */
-export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; makkah?: Makkah } = {}) {
+export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?: number; kemah?: Kemah; makkah?: Makkah } = {}) {
   const grup = new T.Group(), bahan = bahanOrang(), semua: Anggota[] = [], hiasan = new T.Group(), r = pengacak(bab * 13 + 5)
   let benih = bab * 100
   const tambah = (busana: NamaBusana, p: Titik, arah: number, lain: Partial<Anggota> & { duduk?: boolean; tongkat?: boolean } = {}) => {
@@ -130,11 +134,13 @@ export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; mak
   })
 
   for (const p of PEJALAN[bab]) {
+    if ((p.babak ?? 0) !== babak) continue
     const n = Math.max(2, Math.round(((p.ke - p.dari) * PANJANG) / 5)), rute = Array.from({ length: n + 1 }, (_, i) => { const q = diSamping(p.dari + ((p.ke - p.dari) * i) / n, p.sisi); return new T.Vector3(q.x, tinggi(q.x, q.z), q.z) })
     tambah(p.busana, rute[0], menghadap(rute[0], rute[1]), { rute, tongkat: false })
   }
 
   LETAK_SAPA[bab].forEach((l, i) => {
+    if ((l.babak ?? 0) !== babak) return
     const p = diSamping(l.u, l.sisi), j = diJalur(l.u), arah = Math.atan2(j.x - p.x, j.z - p.z), luar = Math.sign(l.sisi)
     /** Titik di dekatnya: maju sepanjang jalan, dan menjauh dari jalan. */
     const dekat = (maju: number, jauh: number) => diSamping(l.u + maju / PANJANG, l.sisi + luar * jauh)
@@ -240,7 +246,7 @@ export function buatWarga(bab: NomorBab, { kemah, makkah }: { kemah?: Kemah; mak
       const a = sapaan.find((x) => sinar.distanceSqToPoint(kepala(x, lihat).setY(lihat.y - 0.55)) < 0.75 ** 2)
       return a?.sapa ?? null
     },
-    letak: (i: number) => kepala(sapaan[i], new T.Vector3()),
+    letak: (i: number) => kepala(sapaan.find((a) => a.sapa === i)!, new T.Vector3()),
     /** Benar kalau ada orang yang tampak bertumpuk dengan tulisan nama di arah ini. */
     segaris(kamera: T.Vector3, dx: number, dz: number, lebar: number) {
       if (kini < 0.05) return false

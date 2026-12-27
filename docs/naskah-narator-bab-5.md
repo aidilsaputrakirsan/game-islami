@@ -1,6 +1,6 @@
 # Naskah narator Bab 5
 
-Naskah ini untuk pengisi suara. Ada 25 kalimat, nomor 161 sampai 185: 15 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Semuanya sudah direkam dan dipasang.
+Naskah ini untuk pengisi suara. Ada 28 kalimat, nomor 161 sampai 188: 18 untuk narator, 9 untuk suara laki-laki, dan 1 untuk suara perempuan. Nomor 161 sampai 185 sudah direkam dan dipasang. **Yang belum direkam nomor 186 sampai 188**, di bagian "Tambahan: pergantian babak".
 
 Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali", dan jawaban salam warga memakai rekaman yang sudah ada.
 
@@ -113,6 +113,16 @@ Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali",
 |---|---|---|---|---|
 | 185 | `b5-03-saudara.mp3` | Sesama muslim itu bersaudara. Siapa yang mau kamu bantu hari ini? | Pemetik kurma di tepi jalan | Lembut, berpesan |
 
+## Tambahan: pergantian babak
+
+Ketiganya dibaca **narator**. Kalimatnya terdengar saat layar berganti dari satu tempat ke tempat berikutnya, bersama judul besar di layar.
+
+| No | Nama berkas | Teks yang dibaca | Nada |
+|---|---|---|---|
+| 186 | `b5-21-babak-malam.mp3` | Sekarang kita ke bukit batu di luar Makkah. Hari sudah malam. | Pelan dan tenang, seperti suasana malam |
+| 187 | `b5-34-babak-laut.mp3` | Tiga malam sudah berlalu. Subuh datang, dan jalannya sekarang menyusuri tepi laut. | Lega, menyambut pagi |
+| 188 | `b5-53-babak-madinah.mp3` | Setelah perjalanan yang jauh, kita sampai di Madinah. Banyak sekali pohon kurmanya. | Gembira, hangat |
+
 ## Dasar isi
 
 | Bagian | Hadits dan penjelasan ulama |
@@ -124,6 +134,7 @@ Kalimat umum seperti "Ketuk jalan di depan untamu", "Masya Allah, bagus sekali",
 | Tiba di Madinah | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900). Kegembiraan penduduk Madinah dari [Shahih al-Bukhari 3925](https://shamela.ws/book/1681/5918) |
 | Membangun masjid | [Shahih al-Bukhari 3906](https://shamela.ws/book/1681/5900). Batanya dari tanah liat menurut [Fathul Bari 7/246](https://shamela.ws/book/1673/4074) |
 | Muhajirin dan Anshar bersaudara | [Shahih al-Bukhari 3780](https://shamela.ws/book/1681/5733) |
+| Pergantian babak | Tiga malam, berangkat waktu subuh, jalan tepi laut, dan Madinah yang berpohon kurma dari [Shahih al-Bukhari 3905](https://shamela.ws/book/1681/5899) |
 | Pesan nelayan | [Shahih al-Bukhari 2072](https://shamela.ws/book/1681/3298) |
 | Pesan pemetik kurma | [Shahih al-Bukhari 2442](https://shamela.ws/book/1681/3878) |
 

@@ -4,10 +4,16 @@ import type { Bab } from './skema'
 export const bab5: Bab = {
   nomor: 5,
   judul: 'Hijrah',
-  gambar: 'Diorama jalan dari bukit batu, menyusuri tepi laut, sampai ke kebun kurma',
+  gambar: 'Diorama perjalanan dari pinggir Makkah, melewati bukit batu dan tepi laut, sampai ke Madinah',
   mulai: 'b5-01-mulai',
   tamat: 'b5-80-tamat',
-  ilustrasi: 'Bentuk bukit, laut, kebun, rumah, dan warganya adalah ilustrasi, bukan peta jalan hijrah. Gua Tsur, Masjid Quba, dan Masjid Nabawi tidak digambarkan, dan tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit malam dan subuh di awal bab hanya mengikuti haditsnya, yang menyebut tiga malam di gua dan berangkat lagi pada waktu subuh.',
+  babak: [
+    { judul: 'Di pinggir Makkah', dari: 0, gambar: 'kota' },
+    { judul: 'Malam di bukit batu', dari: 1, gambar: 'bukit', ucap: 'b5-21-babak-malam' },
+    { judul: 'Tiga malam kemudian', dari: 2, gambar: 'laut', ucap: 'b5-34-babak-laut' },
+    { judul: 'Sampai di Madinah', dari: 4, gambar: 'kebun', ucap: 'b5-53-babak-madinah' },
+  ],
+  ilustrasi: 'Bentuk bukit, laut, kebun, rumah, dan warganya adalah ilustrasi, bukan peta jalan hijrah. Ka\'bah, gua, dan masjid digambar menurut sedikit keterangan yang ada di hadits. Ukuran, warna, dan letaknya hanya ilustrasi. Ketiganya digambarkan tanpa orang, dan berhala yang dulu ada di sekitar Ka\'bah tidak digambarkan. Masjid Quba juga tidak digambarkan, karena bentuknya tidak disebut di hadits yang dipakai. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit malam dan subuh hanya mengikuti haditsnya, yang menyebut tiga malam di gua dan berangkat lagi pada waktu subuh.',
   penutup: {
     ringkasan: "Kamu sudah mengenal kisah hijrah Rasulullah ﷺ dari Makkah ke Madinah: bekal yang diikat Asma', tiga malam di gua, penunjuk jalan yang mahir, Suraqah yang berubah menjadi penolong, gembiranya penduduk Madinah, membangun masjid, sampai persaudaraan Muhajirin dan Anshar. Semua haditsnya tersimpan di catatan.",
     takDimuat: {
@@ -20,7 +26,7 @@ export const bab5: Bab = {
     {
       id: 'bekal-dari-asma',
       judul: "Bekal dari Asma'",
-      tempat: 'Kaki bukit batu',
+      tempat: 'Pinggir Makkah',
       kutipan: {
         arab: 'صَنَعْتُ سُفْرَةً لِلنَّبِيِّ ﷺ وَأَبِي بَكْرٍ، حِينَ أَرَادَا الْمَدِينَةَ، فَقُلْتُ لِأَبِي: مَا أَجِدُ شَيْئًا أَرْبِطُهُ إِلَّا نِطَاقِي، قَالَ: فَشُقِّيهِ، فَفَعَلْتُ، فَسُمِّيتُ ذَاتَ النِّطَاقَيْنِ',
         rujukan: { label: 'Shahih al-Bukhari 3907', sumber: 'bukhari-3907' },
@@ -37,6 +43,14 @@ export const bab5: Bab = {
         teks: 'Di riwayat lain, belahan yang satu untuk mengikat kantong air, dan yang satunya untuk mengikat bekal.',
         arab: 'فَشُقِّيهِ بِاثْنَيْنِ فَارْبِطِيهِ: بِوَاحِدٍ السِّقَاءَ وَبِالْآخَرِ السُّفْرَةَ',
         rujukan: { label: 'Shahih al-Bukhari 2979', sumber: 'bukhari-2979' },
+      }, {
+        teks: "Tentang gambar Ka'bah: sebelum puasa Ramadhan diwajibkan, Ka'bah ditutup dengan kain pada hari Asyura.",
+        arab: 'وَكَانَ يَوْمًا تُسْتَرُ فِيهِ الْكَعْبَةُ',
+        rujukan: { label: 'Shahih al-Bukhari 1592', sumber: 'bukhari-1592' },
+      }, {
+        teks: "Tentang gambar Ka'bah: pintunya tinggi dari tanah. Nabi ﷺ pernah ingin menurunkannya sampai ke tanah, tetapi tidak melakukannya karena kaumnya belum lama meninggalkan jahiliah.",
+        arab: 'لولا أن قَوْمَكِ حَدِيثُو عَهْدٍ بِجَاهِلِيَّةٍ (أَوَ قَالَ بِكُفْرٍ) لَأَنْفَقْتُ كَنْزَ الْكَعْبَةِ فِي سَبِيلِ اللَّهِ، وَلَجَعَلْتُ بَابَهَا بِالْأَرْضِ',
+        rujukan: { label: 'Shahih Muslim 1333', sumber: 'muslim-1333' },
       }],
       ulama: [{
         nama: 'Ibnu Hajar',
@@ -51,14 +65,14 @@ export const bab5: Bab = {
       }],
       status: 'shahih',
       kisah: 'b5-13-ikat-kisah',
-      adegan: ['lembah', 'karya', 'kitab', 'kitab'],
+      adegan: ['tengara', 'karya', 'kitab', 'kitab'],
       kegiatan: 'ikat',
-      catatan: "Bekal yang kamu ikat milik seorang musafir, bukan bekal di dalam hadits, dan orang itu bukan tokoh di dalam kisah. Asma' adalah putri Abu Bakar, kakak Aisyah.",
+      catatan: "Bekal yang kamu ikat milik seorang musafir, bukan bekal di dalam hadits, dan orang itu bukan tokoh di dalam kisah. Asma' adalah putri Abu Bakar, kakak Aisyah. Ka'bah di kejauhan hanya ilustrasi: warna kain, ukuran, dan letak pintunya tidak disebut di hadits yang dipakai.",
     },
     {
       id: 'di-gua-tsur',
       judul: 'Tiga malam di gua',
-      tempat: 'Lereng batu di malam hari',
+      tempat: 'Bukit batu di malam hari',
       kutipan: {
         arab: 'قُلْتُ لِلنَّبِيِّ ﷺ وَأَنَا فِي الْغَارِ: لَوْ أَنَّ أَحَدَهُمْ نَظَرَ تَحْتَ قَدَمَيْهِ لَأَبْصَرَنَا، فَقَالَ: مَا ظَنُّكَ يَا أَبَا بَكْرٍ بِاثْنَيْنِ اللهُ ثَالِثُهُمَا',
         rujukan: { label: 'Shahih al-Bukhari 3653', sumber: 'bukhari-3653' },
@@ -87,8 +101,8 @@ export const bab5: Bab = {
       }],
       status: 'shahih',
       kisah: 'b5-20-gua-kisah',
-      adegan: ['lembah', 'kitab', 'kitab', 'kitab'],
-      catatan: 'Kisah ini hanya dibacakan. Guanya tidak digambarkan, dan bintang di langit hanya langit malam biasa.',
+      adegan: ['tengara', 'lembah', 'kitab', 'kitab'],
+      catatan: 'Kisah ini hanya dibacakan. Mulut gua di kaki bukit adalah ilustrasi, dan sengaja dibiarkan kosong. Haditsnya hanya menyebut bahwa guanya di Gunung Tsur, dan orang yang berdiri di dekatnya bisa melihat ke dalam kalau memandang ke bawah kakinya. Bintang di langit hanya langit malam biasa.',
     },
     {
       id: 'penunjuk-jalan',
@@ -163,7 +177,7 @@ export const bab5: Bab = {
     {
       id: 'tiba-di-madinah',
       judul: 'Tiba di Madinah',
-      tempat: 'Tepi kebun kurma',
+      tempat: 'Kebun kurma di Madinah',
       kutipan: {
         arab: 'وَسَمِعَ الْمُسْلِمُونَ بِالْمَدِينَةِ مَخْرَجَ رَسُولِ اللهِ ﷺ مِنْ مَكَّةَ، فَكَانُوا يَغْدُونَ كُلَّ غَدَاةٍ إِلَى الْحَرَّةِ، فَيَنْتَظِرُونَهُ حَتَّى يَرُدَّهُمْ حَرُّ الظَّهِيرَةِ',
         rujukan: { label: 'Shahih al-Bukhari 3906', sumber: 'bukhari-3906' },
@@ -205,7 +219,7 @@ export const bab5: Bab = {
     {
       id: 'membangun-masjid',
       judul: 'Membangun masjid',
-      tempat: 'Dekat kebun kurma',
+      tempat: 'Dekat perkampungan Madinah',
       kutipan: {
         arab: 'وَطَفِقَ رَسُولُ اللهِ ﷺ يَنْقُلُ مَعَهُمُ اللَّبِنَ فِي بُنْيَانِهِ',
         rujukan: { label: 'Shahih al-Bukhari 3906', sumber: 'bukhari-3906' },
@@ -217,6 +231,14 @@ export const bab5: Bab = {
       terkait: [{
         teks: 'Bani Najjar memberikan kebun mereka untuk masjid itu. Mereka tidak mau dibayar, dan hanya mengharap balasan dari Allah.',
         arab: 'لَا وَاللهِ، لَا نَطْلُبُ ثَمَنَهُ إِلَّا إِلَى اللهِ',
+        rujukan: { label: 'Shahih al-Bukhari 428', sumber: 'bukhari-428' },
+      }, {
+        teks: 'Tentang gambar masjidnya: dindingnya dari bata tanah liat, atapnya pelepah kurma, dan tiangnya batang pohon kurma.',
+        arab: 'مَبْنِيًّا بِاللَّبِنِ، وَسَقْفُهُ الْجَرِيدُ، وَعَُمَُدُهُ خَشَبُ النَّخْلِ',
+        rujukan: { label: 'Shahih al-Bukhari 446', sumber: 'bukhari-446' },
+      }, {
+        teks: 'Batang-batang kurma dijajarkan di arah kiblat masjid, dan kedua sisi pintunya dibuat dari batu.',
+        arab: 'فَصَفُّوا النَّخْلَ قِبْلَةَ الْمَسْجِدِ، وَجَعَلُوا عِضَادَتَيْهِ الْحِجَارَةَ',
         rujukan: { label: 'Shahih al-Bukhari 428', sumber: 'bukhari-428' },
       }, {
         teks: 'Sambil mengangkut bata, beliau ﷺ berdoa agar Allah merahmati kaum Anshar dan Muhajirin.',
@@ -231,9 +253,9 @@ export const bab5: Bab = {
       }],
       status: 'shahih',
       kisah: 'b5-63-bata-kisah',
-      adegan: ['kitab', 'karya', 'kitab', 'kampung'],
+      adegan: ['tengara', 'tengara', 'tengara', 'kampung'],
       kegiatan: 'bata',
-      catatan: 'Bata yang kamu cetak untuk rumah tetangga, bukan untuk masjid di dalam hadits. Terjemahan di atas menulis "batu-batu", sedangkan teks Arabnya menyebut labin, yaitu bata dari tanah liat.',
+      catatan: 'Bata yang kamu cetak untuk rumah tetangga, bukan untuk masjid di dalam hadits. Masjid di gambar adalah ilustrasi: ukuran dan jumlah tiangnya tidak disebut di hadits yang dipakai. Kubah dan menara tidak digambarkan, karena juga tidak disebut di sana. Terjemahan di atas menulis "batu-batu", sedangkan teks Arabnya menyebut labin, yaitu bata dari tanah liat.',
     },
     {
       id: 'persaudaraan',

@@ -8,7 +8,7 @@ const PINGGIR = { x: 2.35, z: 0.75 }, Z = -0.2
 
 /** Mencetak bata dari tanah liat untuk rumah tetangga. Batanya bukan untuk masjid di dalam hadits. */
 export function bata({ tingkat, tegak, hijrah: ada, lapor }: Ctx): Kegiatan {
-  const { bata: hasil, kotak, letakCetakan, tempatBata: { titik, putar }, alasBata: alas } = ada!, kecil = tingkat === 'kecil', total = CETAK.length
+  const { bata: hasil, kotak, letakCetakan, tempat: { titik, putar }, alas } = ada!.bata!, kecil = tingkat === 'kecil', total = CETAK.length
   hasil.forEach((o) => { o.visible = false })
   let ke = 0, keadaan: 'kosong' | 'terbang' | 'penuh' | 'angkat' = 'kosong', isi = 0, t = 0, jeda = 0, usai = false
   const lapori = () => lapor.maju({ isi: ke, total }), pusat = () => titik(CETAK[Math.min(ke, total - 1)], Z).setY(alas + 0.1)

@@ -5,7 +5,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Membungkus bekal seorang musafir. Ini latihan menolong, dan bekalnya bukan bekal di dalam hadits. */
 export function ikat({ tegak, hijrah: ada, lapor }: Ctx): Kegiatan {
-  const { bekal, tempatBekal: { titik, putar }, alasBekal } = ada!, total = UJUNG.length + 1
+  const { bekal, tempat: { titik, putar }, alas: alasBekal } = ada!.ikat!, total = UJUNG.length + 1
   let sudah = 0, simpul = -1, jeda = 0, usai = false, kena = false
   bekal.atur([0, 0, 0, 0], 0)
   const lapori = () => lapor.maju({ isi: sudah, total }), tengah = titik(0, 0).setY(alasBekal + 0.45), tali = titik(bekal.tali.x, bekal.tali.z).setY(alasBekal + 0.25)

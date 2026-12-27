@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { BAB, BAB_NANTI, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
-import { awasi, dekati, isiSimpanan, jedaGambar } from './bantu'
+import { awasi, dekati, isiSimpanan, jedaGambar, lompat } from './bantu'
 
 // Dijalankan di dua mesin: Chrome Android dan WebKit, mesin yang dipakai semua browser di iPhone.
 const dunia = (page: Page) => page.evaluate(() => { const d = (window as any).__dunia; return { u: d.u as number, arah: d.arah as number, aspek: d.kamera.aspect as number } })
@@ -139,7 +139,8 @@ for (const bab of DAFTAR_BAB) for (const tingkat of bab < 5 ? ['kecil', 'sedang'
   await masuk(page, 0, tingkat, bab)
   for (const no of BAB[bab].pos.keys()) {
     if (!BAB[bab].pos[no].kegiatan) continue
-    await page.evaluate((no) => { const d = (window as any).__dunia, t = (window as any).__toko; d.akhiriKegiatan(false); t.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: null, panel: null }) }, no)
+    await page.evaluate(() => (window as any).__dunia.akhiriKegiatan(false))
+    await lompat(page, no, { kegiatan: null, maju: null, dekat: false, dikerjakan: null, panel: null })
     await dekati(page, no)
     await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
     const tertutup = () => page.evaluate(() => {
@@ -183,7 +184,7 @@ for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab $
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
   await masuk(page, 0, 'kecil', bab)
   for (const [no, p] of BAB[bab].pos.entries()) {
-    await page.evaluate((no) => { (window as any).__toko.setState({ selesai: no, kegiatan: null, maju: null, dekat: false, dikerjakan: no, panel: null }) }, no)
+    const di = await lompat(page, no, { kegiatan: null, maju: null, dekat: false, dikerjakan: no, panel: null })
     await dekati(page, no)
     // Titik kalimatnya baru bisa ditekan setelah kisahnya habis, jadi kisahnya dipercepat dulu. Sesudah itu lajunya dibuat biasa, supaya kalimatnya diam selama diperiksa.
     await page.evaluate(() => { (window as any).__lajuBaca = 12 })
@@ -210,11 +211,11 @@ for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab $
         }
         const u = d.pos, unta = [0.4, 1.2, 2].map((y) => layar(u.x, u.y + y, u.z))
         return { kitab: bersih(layar(q.x, q.y + 1.1, q.z)), nama, unta: unta.some((t) => t.depan && t.x > 0 && t.x < innerWidth && t.y > 0 && t.y < innerHeight), seharusnya: !!m && no > d.namaDari }
-      }, no)
+      }, di)
       const ket = `${p.id}, kalimat ${i + 1} (${jenis})`
       if (jenis === 'kitab') { expect(hasil.kitab, `kitab terlihat: ${ket}`).toBe(true); expect(hasil.nama, `nama terlihat utuh: ${ket}`).toBe(hasil.seharusnya ? true : hasil.nama && true) }
       else expect(hasil.nama, `nama hanya di pandangan kitab: ${ket}`).toBeNull()
-      if (jenis === 'lembah' || jenis === 'gunung') expect(hasil.unta, `unta di luar gambar: ${ket}`).toBe(false)
+      if (jenis === 'lembah' || jenis === 'gunung' || jenis === 'tengara') expect(hasil.unta, `unta di luar gambar: ${ket}`).toBe(false)
     }
   }
   expect(masalah).toEqual([])

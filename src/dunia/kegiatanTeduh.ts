@@ -5,7 +5,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Membentangkan kain peneduh untuk para musafir. Ini latihan menolong, bukan gambaran selendang Abu Bakar di dalam hadits. */
 export function teduh({ tegak, hijrah: ada, lapor }: Ctx): Kegiatan {
-  const { peneduh, tempatTeduh: { titik, putar } } = ada!, alas = peneduh.grup.position.y, total = LEMBAR.length
+  const { peneduh, tempat: { titik, putar } } = ada!.teduh!, alas = peneduh.grup.position.y, total = LEMBAR.length
   let sudah = 0, jeda = 0, usai = false
   LEMBAR.forEach((_, i) => peneduh.atur(i, 0))
   const lapori = () => lapor.maju({ isi: sudah, total })

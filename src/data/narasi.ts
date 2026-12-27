@@ -184,16 +184,22 @@ export const NARASI = {
 
   'b5-20-gua-kisah': 'Rasulullah ﷺ dan Abu Bakar bersembunyi di sebuah gua selama tiga malam. Orang-orang yang mencari mereka sampai di dekat gua itu. Abu Bakar khawatir mereka akan terlihat. Rasulullah ﷺ menenangkannya, bahwa Allah bersama mereka berdua.',
 
+  'b5-21-babak-malam': 'Sekarang kita ke bukit batu di luar Makkah. Hari sudah malam.',
+
   'b5-30-penanda-ajak': 'Batu penanda jalan ini roboh. Tolong susun lagi, ya, supaya tidak ada yang tersesat.',
   'b5-31-penanda-bantu': 'Mulai dari batu yang paling besar. Ketuk batunya, atau geser ke tempatnya.',
   'b5-32-penanda-lain': 'Batu itu masih terlalu kecil. Cari yang paling besar dulu.',
   'b5-33-penanda-kisah': 'Rasulullah ﷺ dan Abu Bakar mengupah seorang penunjuk jalan yang sangat mahir. Setelah tiga malam di gua, mereka berangkat lagi pada waktu subuh. Penunjuk jalan itu membawa mereka lewat jalan di tepi laut.',
+
+  'b5-34-babak-laut': 'Tiga malam sudah berlalu. Subuh datang, dan jalannya sekarang menyusuri tepi laut.',
 
   'b5-40-suraqah-kisah': 'Seorang penunggang kuda bernama Suraqah mengejar Rasulullah ﷺ. Ketika ia sudah dekat, kaki kudanya terbenam ke dalam tanah. Suraqah lalu meminta damai, dan menawarkan bekalnya. Rasulullah ﷺ tidak mengambilnya, dan hanya meminta agar perjalanan mereka dirahasiakan.',
 
   'b5-50-teduh-ajak': 'Siang ini panas sekali. Tolong bentangkan kainnya, supaya para musafir bisa berteduh.',
   'b5-51-teduh-bantu': 'Ketuk gulungan kainnya, atau tarik ke arahmu.',
   'b5-52-teduh-kisah': 'Setiap pagi, kaum muslimin di Madinah menunggu kedatangan Rasulullah ﷺ. Mereka baru pulang kalau hari sudah terlalu panas. Ketika beliau tiba, penduduk Madinah gembira sekali. Saat matahari terik, Abu Bakar meneduhi beliau dengan selendangnya.',
+
+  'b5-53-babak-madinah': 'Setelah perjalanan yang jauh, kita sampai di Madinah. Banyak sekali pohon kurmanya.',
 
   'b5-60-bata-ajak': 'Aku sedang membuat bata untuk rumah tetanggaku. Tolong bantu mencetaknya, ya.',
   'b5-61-bata-bantu': 'Ketuk tanah liatnya, lalu ketuk cetakannya.',

@@ -6,7 +6,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Membagi makanan sama rata untuk dua rumah. Ini latihan berbagi, dan orangnya bukan tokoh di dalam kisah. */
 export function bagi({ tingkat, tegak, hijrah: ada, lapor }: Ctx): Kegiatan {
-  const { tempatBagi: { titik, putar }, alasBagi: alas, diNampan, siapSaji } = ada!, kecil = tingkat === 'kecil', daftar = [0, 1, 2, 2, 0, 1], total = daftar.length
+  const { tempat: { titik, putar }, alas, diNampan, siapSaji } = ada!.bagi!, kecil = tingkat === 'kecil', daftar = [0, 1, 2, 2, 0, 1], total = daftar.length
   siapSaji.visible = false
   /** Jenis makanan yang sudah ada di tiap nampan. */
   const terisi = [new Set<number>(), new Set<number>()], tengah = NAMPAN.map((x) => titik(x, -0.2).setY(alas + 0.15))

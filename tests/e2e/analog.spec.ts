@@ -3,7 +3,7 @@ import { BAB, DAFTAR_BAB, type NomorBab } from '../../src/data/bab'
 import { NARASI } from '../../src/data/narasi'
 import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
-import { awasi, isiSimpanan } from './bantu'
+import { awasi, isiSimpanan, lompat } from './bantu'
 
 // Chrome Android memakai sentuhan sungguhan. WebKit tidak bisa meniru jari yang menahan, jadi di sana dipakai tetikus.
 async function analog(page: Page) {
@@ -210,12 +210,10 @@ for (const arah of [1, -1]) test(`dari punggung unta: setelah analog ${arah > 0 
 for (const bab of DAFTAR_BAB) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
   await masuk(page, 0, 'besar', bab)
   const a = await analog(page)
-  pakaiMedan(bab)
   for (const no of BAB[bab].pos.keys()) {
-    await page.evaluate((no) => (window as any).__toko.setState({ selesai: no, dekat: false, dikerjakan: null }), no)
-    await expect.poll(() => page.evaluate(() => (window as any).__dunia.selesai as number)).toBe(no)
+    const di = await lompat(page, no, { dekat: false, dikerjakan: null })
     // Unta diletakkan di tengah jalan, 14 meter sebelum kitabnya, dari arah datangnya pemain.
-    const ke = letakPos[no].u, dari = no ? letakPos[no - 1].u : 0
+    const ke = letakPos[di].u, dari = di ? letakPos[di - 1].u : 0
     await page.evaluate((u) => (window as any).__dunia.pindahKe(u), ke - Math.sign(ke - dari) * Math.min(Math.abs(ke - dari), 14 / PANJANG))
     await a.dorong(0, 1)
     await expect.poll(async () => (await dunia(page)).dekat, { timeout: 9_000, message: `kitab ke-${no + 1}` }).toBe(true)

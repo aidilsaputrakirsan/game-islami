@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { BAB, DAFTAR_BAB, type NomorBab } from './data/bab'
+import { BAB, babakKe, DAFTAR_BAB, type NomorBab } from './data/bab'
 import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
 import type { Sikap } from './dunia/Dunia'
@@ -59,6 +59,10 @@ type Toko = {
   panel: Panel
   /** Kemajuan bab yang sedang dibuka. Pos dibuka berurutan, jadi satu angka cukup. */
   selesai: number
+  /** Babak yang dunianya sedang tampil. */
+  babak: number
+  /** Pergantian babak: untanya berjalan pergi, lalu layarnya tertutup selama dunia berikutnya disiapkan. */
+  pindah: 'berangkat' | 'tirai' | null
   dekat: boolean
   /** Yang sedang dilakukan unta pemain. */
   sikap: Sikap
@@ -80,6 +84,8 @@ type Toko = {
   buka: (p: Panel) => void
   atur: (s: Partial<Setelan>) => void
   tuntas: () => void
+  /** Dipanggil setelah layarnya tertutup: dunianya diganti dengan babak yang sesuai kemajuan. */
+  gantiBabak: () => void
 }
 /** Umur 5–7 tahun mendengar kisahnya kalimat demi kalimat di dunia 3D. Yang lain membaca di panel. */
 export const bercerita = (s: Pick<Toko, 'panel' | 'tingkat' | 'tanpa3d'>) => s.panel === 'baca' && s.tingkat === 'kecil' && !s.tanpa3d
@@ -96,20 +102,26 @@ function dariLama(isi: string | null) {
   } catch { return null }
 }
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
-const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null } as const
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, pindah: null } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, suara: true, setelan: SETELAN, tanpa3d: false,
-      masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
-      pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
-      keluar: () => set({ ...HENING, mulai: false, teks: null }),
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, suara: true, setelan: SETELAN, tanpa3d: false,
+      masuk: (ulang) => set((s) => {
+        const selesai = ulang ? 0 : s.selesai, babak = babakKe(s.bab, selesai)
+        // Mengulang bab bisa memindahkan pemain ke babak pertama. Layarnya ditutup dulu selama dunianya diganti.
+        const lewatTirai = !s.tanpa3d && babak !== s.babak
+        return { ...HENING, mulai: true, selesai, kemajuan: { ...s.kemajuan, [s.bab]: selesai }, ...(lewatTirai ? { pindah: 'tirai' as const } : { babak }) }
+      }),
+      pilihBab: (bab) => set((s) => { const selesai = s.kemajuan[bab] ?? 0; return { ...HENING, mulai: false, teks: null, bab, selesai, babak: babakKe(bab, selesai) } }),
+      keluar: () => set((s) => ({ ...HENING, mulai: false, teks: null, babak: babakKe(s.bab, s.selesai) })),
+      gantiBabak: () => set((s) => ({ babak: babakKe(s.bab, s.selesai) })),
       buka: (panel) => set({ panel }),
       atur: (baru) => set((s) => ({ setelan: { ...s.setelan, ...baru } })),
       tuntas: () => set((s) => {
-        const jumlah = BAB[s.bab].pos.length, selesai = Math.min(s.selesai + 1, jumlah)
-        return { selesai, kemajuan: { ...s.kemajuan, [s.bab]: selesai }, dekat: false, panel: selesai === jumlah ? 'tamat' : null }
+        const jumlah = BAB[s.bab].pos.length, selesai = Math.min(s.selesai + 1, jumlah), babak = babakKe(s.bab, selesai)
+        return { ...(babak === s.babak ? {} : s.tanpa3d ? { babak } : { pindah: 'berangkat' as const }), selesai, kemajuan: { ...s.kemajuan, [s.bab]: selesai }, dekat: false, panel: selesai === jumlah ? 'tamat' : null }
       }),
     }),
     {
@@ -123,7 +135,7 @@ export const useToko = create<Toko>()(
       merge: (simpan, awal) => {
         const s = (simpan ?? {}) as Partial<Toko>, bab = DAFTAR_BAB.find((b) => b === s.bab) ?? 1
         const kemajuan = Object.fromEntries(DAFTAR_BAB.map((b) => [b, sah(b, s.kemajuan?.[b])])) as Kemajuan
-        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: umurTersedia().find((t) => t === s.tingkat) ?? 'kecil', selesai: kemajuan[bab] ?? 0 }
+        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: umurTersedia().find((t) => t === s.tingkat) ?? 'kecil', selesai: kemajuan[bab] ?? 0, babak: babakKe(bab, kemajuan[bab] ?? 0) }
       },
     },
   ),

@@ -3,7 +3,7 @@ import { BAB, DAFTAR_BAB } from '../../src/data/bab'
 import { bab1 } from '../../src/data/bab1'
 import { JEDA } from '../../src/data/jeda'
 import { kalimat } from '../../src/data/narasi'
-import { awasi, dekati, isiSimpanan, lanjut } from './bantu'
+import { awasi, dekati, isiSimpanan, lanjut, lompat, tungguBabak } from './bantu'
 
 // Tampilan kisah untuk umur 5–7 tahun. Dipakai pos ke-4 Bab 1, karena langsung bacaan tanpa kegiatan.
 const no = 3, p = bab1.pos[no], semua = kalimat(p.kisah)
@@ -67,9 +67,11 @@ for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: setelah kisahnya selesai, ti
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   await page.evaluate(() => { (window as any).__teks = []; (window as any).__toko.subscribe((s: any) => { if (s.teks && !s.panel) (window as any).__teks.push(s.teks) }) })
   for (const n of pos.keys()) {
-    await page.evaluate((n) => (window as any).__toko.setState({ selesai: n, dikerjakan: n, kegiatan: null, panel: 'baca' }), n)
+    const di = await lompat(page, n, { dikerjakan: n, kegiatan: null, panel: 'baca' })
     await lanjut(page, n)
     if (n + 1 === pos.length) break
+    // Kalau kitab berikutnya ada di babak lain, layarnya berganti dulu dan untanya mulai dari awal jalan yang baru.
+    if (await tungguBabak(page, n + 1) !== di + 1) continue
     // Unta dipindahkan setahap demi setahap sampai dekat kitab berikutnya.
     await page.evaluate(async (n) => {
       const d = (window as any).__dunia, [a, b] = [n, n + 1].map((i) => d.penanda[i].grup.position), dari = d.u
@@ -80,7 +82,7 @@ for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: setelah kisahnya selesai, ti
         d.pindahKe(u)
         await new Promise((r) => setTimeout(r, 110))
       }
-    }, n)
+    }, di)
   }
   expect((await page.evaluate(() => (window as any).__teks as string[])).filter((t) => /-kisah$/.test(t))).toEqual([])
 })
