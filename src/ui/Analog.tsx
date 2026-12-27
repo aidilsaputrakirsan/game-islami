@@ -1,11 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { type PointerEvent, useEffect, useRef } from 'react'
+import type { Sikap } from '../dunia/Dunia'
+import type { AksiUnta } from '../dunia/kendali'
 import type { Setelan } from '../toko'
 import { Ikon } from './Ikon'
 
+/** Di layar sempit ukurannya mengecil menurut lebar layar, supaya analog dan tombolnya tidak bertemu di tengah. */
 const BESAR: Record<Setelan['ukuran'], { alas: string; tuas: string; aksi: string }> = {
-  kecil: { alas: 'size-27', tuas: 'size-12', aksi: 'size-18' },
-  sedang: { alas: 'size-33', tuas: 'size-15', aksi: 'size-22' },
-  besar: { alas: 'size-40', tuas: 'size-18', aksi: 'size-26' },
+  kecil: { alas: 'size-[min(6.75rem,32vw)]', tuas: 'size-[44%]', aksi: '[--k:min(2.75rem,14vw)] [--m:min(4.5rem,22vw)]' },
+  sedang: { alas: 'size-[min(8.25rem,36vw)]', tuas: 'size-[45%]', aksi: '[--k:min(3rem,14vw)] [--m:min(5.5rem,24vw)]' },
+  besar: { alas: 'size-[min(10rem,40vw)]', tuas: 'size-[45%]', aksi: '[--k:min(3.25rem,14vw)] [--m:min(6.5rem,26vw)]' },
 }
 
 /** Analog di pojok bawah. Geserannya langsung diteruskan ke dunia 3D tanpa merender ulang React. */
@@ -53,17 +56,29 @@ export function Analog({ ukuran, onGeser }: { ukuran: Setelan['ukuran']; /** x k
   )
 }
 
-/** Tombol aksi di pojok seberang analog. Menyala saat untanya sampai di kitab. */
-export function Aksi({ ukuran, nama, gambar, bisa, onTekan }: { ukuran: Setelan['ukuran']; nama: string; gambar: 'tangan' | 'buku'; bisa: boolean; onTekan: () => void }) {
+/** Selama jempol lain masih menahan analog, browser tidak mengirim click untuk sentuhan kedua. */
+const tekan = (f: () => void) => ({ onClick: f, onPointerUp: (e: PointerEvent) => { if (!e.isPrimary) f() } })
+const Kecil = ({ nama, g, nyala, gaya, f }: { nama: string; g: 'rumput' | 'hati' | 'kilat'; nyala?: boolean; gaya: string; f: () => void }) => (
+  <button type="button" aria-label={nama} aria-pressed={nyala} {...tekan(f)} className={`pointer-events-auto grid size-(--k) place-items-center rounded-full active:scale-92 ${nyala ? 'bg-fajar text-diatas-fajar' : 'analog aksi'} ${gaya}`}><Ikon g={g} /></button>
+)
+/**
+ * Tombol di pojok seberang analog. Yang besar mengikuti keadaan: di jalan untuk duduk dan berdiri, di depan kitab untuk memulai.
+ * Yang kecil melingkarinya, seperti di kebanyakan game.
+ */
+export function Aksi({ ukuran, kiri, sikap, ajak, onUtama, onAksi }: { ukuran: Setelan['ukuran']; /** Kelompoknya berada di kiri layar. */ kiri: boolean; sikap: Sikap; /** Nama langkah berikutnya, kalau untanya sudah sampai di kitab. */ ajak: 'Mulai kegiatan' | 'Baca' | null; onUtama: () => void; onAksi: (a: AksiUnta) => void }) {
+  const nama = ajak ?? (sikap.duduk ? 'Berdiri' : 'Duduk')
   return (
-    <button
-      type="button" id="aksi" aria-label={nama} disabled={!bisa} onClick={onTekan}
-      // Selama jempol lain masih menahan analog, browser tidak mengirim click untuk sentuhan kedua.
-      onPointerUp={(e) => { if (!e.isPrimary) onTekan() }}
-      className={`pointer-events-auto relative grid shrink-0 place-content-center justify-items-center rounded-full text-base leading-tight font-bold before:absolute before:-inset-2 before:rounded-full [&_svg]:size-8 ${BESAR[ukuran].aksi} ${bisa ? 'ajak bg-fajar text-diatas-fajar hover:brightness-110' : 'analog'}`}
-    >
-      <Ikon g={gambar} />
-      {bisa && (gambar === 'buku' ? 'Baca' : 'Mulai')}
-    </button>
+    <div id="kelompok-aksi" className={`grid grid-rows-[var(--k)_var(--m)] gap-1.5 ${kiri ? 'grid-cols-[var(--m)_var(--k)]' : 'grid-cols-[var(--k)_var(--m)]'} ${BESAR[ukuran].aksi}`}>
+      <Kecil nama="Elus unta" g="hati" f={() => onAksi('elus')} gaya={`row-start-1 translate-y-[22%] ${kiri ? 'col-start-2 -translate-x-[22%]' : 'col-start-1 translate-x-[22%]'}`} />
+      <Kecil nama="Beri makan" g="rumput" f={() => onAksi('makan')} gaya={`row-start-1 justify-self-center ${kiri ? 'col-start-1' : 'col-start-2'}`} />
+      <Kecil nama="Lari" g="kilat" nyala={sikap.lari} f={() => onAksi('lari')} gaya={`row-start-2 self-center ${kiri ? 'col-start-2' : 'col-start-1'}`} />
+      <button
+        type="button" id="aksi" aria-label={nama} {...tekan(onUtama)}
+        className={`pointer-events-auto row-start-2 grid size-(--m) place-content-center justify-items-center rounded-full text-base leading-tight font-bold active:scale-95 [&_svg]:size-8 ${kiri ? 'col-start-1' : 'col-start-2'} ${ajak ? 'ajak bg-fajar text-diatas-fajar hover:brightness-110' : 'analog aksi'}`}
+      >
+        <Ikon g={ajak === 'Baca' ? 'buku' : ajak ? 'tangan' : sikap.duduk ? 'unta' : 'untaDuduk'} />
+        {ajak ? ajak.split(' ')[0] : nama}
+      </button>
+    </div>
   )
 }

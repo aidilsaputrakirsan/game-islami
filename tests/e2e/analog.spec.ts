@@ -34,7 +34,7 @@ for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan anal
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
   await masuk(page, 0, 'sedang', 2)
   const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
-  await expect(aksi).toBeDisabled()
+  await expect(aksi).toHaveCount(0)
   await a.dorong(0, 1)
   await expect(aksi).toBeEnabled({ timeout: 12_000 })
   // Analognya masih ditahan, tetapi untanya tidak melewati kitabnya.
@@ -47,11 +47,17 @@ for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan anal
   await aksi.tap()
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   await expect(page.locator('#analog')).toHaveCount(0)
+  // Untanya duduk dulu. Petunjuk kegiatannya baru muncul setelah itu.
+  const petunjuk = page.getByText('Giring semua kambing ke kandang'), unta = () => page.evaluate(() => { const d = (window as any).__dunia; return { turun: d.unta.turun as number, tunggu: !!d.tunggu, petunjuk: !!d.petunjuk() } })
+  expect(await unta()).toMatchObject({ tunggu: true, petunjuk: false })
+  await expect.poll(async () => (await unta()).tunggu, { timeout: 6_000 }).toBe(false)
+  expect((await unta()).turun).toBeGreaterThan(0.5)
+  await expect(petunjuk).toBeVisible()
   await page.getByRole('button', { name: 'Nanti dulu' }).tap()
   // Setelah dibatalkan, pemain bisa berjalan pergi.
   await expect(aksi).toBeEnabled()
   await a.dorong(0, 1)
-  await expect(aksi).toBeDisabled({ timeout: 8_000 })
+  await expect(aksi).toHaveCount(0, { timeout: 8_000 })
   await a.lepas()
   expect(masalah).toEqual([])
 })
@@ -143,13 +149,63 @@ for (const [width, height] of [[320, 568], [390, 664], [734, 331], [568, 320], [
     await page.evaluate((s) => { const t = (window as any).__toko; t.getState().atur(s); t.setState({ teks: 'b1-01-mulai', sebagian: null, dekat: true }) }, { ukuran, sisi })
     await expect(page.getByRole('button', { name: 'Mulai kegiatan' })).toBeEnabled()
     const k = await page.evaluate(() => {
-      const el = [document.getElementById('analog')!, document.getElementById('aksi')!, ...document.querySelectorAll('#akar .bg-lembar')]
-      return el.map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { nama: e.id || e.getAttribute('aria-label') || e.textContent!.slice(0, 20), left, right, top, bottom } })
+      const el = [document.getElementById('analog')!, ...document.querySelectorAll('#kelompok-aksi button'), ...document.querySelectorAll('#akar .bg-lembar')]
+      return [...el].map((e) => { const { left, right, top, bottom } = e.getBoundingClientRect(); return { bulat: e.id === 'analog' || !!e.closest('#kelompok-aksi'), nama: e.id || e.getAttribute('aria-label') || e.textContent!.slice(0, 20), left, right, top, bottom } })
     })
     for (const [i, a] of k.entries()) {
       expect(a.left >= 0 && a.top >= 0 && a.right <= width && a.bottom <= height, `${a.nama} di dalam layar (${ukuran}, ${sisi})`).toBe(true)
-      for (const b of k.slice(i + 1)) expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, `${a.nama} dan ${b.nama} (${ukuran}, ${sisi})`).toBe(false)
+      for (const b of k.slice(i + 1)) expect(a.bulat && b.bulat
+        ? Math.hypot(a.left + a.right - b.left - b.right, a.top + a.bottom - b.top - b.bottom) < a.right - a.left + b.right - b.left
+        : a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, `${a.nama} dan ${b.nama} (${ukuran}, ${sisi})`).toBe(false)
     }
     expect(k[0].left + k[0].right < width, `analog di ${sisi}`).toBe(sisi === 'kiri')
   }
+})
+
+test('unta duduk, makan, dielus, dan berdiri lewat tombol, lalu berjalan lagi saat analognya didorong', async ({ page }) => {
+  const masalah = awasi(page)
+  await masuk(page, 0, 'sedang', 1)
+  const a = await analog(page), tombol = (name: string) => page.getByRole('button', { name, exact: true })
+  const kepala = () => page.evaluate(() => { const d = (window as any).__dunia, V = d.kamera.position.constructor; d.unta.grup.updateMatrixWorld(true); let k: any; d.unta.grup.traverse((o: any) => { if (o.isSkinnedMesh) k = o.skeleton.bones[3] }); return (k.getWorldPosition(new V()).y - d.pos.y) as number })
+  const turun = () => page.evaluate(() => (window as any).__dunia.unta.turun as number)
+  const tegak = await kepala()
+  await tombol('Beri makan').tap()
+  await expect.poll(kepala, { message: 'kepalanya menunduk ke tanah' }).toBeLessThan(0.9)
+  await expect.poll(kepala, { timeout: 8_000, message: 'lalu tegak lagi sendiri' }).toBeGreaterThan(tegak - 0.15)
+  await tombol('Duduk').tap()
+  // Duduknya bertahap, tidak langsung melompat.
+  await page.waitForTimeout(500)
+  const tengah = await turun()
+  expect(tengah).toBeGreaterThan(0.02)
+  expect(tengah).toBeLessThan(0.7)
+  await expect.poll(turun, { timeout: 5_000 }).toBe(1)
+  await tombol('Elus unta').tap()
+  await expect.poll(() => page.evaluate(() => { let y = 0; (window as any).__dunia.unta.grup.traverse((o: any) => { if (o.isSkinnedMesh) y = Math.abs(o.skeleton.bones[1].rotation.y) }); return y })).toBeGreaterThan(0.4)
+  await tombol('Berdiri').tap()
+  await expect.poll(turun, { timeout: 5_000 }).toBe(0)
+  await tombol('Duduk').tap()
+  await expect.poll(turun, { timeout: 5_000 }).toBe(1)
+  const diam = (await dunia(page)).u
+  await a.dorong(0, 1)
+  await expect.poll(async () => (await dunia(page)).u, { timeout: 6_000 }).toBeGreaterThan(diam + 0.004)
+  expect(await turun()).toBeLessThan(0.1)
+  await expect(tombol('Duduk')).toBeVisible()
+  await a.lepas()
+  expect(masalah).toEqual([])
+})
+test('tombol lari menambah kecepatan, dan berhenti sendiri saat analognya dilepas', async ({ page }) => {
+  await masuk(page, 2, 'sedang', 2)
+  await page.evaluate(() => (window as any).__dunia.pindahKe(0.33))
+  const a = await analog(page), lari = page.getByRole('button', { name: 'Lari' })
+  await a.dorong(0, 1)
+  await page.waitForTimeout(1_000)
+  const biasa = (await dunia(page)).laju
+  await a.lepas()
+  await lari.tap()
+  await expect(lari).toHaveAttribute('aria-pressed', 'true')
+  await a.dorong(0, 1)
+  await page.waitForTimeout(1_000)
+  expect((await dunia(page)).laju).toBeGreaterThan(biasa * 1.35)
+  await a.lepas()
+  await expect(lari).toHaveAttribute('aria-pressed', 'false')
 })

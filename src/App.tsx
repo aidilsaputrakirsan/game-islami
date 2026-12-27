@@ -76,7 +76,7 @@ export function App() {
   const jarak = useRef<HTMLSpanElement>(null)
   const tangan = useRef<HTMLDivElement>(null)
   const [siap, setSiap] = useState(false)
-  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, bab: nomorBab, masuk, buka } = useToko()
+  const { mulai, panel, selesai, dekat, suara, setelan, tanpa3d, tingkat, kegiatan, maju, teks, sebagian, dikerjakan, sikap, bersiap, bab: nomorBab, masuk, buka } = useToko()
   const bab = useBab(), jumlah = bab.pos.length, pos = bab.pos[selesai]
 
   /** Anak 5–7 tahun mengandalkan suara. Setelah kalimatnya terdengar sampai habis, teksnya mengecil menjadi ikon pengeras. */
@@ -115,6 +115,7 @@ export function App() {
           if (t) { el.style.translate = `${t.x - 14}px ${t.y - 6}px`; el.style.scale = t.tekan ? '0.86' : '1' }
         },
         onUcap: (id) => ucap(id),
+        onSikap: (sikap) => useToko.setState({ sikap }),
         tuntun: (dekat, mundur) => {
           const a = tengah('analog')
           if (!a) return null
@@ -159,7 +160,7 @@ export function App() {
     return () => { clearTimeout(awal); clearTimeout(tunggu); d?.buang(); dunia.current = null }
   }, [ucap, nomorBab])
 
-  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan
+  const jelajah = mulai && !panel, berjalan = jelajah && !kegiatan && !bersiap
   const [judulPenuh, setJudulPenuh] = useState(true)
   useEffect(() => {
     if (!berjalan) return
@@ -204,9 +205,15 @@ export function App() {
   useEffect(() => { if (!dekat) setBatal(false) }, [dekat, selesai])
   const mulaiPos = useCallback(() => {
     const s = useToko.getState(), p = babKini().pos[s.selesai], d = dunia.current, kecil = s.tingkat === 'kecil'
-    if (!p || s.kegiatan || s.panel) return
+    if (!p || s.kegiatan || s.panel || s.bersiap) return
     setBatal(true)
-    if (!p.kegiatan || !d || s.dikerjakan === s.selesai) return s.buka('baca')
+    // Pemain yang memakai analog melihat untanya duduk dulu, baru kegiatan atau kisahnya terbuka.
+    const setelahDuduk = (lalu: () => void, menepi?: boolean) => {
+      if (!d || !s.setelan.analog) return lalu()
+      useToko.setState({ bersiap: true, teks: null })
+      d.dudukDulu(() => { useToko.setState({ bersiap: false }); lalu() }, menepi)
+    }
+    if (!p.kegiatan || !d || s.dikerjakan === s.selesai) return setelahDuduk(() => s.buka('baca'), kecil)
     ingatan.current = null
     useToko.setState({ kegiatan: p.kegiatan, maju: null })
     d.mulaiKegiatan(p.kegiatan, s.tingkat)
@@ -216,13 +223,14 @@ export function App() {
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
       giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
     }
-    ucap(ajakan[p.kegiatan], p.kegiatan !== 'kebaikan' ? undefined : () => {
+    const { kegiatan: jenis } = p
+    setelahDuduk(() => ucap(ajakan[jenis], jenis !== 'kebaikan' ? undefined : () => {
       const { kegiatan, maju, tingkat } = useToko.getState()
       if (kegiatan === 'kebaikan' && maju?.isi === 0) ucap(tingkat === 'kecil' ? '51-silaturahmi' : '56-kebaikan-cari')
-    })
+    }))
   }, [ucap])
   const tinggalBaca = tanpa3d || dikerjakan === selesai
-  const bisaMulai = jelajah && !!pos && !kegiatan && (dekat || tinggalBaca)
+  const bisaMulai = berjalan && !!pos && (dekat || tinggalBaca)
   // Dengan analog, pemain menekan tombol aksinya sendiri. Tanpa analog, kegiatannya langsung dimulai saat unta sampai.
   // Anak 5–7 tahun belum tentu tahu harus menekan apa, jadi setelah beberapa detik kegiatannya dimulai sendiri.
   const analog = setelan.analog && !tanpa3d, tungguAksi = !analog ? 0 : tingkat === 'kecil' ? 4000 : null
@@ -235,7 +243,7 @@ export function App() {
   const batalkan = useCallback(() => {
     dunia.current?.akhiriKegiatan(false)
     diam()
-    useToko.setState({ kegiatan: null, maju: null, teks: null })
+    useToko.setState({ kegiatan: null, maju: null, teks: null, bersiap: false })
   }, [])
   useEffect(() => {
     if (!kegiatan) return
@@ -319,8 +327,8 @@ export function App() {
           {/* Di layar tegak teksnya di atas analog. Di layar yang lebar, teksnya di antara analog dan tombol aksi. */}
           <div className={kontrol ? 'grid grid-cols-[auto_1fr_auto] items-end gap-3 px-1.5 pb-2' : 'flex flex-col items-center gap-3'}>
             {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-1' : 'col-start-3'}`}><Analog ukuran={setelan.ukuran} onGeser={geserTuas} /></div>}
-            {kontrol && pos && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} nama={namaAksi} gambar={namaAksi === 'Baca' ? 'buku' : 'tangan'} bisa={bisaMulai} onTekan={() => { getar(14); mulaiPos() }} /></div>}
-            {maju && <div className="pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>}
+            {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
+            {maju && !bersiap && <div className="pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>}
             {!kontrol && bisaMulai && (batal || tinggalBaca) && (
               <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{namaAksi}</button>
             )}
@@ -337,7 +345,7 @@ export function App() {
           </div>
         </div>
       )}
-      {keping !== null && jelajah && !kegiatan && (
+      {keping !== null && berjalan && (
         <div role="status" className="muncul-sebentar pointer-events-none absolute inset-x-0 top-[16%] mx-auto w-fit rounded-full bg-lembar p-4 pendek:top-[8%] pendek:p-2">
           <Bintang isi={keping + 1} total={jumlah} baru={keping} className="size-36 pendek:size-28" />
           <span className="sr-only">Keping {keping + 1} dari {jumlah} terpasang</span>

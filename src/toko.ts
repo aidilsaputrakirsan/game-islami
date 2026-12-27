@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { BAB, DAFTAR_BAB, type NomorBab } from './data/bab'
 import type { IdNarasi } from './data/narasi'
 import type { JenisKegiatan } from './data/skema'
+import type { Sikap } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { layarSentuh } from './layar'
 
@@ -53,6 +54,10 @@ type Toko = {
   /** Kemajuan bab yang sedang dibuka. Pos dibuka berurutan, jadi satu angka cukup. */
   selesai: number
   dekat: boolean
+  /** Yang sedang dilakukan unta pemain. */
+  sikap: Sikap
+  /** Untanya sedang duduk dulu sebelum kegiatan atau kisahnya dimulai. */
+  bersiap: boolean
   suara: boolean
   setelan: Setelan
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
@@ -81,12 +86,12 @@ function dariLama(isi: string | null) {
   } catch { return null }
 }
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
-const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false } as const
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, suara: true, setelan: SETELAN, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, suara: true, setelan: SETELAN, tanpa3d: false,
       masuk: (ulang) => set((s) => (ulang ? { ...HENING, mulai: true, selesai: 0, kemajuan: { ...s.kemajuan, [s.bab]: 0 } } : { ...HENING, mulai: true })),
       pilihBab: (bab) => set((s) => ({ ...HENING, mulai: false, teks: null, bab, selesai: s.kemajuan[bab] ?? 0 })),
       keluar: () => set({ ...HENING, mulai: false, teks: null }),

@@ -105,10 +105,25 @@ Di perangkat sentuh, analog dan tombol aksi menyala sejak awal untuk semua umur.
 | Analog didorong ke depan | Unta maju. Dorongan ringan membuatnya berjalan pelan |
 | Analog ditarik ke bawah | Pandangan berputar sekali, lalu unta maju ke arah barunya |
 | Mendekati kitab tujuan | Unta dibelokkan pelan-pelan ke kitabnya dan berhenti di sana, jadi anak cukup mendorong lurus |
-| Unta sampai | Tombol aksi menyala. Pemain menekannya untuk memulai kegiatan atau membaca |
+| Unta sampai | Tombol besar berganti menjadi "Mulai" atau "Baca" dan menyala |
+| Tombol besar ditekan di depan kitab | Unta berjalan ke tempat menunggunya dan duduk dulu, lalu kegiatan atau kisahnya terbuka. Lamanya sekitar 2 sampai 3 detik |
 | Umur 5–7 tahun, tombolnya tidak ditekan selama 4 detik | Kegiatannya dimulai sendiri |
 | Pemain diam | Gambar tangan menunjukkan gerakan analog, atau tombol aksi kalau unta sudah sampai |
 | Analog dimatikan | Kegiatan langsung dimulai saat unta sampai, seperti sebelumnya |
+
+Di perjalanan, tombol di seberang analog dipakai untuk bermain dengan unta:
+
+| Tombol | Yang terjadi | Papan tombol |
+|---|---|---|
+| Duduk atau Berdiri (besar) | Unta menekuk kaki depan dulu, baru kaki belakang. Saat berdiri urutannya terbalik, seperti unta sungguhan | Spasi |
+| Beri makan | Unta menunduk dan merumput sekitar 4 detik | E |
+| Elus unta | Unta menoleh ke pemain dan mengangguk | Q |
+| Lari | Lebih cepat 1,6 kali sampai analognya dilepas | Shift, ditahan |
+
+- Kamera bergeser ke samping selama unta duduk, makan, atau dielus, karena dari belakang gerakannya tertutup badan. Kamera memilih sisi yang lebih lapang.
+- Unta yang duduk berdiri sendiri saat pemain mendorong analog atau mengetuk jalan.
+- Selama kegiatan dan kisah, unta duduk menunggu, apa pun cara bermainnya.
+- Bentuk duduknya dihitung di `sikapDuduk` dalam `src/dunia/hewan.ts`, sehingga lutut dan telapaknya tidak menembus tanah.
 
 Analog dan tombol aksi menghilang selama kegiatan dan kisah, karena di sana pemain menyentuh barangnya langsung. Browser tidak mengirim `click` untuk jari kedua selama jari pertama masih menahan analog, jadi tombol aksi juga menerima `pointerup`.
 
@@ -266,8 +281,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 3
 
-- 175 uji isi, medan, narasi, dan soal kegiatan lulus.
-- 138 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 179 uji isi, medan, narasi, soal kegiatan, dan gerak unta lulus.
+- 142 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Semua kitab di ketiga bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.

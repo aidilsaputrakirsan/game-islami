@@ -150,7 +150,8 @@ function Tentang({ tutup }: { tutup: () => void }) {
         {bisaDisentuh && <Baris t="Memulai kegiatan" d="Tekan tombol di seberang analog saat menyala" />}
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
         <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta' : 'Ketuk tanah di belakang unta'} />
-        <Baris t="Papan tombol" d="Panah untuk berjalan, Enter untuk langkah berikutnya" />
+        {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
+        <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
       <p className="mt-2">{bisaPenuh ? 'Buka Pengaturan lewat ikon gerigi di kanan atas, lalu nyalakan Layar penuh. Di HP Android, layarnya ikut direbahkan.'

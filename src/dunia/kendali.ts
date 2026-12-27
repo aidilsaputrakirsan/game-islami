@@ -3,8 +3,12 @@ type Terima = {
   geser(x: number, y: number, naik: number): void
   /** ketuk = jari hampir tidak bergeser sejak menyentuh layar. */
   lepas(ketuk: boolean): void
-  langkah(): void
+  /** Enter atau spasi. */
+  langkah(spasi: boolean): void
+  aksi(a: AksiUnta): void
+  lari(ya: boolean): void
 }
+export type AksiUnta = 'duduk' | 'makan' | 'elus' | 'lari'
 const TOMBOL: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
 
 /** Semua bisa dimainkan dengan satu jari. Papan tombol hanya jalan tambahan. */
@@ -20,9 +24,11 @@ export class Kendali {
       if (!this.aktif || e.ctrlKey || e.metaKey || e.altKey) return
       if (TOMBOL[e.code]) { e.preventDefault(); this.tombol.add(e.code) }
       // Enter dan spasi milik tombol HTML yang sedang difokuskan, bukan milik dunia 3D.
-      else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); terima.langkah() }
+      else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); terima.langkah(e.code === 'Space') }
+      else if (!e.repeat && (e.code === 'KeyE' || e.code === 'KeyQ')) terima.aksi(e.code === 'KeyE' ? 'makan' : 'elus')
+      else if (!e.repeat && e.key === 'Shift') terima.lari(true)
     }, o)
-    addEventListener('keyup', (e) => this.tombol.delete(e.code), o)
+    addEventListener('keyup', (e) => { this.tombol.delete(e.code); if (e.key === 'Shift') terima.lari(false) }, o)
     addEventListener('blur', () => this.lepas(), o)
     kanvas.addEventListener('pointerdown', (e) => {
       // Jari kedua diabaikan, karena anak kecil sering tidak sengaja menempelkan telapak tangan.
