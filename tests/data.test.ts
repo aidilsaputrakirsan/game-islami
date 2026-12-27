@@ -43,14 +43,13 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         if (p.terjemah.sumber.startsWith('hadeethenc')) expect(s.derajat.toLowerCase()).toContain('sahih')
         else expect(s.takhrij).toBe(p.kutipan.rujukan.label)
       })
-      for (const k of [p.terkait, ...(p.ulama ?? [])]) {
-        if (k) it(`kutipan ${k.rujukan.label} ada di sumbernya`, () => {
+      for (const k of [...(p.terkait ?? []), ...(p.ulama ?? [])]) {
+        it(`kutipan ${k.rujukan.label} ada di sumbernya`, () => {
           expect(tanpaHarakat(baca(k.rujukan.sumber).teks)).toContain(tanpaHarakat(k.arab))
         })
       }
       it('nomor pada label cocok dengan berkas sumber dan halamannya tercatat', () => {
-        for (const r of [p.kutipan.rujukan, p.terkait?.rujukan, ...(p.ulama ?? []).map((k) => k.rujukan)]) {
-          if (!r) continue
+        for (const r of [p.kutipan.rujukan, ...[...(p.terkait ?? []), ...(p.ulama ?? [])].map((k) => k.rujukan)]) {
           expect(existsSync(berkas(r.sumber))).toBe(true)
           const no = r.label.match(/(\d+)$/)?.[1]
           if (no) expect(r.sumber.endsWith('-' + no)).toBe(true)
@@ -66,8 +65,11 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         if (p.adegan.includes('gunung')) expect(bab.nomor).toBe(3)
         // Kalimat inti diulang di jalan sebagai satu potongan rekaman, jadi nomornya harus berurutan.
         p.inti.forEach((k, i) => { expect(k).toBeLessThan(n); if (i) expect(k).toBe(p.inti[i - 1] + 1) })
+        const rekaman = new URL(`../src/narasi/${p.kisah}.mp3`, import.meta.url)
+        // Kisah yang belum direkam dibacakan per kalimat oleh suara perangkat, jadi belum ada jeda yang bisa diukur.
+        if (!existsSync(rekaman)) return expect(jeda, 'jeda diukur dari rekaman yang sudah ada').toBeUndefined()
         expect(jeda).toHaveLength(n - 1)
-        const lama = (statSync(new URL(`../src/narasi/${p.kisah}.mp3`, import.meta.url)).size * 8) / 128_000
+        const lama = (statSync(rekaman).size * 8) / 128_000
         ;[0, ...jeda!, lama].forEach((d, i, a) => { if (i) expect(d - a[i - 1], `kalimat ke-${i}`).toBeGreaterThan(1) })
       })
       it('jawaban tantangan sah', () => {

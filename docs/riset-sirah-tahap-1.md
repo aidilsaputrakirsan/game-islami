@@ -21,7 +21,7 @@ Sunnah.com dan Dorar.net menolak akses otomatis. Penolakan itu tidak diakali. Te
 | Shamela: [Bukhari](https://shamela.ws/book/1681), [Muslim](https://shamela.ws/book/1727), [Fathul Bari](https://shamela.ws/book/1673), [Syarh an-Nawawi](https://shamela.ws/book/1711) | Teks Arab, juz, dan halaman | Teks digital dari edisi cetak |
 | [HadeethEnc](https://hadeethenc.com) | Terjemahan Indonesia dan derajat hadits | Teks tidak boleh diubah dan nama situs wajib disebut |
 | [Islam Q&A bahasa Indonesia](https://islamqa.info/id) | Terjemahan Muslim 1162 dan 976, yang belum ada di HadeethEnc | Hanya dipakai kalau artikelnya mengutip hadits Bukhari atau Muslim yang sama |
-| [Hadits Prophet](https://hadithprophet.com) | Terjemahan Bukhari 7, 364, dan 1664, yang belum ada di dua situs di atas | Situsnya tidak menyebut nama penerjemah, jadi hanya dipakai kalau tidak ada pilihan lain. Nomor hadits di halamannya diperiksa otomatis |
+| [Hadits Prophet](https://hadithprophet.com) | Terjemahan Bukhari 7, 364, 1590, 1664, 3876, 3887, 3889, dan 4770, serta Muslim 1795, yang belum ada atau tidak lengkap di dua situs di atas | Situsnya tidak menyebut nama penerjemah, jadi hanya dipakai kalau tidak ada pilihan lain. Nomor hadits di halamannya diperiksa otomatis |
 | [QuranEnc](https://quranenc.com) dan [Quran.com](https://quran.com) | Teks ayat dan terjemah Kemenag | Teks Arab kedua sumber sudah dibandingkan dan sama |
 
 Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya harus diminta sendiri lewat GitHub, dan bisa dipakai sebagai pembanding tambahan.
@@ -34,15 +34,15 @@ Sunnah.com juga punya [API resmi](https://github.com/sunnah-com/api). Kuncinya h
 | Ibnul Qayyim | Zadul Ma'ad | Tahun kelahiran |
 | Ibnu Katsir | As-Sirah an-Nabawiyyah | Perbandingan pendapat tanggal lahir |
 | Adz-Dzahabi | Tarikhul Islam, Siyar A'lam an-Nubala' | Kritik kisah Bahira |
-| An-Nawawi | Al-Minhaj Syarh Shahih Muslim | Penjelasan hadits Muslim di Bab 1, termasuk nukilan Qadhi 'Iyadh |
-| Ibnu Hajar | Fathul Bari | Penjelasan hadits Bukhari di Bab 1 sampai 3, tanggal wafat, tambahan az-Zuhri, kritik sanad |
+| An-Nawawi | Al-Minhaj Syarh Shahih Muslim | Penjelasan hadits Muslim di Bab 1 dan Bab 4, termasuk nukilan Qadhi 'Iyadh |
+| Ibnu Hajar | Fathul Bari | Penjelasan hadits Bukhari di Bab 1 sampai 4, tanggal wafat, tambahan az-Zuhri, kritik sanad |
 | Al-Albani | As-Silsilah adh-Dha'ifah, takhrij Fiqhus Sirah | Penilaian sanad kisah populer |
 | Akram Dhiya' al-'Umari | As-Sirah an-Nabawiyyah ash-Shahihah | Sirah dengan kaidah ahli hadits |
 | Muhammad al-'Awsyan | Ma Sya'a wa Lam Yatsbut fis Sirah | Daftar kisah populer yang tidak terbukti |
 
 Al-'Umari pernah menjadi ketua Program Pascasarjana dan ketua Majelis Ilmiah di Universitas Islam Madinah ([biografi di Shamela](https://shamela.ws/author/1003)).
 
-Untuk Bab 1 sampai Bab 3, penjelasan Ibnu Hajar dan an-Nawawi diambil langsung dari teks Fathul Bari dan Syarh Shahih Muslim. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
+Untuk Bab 1 sampai Bab 4, penjelasan Ibnu Hajar dan an-Nawawi diambil langsung dari teks Fathul Bari dan Syarh Shahih Muslim. Pendapat ulama klasik di bagian lain masih dibaca lewat kutipan di Islam Q&A dan kitab al-'Awsyan, bukan langsung dari kitab aslinya.
 
 ## Daftar peristiwa
 
@@ -144,7 +144,26 @@ Setelah jeda wahyu, turun perintah untuk bangkit memberi peringatan.
 
 ### Bab 4. Dakwah di Makkah
 
-Lokasi: Bukit Shafa dan sekitarnya
+Lokasi: Lembah dan bukit batu di sekitar Makkah
+
+Di game, bab ini dipecah menjadi delapan bacaan. Wafatnya Abu Thalib dan Khadijah dijadikan satu. Urutannya mengikuti urutan umum kitab sirah, karena haditsnya tidak selalu menyebut tahun. Angka setelah rujukan adalah juz/halaman.
+
+| Bacaan | Hadits utama | Riwayat lain | Penjelasan ulama |
+|---|---|---|---|
+| 1. Seruan di Bukit Shafa | [Shahih al-Bukhari 4770](https://shamela.ws/book/1681/7043), 6/111 | [Shahih Muslim 207](https://shamela.ws/book/1727/453), 1/193 | [Syarh an-Nawawi](https://shamela.ws/book/1711/562), 3/82 |
+| 2. Dibela Abu Bakar | [Shahih al-Bukhari 3678](https://shamela.ws/book/1681/5603), 5/10 | [Shahih al-Bukhari 3856](https://shamela.ws/book/1681/5833), 5/46 | [Fathul Bari](https://shamela.ws/book/1673/3996), 7/168 |
+| 3. Hijrah ke Habasyah | [Shahih al-Bukhari 3876](https://shamela.ws/book/1681/5861), 5/51 | [3905](https://shamela.ws/book/1681/5899), 5/58 dan [3877](https://shamela.ws/book/1681/5863), 5/51 | Fathul Bari [7/188](https://shamela.ws/book/1673/4016) dan [7/189](https://shamela.ws/book/1673/4017) |
+| 4. Boikot kaum Quraisy | [Shahih al-Bukhari 1590](https://shamela.ws/book/1681/2555), 2/148 | - | [Fathul Bari](https://shamela.ws/book/1673/4021), 7/193 |
+| 5. Abu Thalib dan Khadijah | [Shahih al-Bukhari 3884](https://shamela.ws/book/1681/5872), 5/52 | [3883](https://shamela.ws/book/1681/5871), 5/52 dan [3896](https://shamela.ws/book/1681/5889), 5/56 | [al-'Awsyan](https://shamela.ws/book/97932/66), hlm. 67 |
+| 6. Ditolak, tetapi tetap berharap | [Shahih Muslim 1795](https://shamela.ws/book/1727/4594), 3/1420 | [Shahih Muslim 1552](https://shamela.ws/book/1727/3900), 3/1188 | [Fathul Bari](https://shamela.ws/book/1673/3510), 6/316 |
+| 7. Isra dan Mi'raj | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), 5/52 | [Shahih al-Bukhari 3886](https://shamela.ws/book/1681/5876), 5/52 | [Fathul Bari](https://shamela.ws/book/1673/4025), 7/197 |
+| 8. Bai'at Aqabah | [Shahih al-Bukhari 3889](https://shamela.ws/book/1681/5881), 5/54 | - | [Fathul Bari](https://shamela.ws/book/1673/4049), 7/221 |
+
+Hal yang sengaja dijaga di bab ini:
+
+- **Habasyah:** Abu Musa berlayar dari Yaman, bukan dari Makkah. Game menyebutkannya, supaya hadits perahu tidak disangka cerita rombongan pertama. Ucapan Asma' di Bukhari 4230 tentang "disakiti dan takut" berbicara tentang keadaan di Habasyah. Karena itu, keadaan di Makkah dirujuk ke Bukhari 3905.
+- **Boikot:** Ibnu Hajar menjelaskan bahwa al-Bukhari tidak mendapati rincian kisahnya yang shahih menurut syaratnya. Lama boikot dan kisah lembaran yang dimakan rayap tidak diceritakan.
+- **Penolakan:** haditsnya menyebut "hari Aqabah", tetapi yang dimaksud adalah peristiwa Thaif bersama kaum Tsaqif, bukan Bai'at Aqabah.
 
 **15. Seruan di Bukit Shafa** ([Bukhari 4770](https://shamela.ws/book/1681/7043), juz 6 hlm. 111; Muslim 208)  
 Beliau ﷺ naik ke Shafa dan memanggil suku-suku Quraisy.
@@ -376,9 +395,9 @@ Kisah runtuhnya balkon istana Kisra dan padamnya api Persia pada malam kelahiran
 
 ## Yang masih perlu dicek manusia
 
-- Kutipan Bukhari untuk 42 peristiwa sudah cocok dengan teks digital cetakan Sulthaniyyah. Kutipan Muslim yang dicek (nomor 2276, 1162, 162, 976, 2436, 1218, 160, 161, 2277, dan 1780) juga ditemukan di edisi 'Abdul Baqi. Ustaz atau ahli hadits tetap perlu memeriksanya sebelum rilis.
+- Kutipan Bukhari untuk 42 peristiwa sudah cocok dengan teks digital cetakan Sulthaniyyah. Kutipan Muslim yang dicek (nomor 2276, 1162, 162, 976, 2436, 1218, 160, 161, 2277, 1780, 207, 1795, dan 1552) juga ditemukan di edisi 'Abdul Baqi. Ustaz atau ahli hadits tetap perlu memeriksanya sebelum rilis.
 - Nomor rujukan tambahan yang ditulis tanpa juz dan halaman belum dicocokkan ke edisi cetak, kecuali nomor Muslim yang disebut di atas.
-- Tiga terjemahan dari Hadits Prophet (Bukhari 7, 364, dan 1664) tidak diketahui penerjemahnya, jadi perlu didahulukan saat diperiksa.
+- Sembilan terjemahan dari Hadits Prophet (Bukhari 7, 364, 1590, 1664, 3876, 3887, 3889, dan 4770, serta Muslim 1795) tidak diketahui penerjemahnya, jadi perlu didahulukan saat diperiksa. Di Bab 4 sudah ditemukan dua kekeliruan: terjemahan 1590 melewatkan Bani Hasyim, dan terjemahan 4770 salah menyebut nama orang yang menolak seruan. Yang pertama dijelaskan di game, yang kedua tidak dikutip.
 - Peletakan Hajar Aswad, gelar al-Amin, dan perjalanan dagang ke Syam belum dimuat di Bab 2. Ketiganya tidak ada di Shahih al-Bukhari maupun Muslim, dan penilaian ulama atas sanadnya belum diteliti.
 - Pilihan penggalan hadits, penjelasan, dan soal di game perlu dibaca ulang oleh orang yang menguasai bahasa Arab.
 - Tahun hijriah tiap perang belum dicantumkan, kecuali yang disebut di haditsnya sendiri. Kalau mau ditampilkan, perlu rujukan tersendiri.

@@ -114,7 +114,7 @@ test('menarik analog ke bawah memutar pandangan sekali, dan melepasnya menghenti
   expect(pelan).toBeGreaterThan(1)
   expect(penuh).toBeGreaterThan(pelan * 1.3)
 })
-for (const bab of [1, 2, 3] as const) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
+for (const bab of [1, 2, 3, 4] as const) test(`Bab ${bab}: semua kitab bisa dicapai hanya dengan mendorong lurus`, async ({ page }) => {
   await masuk(page, 0, 'besar', bab)
   const a = await analog(page)
   pakaiMedan(bab)

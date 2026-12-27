@@ -1,6 +1,6 @@
 /**
  * Semua kalimat narator. Nama kunci = nama berkas rekaman di src/narasi (tanpa .mp3).
- * Awalan `b1-` menandai Bab 1, dan `b2-` Bab 2. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
+ * Awalan `b1-` menandai Bab 1, `b2-` Bab 2, dan seterusnya. Tanpa awalan berarti Bab 3 atau kalimat umum (`02`, `03`).
  * Angka pertamanya adalah nomor pos, dan dipakai untuk mengunduh rekaman lebih awal.
  * Narator hanya bercerita. Ia tidak memerankan Rasulullah ﷺ, malaikat, keluarga, atau sahabat.
  */
@@ -119,6 +119,42 @@ export const NARASI = {
   'b2-50-khadijah-kisah': 'Rasulullah ﷺ menikah dengan Khadijah. Selama Khadijah masih hidup, beliau tidak menikah dengan wanita lain. Setelah beliau menjadi nabi, Malaikat Jibril membawa kabar gembira, bahwa ada rumah di surga untuk Khadijah.',
 
   'b2-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah ﷺ.',
+  'b4-01-mulai': 'Assalamu\'alaikum. Ayo berjalan di antara bukit-bukit Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika mengajak orang-orang kepada Allah. Ketuk jalannya, dan untamu akan berjalan ke sana.',
+
+  'b4-10-bukit-ajak': 'Ada apa, ya, di balik bukit ini? Geser jarimu ke atas untuk naik.',
+  'b4-11-bukit-ajak-cari': 'Dari bawah sini, lembahnya tidak terlihat. Naiklah, lalu cari lima hal di balik bukit.',
+  'b4-12-bukit-bantu': 'Geser jarimu ke atas, pelan-pelan.',
+  'b4-13-bukit-cari': 'Sekarang lembahnya terlihat. Ketuk apa saja yang kamu temukan di bawah sana.',
+  'b4-14-bukit-kisah': 'Suatu hari, Rasulullah ﷺ naik ke Bukit Shafa dan memanggil orang-orang Quraisy. Beliau bertanya, kalau beliau mengabarkan ada pasukan berkuda di lembah, apakah mereka percaya. Mereka menjawab, ya, karena beliau selalu jujur. Lalu beliau memperingatkan mereka tentang azab Allah yang keras.',
+
+  'b4-20-dibela-kisah': 'Ketika Rasulullah ﷺ sedang shalat, seorang musuh datang dan menyakiti beliau. Abu Bakar segera datang menolong, dan mendorong orang itu menjauh. Abu Bakar menegur mereka, mengapa beliau disakiti hanya karena berkata, Tuhanku adalah Allah.',
+
+  'b4-30-perahu-ajak': 'Perahu kecil ini mau ke seberang. Ketuk pelampungnya, dan perahunya berlayar ke sana.',
+  'b4-31-perahu-ajak-jalur': 'Bawa perahu kecil ini ke seberang. Pilih jalan yang tidak terhalang batu.',
+  'b4-32-perahu-bantu': 'Ketuk pelampung yang dekat dengan perahunya.',
+  'b4-33-perahu-batu': 'Ada batu di jalan itu. Coba lewat pelampung yang lain.',
+  'b4-34-perahu-kisah': 'Di Makkah, kaum muslimin diganggu dan disakiti. Sebagian sahabat lalu hijrah ke negeri Habasyah yang jauh. Ada juga yang datang ke sana naik perahu. Rasulullah ﷺ berkata bahwa orang-orang yang naik perahu itu mendapat dua kali hijrah.',
+
+  'b4-40-air-ajak': 'Air di kendi ini sedikit. Ayo bagi sama rata ke semua mangkuk.',
+  'b4-41-air-ajak-jumlah': 'Bagi airnya dengan adil. Satu takar untuk satu orang, sesuai angka di papannya.',
+  'b4-42-air-bantu': 'Ketuk mangkuknya untuk menuangkan air.',
+  'b4-43-air-cukup': 'Yang ini sudah cukup. Coba lihat, mangkuk mana yang masih kurang.',
+  'b4-44-air-kisah': 'Orang Quraisy pernah bersumpah untuk memusuhi keluarga besar Rasulullah ﷺ. Mereka tidak mau berjual beli, dan tidak mau menikah dengan keluarga beliau. Mereka baru mau berhenti kalau Rasulullah ﷺ diserahkan kepada mereka.',
+
+  'b4-50-wafat-kisah': 'Abu Thalib adalah paman Rasulullah ﷺ yang selalu melindungi beliau. Menjelang pamannya wafat, beliau mengajaknya mengucapkan La ilaha illallah. Tetapi pamannya tidak mau. Khadijah, istri beliau, juga wafat, tiga tahun sebelum hijrah.',
+
+  'b4-60-tanam-ajak': 'Ini biji kurma. Ayo tanam di lubangnya, lalu sirami.',
+  'b4-61-tanam-ajak-urut': 'Tanam bijinya, tutup dengan tanah, lalu sirami. Satu per satu, dengan sabar.',
+  'b4-62-tanam-bantu': 'Ketuk barangnya, atau geser ke lubang tanam.',
+  'b4-63-tanam-lain': 'Belum waktunya. Bijinya dulu, lalu tanah, lalu air.',
+  'b4-64-tanam-tumbuh': 'Pohon tidak langsung tinggi. Kita menunggu dengan sabar, sambil berharap kepada Allah.',
+  'b4-65-tanam-kisah': 'Suatu hari, Rasulullah ﷺ ditolak oleh orang-orang yang beliau ajak, dan beliau sangat sedih. Malaikat penjaga gunung menawarkan untuk menghukum mereka. Tetapi beliau tidak mau. Rasulullah ﷺ berharap, kelak anak cucu mereka menyembah Allah.',
+
+  'b4-70-isra-kisah': 'Pada suatu malam, Allah memperjalankan Rasulullah ﷺ dari Makkah ke Baitul Maqdis. Lalu beliau naik ke langit bersama Malaikat Jibril. Di sana, Allah mewajibkan shalat lima waktu. Karena itu, setiap hari kita shalat lima kali.',
+
+  'b4-80-aqabah-kisah': 'Suatu malam, orang-orang dari Madinah menemui Rasulullah ﷺ di Aqabah. Mereka berjanji setia kepada Islam. Sejak itu, Islam semakin tersebar. Kelak, beliau hijrah ke kota mereka.',
+
+  'b4-90-tamat': 'Alhamdulillah, perjalanan kita di Bab Dakwah di Makkah sudah selesai. Semoga kita bisa meneladani kesabaran Rasulullah ﷺ.',
 } as const
 export type IdNarasi = keyof typeof NARASI
 /** Kalimat-kalimat sebuah kisah. Tanda kutip penutup ikut kalimat sebelumnya. */

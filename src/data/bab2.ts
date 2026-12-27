@@ -177,11 +177,11 @@ export const bab2: Bab = {
         teks: "Dari Aisyah -raḍiyallāhu 'anhā-, ia berkata, \"Nabi -ṣallallāhu 'alaihi wa sallam- tidak menikah lagi sampai Khadijah wafat.\"",
         sumber: 'hadeethenc-11176',
       },
-      terkait: {
+      terkait: [{
         teks: 'Setelah beliau ﷺ menjadi nabi, Malaikat Jibril membawa salam dari Allah untuk Khadijah, dan kabar gembira tentang sebuah rumah di surga. Di sana tidak ada keributan dan tidak ada rasa lelah.',
         arab: 'فَاقْرَأْ عَلَيْهَا السَّلَامَ مِنْ رَبِّهَا وَمِنِّي، وَبَشِّرْهَا بِبَيْتٍ فِي الْجَنَّةِ مِنْ قَصَبٍ لَا صَخَبَ فِيهِ وَلَا نَصَبَ',
         rujukan: { label: 'Shahih al-Bukhari 3820', sumber: 'bukhari-3820' },
-      },
+      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Hal ini tidak diperselisihkan oleh para ahli sejarah, dan menunjukkan betapa tinggi kedudukan Khadijah di sisi beliau ﷺ.',

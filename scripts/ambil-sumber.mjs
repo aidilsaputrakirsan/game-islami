@@ -56,18 +56,48 @@ const SHAMELA = [
   ['fath-3-517', 1673, 2184, 'وقفة بعرفة قبل الهجرة'],
   ['fath-7-137', 1673, 3965, 'لا اختلاف فيه بين أهل العلم'],
   ['fath-7-138', 1673, 3966, 'لؤلؤة مجوفة'],
+  // Bab 4
+  ['bukhari-4770', 1681, 7043, '٤٧٧٠ - '],
+  ['muslim-207', 1727, 453, '(٢٠٧)'],
+  ['nawawi-3-82', 1711, 562, 'العين والطليعة'],
+  ['bukhari-3678', 1681, 5603, '٣٦٧٨ - '],
+  ['bukhari-3856', 1681, 5833, '٣٨٥٦ - '],
+  ['fath-7-168', 1673, 3996, 'ولم يكن حاضرا للقصة التي وقعت بالطائف'],
+  ['bukhari-3876', 1681, 5861, '٣٨٧٦ - '],
+  ['bukhari-3905', 1681, 5899, '٣٩٠٥ - '],
+  ['bukhari-3877', 1681, 5863, '٣٨٧٧ - '],
+  ['fath-7-188', 1673, 4016, 'وكان وقوع ذلك مرتين'],
+  ['fath-7-189', 1673, 4017, 'أي إلى المدينة'],
+  ['bukhari-1590', 1681, 2555, '١٥٩٠ - '],
+  ['fath-7-193', 1673, 4021, 'أصل القصة'],
+  ['bukhari-3884', 1681, 5872, '٣٨٨٤ - '],
+  ['bukhari-3883', 1681, 5871, '٣٨٨٣ - '],
+  ['bukhari-3896', 1681, 5889, '٣٨٩٦ - '],
+  ['awsyan-67', 97932, 66, 'لم ترد هذه التسمية'],
+  ['muslim-1795', 1727, 4594, '(١٧٩٥)'],
+  ['muslim-1552', 1727, 3900, '(١٥٥٢)'],
+  ['fath-6-316', 1673, 3510, 'بيان شفقة النبي'],
+  ['bukhari-3887', 1681, 5878, '٣٨٨٧ - '],
+  ['bukhari-3886', 1681, 5876, '٣٨٨٦ - '],
+  ['fath-7-197', 1673, 4025, 'وقعا في ليلة واحدة في اليقظة'],
+  ['bukhari-3889', 1681, 5881, '٣٨٨٩ - '],
+  ['fath-7-221', 1673, 4049, 'وقع بيننا الميثاق'],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
   [11890, 'Shahih Muslim 976', '“Nabi shallallahu ‘alaihi wasallam pernah melakukan ziarah kubur', 'dan Ahmad)'],
 ]
-// Untuk hadits Bukhari yang belum ada di HadeethEnc dan Islam Q&A. Situs ini tidak menyebut nama penerjemahnya,
+// Untuk hadits Bukhari dan Muslim yang belum ada di HadeethEnc dan Islam Q&A. Situs ini tidak menyebut nama penerjemahnya,
 // jadi penggalan yang dipakai dibandingkan dulu dengan teks Arabnya. [nomor halaman, nomor hadits di Shahih al-Bukhari]
-const HADITHPROPHET = [[30959, 7], [31304, 364], [32506, 1664]]
+// Penomoran Shahih Muslim di situs ini berbeda, jadi yang dicatat: nomor cetakan 'Abdul Baqi, nomor di situs, dan isi Arab yang wajib ada.
+const HADITHPROPHET = [
+  [30959, 7], [31304, 364], [32506, 1664], [35350, 4770], [34540, 3876], [32440, 1590], [34551, 3887], [34553, 3889],
+  [50606, 1795, 4653, 'من أصلابهم من يعبد الله وحده'],
+]
 // [nomor surat, ayat pertama, ayat terakhir]
-const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11]]
+const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1]]
 
 const ambil = async (url) => {
   const r = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })
@@ -118,12 +148,14 @@ async function islamqa([id, hadits, awal, akhir]) {
   if (a < 0 || b < 0) throw new Error(`Kutipan ${hadits} tidak ditemukan (${url})`)
   await simpan(`islamqa-${id}`, { penerbit: 'Islam Q&A (islamqa.info)', url, takhrij: hadits, teks: t.slice(a, b + akhir.length) })
 }
-async function hadithprophet([id, nomor]) {
+async function hadithprophet([id, nomor, diSitus, isiArab]) {
   const url = `https://hadithprophet.com/Hadith-translation-${id}.html`
   const t = polos((await (await ambil(url)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
   const isi = t.split('ترجمة الحديث باللغة الإندونيسية')[1]?.split('ترجمة الحديث باللغة')[0].trim()
-  if (!isi || !t.includes(`صحيح البخاري › حديث رقم ${nomor} مترجم`)) throw new Error(`Bukan Shahih al-Bukhari ${nomor} (${url})`)
-  await simpan(`hadithprophet-${id}`, { penerbit: 'hadithprophet.com', url, takhrij: `Shahih al-Bukhari ${nomor}`, teks: isi })
+  const kitab = isiArab ? 'Shahih Muslim' : 'Shahih al-Bukhari'
+  const cocok = isiArab ? t.includes(`صحيح مسلم › حديث رقم ${diSitus} مترجم`) && tanpaHarakat(t).includes(isiArab) : t.includes(`صحيح البخاري › حديث رقم ${nomor} مترجم`)
+  if (!isi || !cocok) throw new Error(`Bukan ${kitab} ${nomor} (${url})`)
+  await simpan(`hadithprophet-${id}`, { penerbit: 'hadithprophet.com', url, takhrij: `${kitab} ${nomor}`, teks: isi })
 }
 async function surah([nomor, dari, sampai]) {
   const [arab, enc, daftar] = await Promise.all([
@@ -131,7 +163,8 @@ async function surah([nomor, dari, sampai]) {
     ambil(`https://quranenc.com/api/v1/translation/sura/indonesian_affairs/${nomor}`).then((r) => r.json()),
     ambil('https://quranenc.com/api/v1/translations/list/id').then((r) => r.json()),
   ])
-  const n = (t) => t.replace(/[^\u0621-\u064a\u0671 ]/g, '').replace(/[ىـ]/g, (c) => (c === 'ى' ? 'ي' : '')).trim()
+  // Tanda waqaf di satu sumber diapit spasi, jadi spasi gandanya dirapatkan dulu.
+  const n = (t) => t.replace(/[^\u0621-\u064a\u0671 ]/g, '').replace(/[ىـ]/g, (c) => (c === 'ى' ? 'ي' : '')).replace(/ +/g, ' ').trim()
   const ayat = arab.verses.slice(dari - 1, sampai).map((v, i) => {
     const e = enc.result[dari - 1 + i]
     if (n(v.text_uthmani) !== n(e.arabic_text)) throw new Error(`Teks ayat ${v.verse_key} berbeda antar sumber`)

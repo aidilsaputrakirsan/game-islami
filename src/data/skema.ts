@@ -23,7 +23,8 @@ export const Pos = z.strictObject({
   terjemah: z.strictObject({ teks: z.string().min(10), sumber: nama }),
   jugaDi: z.array(z.string()).optional(),
   ayat: nama.optional(),
-  terkait: z.strictObject({ teks: z.string().min(10), ...Kutipan.shape }).optional(),
+  /** Hadits shahih lain yang melengkapi kisahnya. */
+  terkait: z.array(z.strictObject({ teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
   ulama: z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
   status: z.enum(['shahih', 'pendapat-ulama']),
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
@@ -36,7 +37,7 @@ export const Pos = z.strictObject({
   /** Kalimat inti (dari 0), diulang sekali saat unta berjalan ke bacaan berikutnya. Harus berurutan. */
   inti: z.array(z.int().min(0)).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam']).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
   kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */

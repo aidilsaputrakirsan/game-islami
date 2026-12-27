@@ -30,11 +30,11 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      terkait: {
+      terkait: [{
         teks: 'Beliau ﷺ juga mengenali sebuah batu di Makkah yang memberi salam kepadanya sebelum beliau diutus.',
         arab: 'إني لأعرف حجرا بمكة كان يسلم علي قبل أن أبعث',
         rujukan: { label: 'Shahih Muslim 2277', sumber: 'muslim-2277' },
-      },
+      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Mimpi itu diumpamakan dengan cahaya subuh karena sama-sama jelas dan tidak menyisakan keraguan.',
@@ -68,11 +68,11 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      terkait: {
+      terkait: [{
         teks: 'Dalam riwayat Jabir, beliau ﷺ bersabda bahwa beliau berdiam di Hira selama sebulan.',
         arab: 'جاورت بحراء شهرا',
         rujukan: { label: 'Shahih Muslim 161', sumber: 'muslim-161' },
-      },
+      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Menyendiri membuat hati lapang untuk hal yang sedang dihadapinya.',
@@ -133,11 +133,11 @@ export const bab3: Bab = {
       },
       jugaDi: ['Shahih Muslim 160'],
       ayat: 'quran-96',
-      terkait: {
+      terkait: [{
         teks: 'Peristiwa ini berulang sampai tiga kali. Riwayat lain menyebut bacaannya sampai "mengajarkan manusia apa yang tidak diketahuinya".',
         arab: 'الْآيَاتِ إِلَى قَوْلِهِ: ﴿عَلَّمَ الإِنْسَانَ مَا لَمْ يَعْلَمْ﴾',
         rujukan: { label: 'Shahih al-Bukhari 4953', sumber: 'bukhari-4953' },
-      },
+      }],
       status: 'shahih',
       kisah: '41-iqra-kisah',
       adegan: ['kitab', 'kitab', 'kitab'],
@@ -197,11 +197,11 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      terkait: {
+      terkait: [{
         teks: 'Kegiatan membersihkan jalan berangkat dari hadits lain. Beliau ﷺ menyebut menyingkirkan gangguan dari jalan sebagai bagian dari iman.',
         arab: 'وَأَدْنَاهَا إِمَاطَةُ الأَذَى عَنِ الطَّرِيقِ',
         rujukan: { label: 'Shahih Muslim 35', sumber: 'muslim-35' },
-      },
+      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Yang dimaksud an-Namus di sini adalah Jibril.',
@@ -237,11 +237,11 @@ export const bab3: Bab = {
       },
       jugaDi: ['Shahih Muslim 161'],
       ayat: 'quran-74',
-      terkait: {
+      terkait: [{
         teks: 'Menurut Jabir, beliau ﷺ sudah turun dari Hira dan berada di dasar lembah ketika dipanggil.',
         arab: 'فَلَمَّا قَضَيْتُ جِوَارِي هَبَطْتُ، فَنُودِيتُ',
         rujukan: { label: 'Shahih al-Bukhari 4922', sumber: 'bukhari-4922' },
-      },
+      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Ada yang menganggap al-Muddatstsir turun paling awal. Ucapan "malaikat yang mendatangiku di Hira" menunjukkan surat ini turun setelah Iqra\'.',

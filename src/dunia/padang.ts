@@ -75,7 +75,7 @@ function buatNeraca() {
 }
 
 /** Sumur dengan bibir batu dan kerekan kayu. Hanya hiasan. */
-function sumur() {
+export function sumur() {
   const g = new T.Group(), batu = matBatu('#a08a74'), kayu = new T.MeshStandardMaterial({ color: '#6a482d', flatShading: true, roughness: 1 })
   const tambah = (geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o }
   for (let b = 0; b < 2; b++) for (let i = 0; i < 11; i++) {

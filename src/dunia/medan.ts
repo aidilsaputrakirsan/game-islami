@@ -137,14 +137,58 @@ const padangGembala: Bentang = {
   waktu: (selesai, jumlah) => 0.72 + (0.28 * selesai) / jumlah,
 }
 
-const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 2: padangGembala, 3: jabalNur }
+// Bab 4: bukit-bukit batu di sekitar Makkah. Di balik salah satu bukitnya ada lembah kecil yang tidak terlihat dari jalan.
+const liku = (z: number) => 16 * Math.sin(z * 0.037 - 1.1)
+const dariLiku = (x: number, z: number) => Math.abs(x - liku(z)) + 6 * fbm(x * 0.03 - 7, z * 0.03 + 2)
+const landai = (z: number) => 0.9 * Math.sin(z * 0.028 + 0.6)
+/** Lembahnya makin sempit ke ujung jalan. */
+const longgar4 = (z: number) => campur(25, 15, halus(-30, -92, z))
+/** Jarak ke tengah sebuah tempat lapang bab ini. */
+const kePusat = (i: number, x: number, z: number) => (lapang[i] ? Math.hypot(x - lapang[i].x, z - lapang[i].z) : Infinity)
+const bukitMakkah: Bentang = {
+  jalur(k) { const z = campur(100, -100, k); return { x: liku(z), y: landai(z), z } },
+  lebar: (u) => campur(7, 5.4, halus(0.8, 0.95, u)),
+  alam(x, z) {
+    const d = dariLiku(x, z), w = longgar4(z), naik = halus(w, w + 52, d)
+    const puncak = 34 + 18 * fbm(x * 0.019 + 9, z * 0.019 - 6)
+    const tebing = (Math.pow(1 - Math.abs(derau(x * 0.07 - 5, z * 0.07 + 1)), 2) * 9 + (1 - Math.abs(derau(x * 0.2 + 4, z * 0.2))) * 2.6) * halus(w + 2, w + 22, d)
+    const y = landai(z) + puncak * Math.pow(naik, 1.12) + tebing + 0.6 * fbm(x * 0.05 + 2, z * 0.05)
+    const r = kePusat(0, x, z)
+    if (r > 30) return y
+    // Punggung bukit yang melingkari lembah kecilnya.
+    return campur(y, landai(z) + 0.3 * fbm(x * 0.06, z * 0.06), halus(18, 10, r)) + 6.6 * Math.exp(-(((r - 14) / 3.3) ** 2)) * (1 + 0.3 * fbm(x * 0.12, z * 0.12))
+  },
+  hijau: (x, z) => halus(15, 6, kePusat(3, x, z)) * 0.9,
+  lereng: () => 9,
+  batuan(x, z, longgar = 0) {
+    const w = longgar4(z), r = kePusat(0, x, z)
+    return Math.max(halus(w - longgar, w + 15 + longgar, dariLiku(x, z)), halus(19 + longgar, 15, r)) * halus(9, 12.5, r)
+  },
+  mendaki: () => 0,
+  tumbuh(r, semak) {
+    // Sebagian semaknya dikumpulkan di kebun, supaya kebunnya hijau.
+    if (semak && r() < 0.4) { const a = r() * Math.PI * 2, j = 3 + r() * 11; return { x: lapang[3].x + Math.cos(a) * j, z: lapang[3].z + Math.sin(a) * j } }
+    const z = campur(-140, 140, r()), s = r() < 0.5 ? -1 : 1
+    return { x: liku(z) + s * (semak ? 9 + r() * 24 : 13 + r() * 15), z }
+  },
+  pos: [[0.07, 4.2], [0.19, -4], [0.32, 4.2], [0.45, -4.2], [0.57, 4], [0.7, -4.2], [0.84, 3.6], [0.97, -3]],
+  // Lembah di balik bukit, kolam, halaman, dan kebun, lalu tiga kelompok rumah.
+  lapang: [{ u: 0.1, sisi: -29.5, jari: 10 }, { u: 0.35, sisi: -13.4, jari: 5.4 }, { u: 0.475, sisi: 11.6, jari: 2.8 }, { u: 0.725, sisi: 13, jari: 4.4 }, { u: 0.2, sisi: 21, jari: 9, rumah: true }, { u: 0.49, sisi: 26, jari: 9, rumah: true }, { u: 0.6, sisi: -21, jari: 9, rumah: true }],
+  judul: { dari: [-14, 14, 128], ke: [-14, 5, 40] },
+  // Sinarnya sedikit dari sisi kanan jalan, supaya punggung bukit dan kolamnya terang.
+  matahari: 1.25,
+  // Siang, lalu sore di kebun. Dua bacaan terakhir terjadi pada malam hari menurut haditsnya, dan babnya ditutup saat fajar.
+  waktu: (selesai) => [1, 1, 1, 0.97, 0.93, 0.87, 0.13, 0.13, 0.6][selesai] ?? 1,
+}
+
+const BENTANG: Record<NomorBab, Bentang> = { 1: lembahMakkah, 2: padangGembala, 3: jabalNur, 4: bukitMakkah }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
-/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts. */
+/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan, di Bab 1 yang terakhir adalah kandang. Urutan di Bab 2 ada di padang.ts, dan di Bab 4 ada di makkah.ts. */
 export let lapang: { u: number; sisi: number; jari: number; rumah?: true; x: number; z: number }[] = []
 /** Tempat rumah-rumah. */
 export const letakRumah = () => lapang.filter((l) => l.rumah)
@@ -158,6 +202,7 @@ export function pakaiMedan(nomor: NomorBab) {
     jalur.push({ ...t, s, lebar: 0 })
   }
   PANJANG = jalur[RUAS].s
+  lapang = []
   for (const t of jalur) t.lebar = b.lebar(t.s / PANJANG)
   lapang = b.lapang.map((l) => ({ ...l, ...diSamping(l.u, l.sisi) }))
   letakPos = b.pos.map(([u, sisi]) => {

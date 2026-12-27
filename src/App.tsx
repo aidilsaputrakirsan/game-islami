@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { aturKeras, bangunkan } from './audio'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
+import type { NomorBab } from './data/bab'
 import type { Adegan, JenisKegiatan } from './data/skema'
 import { Dunia } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
@@ -51,6 +52,9 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
     </main>
   )
 }
+
+/** Bacaan (dari 0) yang langitnya malam di tiap bab. */
+const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7] }
 
 /** Kemajuan kegiatan: hitungan per barang, atau titik-titik. */
 function Kemajuan({ m }: { m: Maju }) {
@@ -180,8 +184,8 @@ export function App() {
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
   useEffect(() => {
-    // Warna panel mengikuti langitnya. Bab 3 dimulai pada malam hari, bab lain sejak fajar.
-    const pagi = mulai && (selesai > 0 || nomorBab !== 3)
+    // Warna panel mengikuti langitnya. Bab 3 dimulai pada malam hari, dan dua bacaan terakhir Bab 4 juga malam.
+    const pagi = mulai && !(MALAM[nomorBab] ?? []).includes(selesai)
     document.documentElement.dataset.fase = pagi ? 'pagi' : 'malam'
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', pagi ? '#f4f7fa' : '#161d42')
   }, [mulai, selesai, nomorBab])
@@ -222,6 +226,7 @@ export function App() {
       usia: kecil ? '31-usia-ajak' : '32-usia-ajak-urutan', jalan: '61-jalan-ajak', cuci: '71-cuci-ajak',
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
       giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
+      bukit: kecil ? 'b4-10-bukit-ajak' : 'b4-11-bukit-ajak-cari', perahu: kecil ? 'b4-30-perahu-ajak' : 'b4-31-perahu-ajak-jalur', air: kecil ? 'b4-40-air-ajak' : 'b4-41-air-ajak-jumlah', tanam: kecil ? 'b4-60-tanam-ajak' : 'b4-61-tanam-ajak-urut',
     }
     const { kegiatan: jenis } = p
     setelahDuduk(() => ucap(ajakan[jenis], jenis !== 'kebaikan' ? undefined : () => {
