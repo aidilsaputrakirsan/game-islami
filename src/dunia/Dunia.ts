@@ -30,6 +30,8 @@ type Opsi = {
   onUcap: (id: IdNarasi) => void
   /** Petunjuk berjalan kalau pemain memakai analog: letaknya di layar, dan kalimat naratornya. geser = arah analog yang benar. null = petunjuknya jalan di depan unta. */
   tuntun: (dekat: boolean, geser: Titik) => { dari: Titik; ke?: Titik; ucap: IdNarasi | null } | null
+  /** Titik tengah tombol "Sudah pas", untuk petunjuk tangan. */
+  tombolPeriksa: () => Titik | null
   onMaju: (m: Maju) => void
   onKegiatanSelesai: () => void
   /** Dipanggil saat unta diminta duduk, berdiri, atau berlari, supaya tombolnya ikut berganti. */
@@ -413,6 +415,8 @@ export class Dunia {
     this.adegan.add(this.kegiatan.grup)
     this.warga.dampingi(jenis, this.kegiatan.bingkai())
   }
+  /** Pemain menyatakan jawabannya sudah pas. */
+  periksa() { this.disentuh(); this.kegiatan?.periksa?.() }
   akhiriKegiatan(tuntas: boolean) {
     this.tunggu = null
     this.batalDi = !tuntas && this.kegiatan && this.dekat ? { x: this.pos.x, z: this.pos.z } : null
@@ -886,6 +890,7 @@ export class Dunia {
     const i = this.kegiatan.isyarat()
     if (!i) return null
     if (i === 'geser-atas') return { dari: { x: k.left + k.width / 2, y: k.top + k.height * 0.7, tampak: true }, ke: { x: k.left + k.width / 2, y: k.top + k.height * 0.38, tampak: true } }
+    if (i === 'periksa') { const t = this.opsi.tombolPeriksa(); return t && { dari: { x: t.x, y: t.y, tampak: true }, ke: undefined } }
     return { dari: this.keLayar(i.dari), ke: i.ke && this.keLayar(i.ke) }
   }
   private tangan(dt: number) {

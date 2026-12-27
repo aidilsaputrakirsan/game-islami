@@ -122,11 +122,11 @@ export async function dekati(page: Page, no: number) {
   await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }
 /** Titik di layar tempat sebuah barang berada, dicari menurut jenisnya, setelah kamera diam. */
-export async function letakBarang(page: Page, jenis: string): Promise<Titik> {
-  const letak = () => page.evaluate((jenis) => {
-    const d = (window as any).__dunia, p = d.kegiatan.barang.semua.find((b: any) => b.jenis === jenis).o.position
+export async function letakBarang(page: Page, jenis: string, keadaan?: 'diam' | 'jadi'): Promise<Titik> {
+  const letak = () => page.evaluate(([jenis, keadaan]) => {
+    const d = (window as any).__dunia, p = d.kegiatan.barang.semua.find((b: any) => b.jenis === jenis && (!keadaan || b.keadaan === keadaan)).o.position
     return d.keLayar(p.clone().setY(p.y + 0.3)) as Titik
-  }, jenis)
+  }, [jenis, keadaan])
   let lama = await letak()
   for (let i = 0; i < 40; i++) {
     await jedaGambar(page, 150)

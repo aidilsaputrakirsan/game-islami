@@ -1,6 +1,6 @@
 # Naskah narator Bab 2
 
-Naskah ini untuk pengisi suara. Ada 19 kalimat, nomor 73 sampai 91. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 10 kalimat, bernomor antara 73 dan 91. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -36,30 +36,21 @@ Naskah ini untuk pengisi suara. Ada 19 kalimat, nomor 73 sampai 91. Dua kalimat 
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 74 | `b2-10-giring-ajak.mp3` | Kambing-kambing ini terpencar. Ayo giring semuanya ke kandang. | Mengajak |
-| 75 | `b2-11-giring-ajak-sabar.mp3` | Giring semua kambing ke kandang. Sabar, ya, karena kambing mudah terpencar lagi. | Mengajak, "sabar, ya" diucapkan lembut |
 | 76 | `b2-12-giring-bantu.mp3` | Ketuk kambingnya, atau geser ke kandang. | Ringan |
-| 77 | `b2-13-giring-lepas.mp3` | Ada yang keluar lagi. Ayo giring dengan sabar. | Ringan dan sabar, bukan menegur |
 | 78 | `b2-14-giring-kisah.mp3` | Rasulullah shallallahu 'alaihi wa sallam bercerita bahwa semua nabi pernah menggembala kambing. Beliau juga pernah. Dahulu, beliau menggembalakan kambing milik penduduk Makkah, dan mendapat upah. | Bercerita dengan tenang |
 
 ## Dikenal jujur
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 79 | `b2-20-timbang-ajak.mp3` | Ayo berlatih jujur. Isi timbangannya dengan kurma, sampai sama berat. | Mengajak |
-| 80 | `b2-21-timbang-ajak-pas.mp3` | Ayo berlatih jujur. Pilih keranjang yang pas, jangan kurang dan jangan lebih. | Mengajak, "jangan kurang" dan "jangan lebih" jelas |
 | 81 | `b2-22-timbang-bantu.mp3` | Ketuk keranjangnya, atau geser ke timbangan. | Ringan |
-| 82 | `b2-23-timbang-lebih.mp3` | Kelebihan. Ketuk satu keranjang untuk mengambilnya lagi. | Lembut, bukan menegur |
 | 83 | `b2-24-timbang-kisah.mp3` | Sebelum menjadi nabi, Rasulullah shallallahu 'alaihi wa sallam sudah dikenal jujur. Suatu hari, Abu Sufyan ditanya, apakah beliau pernah dituduh berdusta. Saat itu Abu Sufyan masih memusuhi beliau. Tetapi ia mengakui bahwa beliau tidak pernah dituduh berdusta. | Bercerita, mantap di kalimat terakhir |
 
 ## Mengangkut batu untuk Ka'bah
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 84 | `b2-30-dinding-ajak.mp3` | Dinding ini rusak. Ayo bantu menyusun batunya lagi. | Mengajak |
-| 85 | `b2-31-dinding-ajak-pas.mp3` | Dinding ini rusak. Cari batu yang pas dengan celahnya, mulai dari yang paling bawah. | Mengajak, jelas |
 | 86 | `b2-32-dinding-bantu.mp3` | Ketuk batunya, atau geser ke dinding. | Ringan |
-| 87 | `b2-33-dinding-lain.mp3` | Batu itu belum pas. Lihat lagi lebar celahnya. | Lembut, bukan menegur |
 | 88 | `b2-34-dinding-kisah.mp3` | Ketika kaum Quraisy membangun Ka'bah, Rasulullah shallallahu 'alaihi wa sallam ikut bekerja. Beliau mengangkut batu bersama mereka. Saat itu beliau belum menjadi nabi. | Bercerita dengan tenang |
 
 ## Terlihat di Arafah

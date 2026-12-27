@@ -1,6 +1,7 @@
 import { bangunkan, berbunyi, kerasnya, konteks, saluran } from './audio'
 import { JEDA } from './data/jeda'
 import { type IdNarasi, kalimat, ucapan } from './data/narasi'
+import { SUARA_WARGA } from './data/warga'
 
 /** Rekaman yang sudah ada di src/narasi. Vite mendaftarnya saat build, jadi berkas yang belum ada tidak diminta. */
 const rekaman = Object.fromEntries(
@@ -53,8 +54,13 @@ export function diam() {
 /** Benar selama narator masih bicara, supaya petunjuk tidak memotong kalimatnya. */
 export const sedangBicara = () => (bicara && berbunyi()) || !!globalThis.speechSynthesis?.speaking
 
-/** Rekaman warga sekitar 2,5 dB lebih pelan dari narator. Dikeraskan saat diputar supaya setara, dan puncaknya tetap tidak pecah. */
-const penguat = (id: string) => (/^(0[6-9]|b\d-0[2-9])-/.test(id) ? 1.33 : 1)
+/** Rekaman warga sekitar 2,5 dB lebih pelan dari narator. Dikeraskan saat diputar supaya setara, tetapi hanya sejauh puncaknya tidak pecah. */
+function penguat(id: string, buffer: AudioBuffer) {
+  if (!/^(0[6-9]|b\d-0[2-9])-/.test(id) && !SUARA_WARGA.has(id as IdNarasi)) return 1
+  let puncak = 0
+  for (const n of buffer.getChannelData(0)) puncak = Math.max(puncak, Math.abs(n))
+  return Math.max(1, Math.min(1.33, 0.98 / puncak))
+}
 /** Memutar rekaman dari detik tertentu. Tanpa `sampai`, diputar sampai habis. */
 async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampai?: number) {
   const ini = giliran, c = konteks()
@@ -66,7 +72,7 @@ async function putar(id: string, usai: () => void, gagal = usai, dari = 0, sampa
     if (ini !== giliran) return
     const s = (sumber = new AudioBufferSourceNode(c, { buffer }))
     s.onended = () => { if (ini !== giliran) return; bicara = false; sumber = null; catat('selesai ' + id); usai() }
-    const kuat = penguat(id)
+    const kuat = penguat(id, buffer)
     if (kuat === 1) s.connect(saluran('narator'))
     else s.connect(new GainNode(c, { gain: kuat })).connect(saluran('narator'))
     // Kalau suara belum diizinkan, kalimat ini menunggu di awal dan berbunyi begitu layar disentuh.

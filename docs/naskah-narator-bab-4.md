@@ -1,6 +1,6 @@
 # Naskah narator Bab 4
 
-Naskah ini untuk pengisi suara. Ada 27 kalimat, nomor 93 sampai 119. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 17 kalimat, bernomor antara 93 dan 119. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -57,20 +57,14 @@ Naskah ini untuk pengisi suara. Ada 27 kalimat, nomor 93 sampai 119. Dua kalimat
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 100 | `b4-30-perahu-ajak.mp3` | Perahu kecil ini mau ke seberang. Ketuk pelampungnya, dan perahunya berlayar ke sana. | Mengajak |
-| 101 | `b4-31-perahu-ajak-jalur.mp3` | Bawa perahu kecil ini ke seberang. Pilih jalan yang tidak terhalang batu. | Mengajak, "tidak terhalang batu" jelas |
 | 102 | `b4-32-perahu-bantu.mp3` | Ketuk pelampung yang dekat dengan perahunya. | Ringan |
-| 103 | `b4-33-perahu-batu.mp3` | Ada batu di jalan itu. Coba lewat pelampung yang lain. | Lembut, bukan menegur |
 | 104 | `b4-34-perahu-kisah.mp3` | Di Makkah, kaum muslimin diganggu dan disakiti. Sebagian sahabat lalu hijrah ke negeri Habasyah yang jauh. Ada juga yang datang ke sana naik perahu. Rasulullah shallallahu 'alaihi wa sallam berkata bahwa orang-orang yang naik perahu itu mendapat dua kali hijrah. | **Kisah.** Bercerita, hangat di kalimat terakhir |
 
 ## Boikot kaum Quraisy
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 105 | `b4-40-air-ajak.mp3` | Air di kendi ini sedikit. Ayo bagi sama rata ke semua mangkuk. | Mengajak |
-| 106 | `b4-41-air-ajak-jumlah.mp3` | Bagi airnya dengan adil. Satu takar untuk satu orang, sesuai angka di papannya. | Mengajak, "dengan adil" jelas |
 | 107 | `b4-42-air-bantu.mp3` | Ketuk mangkuknya untuk menuangkan air. | Ringan |
-| 108 | `b4-43-air-cukup.mp3` | Yang ini sudah cukup. Coba lihat, mangkuk mana yang masih kurang. | Lembut, bukan menegur |
 | 109 | `b4-44-air-kisah.mp3` | Orang Quraisy pernah bersumpah untuk memusuhi keluarga besar Rasulullah shallallahu 'alaihi wa sallam. Mereka tidak mau berjual beli, dan tidak mau menikah dengan keluarga beliau. Mereka baru mau berhenti kalau Rasulullah shallallahu 'alaihi wa sallam diserahkan kepada mereka. | **Kisah.** Bercerita dengan tenang |
 
 ## Abu Thalib dan Khadijah
@@ -83,11 +77,7 @@ Naskah ini untuk pengisi suara. Ada 27 kalimat, nomor 93 sampai 119. Dua kalimat
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 111 | `b4-60-tanam-ajak.mp3` | Ini biji kurma. Ayo tanam di lubangnya, lalu sirami. | Mengajak |
-| 112 | `b4-61-tanam-ajak-urut.mp3` | Tanam bijinya, tutup dengan tanah, lalu sirami. Satu per satu, dengan sabar. | Mengajak, "dengan sabar" diucapkan pelan |
 | 113 | `b4-62-tanam-bantu.mp3` | Ketuk barangnya, atau geser ke lubang tanam. | Ringan |
-| 114 | `b4-63-tanam-lain.mp3` | Belum waktunya. Bijinya dulu, lalu tanah, lalu air. | Lembut, bukan menegur |
-| 115 | `b4-64-tanam-tumbuh.mp3` | Pohon tidak langsung tinggi. Kita menunggu dengan sabar, sambil berharap kepada Allah. | Tenang dan penuh harap |
 | 116 | `b4-65-tanam-kisah.mp3` | Suatu hari, Rasulullah shallallahu 'alaihi wa sallam ditolak oleh orang-orang yang beliau ajak, dan beliau sangat sedih. Malaikat penjaga gunung menawarkan untuk menghukum mereka. Tetapi beliau tidak mau. Rasulullah shallallahu 'alaihi wa sallam berharap, kelak anak cucu mereka menyembah Allah. | **Kisah.** Bercerita dengan lembut, hangat di kalimat terakhir |
 
 ## Isra dan Mi'raj

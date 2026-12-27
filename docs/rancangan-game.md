@@ -25,12 +25,15 @@ Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susuna
 | Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
 |---|---|---|
 | Menggembala kambing | Menggiring lima kambing ke kandang. Untuk 8 tahun ke atas, ada kambing yang keluar lagi: satu kali, atau dua kali untuk remaja dan dewasa | Ibnu Hajar: kambing dipilih karena lemah dan mudah terpencar, jadi menggembala melatih kesabaran |
-| Dikenal jujur | Menimbang kurma sampai pas dengan pemberatnya. 5–7 tahun menghitung sampai tiga, yang lebih besar menjumlahkan dua pemberat | Hanya latihan jujur. Haditsnya tentang beliau ﷺ yang tidak pernah dituduh berdusta |
+| Dikenal jujur | Menimbang kurma sampai pas dengan pemberatnya, lalu menekan "Sudah pas". 5–7 tahun menghitung sampai tiga, yang lebih besar menjumlahkan dua pemberat | Hanya latihan jujur. Haditsnya tentang beliau ﷺ yang tidak pernah dituduh berdusta |
 | Mengangkut batu untuk Ka'bah | Menyusun lima batu ke celah yang pas di dinding halaman | Beliau ﷺ ikut mengangkut batu bersama kaumnya. Yang disusun pemain bukan Ka'bah |
 | Terlihat di Arafah | Tidak dimainkan, hanya dibacakan. Arafah tidak digambarkan | Wukuf adalah ibadah |
 | Menikah dengan Khadijah | Tidak dimainkan, hanya dibacakan | Keluarga Nabi ﷺ tidak diperankan |
 
 Remaja dan dewasa tetap mendapat kuis setelah tiga kegiatan itu.
+
+- **Timbangan tidak selesai sendiri.** Pemain boleh terus menambah kurma walaupun sudah pas, jadi ia bisa kelebihan, bisa kurang, dan harus menilai sendiri sebelum menekan "Sudah pas". Penjual kurmanya menanggapi kalau lebih atau kurang. Untuk 5–7 tahun tombolnya berdenyut saat timbangannya seimbang. Kalau 10 detik tidak disentuh, kegiatannya dilanjutkan, supaya anak yang belum bisa membaca tidak tersangkut.
+- **Batu dinding sama dari awal sampai terpasang.** Batu di tanah memakai lebar, pahatan, dan warna yang sama dengan batu yang nanti mengisi celah, untuk semua umur. Batu yang lebarnya tidak cocok ditolak. Untuk 5–7 tahun batu yang benar memantul.
 
 ### Nama beliau ﷺ di atas kitab
 
@@ -111,7 +114,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, dan [naskah-narator-warga.md](naskah-narator-warga.md) untuk ucapan warga. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimatnya sudah ada rekamannya, 130 berkas: 31 di Bab 1, 19 di Bab 2, 41 di Bab 3, 27 di Bab 4, satu tentang analog yang dipakai semua bab, dan 11 untuk warga. Ucapan warga sedikit dikeraskan saat diputar, karena rekamannya lebih pelan dari narator. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Ada 130 rekaman: 91 suara narator dan 39 suara warga. Satu kalimat belum direkam, yaitu nomor 160 di naskah warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalimat yang belum direkam dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 

@@ -60,6 +60,9 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
 /** Bacaan (dari 0) yang langitnya malam di tiap bab. */
 const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7] }
 
+/** Teguran untuk barang yang salah. Setelah pemain memperbaikinya, teksnya kembali ke permintaan awal supaya tidak menyuruh hal yang sudah lewat. */
+const TEGURAN = /-(lain|lain-nama|lebih|kurang|berat|cukup|batu|biarkan)$/
+
 /** Kemajuan kegiatan: hitungan per barang, atau titik-titik. */
 function Kemajuan({ m }: { m: Maju }) {
   if (m.rincian) return (
@@ -95,6 +98,7 @@ export function App() {
     setTeksKecil(false)
     ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil'); lalu?.() }, sebagian)
   }, [])
+  const ajakan = useRef<IdNarasi | null>(null)
   const diberiTahu = useRef(false)
   /** Memberi salam kepada orang di tepi jalan. Tidak wajib, dan tidak mengubah kemajuan. */
   const sapa = useCallback((i: number | null) => {
@@ -149,10 +153,11 @@ export function App() {
           const b = dekat && tengah('aksi')
           return b ? { dari: b, ucap: null } : { dari: a, ke: { x: a.x + geser.x * a.jauh, y: a.y - geser.y * a.jauh }, ucap: geser.y > 0 ? '04-analog' : null }
         },
+        tombolPeriksa: () => tengah('periksa') ?? null,
         onMaju: (maju) => useToko.setState((s) => ({
           maju,
           // Pemain yang lebih besar mencari sendiri. Petunjuk lama dihapus saat kebaikannya berganti.
-          teks: s.kegiatan === 'kebaikan' && s.tingkat !== 'kecil' && s.maju && s.maju.label !== maju.label ? null : s.teks,
+          teks: s.kegiatan === 'kebaikan' && s.tingkat !== 'kecil' && s.maju && s.maju.label !== maju.label ? null : s.kegiatan !== 'kebaikan' && s.teks && TEGURAN.test(s.teks) ? ajakan.current : s.teks,
         })),
         onKegiatanSelesai: () => {
           const { kegiatan } = useToko.getState()
@@ -246,15 +251,15 @@ export function App() {
     ingatan.current = null
     useToko.setState({ kegiatan: p.kegiatan, maju: null })
     d.mulaiKegiatan(p.kegiatan, s.tingkat)
-    const ajakan: Record<JenisKegiatan, IdNarasi> = {
+    const daftar: Record<JenisKegiatan, IdNarasi> = {
       fajar: '10-fajar-ajak', bekal: kecil ? '20-bekal-ajak' : '21-bekal-ajak-tiga-malam', hening: '40-iqra-hening', kebaikan: '50-kebaikan-ajak',
       usia: kecil ? '31-usia-ajak' : '32-usia-ajak-urutan', jalan: '61-jalan-ajak', cuci: '71-cuci-ajak',
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
       giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
       bukit: kecil ? 'b4-10-bukit-ajak' : 'b4-11-bukit-ajak-cari', perahu: kecil ? 'b4-30-perahu-ajak' : 'b4-31-perahu-ajak-jalur', air: kecil ? 'b4-40-air-ajak' : 'b4-41-air-ajak-jumlah', tanam: kecil ? 'b4-60-tanam-ajak' : 'b4-61-tanam-ajak-urut',
     }
-    const { kegiatan: jenis } = p
-    setelahDuduk(() => ucap(ajakan[jenis], jenis !== 'kebaikan' ? undefined : () => {
+    const { kegiatan: jenis } = p, awal = (ajakan.current = daftar[jenis])
+    setelahDuduk(() => ucap(awal, jenis !== 'kebaikan' ? undefined : () => {
       const { kegiatan, maju, tingkat } = useToko.getState()
       if (kegiatan === 'kebaikan' && maju?.isi === 0) ucap(tingkat === 'kecil' ? '51-silaturahmi' : '56-kebaikan-cari')
     }))
@@ -360,10 +365,16 @@ export function App() {
             </div>
           </div>
           {/* Di layar tegak teksnya di atas analog. Di layar yang lebar, teksnya di antara analog dan tombol aksi. */}
-          <div className={kontrol ? 'grid grid-cols-[auto_1fr_auto] items-end gap-3 px-1.5 pb-2' : 'flex flex-col items-center gap-3'}>
+          <div className={kontrol ? 'grid grid-cols-[auto_1fr_auto] items-end gap-3 px-1.5 pb-2' : `flex flex-col items-center gap-3 ${maju?.periksa ? 'pendek:pr-46' : ''}`}>
             {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-1' : 'col-start-3'}`}><Analog ukuran={setelan.ukuran} onGeser={geserTuas} /></div>}
             {kontrol && <div className={`row-start-2 lapang:row-start-1 ${setelan.sisi === 'kiri' ? 'col-start-3' : 'col-start-1'}`}><Aksi ukuran={setelan.ukuran} kiri={setelan.sisi === 'kanan'} sikap={sikap} ajak={bisaMulai ? namaAksi : bisaSapa ? 'Salam' : null} onUtama={() => { getar(14); if (bisaMulai) mulaiPos(); else if (bisaSapa) sapa(dekatWarga); else dunia.current?.aksi('duduk') }} onAksi={(a) => { getar(14); dunia.current?.aksi(a) }} /></div>}
-            {maju && !bersiap && <div className="pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>}
+            {maju && !bersiap && (
+              <div className="flex items-center justify-center gap-3">
+                <div className="empty:hidden pendek:absolute pendek:top-(--tepi) pendek:left-1/2 pendek:-translate-x-1/2"><Kemajuan m={maju} /></div>
+                {/* Di HP rebah tombolnya di pojok kanan bawah, supaya tidak menutupi barang di tengah layar. */}
+                {maju.periksa && <button type="button" id="periksa" onClick={() => dunia.current?.periksa()} className={`pointer-events-auto flex min-h-14 items-center gap-2.5 rounded-xl bg-fajar px-7 text-xl font-bold text-diatas-fajar hover:brightness-110 pendek:absolute pendek:right-[max(var(--tepi),env(safe-area-inset-right))] pendek:bottom-[max(var(--tepi),env(safe-area-inset-bottom))] ${maju.periksa === 'ajak' ? 'ajak' : ''}`}><Ikon g="cek" />Sudah pas</button>}
+              </div>
+            )}
             {!kontrol && bisaMulai && (batal || tinggalBaca) && (
               <button type="button" onClick={mulaiPos} className="pointer-events-auto min-h-16 rounded-xl bg-fajar px-9 text-xl font-bold text-diatas-fajar hover:brightness-110">{namaAksi}</button>
             )}

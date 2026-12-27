@@ -1,6 +1,6 @@
 # Naskah narator Bab 3
 
-Naskah ini untuk pengisi suara. Ada 42 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3.
+Naskah ini untuk pengisi suara. Ada 37 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3. Permintaan tolong dan tanggapan di kegiatan bekal dan jalan dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md).
 
 ## Cara merekam
 
@@ -39,11 +39,7 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 
 | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|
-| `20-bekal-ajak.mp3` | Jalan ke Gua Hira cukup jauh. Masukkan air, kurma, dan roti ke tas untamu. | Semangat |
-| `21-bekal-ajak-tiga-malam.mp3` | Siapkan bekal untuk tiga malam: tiga air, tiga makanan, dan satu selimut. | Semangat, angkanya jelas |
 | `22-bekal-bantu.mp3` | Ketuk barangnya, atau geser ke tas unta. | Ringan |
-| `23-bekal-berat.mp3` | Yang itu terlalu berat untuk dibawa mendaki. | Lembut, bukan menegur |
-| `24-bekal-cukup.mp3` | Yang itu sudah cukup. | Ringan |
 | `25-bekal-kisah.mp3` | Rasulullah shallallahu 'alaihi wa sallam senang menyendiri di Gua Hira untuk beribadah selama beberapa malam. Beliau membawa bekal. Setelah itu beliau pulang kepada Khadijah, dan mengambil bekal lagi. | Tenang, bercerita |
 
 ## Usia empat puluh
@@ -88,7 +84,6 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 | `60-waraqah-kisah.mp3` | Khadijah lalu membawa Rasulullah shallallahu 'alaihi wa sallam menemui Waraqah bin Naufal. Waraqah berkata bahwa yang datang itu adalah Namus, yang dahulu Allah turunkan kepada Nabi Musa. Yang dimaksud Namus di sini adalah Malaikat Jibril. | Tenang, bercerita |
 | `61-jalan-ajak.mp3` | Waraqah bin Naufal sudah tua dan tidak bisa melihat. Ayo berlatih membersihkan jalan, supaya semua orang aman. | Hormat, lalu mengajak |
 | `62-jalan-bantu.mp3` | Ketuk batu dan ranting berduri di jalan, atau geser ke pinggir. | Ringan |
-| `63-jalan-biarkan.mp3` | Yang itu tidak menghalangi jalan. Biarkan saja. | Lembut, bukan menegur |
 
 ## Al-Muddatstsir
 

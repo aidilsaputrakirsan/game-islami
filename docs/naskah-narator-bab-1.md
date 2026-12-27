@@ -1,6 +1,6 @@
 # Naskah narator Bab 1
 
-Naskah ini untuk pengisi suara. Ada 31 kalimat, nomor 42 sampai 72. Banyak yang hanya satu atau dua kata. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 26 kalimat, bernomor antara 42 dan 72. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Banyak yang hanya satu atau dua kata. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -36,10 +36,8 @@ Naskah ini untuk pengisi suara. Ada 31 kalimat, nomor 42 sampai 72. Banyak yang 
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 43 | `b1-10-nasab-ajak.mp3` | Ada tiga nampan anyaman. Susun dari yang paling besar. | Mengajak |
 | 44 | `b1-11-nasab-ajak-nama.mp3` | Dengarkan urutannya: Kinanah, lalu Quraisy, lalu Bani Hasyim. Susun nampannya sesuai urutan itu. | Jelas, beri jeda di antara nama |
 | 45 | `b1-12-nasab-bantu.mp3` | Ketuk nampannya, atau geser ke dalam lingkaran. | Ringan |
-| 46 | `b1-13-nasab-lain.mp3` | Yang itu nanti. Cari yang lebih besar dulu. | Lembut, bukan menegur |
 | 47 | `b1-14-nasab-lain-nama.mp3` | Bukan nama yang itu. Urutannya Kinanah, Quraisy, Bani Hasyim. | Lembut, bukan menegur |
 | 48 | `b1-15-kinanah.mp3` | Kinanah. | Jelas dan tenang |
 | 49 | `b1-16-quraisy.mp3` | Quraisy. | Jelas dan tenang |
@@ -68,10 +66,7 @@ Naskah ini untuk pengisi suara. Ada 31 kalimat, nomor 42 sampai 72. Banyak yang 
 
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
-| 65 | `b1-30-kambing-ajak.mp3` | Anak-anak kambing ini haus. Ayo beri mereka susu. | Sayang, lalu mengajak |
-| 66 | `b1-31-kambing-ajak-pilih.mp3` | Anak kambing minum susu, dan kambing besar makan rumput. Beri makan yang ditunjuk lingkaran. | Jelas |
 | 67 | `b1-32-kambing-bantu.mp3` | Ketuk makanannya, atau geser ke kambingnya. | Ringan |
-| 68 | `b1-33-kambing-lain.mp3` | Bukan yang itu. Anak kambing minum susu, dan kambing besar makan rumput. | Lembut, bukan menegur |
 | 69 | `b1-34-kambing-kisah.mp3` | Ketika masih bayi, Rasulullah shallallahu 'alaihi wa sallam disusui oleh Tsuwaibah. Tsuwaibah juga menyusui Abu Salamah. Karena itu, Abu Salamah menjadi saudara sesusuan beliau. | Tenang, bercerita |
 
 ## Hati yang dibersihkan

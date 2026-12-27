@@ -26,11 +26,11 @@ import { diJalur, diSamping, letakPos, tinggi } from './medan'
 import type { Padang } from './padang'
 import type { Bunyi } from './suara'
 
-export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string }
+export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string; /** Tombol "Sudah pas" tampil. 'ajak' = berdenyut, karena jawabannya memang sudah pas. */ periksa?: 'biasa' | 'ajak' }
 export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; /** Menuliskan nama beliau ﷺ di atas kitab pos ini. */ nama(): void; selesai(): void }
 export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; /** Hanya ada di Bab 2. */ padang?: Padang; /** Hanya ada di Bab 4. */ makkah?: Makkah; lapor: Lapor }
-/** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. */
-export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | null
+/** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. 'periksa' = tombol "Sudah pas". */
+export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | 'periksa' | null
 
 /** Pusat pandangan, arah datangnya kamera, serta lebar dan tinggi yang harus muat di layar. */
 export type Bingkai = { pusat: T.Vector3; dari: T.Vector3; lebar: number; tinggi: number }
@@ -52,6 +52,8 @@ export interface Kegiatan {
   /** Langkah yang benar berikutnya. Dipakai tombol Enter dan petunjuk tangan. */
   langkah(): void
   isyarat(): Isyarat
+  /** Pemain menekan "Sudah pas". Hanya untuk kegiatan yang jawabannya dinyatakan sendiri oleh pemain. */
+  periksa?(): void
   /** Barangnya dibiarkan di dunia setelah kegiatan selesai. */
   menetap?: boolean
   /** Membereskan benda yang dipasang di luar `grup`. Dipanggil saat kegiatan ditutup, selesai atau tidak. */

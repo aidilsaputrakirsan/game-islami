@@ -67,7 +67,7 @@ export const NARASI = {
   'b1-02-tamu': 'Silakan singgah kapan saja. Tamu itu harus dimuliakan.',
   'b1-03-minum': 'Untamu sudah minum? Menolong hewan yang haus itu ada pahalanya.',
 
-  'b1-10-nasab-ajak': 'Ada tiga nampan anyaman. Susun dari yang paling besar.',
+  'b1-10-nasab-ajak': 'Ini tiga nampan anyamanku. Tolong susun dari yang paling besar, ya.',
   'b1-11-nasab-ajak-nama': 'Dengarkan urutannya: Kinanah, lalu Quraisy, lalu Bani Hasyim. Susun nampannya sesuai urutan itu.',
   'b1-12-nasab-bantu': 'Ketuk nampannya, atau geser ke dalam lingkaran.',
   'b1-13-nasab-lain': 'Yang itu nanti. Cari yang lebih besar dulu.',
@@ -91,8 +91,8 @@ export const NARASI = {
   'b1-25-sabtu': 'Sabtu.',
   'b1-26-lentera-kisah': 'Rasulullah ﷺ dilahirkan di Makkah, pada hari Senin. Beliau sendiri yang menyebut harinya, ketika ditanya tentang puasa Senin.',
 
-  'b1-30-kambing-ajak': 'Anak-anak kambing ini haus. Ayo beri mereka susu.',
-  'b1-31-kambing-ajak-pilih': 'Anak kambing minum susu, dan kambing besar makan rumput. Beri makan yang ditunjuk lingkaran.',
+  'b1-30-kambing-ajak': 'Anak-anak kambingku haus. Tolong beri mereka susu, ya.',
+  'b1-31-kambing-ajak-pilih': 'Anak kambingku minum susu, dan yang besar makan rumput. Tolong beri makan satu per satu, ya.',
   'b1-32-kambing-bantu': 'Ketuk makanannya, atau geser ke kambingnya.',
   'b1-33-kambing-lain': 'Bukan yang itu. Anak kambing minum susu, dan kambing besar makan rumput.',
   'b1-34-kambing-kisah': 'Ketika masih bayi, Rasulullah ﷺ disusui oleh Tsuwaibah. Tsuwaibah juga menyusui Abu Salamah. Karena itu, Abu Salamah menjadi saudara sesusuan beliau.',
@@ -108,20 +108,21 @@ export const NARASI = {
   'b2-02-jual': 'Kalau berjual beli, bersikaplah baik dan mudah. Semoga Allah merahmati orang yang begitu.',
   'b2-03-bangunan': 'Lihat batu-batu ini, saling menguatkan. Orang beriman juga begitu.',
 
-  'b2-10-giring-ajak': 'Kambing-kambing ini terpencar. Ayo giring semuanya ke kandang.',
-  'b2-11-giring-ajak-sabar': 'Giring semua kambing ke kandang. Sabar, ya, karena kambing mudah terpencar lagi.',
+  'b2-10-giring-ajak': 'Kambing-kambingku terpencar. Tolong giring semuanya ke kandang.',
+  'b2-11-giring-ajak-sabar': 'Tolong giring semua kambingku ke kandang. Sabar, ya, karena kambing mudah terpencar lagi.',
   'b2-12-giring-bantu': 'Ketuk kambingnya, atau geser ke kandang.',
   'b2-13-giring-lepas': 'Ada yang keluar lagi. Ayo giring dengan sabar.',
   'b2-14-giring-kisah': 'Rasulullah ﷺ bercerita bahwa semua nabi pernah menggembala kambing. Beliau juga pernah. Dahulu, beliau menggembalakan kambing milik penduduk Makkah, dan mendapat upah.',
 
-  'b2-20-timbang-ajak': 'Ayo berlatih jujur. Isi timbangannya dengan kurma, sampai sama berat.',
-  'b2-21-timbang-ajak-pas': 'Ayo berlatih jujur. Pilih keranjang yang pas, jangan kurang dan jangan lebih.',
+  'b2-20-timbang-ajak': 'Aku mau menimbang dengan jujur. Tolong isi timbangannya dengan kurma, sampai sama berat.',
+  'b2-21-timbang-ajak-pas': 'Aku mau menimbang dengan jujur. Tolong pilih keranjang yang pas, jangan kurang dan jangan lebih.',
   'b2-22-timbang-bantu': 'Ketuk keranjangnya, atau geser ke timbangan.',
-  'b2-23-timbang-lebih': 'Kelebihan. Ketuk satu keranjang untuk mengambilnya lagi.',
+  'b2-23-timbang-lebih': 'Wah, kelebihan. Ambil lagi satu keranjang, ya.',
   'b2-24-timbang-kisah': 'Sebelum menjadi nabi, Rasulullah ﷺ sudah dikenal jujur. Suatu hari, Abu Sufyan ditanya, apakah beliau pernah dituduh berdusta. Saat itu Abu Sufyan masih memusuhi beliau. Tetapi ia mengakui bahwa beliau tidak pernah dituduh berdusta.',
+  'b2-25-timbang-kurang': 'Masih kurang. Tambah lagi, ya.',
 
-  'b2-30-dinding-ajak': 'Dinding ini rusak. Ayo bantu menyusun batunya lagi.',
-  'b2-31-dinding-ajak-pas': 'Dinding ini rusak. Cari batu yang pas dengan celahnya, mulai dari yang paling bawah.',
+  'b2-30-dinding-ajak': 'Dinding ini rusak. Tolong bantu aku menyusun batunya lagi.',
+  'b2-31-dinding-ajak-pas': 'Dinding ini rusak. Tolong cari batu yang pas dengan celahnya, mulai dari yang paling bawah.',
   'b2-32-dinding-bantu': 'Ketuk batunya, atau geser ke dinding.',
   'b2-33-dinding-lain': 'Batu itu belum pas. Lihat lagi lebar celahnya.',
   'b2-34-dinding-kisah': 'Ketika kaum Quraisy membangun Ka\'bah, Rasulullah ﷺ ikut bekerja. Beliau mengangkut batu bersama mereka. Saat itu beliau belum menjadi nabi.',
@@ -144,13 +145,13 @@ export const NARASI = {
 
   'b4-20-dibela-kisah': 'Ketika Rasulullah ﷺ sedang shalat, seorang musuh datang dan menyakiti beliau. Abu Bakar segera datang menolong, dan mendorong orang itu menjauh. Abu Bakar menegur mereka, mengapa beliau disakiti hanya karena berkata, Tuhanku adalah Allah.',
 
-  'b4-30-perahu-ajak': 'Perahu kecil ini mau ke seberang. Ketuk pelampungnya, dan perahunya berlayar ke sana.',
-  'b4-31-perahu-ajak-jalur': 'Bawa perahu kecil ini ke seberang. Pilih jalan yang tidak terhalang batu.',
+  'b4-30-perahu-ajak': 'Perahu kecilku mau ke seberang. Tolong antarkan ke sana, ya.',
+  'b4-31-perahu-ajak-jalur': 'Tolong bawa perahu kecilku ke seberang. Pilih jalan yang tidak terhalang batu.',
   'b4-32-perahu-bantu': 'Ketuk pelampung yang dekat dengan perahunya.',
   'b4-33-perahu-batu': 'Ada batu di jalan itu. Coba lewat pelampung yang lain.',
   'b4-34-perahu-kisah': 'Di Makkah, kaum muslimin diganggu dan disakiti. Sebagian sahabat lalu hijrah ke negeri Habasyah yang jauh. Ada juga yang datang ke sana naik perahu. Rasulullah ﷺ berkata bahwa orang-orang yang naik perahu itu mendapat dua kali hijrah.',
 
-  'b4-40-air-ajak': 'Air di kendi ini sedikit. Ayo bagi sama rata ke semua mangkuk.',
+  'b4-40-air-ajak': 'Air di kendi ini sedikit. Tolong bagi sama rata ke semua mangkuk, ya.',
   'b4-41-air-ajak-jumlah': 'Bagi airnya dengan adil. Satu takar untuk satu orang, sesuai angka di papannya.',
   'b4-42-air-bantu': 'Ketuk mangkuknya untuk menuangkan air.',
   'b4-43-air-cukup': 'Yang ini sudah cukup. Coba lihat, mangkuk mana yang masih kurang.',
@@ -158,7 +159,7 @@ export const NARASI = {
 
   'b4-50-wafat-kisah': 'Abu Thalib adalah paman Rasulullah ﷺ yang selalu melindungi beliau. Menjelang pamannya wafat, beliau mengajaknya mengucapkan La ilaha illallah. Tetapi pamannya tidak mau. Khadijah, istri beliau, juga wafat, tiga tahun sebelum hijrah.',
 
-  'b4-60-tanam-ajak': 'Ini biji kurma. Ayo tanam di lubangnya, lalu sirami.',
+  'b4-60-tanam-ajak': 'Ini biji kurma. Tolong tanam di lubangnya, lalu sirami.',
   'b4-61-tanam-ajak-urut': 'Tanam bijinya, tutup dengan tanah, lalu sirami. Satu per satu, dengan sabar.',
   'b4-62-tanam-bantu': 'Ketuk barangnya, atau geser ke lubang tanam.',
   'b4-63-tanam-lain': 'Belum waktunya. Bijinya dulu, lalu tanah, lalu air.',

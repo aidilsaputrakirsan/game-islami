@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { BAB, type NomorBab } from '../../src/data/bab'
+import { NARASI } from '../../src/data/narasi'
 import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
 import { awasi, isiSimpanan } from './bantu'
@@ -53,7 +54,7 @@ for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan anal
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
   await expect(page.locator('#analog')).toHaveCount(0)
   // Untanya duduk dulu. Petunjuk kegiatannya baru muncul setelah itu.
-  const petunjuk = page.getByText('Giring semua kambing ke kandang'), unta = () => page.evaluate(() => { const d = (window as any).__dunia; return { turun: d.unta.turun as number, tunggu: !!d.tunggu, petunjuk: !!d.petunjuk() } })
+  const petunjuk = page.getByText(NARASI['b2-11-giring-ajak-sabar']), unta = () => page.evaluate(() => { const d = (window as any).__dunia; return { turun: d.unta.turun as number, tunggu: !!d.tunggu, petunjuk: !!d.petunjuk() } })
   expect(await unta()).toMatchObject({ tunggu: true, petunjuk: false })
   await expect.poll(async () => (await unta()).tunggu, { timeout: 6_000 }).toBe(false)
   expect((await unta()).turun).toBeGreaterThan(0.5)

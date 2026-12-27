@@ -1,6 +1,6 @@
 # Naskah narator: warga yang menemani kegiatan
 
-Naskah ini untuk pengisi suara. Ada 29 kalimat, nomor 131 sampai 159, semuanya suara laki-laki. Kalimatnya diucapkan warga yang menemani pemain mengerjakan kegiatan, misalnya pemilik kambing yang minta tolong.
+Naskah ini untuk pengisi suara. Ada 30 kalimat, nomor 131 sampai 160, semuanya suara laki-laki. Nomor 131 sampai 159 sudah direkam dan dipasang. Tinggal nomor 160. Kalimatnya diucapkan warga yang menemani pemain mengerjakan kegiatan, misalnya pemilik kambing yang minta tolong.
 
 ## Cara merekam
 
@@ -64,6 +64,14 @@ Naskah ini untuk pengisi suara. Ada 29 kalimat, nomor 131 sampai 159, semuanya s
 | 157 | `b4-61-tanam-ajak-urut.mp3` | Tanam bijinya, tutup dengan tanah, lalu sirami. Satu per satu, dengan sabar. | Petani kurma | Sabar, pelan |
 | 158 | `b4-63-tanam-lain.mp3` | Belum waktunya. Bijinya dulu, lalu tanah, lalu air. | Petani kurma | Ringan |
 | 159 | `b4-64-tanam-tumbuh.mp3` | Pohon tidak langsung tinggi. Kita menunggu dengan sabar, sambil berharap kepada Allah. | Petani kurma | Tenang, menghibur |
+
+## Tambahan untuk Bab 2
+
+Diucapkan kalau pemain menekan "Sudah pas", padahal kurmanya masih kurang. Pasangannya nomor 141.
+
+| No | Nama berkas | Teks yang dibaca | Yang berbicara | Nada |
+|---|---|---|---|---|
+| 160 | `b2-25-timbang-kurang.mp3` | Masih kurang. Tambah lagi, ya. | Penjual kurma | Ringan, menyemangati |
 
 ## Yang tetap dibaca narator
 

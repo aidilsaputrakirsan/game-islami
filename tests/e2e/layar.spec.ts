@@ -153,6 +153,30 @@ for (const bab of [1, 2, 3, 4] as const) for (const tingkat of ['kecil', 'sedang
     expect(await tertutup(), `kegiatan ke-${no + 1} di ${v.width}x${v.height}`).toEqual([])
   }
 })
+for (const tingkat of ['kecil', 'besar']) for (const arah of ['tegak', 'rebah']) test(`timbangan, layar ${arah}, tingkat ${tingkat}: tombol "Sudah pas" utuh dan tidak menutupi keranjang atau teks`, async ({ page }) => {
+  if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
+  await masuk(page, 1, tingkat, 2)
+  await dekati(page, 1)
+  await expect(page.getByText('menimbang dengan jujur')).toBeVisible()
+  await page.evaluate(() => { const b = (window as any).__dunia.kegiatan.barang; b.coba(b.semua[0]) })
+  const pas = page.getByRole('button', { name: 'Sudah pas' }), kamera = () => page.evaluate(() => (window as any).__dunia.kamera.position.toArray() as number[])
+  await expect(pas).toBeInViewport({ ratio: 1 })
+  let lama = await kamera()
+  for (let i = 0; i < 40; i++) { await jedaGambar(page, 150); const kini = await kamera(), gerak = Math.hypot(...kini.map((x, j) => x - lama[j])); lama = kini; if (gerak < 0.03) break }
+  // Diperiksa dengan teks permintaan yang panjang, lalu dengan teks teguran.
+  for (const teks of ['menimbang dengan jujur', 'Masih kurang']) {
+    await expect(page.getByText(teks)).toBeVisible()
+    expect(await page.evaluate(() => {
+      const d = (window as any).__dunia, kotak = (e: Element) => e.getBoundingClientRect(), tombol = kotak(document.getElementById('periksa')!)
+      const tumpuk = (k: DOMRect, x: number, y: number, r = 0) => x > k.left - r && x < k.right + r && y > k.top - r && y < k.bottom + r
+      const lembar = [...document.querySelectorAll('#akar .bg-lembar')].map(kotak)
+      const salah = lembar.filter((k) => k.left < tombol.right + 4 && k.right > tombol.left - 4 && k.top < tombol.bottom && k.bottom > tombol.top).map(() => 'teks menempel tombol')
+      d.kegiatan.barang.semua.forEach((b: any) => { const t = d.keLayar(b.o.position.clone().setY(b.o.position.y + 0.3)); if ([tombol, ...lembar].some((k) => tumpuk(k, t.x, t.y, 6))) salah.push(`keranjang ${b.jenis}`) })
+      return salah
+    })).toEqual([])
+    await pas.tap()
+  }
+})
 for (const bab of [1, 2, 3, 4] as const) for (const arah of ['tegak', 'rebah']) test(`Bab ${bab}, layar ${arah}, umur 5–7: kitab dan nama beliau ﷺ terlihat utuh di tiap kalimat, dan unta pemain tidak ikut tersorot`, async ({ page }) => {
   const masalah = awasi(page)
   if (arah === 'rebah') await page.setViewportSize({ width: 734, height: 331 })
