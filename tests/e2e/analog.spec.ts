@@ -42,7 +42,7 @@ for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan anal
   const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
   await expect(aksi).toHaveCount(0)
   await a.dorong(0, 1)
-  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  await expect(aksi).toBeEnabled({ timeout: 20_000 })
   // Analognya masih ditahan, tetapi untanya tidak melewati kitabnya.
   await page.waitForTimeout(500)
   const tiba = await dunia(page)
@@ -73,7 +73,7 @@ test('umur 5–7 tahun: kegiatannya dimulai sendiri kalau tombolnya tidak diteka
   await masuk(page, 0, 'kecil', 1)
   const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
   await a.dorong(0, 1)
-  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  await expect(aksi).toBeEnabled({ timeout: 20_000 })
   await a.lepas()
   expect(await kegiatan(page), 'anak diberi waktu untuk menekannya sendiri').toBeNull()
   await expect.poll(() => kegiatan(page), { timeout: 7_000 }).toBe('nasab')
@@ -251,7 +251,7 @@ test('tombol aksi bisa ditekan jempol kanan selagi jempol kiri menahan analog', 
   await masuk(page, 0, 'sedang', 2)
   const a = await analog(page), aksi = page.getByRole('button', { name: 'Mulai kegiatan' })
   await a.dorong(0, 1)
-  await expect(aksi).toBeEnabled({ timeout: 12_000 })
+  await expect(aksi).toBeEnabled({ timeout: 20_000 })
   const k = (await aksi.boundingBox())!
   const klik = page.evaluate(() => new Promise<boolean>((usai) => { addEventListener('click', () => usai(true), true); setTimeout(() => usai(false), 1500) }))
   await a.jariKedua(k.x + k.width / 2, k.y + k.height / 2)

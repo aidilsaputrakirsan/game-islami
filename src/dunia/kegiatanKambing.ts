@@ -4,7 +4,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 
 /** Memberi makan kambing di kandang. Ini latihan menyayangi, bukan adegan dari hadits. */
 export function kambing({ tingkat, kampung: ada, lapor }: Ctx): Kegiatan {
-  const kampung = ada!, kecil = tingkat === 'kecil', { titik, kambing: semua } = kampung
+  const kecil = tingkat === 'kecil', { titik, kambing: semua } = ada!.kandang!
   // Nomor kambing yang mendapat giliran. Kambing ke-0 dan ke-4 sudah besar.
   const giliran = kecil ? [1, 2, 3] : [1, 0, 3, 4, 2]
   const makanan = kecil ? ['susu', 'susu', 'susu'] : ['rumput', 'susu', 'susu', 'rumput', 'susu'], total = giliran.length

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { bab1 } from '../../src/data/bab1'
-import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang } from './bantu'
+import { letakPos } from '../../src/dunia/medan'
+import { awasi, dekati, dorongLurus, isiSimpanan, jalan, jari, jawab, kelilingi, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
 
 test('pemain baru mulai dari Bab 1, lalu nasab dan hari lahir selesai hanya dengan mengetuk dan menggeser', async ({ page }) => {
   // Pemain baru mendengar naratornya, jadi dua kisahnya diputar dengan laju sebenarnya.
@@ -10,6 +11,9 @@ test('pemain baru mulai dari Bab 1, lalu nasab dan hari lahir selesai hanya deng
   await expect(page.getByRole('radio', { name: /Bab 1/ })).toBeChecked()
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   for (const no of [0, 1]) { await jalan(page, j); await kerjakan(page, j, 'geser'); await lanjut(page, no) }
+  // Kitab ketiga ada di babak berikutnya, jadi narator menyebut tempatnya dulu.
+  await expect(page.getByRole('heading', { name: 'Di pinggir lembah' })).toBeVisible({ timeout: 8_000 })
+  await tungguBabak(page, 2)
   await expect(page.getByText('Bacaan 3/5')).toBeVisible()
   expect(masalah).toEqual([])
 })
@@ -105,14 +109,16 @@ test('nama beliau ﷺ baru tertulis di atas kitab setelah hari Senin ditemukan, 
   await page.getByRole('button', { name: 'Lanjutkan dari bacaan 2' }).click()
   await dekati(page, 1)
   await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
-  expect((await nama(page)).kitab).toEqual([false, false, false, false, false])
+  expect((await nama(page)).kitab).toEqual([false, false])
   await kerjakan(page, j, 'ketuk')
   await expect.poll(async () => (await nama(page)).lengkap).toBe(1)
+  await expect.poll(async () => (await nama(page)).kitab).toEqual([false, true])
   await lanjut(page, 1)
-  // Kitab kedua dan ketiga bertuliskan nama. Tulisannya hanya menghilang selama segaris dengan unta atau tidak muat utuh di layar, di mana pun untanya berhenti.
+  // Mulai babak berikutnya semua kitab bertuliskan nama. Tulisannya hanya menghilang selama segaris dengan unta atau tidak muat utuh di layar, di mana pun untanya berhenti.
+  await tungguBabak(page, 2)
   const keadaan = () => page.evaluate(() => {
     const d = (window as any).__dunia, k = d.kamera.position, V = k.constructor
-    return [1, 2].map((i) => {
+    return [0, 1].map((i) => {
       const q = d.penanda[i].grup.position, m = d.tulisan[i], b = (m.geometry.computeBoundingBox(), m.geometry.boundingBox)
       const tepi = [b.min.x, b.max.x].map((s) => { const v = m.localToWorld(new V(s, (b.min.y + b.max.y) / 2, 0)).project(d.kamera); return v.z < 1 ? Math.max(Math.abs(v.x), Math.abs(v.y)) : 9 })
       return { segaris: d.segarisUnta(q.x - k.x, q.z - k.z) as boolean, tepi: Math.max(...tepi) }
@@ -121,10 +127,10 @@ test('nama beliau ﷺ baru tertulis di atas kitab setelah hari Senin ditemukan, 
   await expect.poll(async () => {
     const s = await keadaan(), n = (await nama(page)).kitab
     // Di antara 0,8 dan 1 tulisannya sedang memudar, jadi keduanya boleh.
-    const benar = (i: number) => { const { segaris, tepi } = s[i - 1]; return segaris || tepi >= 1 ? !n[i] : tepi < 0.8 ? n[i] : true }
-    return [n[0], benar(1), benar(2), n[3], n[4]]
-  }).toEqual([false, true, true, false, false])
-  await expect.poll(async () => (await nama(page)).kitab[2], { message: 'kitab berikutnya selalu terlihat namanya' }).toBe(true)
+    return s.map(({ segaris, tepi }, i) => (segaris || tepi >= 1 ? !n[i] : tepi < 0.8 ? n[i] : true))
+  }).toEqual([true, true])
+  await page.evaluate((u) => (window as any).__dunia.pindahKe(u), letakPos[0].u - 0.07)
+  await expect.poll(async () => (await nama(page)).kitab[0], { message: 'kitab berikutnya terlihat namanya dari jalan' }).toBe(true)
   expect(await page.evaluate(() => { let ada = false; (window as any).__dunia.unta.grup.traverse((o: any) => { ada ||= (window as any).__dunia.tulisan.includes(o) }); return ada })).toBe(false)
   expect(masalah).toEqual([])
 })
@@ -146,5 +152,21 @@ test('setiap bacaan memasang satu keping bintang, dan bintangnya lengkap saat ba
   for (const p of bab1.pos) await expect(dialog.getByRole('button', { name: `Dengarkan lagi: ${p.judul}` })).toBeAttached()
   await dialog.getByRole('button', { name: 'Pilih bab lain' }).click()
   await expect(page.getByRole('radio', { name: /Bab 1.*Selesai/ })).toBeChecked()
+  expect(masalah).toEqual([])
+})
+for (const tunggang of [false, true]) test(`semua kitab bisa dicapai dari awal babaknya hanya dengan menahan panah atas, dilihat dari ${tunggang ? 'punggung unta' : 'belakang'}`, async ({ page }) => {
+  test.setTimeout(90_000)
+  await dorongLurus(page, 1, [0, 1, 2, 3, 4], tunggang)
+})
+test('kandangnya bisa dikelilingi dengan analog, dan untanya tidak menembus pagarnya', async ({ page }) => {
+  test.setTimeout(45_000)
+  const masalah = awasi(page)
+  await isiSimpanan(page, 2, 'kecil', 1, false, { analog: true })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 3' }).click()
+  await lompat(page, 2)
+  const k = await kelilingi(page, { x: 8, z: 55 }, 11)
+  expect(k.putar, 'satu putaran penuh').toBeGreaterThan(Math.PI * 2 - 0.1)
+  expect(k.dekat).toBeGreaterThan(5.2)
   expect(masalah).toEqual([])
 })

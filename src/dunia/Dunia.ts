@@ -1017,7 +1017,7 @@ export class Dunia {
   private bingkaiKitab(p: { x: number; y: number; z: number }, a: number): Bingkai { return { pusat: new T.Vector3(p.x, p.y + 1.5, p.z), dari: new T.Vector3(Math.sin(a), 0.24, Math.cos(a)), lebar: 3.9, tinggi: 4.3 } }
   /** Arah kamera ke kitab: untanya jauh dari tengah gambar, dan tidak ada barang yang menghalangi kitabnya. */
   private pilihSudut(p: { x: number; y: number; z: number; u: number }) {
-    const j = diJalur(p.u), depan = Math.atan2(j.x - p.x, j.z - p.z), kemah = this.untaKemah(), lain = kemah ?? this.hijrah?.penanda?.tempat.titik(0, 0), dari = new T.Vector3(), lihat = new T.Vector3(), kitab = new T.Vector3()
+    const j = diJalur(p.u), depan = Math.atan2(j.x - p.x, j.z - p.z), kemah = this.untaKemah(), lain = kemah ?? this.hijrah?.penanda?.tempat.titik(0, 0), /** Kambingnya juga tidak boleh tampak di belakang nama. */ kandang = lapang.find((l) => l.nama === 'kandang'), dari = new T.Vector3(), lihat = new T.Vector3(), kitab = new T.Vector3()
     // Cahaya pelita selalu menghadap kamera, jadi garis pandangnya perlu tahu kameranya.
     this.sinar.camera = this.kamera
     const benda = [...this.bekas, this.kemah?.grup, this.kampung?.grup, this.padang?.grup, this.makkah?.grup, this.hijrah?.grup].filter((g) => !!g)
@@ -1026,7 +1026,7 @@ export class Dunia {
     const nilai = (geser: number) => {
       this.bingkaikan(this.bingkaiKitab(p, depan + geser), dari, lihat)
       const kx = p.x - dari.x, kz = p.z - dari.z, jauh = Math.hypot(kx, kz)
-      const beda = (u: { x: number; z: number }) => { const ux = u.x - dari.x, uz = u.z - dari.z; return Math.abs(Math.atan2(ux * kz - uz * kx, ux * kx + uz * kz)) - Math.atan(1.7 / Math.max(0.5, Math.hypot(ux, uz))) }
+      const beda = (u: { x: number; z: number }, r = 1.7) => { const ux = u.x - dari.x, uz = u.z - dari.z; return Math.abs(Math.atan2(ux * kz - uz * kx, ux * kx + uz * kz)) - Math.atan(r / Math.max(0.5, Math.hypot(ux, uz))) }
       // Garis pandang ke kiri, tengah, dan kanan kitab, di dua ketinggian.
       const halang = [-0.7, 0, 0.7].some((s) => [0.5, 1.3].some((y) => {
         kitab.set(p.x - (kz / jauh) * s, p.y + y, p.z + (kx / jauh) * s).sub(dari)
@@ -1036,7 +1036,7 @@ export class Dunia {
       }))
       this.sinar.far = Infinity
       // Unta di perkemahan dan batu penanda jalan boleh terlihat, asalkan tidak bertumpuk dengan nama di atas kitab. Kalau bertumpuk, namanya disembunyikan.
-      return Math.min(this.sudutUnta(dari, p, unta), luarGambar, lain ? beda(lain) + 0.25 : 9) - Math.abs(geser) * 0.12 - (halang ? 2 : 0) - (kemah && this.segarisUnta(kx, kz, kemah, kemah.hadap, dari) ? 1.5 : 0)
+      return Math.min(this.sudutUnta(dari, p, unta), luarGambar, lain ? beda(lain) + 0.25 : 9) - Math.abs(geser) * 0.12 - (halang ? 2 : 0) - (kemah && this.segarisUnta(kx, kz, kemah, kemah.hadap, dari) ? 1.5 : 0) - (kandang && beda(kandang, kandang.jari) < Math.atan(1.7 / jauh) ? 1 : 0)
     }
     return depan + SUDUT_KITAB.map((g) => [g, nilai(g)]).reduce((a, b) => (b[1] > a[1] + 0.01 ? b : a))[0]
   }

@@ -5,7 +5,7 @@ import { INFO_SUMBER } from '../src/data/infoSumber'
 import { LIHAT } from '../src/data/lihat'
 import { kalimat, NARASI } from '../src/data/narasi'
 import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, SUARA_WARGA, ucapanWarga } from '../src/data/warga'
-import { diSamping, letakPos, pakaiMedan, terdekat } from '../src/dunia/medan'
+import { diJalur, diSamping, letakPos, pakaiMedan, PANJANG, terdekat } from '../src/dunia/medan'
 import { JARAK_SAPA, LETAK_SAPA } from '../src/dunia/warga'
 
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
@@ -83,5 +83,8 @@ for (const bab of DAFTAR_BAB) describe(`letak warga Bab ${bab}`, () => {
   })
   it('di tepi jalan: tidak menghalangi unta, tetapi terjangkau untuk disapa', () => {
     tiap((l) => { const p = diSamping(l.u, l.sisi), n = terdekat(p.x, p.z); expect(n.d, `u ${l.u}`).toBeGreaterThan(3); expect(n.d).toBeLessThan(JARAK_SAPA) })
+  })
+  it('sudah bisa disapa sebelum unta berada tepat di sampingnya, juga di tikungan', () => {
+    tiap((l) => { const p = diSamping(l.u, l.sisi), q = diJalur(l.u - 3.5 / PANJANG); expect(Math.hypot(p.x - q.x, p.z - q.z), `u ${l.u}`).toBeLessThan(JARAK_SAPA - 0.2) })
   })
 })

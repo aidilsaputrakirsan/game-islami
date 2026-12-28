@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 27 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam semua. Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 28 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam, kecuali kalimat pergantian babak di Bab 1 sampai Bab 3 (mulai nomor 198), yang sementara dibacakan suara bawaan perangkat. Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -18,7 +18,17 @@ Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Sege
 | Hati yang dibersihkan | Tidak dimainkan, hanya dibacakan | Malaikat Jibril mendatangi beliau ﷺ |
 | Ziarah ke makam ibunda | Tidak dimainkan, hanya dibacakan. Makam tidak digambarkan | Beliau ﷺ menangis di makam ibunya |
 
-Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susunan batu di Makkah bisa disangka berhala, dan nampan yang bertumpuk lebih pas menggambarkan "dipilih dari dalam". Ka'bah tidak ditampilkan di bab ini. Gambarnya baru dibuat di Bab 5, setelah keterangan bentuknya dicari di hadits.
+Rencana awalnya memakai batu bertuliskan nama. Itu diganti nampan, karena susunan batu di Makkah bisa disangka berhala, dan nampan yang bertumpuk lebih pas menggambarkan "dipilih dari dalam". Ka'bah tidak ditampilkan di bab ini, karena gambar yang ada di game ini berbentuk seperti setelah dibangun kembali oleh Quraisy: pintunya tinggi dan Hijr ada di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546)). Pembangunan itu baru diceritakan di Bab 2.
+
+Bab ini terbagi menjadi tiga babak dengan pola yang sama seperti Bab 4 dan Bab 5:
+
+| Babak | Kisah | Dunianya |
+|---|---|---|
+| Rumah-rumah Makkah | Nasab pilihan, hari Senin | Jalan yang berkelok di antara rumah-rumah |
+| Di pinggir lembah | Disusui Tsuwaibah, hati yang dibersihkan | Kandang kambing di tanah lapang yang bisa dikelilingi, dan jalan pintas ke jalan utama |
+| Jalan yang sepi | Ziarah ke makam ibunda | Celah lembah yang sempit. Hanya ada rumah-rumah terakhir di awal jalannya |
+
+Semula kelima kitabnya ada di satu jalan, dan jaraknya hanya 2 sampai 7 detik. Sekarang sekitar 13 detik.
 
 ### Kegiatan di Bab 2
 
@@ -123,7 +133,7 @@ Sisi-sisi Ka'bah mengikuti bangunannya sekarang. Dilihat dari depan pintunya, Ha
 
 #### Area yang bisa dijelajahi
 
-Lima babak tidak lagi satu jalan lurus. Di Bab 5 ada "Di Makkah" dan "Sampai di Madinah", dan di Bab 4 ada tiga babak pertamanya. Ka'bah, masjid, kolam, dan kebun punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan. Letak Ka'bah, Hijr, dan Zamzam di kedua bab sama.
+Enam babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di Bab 4 ada tiga babak pertamanya, dan di Bab 5 ada "Di Makkah" dan "Sampai di Madinah". Ka'bah, masjid, kandang, kolam, dan kebun punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan. Letak Ka'bah, Hijr, dan Zamzam di kedua bab sama.
 
 - **Pemain bebas berjalan.** Arah analog mengikuti layar, dan kameranya menyusul pelan. Dari pertigaan pemain bisa langsung ke kitabnya atau mampir dulu ke pelataran.
 - **Anak kecil tidak tersesat.** Mendorong analog lurus ke depan tetap membawa unta sampai ke kitab. Panah dan gambar tangan selalu menunjukkan jalan ke sana, juga saat kitabnya ada di belakang kamera.

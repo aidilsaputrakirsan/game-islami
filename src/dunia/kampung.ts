@@ -3,7 +3,7 @@ import { campur, pengacak } from './acak'
 import { benda, gabung, kain } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
-import { diSamping, lapang, tinggi } from './medan'
+import { diSamping, lapang, letakRumah, tinggi } from './medan'
 
 export type Kampung = ReturnType<typeof buatKampung>
 const DINDING = ['#b7936b', '#a5835f', '#c4a27a', '#b08d68']
@@ -83,14 +83,9 @@ export function pagarKandang(titik: ReturnType<typeof setempat>['titik'], r: () 
   return pagar
 }
 
-/**
- * Perkampungan di lembah Makkah dan kandang kambing.
- * Ka'bah tidak ditampilkan, karena bentuknya pada masa itu belum diteliti untuk game ini.
- */
-export function buatKampung() {
-  const grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(41)
-  grup.add(permukiman(lapang.slice(0, -1), cahaya, r))
-  const { titik, putar } = setempat(lapang[lapang.length - 1])
+/** Kandang dan lima kambingnya. */
+function buatKandang(grup: T.Group, l: (typeof lapang)[number], r: () => number) {
+  const { titik, putar } = setempat(l)
   grup.add(pagarKandang(titik, r))
   const warna = ['#7a5a44', '#efe6d6', '#8a6a50', '#d9c7a6', '#e9dfcd']
   const kambing = [-2.75, -1.35, 0, 1.35, 2.75].map((x, i) => {
@@ -101,12 +96,23 @@ export function buatKampung() {
     grup.add(k.grup)
     return { badan: k, grup: k.grup, anak, tempat, x }
   })
+  return { titik, kambing }
+}
+
+/**
+ * Isi ketiga babak di Bab 1: rumah-rumah Makkah, dan kandang kambing di pinggir lembah.
+ * Ka'bah tidak ditampilkan. Alasannya ada di medan.ts.
+ */
+export function buatKampung() {
+  const grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(41), letak = lapang.find((l) => l.nama === 'kandang')
+  grup.add(permukiman(letakRumah(), cahaya, r))
+  const kandang = letak && buatKandang(grup, letak, r)
   return {
-    grup, titik, kambing,
+    grup, kandang,
     /** Kambingnya santai sebelum dan sesudah kegiatan. */
-    setel() { kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat) }) },
+    setel() { kandang?.kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat) }) },
     gerak(jam: number, waktu: number) {
-      kambing.forEach((k) => k.badan.gerak(jam))
+      kandang?.kambing.forEach((k) => k.badan.gerak(jam))
       redupkan(cahaya, waktu)
     },
   }

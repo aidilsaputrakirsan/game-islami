@@ -91,6 +91,7 @@ export const NARASI = {
   'b1-25-sabtu': 'Sabtu.',
   'b1-26-lentera-kisah': 'Rasulullah ﷺ dilahirkan di Makkah, pada hari Senin. Beliau sendiri yang menyebut harinya, ketika ditanya tentang puasa Senin.',
 
+  'b1-28-babak-lembah': 'Sekarang kita ke pinggir lembah. Di sana ada kandang kambing.',
   'b1-30-kambing-ajak': 'Anak-anak kambingku haus. Tolong beri mereka susu, ya.',
   'b1-31-kambing-ajak-pilih': 'Anak kambingku minum susu, dan yang besar makan rumput. Tolong beri makan satu per satu, ya.',
   'b1-32-kambing-bantu': 'Ketuk makanannya, atau geser ke kambingnya.',
@@ -99,6 +100,7 @@ export const NARASI = {
 
   'b1-40-dada-kisah': 'Suatu hari, Rasulullah ﷺ yang masih kecil sedang bermain bersama anak-anak lain. Malaikat Jibril datang kepada beliau. Hati beliau dibersihkan dengan air Zamzam, lalu dikembalikan ke tempatnya.',
 
+  'b1-45-babak-sepi': 'Jalannya sekarang sepi. Ayo dengarkan kisah tentang ibunda Rasulullah ﷺ.',
   'b1-50-ziarah-kisah': 'Rasulullah ﷺ tumbuh sebagai anak yatim, dan Allah melindungi beliau. Di kemudian hari, beliau berziarah ke makam ibunya. Beliau menangis, dan orang-orang di sekitar beliau ikut menangis.',
 
   'b1-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Kecil sudah selesai. Semoga kita semakin mengenal dan mencintai Rasulullah ﷺ.',

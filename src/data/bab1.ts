@@ -8,6 +8,11 @@ export const bab1: Bab = {
   mulai: 'b1-01-mulai',
   tamat: 'b1-80-tamat',
   namaDari: 1,
+  babak: [
+    { judul: 'Rumah-rumah Makkah', dari: 0, gambar: 'kota' },
+    { judul: 'Di pinggir lembah', dari: 2, gambar: 'kota', ucap: 'b1-28-babak-lembah' },
+    { judul: 'Jalan yang sepi', dari: 4, gambar: 'kota', ucap: 'b1-45-babak-sepi' },
+  ],
   ilustrasi: 'Bentuk lembah, gunung, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
   penutup: {
     ringkasan: 'Kamu sudah mengenal nasab, hari lahir, dan masa kecil Rasulullah ﷺ. Semua haditsnya tersimpan di catatan.',

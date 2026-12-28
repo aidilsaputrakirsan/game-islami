@@ -4,7 +4,7 @@ import { MUKA_LAUT } from '../src/dunia/laut'
 import { banyakPohon, batasi, bebas, cabang, diJalur, jalur, lapang, lautan, letakPos, luar, pakaiMedan, PANJANG, pelataran, terdekat, tinggi } from '../src/dunia/medan'
 import { arahJalan, diKotak, keluarKotak, Peta, SELA, terhalang } from '../src/dunia/peta'
 
-/** Satu baris untuk tiap dunia: bab tanpa babak punya satu, Bab 4 dan Bab 5 punya empat. */
+/** Satu baris untuk tiap dunia: bab tanpa babak punya satu. */
 const DUNIA = DAFTAR_BAB.flatMap((nomor) => Array.from({ length: jumlahBabak(nomor) }, (_, babak) => ({ nomor, babak, awal: awalBabak(nomor, babak), nama: `Bab ${nomor}${jumlahBabak(nomor) > 1 ? `, babak ${babak + 1}` : ''}` })))
 for (const { nomor, babak, awal, nama } of DUNIA) describe(`medan ${nama}`, () => {
   beforeAll(() => pakaiMedan(nomor, babak))
@@ -59,11 +59,12 @@ describe('babak', () => {
       babak.forEach((b, i) => { if (i) expect([0, 1]).toContain(b - babak[i - 1]) })
       expect(babakKe(nomor, BAB[nomor].pos.length), 'setelah tamat, pemain tetap di babak terakhir').toBe(jumlahBabak(nomor) - 1)
     }
+    expect(BAB[1].pos.map((_, i) => babakKe(1, i))).toEqual([0, 0, 1, 1, 2])
     expect(BAB[4].pos.map((_, i) => babakKe(4, i))).toEqual([0, 0, 1, 1, 1, 2, 3, 3])
     expect(BAB[5].pos.map((_, i) => babakKe(5, i))).toEqual([0, 1, 2, 2, 3, 3, 3])
   })
-  it('perjalanan dari satu kitab ke kitab berikutnya di Bab 4 dan Bab 5 terasa seperti perjalanan', () => {
-    for (const { nomor, babak, nama } of DUNIA.filter((d) => d.nomor >= 4)) {
+  it('perjalanan dari satu kitab ke kitab berikutnya terasa seperti perjalanan', () => {
+    for (const { nomor, babak, nama } of DUNIA.filter((d) => d.nomor >= 4 || d.nomor === 1)) {
       pakaiMedan(nomor, babak)
       // Unta berjalan 7 meter per detik.
       letakPos.forEach((p, i) => { const detik = ((p.u - (letakPos[i - 1]?.u ?? 0)) * PANJANG) / 7; expect(detik, `${nama}, kitab ${i + 1}`).toBeGreaterThan(12); expect(detik).toBeLessThan(15) })
