@@ -92,37 +92,6 @@ const jabalNur: Bentang = {
   waktu: (selesai, jumlah) => (selesai ? 0.6 + (0.4 * (selesai - 1)) / (jumlah - 1) : 0),
 }
 
-// Bab 2: padang gembala. Tanahnya terbuka dan bergelombang, ditumbuhi rumput, dengan bukit batu rendah di kejauhan.
-const belok = (z: number) => 20 * Math.sin(z * 0.043 + 0.9)
-const dariJalan = (x: number, z: number) => Math.abs(x - belok(z)) + 10 * fbm(x * 0.024 - 3, z * 0.024 + 8)
-const gelombang = (z: number) => 1.7 * Math.sin(z * 0.034 + 1)
-const padangGembala: Bentang = {
-  pohon: 8,
-  jalur(k) { const z = campur(100, -100, k); return { x: belok(z), y: gelombang(z), z } },
-  lebar: () => 7,
-  alam(x, z) {
-    const d = dariJalan(x, z), naik = halus(36, 105, d)
-    const bukit = (14 + 13 * fbm(x * 0.02 + 6, z * 0.02 - 1)) * Math.pow(naik, 1.3)
-    const batu = Math.pow(1 - Math.abs(derau(x * 0.06 - 2, z * 0.06)), 2) * 6 * halus(50, 80, d)
-    return gelombang(z) + 1.5 * fbm(x * 0.035 + 1, z * 0.035) * halus(8, 24, d) + bukit + batu
-  },
-  hijau: (x, z) => halus(-0.35, 0.45, fbm(x * 0.045 + 12, z * 0.045)) * halus(80, 40, dariJalan(x, z)),
-  lereng: () => 10,
-  batuan: (x, z, longgar = 0) => halus(50 - longgar, 76 + longgar, dariJalan(x, z)),
-  mendaki: () => 0,
-  tumbuh(r, semak) {
-    const z = campur(-140, 140, r()), s = r() < 0.5 ? -1 : 1
-    return { x: belok(z) + s * (semak ? 9 + r() * 40 : 16 + r() * 34), z }
-  },
-  pos: [[0.075, 4.2], [0.31, 4.2], [0.52, 4.2], [0.76, -4], [0.97, 3.6]],
-  // Kandang, timbangan, dinding, dan sumur, lalu dua kelompok rumah.
-  lapang: [{ u: 0.11, sisi: -15.5, jari: 5.6 }, { u: 0.335, sisi: -5.6, jari: 1.7 }, { u: 0.545, sisi: -11.6, jari: 3.8 }, { u: 0.21, sisi: 9.5, jari: 1.7 }, { u: 0.56, sisi: -25.5, jari: 9, rumah: true }, { u: 0.9, sisi: -21, jari: 9, rumah: true }],
-  judul: { dari: [0, 11, 118], ke: [-60, 1, 74] },
-  // Sinarnya datang dari sisi jalan, supaya bagian depan kandang, timbangan, dan dinding tidak gelap.
-  matahari: 0.85,
-  waktu: (selesai, jumlah) => 0.72 + (0.28 * selesai) / jumlah,
-}
-
 /** Garis lengkung yang melewati semua titiknya. */
 const kurva = (t: [number, number][]) => (k: number) => {
   const n = t.length - 1, s = jepit(k, 0, 1) * n, i = Math.min(Math.floor(s), n - 1), v = s - i
@@ -223,7 +192,7 @@ export const HIJR = { maju: 2.2, jari: 4.9 }
 /** Titik di sekitar Ka'bah. x = ke kanan orang yang menghadap pintunya, z = menjauh dari pintunya. */
 const dariKabah = (x: number, z: number) => { const a = Math.atan2(KABAH.ke[0] - KABAH.x, KABAH.ke[1] - KABAH.z); return { x: KABAH.x + x * Math.cos(a) + z * Math.sin(a), z: KABAH.z - x * Math.sin(a) + z * Math.cos(a) } }
 const PELATARAN_KABAH = { x: KABAH.x, z: KABAH.z, jari: 26 }
-/** Ka'bah, Hijr, dan Zamzam. Dipakai di Bab 4 dan Bab 5, jadi letaknya selalu sama. */
+/** Ka'bah, Hijr, dan Zamzam. Dipakai di Bab 2, 4, dan 5, jadi letaknya selalu sama. */
 const LAPANG_KABAH: Bentang['lapang'] = [
   { nama: 'tengara', ...KABAH, jari: 0, kotak: { p: 11.7, l: 10.1, t: 8.6 } },
   { nama: 'hijr', ...dariKabah(5.85 + HIJR.maju, 0), ke: KABAH.ke, jari: HIJR.jari + 1.5 }, { nama: 'zamzam', ...dariKabah(-11.5, 11.5), ke: KABAH.ke, jari: 2 },
@@ -341,6 +310,57 @@ const madinah: Bentang = {
   waktu: (selesai) => [1, 1, 0.96, 0.92][selesai] ?? 1,
 }
 
+// Bab 2 juga punya tiga babak. Semuanya ilustrasi, bukan peta Makkah.
+// Babak 1: padang gembala di luar Makkah. Rumputnya kering dan jarang. Kandangnya di tengah tanah lapang yang bisa dikelilingi.
+const padangGembala: Bentang = {
+  jalur: kurva([[0, 108], [14, 94], [18, 76], [8, 60], [-8, 50], [-22, 38], [-26, 20], [-18, 3], [-2, -8], [14, -18], [20, -36], [12, -54], [-2, -66]]),
+  lebar: () => 6.5,
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 32, 61, 0.55),
+  dasar: (x, z) => dataran(x, z),
+  hijau: (x, z) => 0.5 * halus(-0.15, 0.5, fbm(x * 0.045 + 12, z * 0.045)) * halus(46, 24, luar(x, z)),
+  lereng: () => 9,
+  batuan: batuanDi(34),
+  mendaki: () => 0,
+  pohon: 6,
+  tumbuh: tumbuhDi([-72, 68], [-90, 128]),
+  cabang: [{ titik: [[0, 14], [5, 3], [6, -12]], lebar: 5 }],
+  pelataran: [{ x: -2, z: 28, jari: 17 }],
+  pos: [[0.39, 4.2], [0.79, 4.2]],
+  // Tempat kandangnya dilebihkan, supaya unta tidak menembus kambing yang merumput di depan pagarnya.
+  lapang: [
+    { nama: 'kandang', x: -2, z: 28, ke: [-14, 41], jari: 6.8 }, { nama: 'timbangan', u: 0.816, sisi: -5.6, jari: 1.7 }, { nama: 'sumur', u: 0.6, sisi: 9.5, jari: 1.7 },
+    { x: -42, z: 60, ke: [-18, 45], jari: 9, rumah: true }, { x: 38, z: -2, ke: [12, -14], jari: 9, rumah: true },
+  ],
+  judul: { dari: [12, 13, 104], ke: [-6, 1, 30] },
+  matahari: 1.5,
+  waktu: (selesai) => [0.72, 0.8, 0.87][selesai] ?? 0.87,
+}
+
+// Babak 2: sekitar Ka'bah, dengan bentang yang sama seperti di Bab 5. Ka'bahnya baru tampak di akhir kisah pembangunannya, dan sebelum itu hanya ada tumpukan batu.
+const membangunKabah: Bentang = {
+  ...sekitarKabah,
+  lapang: [{ nama: 'dinding', u: 0.645, sisi: 11.6, jari: 3.8 }, ...sekitarKabah.lapang.filter((l) => l.nama !== 'bekal')],
+  waktu: (selesai) => (selesai ? 0.95 : 0.9),
+}
+
+// Babak 3: padang yang luas di luar Makkah, dengan bukit di kejauhan. Arafah tidak digambarkan.
+const padangTerbuka: Bentang = {
+  jalur: kurva([[24, 98], [8, 86], [-9, 76], [-20, 60], [-16, 41], [0, 30], [17, 20], [24, 2], [18, -16], [3, -28], [-12, -40], [-17, -58], [-8, -74]]),
+  lebar: () => 7,
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 42, 73, 0.6),
+  hijau: (x, z) => 0.4 * halus(0, 0.5, fbm(x * 0.045 - 5, z * 0.045 + 3)) * halus(46, 24, luar(x, z)),
+  lereng: () => 9,
+  batuan: batuanDi(44),
+  mendaki: () => 0,
+  pohon: 5,
+  tumbuh: tumbuhDi([-72, 76], [-98, 118]),
+  pos: [[0.385, 4.2], [0.775, -4.2]],
+  lapang: [{ x: 47, z: 12, ke: [22, 9], jari: 9, rumah: true }],
+  judul: { dari: [26, 12, 116], ke: [-6, 1, 44] },
+  matahari: 1.2,
+  waktu: (selesai) => [0.95, 0.98, 1][selesai] ?? 1,
+}
+
 // Bab 4 juga punya empat babak. Semuanya ilustrasi, bukan peta Makkah.
 /** Jarak ke tengah sebuah tempat lapang yang bernama. */
 const kePusat = (nama: string, x: number, z: number) => { const l = tempatnya(nama); return l ? Math.hypot(x - l.x, z - l.z) : Infinity }
@@ -448,14 +468,14 @@ const lembahMalam: Bentang = {
 }
 
 /** Bentang tiap bab. Bab yang punya babak memakai satu bentang untuk tiap babaknya. */
-const BENTANG: Record<NomorBab, Bentang[]> = { 1: [rumahMakkah, pinggirLembah, jalanSepi], 2: [padangGembala], 3: [jabalNur], 4: [dekatKabah, perkampungan, kebunLuar, lembahMalam], 5: [sekitarKabah, bukitMalam, tepiLaut, madinah] }
+const BENTANG: Record<NomorBab, Bentang[]> = { 1: [rumahMakkah, pinggirLembah, jalanSepi], 2: [padangGembala, membangunKabah, padangTerbuka], 3: [jabalNur], 4: [dekatKabah, perkampungan, kebunLuar, lembahMalam], 5: [sekitarKabah, bukitMalam, tepiLaut, madinah] }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
-/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan. Urutan di Bab 2 ada di padang.ts. Di bab lain tempatnya dicari menurut namanya. */
+/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan. Di bab lain tempatnya dicari menurut namanya. */
 export let lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true; kotak?: Kotak; ke?: [number, number]; x: number; z: number }[] = []
 /** Cabang jalan, sudah dipecah menjadi titik-titik yang rapat. */
 export let cabang: { titik: XZ[]; lebar: number }[] = []

@@ -8,7 +8,7 @@ const SUSUNAN = [[4, 1, 0], [3, 2]]
 
 /** Memperbaiki dinding halaman yang rusak. Ini latihan bekerja bersama. Yang disusun bukan Ka'bah. */
 export function dinding({ tingkat, padang: ada, lapor }: Ctx): Kegiatan {
-  const { tembok: { titik, putar }, isi: pengisi, alas } = ada!, kecil = tingkat === 'kecil', total = CELAH.length
+  const { tembok: { titik, putar }, isi: pengisi, alas } = ada!.dinding!, kecil = tingkat === 'kecil', total = CELAH.length
   pengisi.forEach((o) => { o.visible = false })
   let isi = 0, sampai = 0, jeda = 0, usai = false
   const lapori = () => lapor.maju({ isi: sampai, total })

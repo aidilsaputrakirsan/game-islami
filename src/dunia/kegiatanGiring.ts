@@ -10,7 +10,7 @@ const titikTanah = (x: number, z: number) => new T.Vector3(x, tinggi(x, z), z)
 
 /** Menggiring kambing yang terpencar ke kandang. Pemain berlatih sabar sebagai dirinya sendiri, bukan memerankan siapa pun. */
 export function giring({ tingkat, padang: ada, lapor }: Ctx): Kegiatan {
-  const { kandang: { titik }, kambing } = ada!, kecil = tingkat === 'kecil', total = kambing.length
+  const { kandang: { titik }, kambing } = ada!.gembala!, kecil = tingkat === 'kecil', total = kambing.length
   // Kambing mudah terpencar: di tingkat lanjut, ada yang keluar lagi setelah sekian ekor masuk.
   const lepas = kecil ? [] : tingkat === 'sedang' ? [3] : [2, 4]
   const semua = kambing.map((k) => ({ ...k, keadaan: 'bebas' as Keadaan, tuju: k.luar.clone() }))

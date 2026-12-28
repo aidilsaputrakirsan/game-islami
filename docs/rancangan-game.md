@@ -42,6 +42,19 @@ Semula kelima kitabnya ada di satu jalan, dan jaraknya hanya 2 sampai 7 detik. S
 
 Remaja dan dewasa tetap mendapat kuis setelah tiga kegiatan itu.
 
+Bab ini terbagi menjadi tiga babak:
+
+| Babak | Kisah | Dunianya |
+|---|---|---|
+| Padang gembala | Menggembala kambing, dikenal jujur | Padang kering di luar Makkah. Kandangnya di tanah lapang yang bisa dikelilingi |
+| Di dekat Ka'bah | Mengangkut batu untuk Ka'bah | Bentang yang sama seperti babak Makkah di Bab 5. Tempat Ka'bah berisi tumpukan batu |
+| Padang yang luas | Terlihat di Arafah, menikah dengan Khadijah | Padang terbuka dengan bukit di kejauhan. Arafah tidak digambarkan |
+
+Jarak ke tiap kitab sekitar 13 detik. Sebelumnya 2 sampai 8 detik, karena kelima kitabnya ada di satu jalan.
+
+- **Ka'bah baru tampak di kalimat terakhir kisahnya.** Bentuknya memang bentuk setelah dibangun Quraisy, dengan pintu yang tinggi dan Hijr di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546)). Sebelum itu di tempatnya hanya ada tumpukan batu. Cara membangunnya tidak digambarkan, karena hadits yang dipakai hanya menyebut batunya diangkut. Tombol "Lihat dari dekat" tidak ada di bab ini.
+- **Rumputnya kering dan jarang.** Gambar sebelumnya terlalu hijau untuk daerah Makkah.
+
 - **Timbangan tidak selesai sendiri.** Pemain boleh terus menambah kurma walaupun sudah pas, jadi ia bisa kelebihan, bisa kurang, dan harus menilai sendiri sebelum menekan "Sudah pas". Penjual kurmanya menanggapi kalau lebih atau kurang. Untuk 5–7 tahun tombolnya berdenyut saat timbangannya seimbang. Kalau 10 detik tidak disentuh, kegiatannya dilanjutkan, supaya anak yang belum bisa membaca tidak tersangkut.
 - **Batu dinding sama dari awal sampai terpasang.** Batu di tanah memakai lebar, pahatan, dan warna yang sama dengan batu yang nanti mengisi celah, untuk semua umur. Batu yang lebarnya tidak cocok ditolak. Untuk 5–7 tahun batu yang benar memantul.
 
@@ -133,7 +146,7 @@ Sisi-sisi Ka'bah mengikuti bangunannya sekarang. Dilihat dari depan pintunya, Ha
 
 #### Area yang bisa dijelajahi
 
-Enam babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di Bab 4 ada tiga babak pertamanya, dan di Bab 5 ada "Di Makkah" dan "Sampai di Madinah". Ka'bah, masjid, kandang, kolam, dan kebun punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan. Letak Ka'bah, Hijr, dan Zamzam di kedua bab sama.
+Delapan babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di Bab 2 ada dua babak pertamanya, di Bab 4 ada tiga babak pertamanya, dan di Bab 5 ada "Di Makkah" dan "Sampai di Madinah". Ka'bah, masjid, kandang, kolam, dan kebun punya pelataran sendiri yang bisa dikelilingi, dan jalan ke sana bercabang di pertigaan. Letak Ka'bah, Hijr, dan Zamzam di ketiga bab itu sama.
 
 - **Pemain bebas berjalan.** Arah analog mengikuti layar, dan kameranya menyusul pelan. Dari pertigaan pemain bisa langsung ke kitabnya atau mampir dulu ke pelataran.
 - **Anak kecil tidak tersesat.** Mendorong analog lurus ke depan tetap membawa unta sampai ke kitab. Panah dan gambar tangan selalu menunjukkan jalan ke sana, juga saat kitabnya ada di belakang kamera.
@@ -180,7 +193,7 @@ Anak seumur ini sering tidak mau membaca panel penuh teks atau mendengar penjela
 
 Aturan pemandangannya:
 
-- Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, rumah, gunung, serta Ka'bah, gua, dan masjid di Bab 5. Tokoh di dalam kisah tidak pernah digambarkan.
+- Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, rumah, gunung, serta Ka'bah, gua, dan masjid. Tokoh di dalam kisah tidak pernah digambarkan.
 - Semua warga menghilang selama kisah. Pengecualiannya adegan `warga`, yang memperlihatkan orang biasa di dekat rumah. Adegan ini hanya dipakai di kalimat tentang penduduk Makkah atau orang Quraisy secara umum: satu kalimat di kisah menggembala, satu di kisah Bukit Shafa, dan dua di kisah boikot.
 - Unta pemain menepi selama kisah. Di pemandangan lembah dan gunung untanya selalu di luar gambar, supaya tidak disangka unta tokoh di dalam kisah.
 - Nama beliau ﷺ hanya tampil saat kitabnya disorot, dan arah kameranya dipilih supaya nama itu tidak bertumpuk dengan unta.

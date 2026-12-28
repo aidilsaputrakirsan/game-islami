@@ -52,7 +52,7 @@ export type Suasana = {
  */
 export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong = babak pertama. */ babak?: number; u: number; sisi: number; hiasan: 'tikar' | 'tempayan' | 'kurma' | 'batu' | 'roti' | 'bekal' | 'ikan'; teman?: NamaBusana }[]> = {
   1: [{ u: 0.62, sisi: -6, hiasan: 'tikar', teman: 'ridaMerah' }, { babak: 1, u: 0.6, sisi: -6.4, hiasan: 'tempayan' }],
-  2: [{ u: 0.415, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { u: 0.625, sisi: -6, hiasan: 'batu' }],
+  2: [{ u: 0.67, sisi: -6.1, hiasan: 'kurma', teman: 'gamisCokelat' }, { babak: 1, u: 0.3, sisi: 6, hiasan: 'batu' }],
   3: [{ u: 0.072, sisi: -5.6, hiasan: 'roti' }, { u: 0.212, sisi: -3.4, hiasan: 'bekal' }],
   4: [{ babak: 1, u: 0.45, sisi: 5.8, hiasan: 'kurma' }, { babak: 2, u: 0.24, sisi: 5.8, hiasan: 'batu', teman: 'gamisNila' }],
   5: [{ babak: 2, u: 0.6, sisi: -6.4, hiasan: 'ikan' }, { babak: 3, u: 0.755, sisi: 5.8, hiasan: 'kurma' }],
@@ -60,7 +60,7 @@ export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong =
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
 const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
   1: [{ dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisNila' }, { babak: 1, dari: 0.86, ke: 0.96, sisi: -8.8, busana: 'gembala' }],
-  2: [{ dari: 0.6, ke: 0.73, sisi: 8.6, busana: 'ridaHijau' }, { dari: 0.83, ke: 0.95, sisi: -8.6, busana: 'gamisPutih' }],
+  2: [{ dari: 0.14, ke: 0.26, sisi: -8.8, busana: 'ridaHijau' }, { babak: 1, dari: 0.74, ke: 0.9, sisi: 8.8, busana: 'gamisPutih' }, { babak: 2, dari: 0.5, ke: 0.62, sisi: 9, busana: 'gembala' }],
   3: [],
   4: [
     { dari: 0.14, ke: 0.24, sisi: -8.6, busana: 'ridaMerah' }, { dari: 0.55, ke: 0.65, sisi: 8.8, busana: 'gembala' },

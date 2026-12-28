@@ -17,7 +17,7 @@ const LETAK = [[-0.26, 0.16], [0.26, 0.16], [0, -0.24], [-0.3, -0.18], [0.3, -0.
  * Pemain sendiri yang menyatakan timbangannya sudah pas. Kalau selesai sendiri begitu seimbang, ia tidak pernah bisa kelebihan dan tidak perlu menilai.
  */
 export function timbang({ tingkat, tegak, padang: ada, lapor }: Ctx): Kegiatan {
-  const { pasar: { titik, putar }, neraca, pajang } = ada!, kecil = tingkat === 'kecil', { kiri, keranjang } = SOAL[tingkat]
+  const { pasar: { titik, putar }, neraca, pajang } = ada!.timbangan!, kecil = tingkat === 'kecil', { kiri, keranjang } = SOAL[tingkat]
   const target = kiri.reduce((a, b) => a + b, 0), kanan = neraca.piring[1]
   const tempat = new Map<Butir, number>()
   const berat = (b: Butir) => +b.jenis, diPiring = () => [...tempat.keys()], isi = () => diPiring().reduce((n, b) => n + berat(b), 0)

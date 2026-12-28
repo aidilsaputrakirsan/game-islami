@@ -64,6 +64,22 @@ export function permukiman(tempat: typeof lapang, cahaya: T.Material, r: () => n
   })
   return gabung(grup)
 }
+/** Sumur dengan bibir batu dan kerekan kayu. Hanya hiasan. */
+export function sumur() {
+  const g = new T.Group(), batu = matBatu('#a08a74'), kayu = new T.MeshStandardMaterial({ color: '#6a482d', flatShading: true, roughness: 1 })
+  const tambah = (geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o }
+  for (let b = 0; b < 2; b++) for (let i = 0; i < 11; i++) {
+    const a = ((i + b * 0.5) / 11) * Math.PI * 2
+    tambah(pahat(new T.BoxGeometry(0.56, 0.4, 0.36, 2, 1, 1), 0.09, i + b * 11), batu, Math.sin(a) * 0.95, 0.16 + b * 0.38, Math.cos(a) * 0.95).rotation.y = a
+  }
+  tambah(new T.CylinderGeometry(0.8, 0.8, 0.1, 14), new T.MeshStandardMaterial({ color: '#2d4a58', roughness: 0.4 }), 0, 0.3, 0)
+  for (const s of [-1, 1]) tambah(new T.CylinderGeometry(0.06, 0.08, 2.3, 6), kayu, s * 1.05, 1.1, 0)
+  tambah(new T.CylinderGeometry(0.07, 0.07, 2.4, 6).rotateZ(Math.PI / 2), kayu, 0, 2.15, 0)
+  tambah(new T.CylinderGeometry(0.015, 0.015, 0.9, 4), kayu, 0.1, 1.7, 0)
+  tambah(new T.CylinderGeometry(0.19, 0.14, 0.3, 9), new T.MeshStandardMaterial({ color: '#8d5a35', flatShading: true, roughness: 1 }), 0.1, 1.15, 0)
+  return g
+}
+
 export const bahanJendela = () => new T.MeshStandardMaterial({ color: '#4a3524', emissive: '#ffae4f', emissiveIntensity: 0 })
 /** Jendela meredup ketika pagi datang. */
 export const redupkan = (cahaya: T.MeshStandardMaterial, waktu: number) => { cahaya.emissiveIntensity = campur(2.4, 0, Math.min(1, Math.max(0, (waktu - 0.5) / 0.3))) }

@@ -60,11 +60,12 @@ describe('babak', () => {
       expect(babakKe(nomor, BAB[nomor].pos.length), 'setelah tamat, pemain tetap di babak terakhir').toBe(jumlahBabak(nomor) - 1)
     }
     expect(BAB[1].pos.map((_, i) => babakKe(1, i))).toEqual([0, 0, 1, 1, 2])
+    expect(BAB[2].pos.map((_, i) => babakKe(2, i))).toEqual([0, 0, 1, 2, 2])
     expect(BAB[4].pos.map((_, i) => babakKe(4, i))).toEqual([0, 0, 1, 1, 1, 2, 3, 3])
     expect(BAB[5].pos.map((_, i) => babakKe(5, i))).toEqual([0, 1, 2, 2, 3, 3, 3])
   })
   it('perjalanan dari satu kitab ke kitab berikutnya terasa seperti perjalanan', () => {
-    for (const { nomor, babak, nama } of DUNIA.filter((d) => d.nomor >= 4 || d.nomor === 1)) {
+    for (const { nomor, babak, nama } of DUNIA.filter((d) => d.nomor !== 3)) {
       pakaiMedan(nomor, babak)
       // Unta berjalan 7 meter per detik.
       letakPos.forEach((p, i) => { const detik = ((p.u - (letakPos[i - 1]?.u ?? 0)) * PANJANG) / 7; expect(detik, `${nama}, kitab ${i + 1}`).toBeGreaterThan(12); expect(detik).toBeLessThan(15) })
@@ -74,7 +75,7 @@ describe('babak', () => {
     for (const { nomor, babak, awal } of DUNIA) {
       pakaiMedan(nomor, babak)
       const adegan = BAB[nomor].pos.slice(awal, awal + letakPos.length).flatMap((p) => p.adegan)
-      if (adegan.includes('kampung')) expect(lapang.some((l) => l.rumah), `Bab ${nomor} babak ${babak + 1}`).toBe(true)
+      if (adegan.includes('kampung') || adegan.includes('warga')) expect(lapang.some((l) => l.rumah), `Bab ${nomor} babak ${babak + 1}`).toBe(true)
       if (adegan.includes('tengara')) expect(lapang.some((l) => l.nama === 'tengara'), `Bab ${nomor} babak ${babak + 1}`).toBe(true)
       // Kisah di Bab 4 tidak menyorot Ka'bah, supaya kejadiannya tidak tergambar.
       if (nomor === 4) expect(adegan).not.toContain('tengara')

@@ -3,10 +3,12 @@ import { campur, pengacak } from './acak'
 import { benda, gabung, papanNama } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
-import { bahanJendela, pagarKandang, permukiman, redupkan, setempat } from './kampung'
-import { lapang } from './medan'
+import { bahanJendela, pagarKandang, permukiman, redupkan, setempat, sumur } from './kampung'
+import { lapang, letakRumah } from './medan'
+import { buatKabah, type Tengara } from './tengara'
 
 export type Padang = ReturnType<typeof buatPadang>
+type Lapang = (typeof lapang)[number]
 /** Satu baris batu dinding setinggi ini, dan setebal ini. */
 export const BATU = { t: 0.5, d: 0.62 }
 /** Celah di dinding, dari bawah ke atas: letak tengah, baris, dan lebarnya. */
@@ -74,57 +76,12 @@ function buatNeraca() {
   }
 }
 
-/** Sumur dengan bibir batu dan kerekan kayu. Hanya hiasan. */
-export function sumur() {
-  const g = new T.Group(), batu = matBatu('#a08a74'), kayu = new T.MeshStandardMaterial({ color: '#6a482d', flatShading: true, roughness: 1 })
-  const tambah = (geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o }
-  for (let b = 0; b < 2; b++) for (let i = 0; i < 11; i++) {
-    const a = ((i + b * 0.5) / 11) * Math.PI * 2
-    tambah(pahat(new T.BoxGeometry(0.56, 0.4, 0.36, 2, 1, 1), 0.09, i + b * 11), batu, Math.sin(a) * 0.95, 0.16 + b * 0.38, Math.cos(a) * 0.95).rotation.y = a
-  }
-  tambah(new T.CylinderGeometry(0.8, 0.8, 0.1, 14), new T.MeshStandardMaterial({ color: '#2d4a58', roughness: 0.4 }), 0, 0.3, 0)
-  for (const s of [-1, 1]) tambah(new T.CylinderGeometry(0.06, 0.08, 2.3, 6), kayu, s * 1.05, 1.1, 0)
-  tambah(new T.CylinderGeometry(0.07, 0.07, 2.4, 6).rotateZ(Math.PI / 2), kayu, 0, 2.15, 0)
-  tambah(new T.CylinderGeometry(0.015, 0.015, 0.9, 4), kayu, 0.1, 1.7, 0)
-  tambah(new T.CylinderGeometry(0.19, 0.14, 0.3, 9), new T.MeshStandardMaterial({ color: '#8d5a35', flatShading: true, roughness: 1 }), 0.1, 1.15, 0)
-  return g
-}
+type Wadah = { grup: T.Group; diam: T.Group; r: () => number }
 
-/** Padang gembala: kandang dan kambing, timbangan, dinding yang rusak, sumur, dan rumah-rumah. Semuanya ilustrasi. */
-export function buatPadang() {
-  const [tKandang, tNeraca, tDinding, tSumur, ...desa] = lapang, grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(57)
-  const kandang = setempat(tKandang), pasar = setempat(tNeraca), tembok = setempat(tDinding), diam = new T.Group()
-  grup.add(permukiman(desa, cahaya, r), pagarKandang(kandang.titik, r))
-  const s = sumur()
-  s.position.copy(setempat(tSumur).titik(0, 0))
-  diam.add(s)
-
-  // Dinding dibuat rata, mengikuti titik tanah yang paling rendah supaya alasnya tidak melayang.
-  const dinding = new T.Group(), alas = Math.min(...[-3.2, 0, 3.2].map((x) => tembok.titik(x, 0).y)) - 0.12
-  dinding.position.copy(tembok.titik(0, 0)).setY(alas)
-  dinding.rotation.y = tembok.putar
-  const utuh: [number, number, number][] = [[-2.56, 0, 1.28], [-1.28, 0, 1.28], [0, 0, 1.28], [1.28, 0, 1.28], [2.56, 0, 1.28], [-2.6, 1, 1.2], [-1.325, 1, 1.35], [1.325, 1, 1.35], [2.6, 1, 1.2], [-2.7, 2, 1], [-1.675, 2, 1.05], [1.65, 2, 1], [2.675, 2, 1.05], [-2.325, 3, 1.75], [2.325, 3, 1.75]]
-  utuh.forEach(([x, b, l], i) => { const o = batuDinding(l, i); o.position.set(x, b * BATU.t, 0); dinding.add(o) })
-  diam.add(dinding)
-  grup.add(gabung(diam))
-  /** Batu pengisi celah. Muncul satu per satu selama kegiatan, dan tetap ada setelah dindingnya selesai. */
-  const isi = CELAH.map((c, i) => {
-    const o = batuDinding(c.l, 40 + i)
-    o.position.copy(dinding.localToWorld(new T.Vector3(c.x, c.baris * BATU.t, 0)))
-    o.rotation.y = tembok.putar
-    grup.add(o)
-    return o
-  })
-
-  const neraca = buatNeraca()
-  neraca.grup.position.copy(pasar.titik(0, 0))
-  neraca.grup.rotation.y = pasar.putar
-  const pemberat = benda.batu(), kurma = [1, 1, 1].map((b, i) => { const o = keranjangKurma(b); o.position.set([-0.24, 0.24, 0][i], 0.03, [0.12, 0.12, -0.2][i]); return o })
-  pemberat.scale.setScalar(0.78)
-  neraca.piring[0].add(pemberat)
-  neraca.piring[1].add(...kurma)
-  grup.add(neraca.grup)
-
+/** Kandang dengan lima kambing yang digiring pemain. */
+function tempatKandang(l: Lapang, { grup, r }: Wadah) {
+  const kandang = setempat(l)
+  grup.add(pagarKandang(kandang.titik, r))
   const warna = ['#efe6d6', '#7a5a44', '#e9dfcd', '#8a6a50', '#d9c7a6'], besar = [1.1, 0.78, 1.1, 0.78, 1]
   const kambing = warna.map((w, i) => {
     const badan = buatKambing(w, i * 7 + 61)
@@ -139,26 +96,110 @@ export function buatPadang() {
     }
   })
   return {
-    grup, kandang, pasar, tembok, kambing, neraca, isi, alas,
-    /** Pemberat dan kurma bawaan disembunyikan selama kegiatan menimbang, karena diganti barang yang bisa disentuh. */
-    pajang(ya: boolean) { pemberat.visible = ya; kurma.forEach((k) => { k.visible = ya }) },
-    /** Menyesuaikan padang dengan jumlah bacaan yang sudah selesai. */
-    setel(selesai: number) {
+    kandang, kambing,
+    setel(jadi: boolean) {
       for (const k of kambing) {
         k.badan.sikap = 'santai'
         k.badan.laju = 0
-        k.grup.position.copy(selesai > 0 ? k.dalam : k.luar)
-        k.grup.rotation.y = kandang.putar + (selesai > 0 ? k.arah * 0.3 : k.arah)
+        k.grup.position.copy(jadi ? k.dalam : k.luar)
+        k.grup.rotation.y = kandang.putar + (jadi ? k.arah * 0.3 : k.arah)
       }
+    },
+  }
+}
+
+/** Timbangan penjual kurma. */
+function tempatTimbangan(l: Lapang, { grup }: Wadah) {
+  const pasar = setempat(l), neraca = buatNeraca()
+  neraca.grup.position.copy(pasar.titik(0, 0))
+  neraca.grup.rotation.y = pasar.putar
+  const pemberat = benda.batu(), kurma = [1, 1, 1].map((b, i) => { const o = keranjangKurma(b); o.position.set([-0.24, 0.24, 0][i], 0.03, [0.12, 0.12, -0.2][i]); return o })
+  pemberat.scale.setScalar(0.78)
+  neraca.piring[0].add(pemberat)
+  neraca.piring[1].add(...kurma)
+  grup.add(neraca.grup)
+  return {
+    pasar, neraca,
+    /** Pemberat dan kurma bawaan disembunyikan selama kegiatan menimbang, karena diganti barang yang bisa disentuh. */
+    pajang(ya: boolean) { pemberat.visible = ya; kurma.forEach((k) => { k.visible = ya }) },
+    setel(jadi: boolean) {
       pemberat.visible = true
-      kurma.forEach((k) => { k.visible = selesai > 1 })
-      neraca.miring = selesai > 1 ? 0 : -0.3
+      kurma.forEach((k) => { k.visible = jadi })
+      neraca.miring = jadi ? 0 : -0.3
       neraca.langsung()
-      isi.forEach((o) => { o.visible = selesai > 2 })
+    },
+  }
+}
+
+/** Dinding halaman yang rusak. */
+function tempatDinding(l: Lapang, { grup, diam }: Wadah) {
+  // Dinding dibuat rata, mengikuti titik tanah yang paling rendah supaya alasnya tidak melayang.
+  const tembok = setempat(l), dinding = new T.Group(), alas = Math.min(...[-3.2, 0, 3.2].map((x) => tembok.titik(x, 0).y)) - 0.12
+  dinding.position.copy(tembok.titik(0, 0)).setY(alas)
+  dinding.rotation.y = tembok.putar
+  const utuh: [number, number, number][] = [[-2.56, 0, 1.28], [-1.28, 0, 1.28], [0, 0, 1.28], [1.28, 0, 1.28], [2.56, 0, 1.28], [-2.6, 1, 1.2], [-1.325, 1, 1.35], [1.325, 1, 1.35], [2.6, 1, 1.2], [-2.7, 2, 1], [-1.675, 2, 1.05], [1.65, 2, 1], [2.675, 2, 1.05], [-2.325, 3, 1.75], [2.325, 3, 1.75]]
+  utuh.forEach(([x, b, l], i) => { const o = batuDinding(l, i); o.position.set(x, b * BATU.t, 0); dinding.add(o) })
+  diam.add(dinding)
+  /** Batu pengisi celah. Muncul satu per satu selama kegiatan, dan tetap ada setelah dindingnya selesai. */
+  const isi = CELAH.map((c, i) => {
+    const o = batuDinding(c.l, 40 + i)
+    o.position.copy(dinding.localToWorld(new T.Vector3(c.x, c.baris * BATU.t, 0)))
+    o.rotation.y = tembok.putar
+    grup.add(o)
+    return o
+  })
+  return { tembok, isi, alas, setel(jadi: boolean) { isi.forEach((o) => { o.visible = jadi }) } }
+}
+
+/** Letak tumpukan batu di tempat Ka'bah dan Hijr nanti berdiri, dalam meter dari tengahnya. */
+const TUMPUKAN = [[-4, 2.6, 0.2], [0.1, 3, 1.1], [4.1, 2.4, -0.3], [-3.6, -2.4, 0.9], [0.6, -2.8, -0.2], [4.3, -2.5, 0.5], [9, 1.7, 1.3], [8.6, -2, -0.4]]
+/**
+ * Ka'bah yang baru tampak setelah kisah pembangunannya sampai di kalimat terakhir. Sebelumnya di tempat itu hanya ada tumpukan batu.
+ * Cara membangunnya tidak digambarkan, karena hadits yang dipakai hanya menyebut batu-batunya diangkut.
+ */
+function kabahDibangun(l: Lapang, r: () => number): Tengara {
+  const t = setempat(l), kabah = buatKabah(t), bahan = new T.Group(), grup = new T.Group(), warna = ['#8d7a6a', '#998675', '#84715f', '#a08c79']
+  TUMPUKAN.forEach(([x, z, putar], n) => {
+    // Tiga batu di bawah, dua di tengah, dan satu di atas.
+    for (const [b, banyak] of [3, 2, 1].entries()) for (let i = 0; i < banyak; i++) {
+      const o = new T.Mesh(pahat(new T.BoxGeometry(0.92, 0.5, 0.74, 2, 1, 2), 0.06, 500 + n * 7 + b * 3 + i), matBatu(warna[(n + b + i) % 4])), k = (i - (banyak - 1) / 2) * 0.99
+      o.position.copy(t.titik(x + Math.cos(putar) * k, z - Math.sin(putar) * k)).setY(t.titik(x, z).y + 0.22 + b * 0.49)
+      o.rotation.y = t.putar + putar + (r() - 0.5) * 0.24
+      o.castShadow = o.receiveShadow = true
+      bahan.add(o)
+    }
+  })
+  // Zamzam sudah ada sebelum Ka'bah dibangun lagi.
+  const zamzam = lapang.find((x) => x.nama === 'zamzam')!, s = sumur()
+  s.position.copy(setempat(zamzam).titik(0, 0))
+  s.rotation.y = t.putar + 0.5
+  s.scale.setScalar(1.15)
+  bahan.add(s)
+  const batu = gabung(bahan)
+  grup.add(kabah.grup, batu)
+  return { grup, bingkai: kabah.bingkai, jadi: 1, sekaligus: true, bangun(k) { kabah.grup.visible = k > 0; batu.visible = !k } }
+}
+
+/** Isi ketiga babak di Bab 2: padang gembala dengan kandang dan timbangan, sekitar Ka'bah dengan dinding halaman yang rusak, dan padang yang luas. Semuanya ilustrasi. */
+export function buatPadang() {
+  const grup = new T.Group(), diam = new T.Group(), cahaya = bahanJendela(), r = pengacak(57), wadah = { grup, diam, r }
+  const ada = <H>(nama: string, buat: (l: Lapang, w: Wadah) => H) => { const l = lapang.find((x) => x.nama === nama); return l && buat(l, wadah) }
+  grup.add(permukiman(letakRumah(), cahaya, r))
+  const gembala = ada('kandang', tempatKandang), timbangan = ada('timbangan', tempatTimbangan), dinding = ada('dinding', tempatDinding), tengara = ada('tengara', (l) => kabahDibangun(l, r))
+  ada('sumur', (l) => { const s = sumur(); s.position.copy(setempat(l).titik(0, 0)); diam.add(s) })
+  if (diam.children.length) grup.add(gabung(diam))
+  if (tengara) grup.add(tengara.grup)
+  return {
+    grup, gembala, timbangan, dinding, tengara,
+    /** Menyesuaikan padang dengan jumlah bacaan yang sudah selesai di babak ini. */
+    setel(selesai: number) {
+      gembala?.setel(selesai > 0)
+      timbangan?.setel(selesai > 1)
+      dinding?.setel(selesai > 0)
     },
     gerak(dt: number, jam: number, waktu: number) {
-      kambing.forEach((k) => k.badan.gerak(jam))
-      neraca.gerak(dt)
+      gembala?.kambing.forEach((k) => k.badan.gerak(jam))
+      timbangan?.neraca.gerak(dt)
       redupkan(cahaya, waktu)
     },
   }

@@ -207,8 +207,8 @@ const rumpun = (mekar = 1) => mergeGeometries(Array.from({ length: 7 }, (_, i) =
 }))
 
 /** Rumpun rumput di padang. Di bentang yang tandus tidak ada yang tumbuh. */
-export function buatRumput(banyak: number) {
-  const mesh = sebar(rumpun(), new T.MeshStandardMaterial({ color: '#8f9c4a', flatShading: true, roughness: 1 }), banyak, 71, (r, o, w) => {
+export function buatRumput(banyak: number, warna = '#8f9c4a') {
+  const mesh = sebar(rumpun(), new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1 }), banyak, 71, (r, o, w) => {
     const { x, z } = tumbuh(r, true), t = tinggiDanJalur(x, z)
     if (t.d < t.lebar + 0.4 || hijau(x, z) < 0.25 + r() * 0.5 || diLapang(x, z, -1.2)) return false
     o.position.set(x, t.y - 0.02, z)

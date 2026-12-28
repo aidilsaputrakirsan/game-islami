@@ -123,12 +123,14 @@ export const NARASI = {
   'b2-24-timbang-kisah': 'Sebelum menjadi nabi, Rasulullah ﷺ sudah dikenal jujur. Suatu hari, Abu Sufyan ditanya, apakah beliau pernah dituduh berdusta. Saat itu Abu Sufyan masih memusuhi beliau. Tetapi ia mengakui bahwa beliau tidak pernah dituduh berdusta.',
   'b2-25-timbang-kurang': 'Masih kurang. Tambah lagi, ya.',
 
+  'b2-26-babak-kabah': 'Sekarang kita ke Makkah. Ayo dengarkan kisah ketika kaum Quraisy membangun Ka\'bah.',
   'b2-30-dinding-ajak': 'Dinding ini rusak. Tolong bantu aku menyusun batunya lagi.',
   'b2-31-dinding-ajak-pas': 'Dinding ini rusak. Tolong cari batu yang pas dengan celahnya, mulai dari yang paling bawah.',
   'b2-32-dinding-bantu': 'Ketuk batunya, atau geser ke dinding.',
   'b2-33-dinding-lain': 'Batu itu belum pas. Lihat lagi lebar celahnya.',
   'b2-34-dinding-kisah': 'Ketika kaum Quraisy membangun Ka\'bah, Rasulullah ﷺ ikut bekerja. Beliau mengangkut batu bersama mereka. Saat itu beliau belum menjadi nabi.',
 
+  'b2-37-babak-padang': 'Sekarang kita keluar dari Makkah, ke padang yang luas. Masih ada dua kisah lagi.',
   'b2-40-arafah-kisah': 'Dahulu, ketika berhaji, orang Quraisy tidak ikut wukuf di Arafah. Suatu hari, Jubair bin Muth\'im mencari untanya yang hilang. Ia heran, karena melihat Rasulullah ﷺ sedang wukuf di Arafah, padahal beliau orang Quraisy.',
 
   'b2-50-khadijah-kisah': 'Rasulullah ﷺ menikah dengan Khadijah. Selama Khadijah masih hidup, beliau tidak menikah dengan wanita lain. Setelah beliau menjadi nabi, Malaikat Jibril membawa kabar gembira, bahwa ada rumah di surga untuk Khadijah.',

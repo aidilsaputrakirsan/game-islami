@@ -1,6 +1,6 @@
 # Naskah narator Bab 2
 
-Naskah ini untuk pengisi suara. Ada 10 kalimat, bernomor antara 73 dan 91. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 12 kalimat: 10 bernomor antara 73 dan 91, dan dua kalimat tambahan nomor 200 dan 201. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -70,6 +70,15 @@ Naskah ini untuk pengisi suara. Ada 10 kalimat, bernomor antara 73 dan 91. Nomor
 | No | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|---|
 | 91 | `b2-80-tamat.mp3` | Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah shallallahu 'alaihi wa sallam. | Bersyukur, hangat |
+
+## Tambahan: pergantian babak
+
+Bab ini sekarang terbagi menjadi tiga babak. Kalimat ini terdengar di layar di antara dua babak, saat tempatnya berganti.
+
+| No | Nama berkas | Teks yang dibaca | Nada |
+|---|---|---|---|
+| 200 | `b2-26-babak-kabah.mp3` | Sekarang kita ke Makkah. Ayo dengarkan kisah ketika kaum Quraisy membangun Ka'bah. | Mengajak, bercerita |
+| 201 | `b2-37-babak-padang.mp3` | Sekarang kita keluar dari Makkah, ke padang yang luas. Masih ada dua kisah lagi. | Ringan, lapang |
 
 ## Dasar isi
 

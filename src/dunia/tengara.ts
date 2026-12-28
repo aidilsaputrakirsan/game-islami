@@ -3,18 +3,21 @@ import type { IdLihat } from '../data/lihat'
 import { campur, halus, hash, jepit } from './acak'
 import { benda, gabung } from './benda'
 import { matBatu, pahat } from './bentang'
-import type { setempat } from './kampung'
+import { type setempat, sumur } from './kampung'
 import type { Bingkai } from './kegiatan'
 import { HIJR } from './medan'
-import { sumur } from './padang'
 
 type Tempat = ReturnType<typeof setempat>
 /** Bangunan atau tempat yang dikenal di sebuah babak. Semuanya ilustrasi, dan selalu tanpa orang. */
 export type Tengara = {
   grup: T.Group
   bingkai: () => Bingkai
-  /** Untuk masjid: seberapa jauh bangunannya sudah jadi, 0 sampai 1. langsung = tanpa peralihan. */
+  /** Untuk bangunan yang baru jadi di dalam kisahnya: seberapa jauh sudah jadi, 0 sampai 1. langsung = tanpa peralihan. */
   bangun?: (k: number, langsung?: boolean) => void
+  /** Banyaknya pos di babaknya yang harus selesai sebelum bangunannya selalu tampak jadi. */
+  jadi?: number
+  /** Tidak dibangun bertahap: langsung tampak jadi di kalimatnya, dan belum ada di kalimat sebelumnya. */
+  sekaligus?: true
   gerak?: (dt: number) => void
   /** Yang bisa dilihat dari dekat. Penjelasannya ada di data/lihat.ts. */
   lihat?: Partial<Record<IdLihat, Lihat>>
@@ -216,6 +219,7 @@ export function buatMasjid(t: Tempat): Tengara {
     grup,
     bingkai: () => ({ pusat: t.titik(0.6, 2.4).setY(alas + 0.4), dari: arahPandang(t, 5, 0.56, 10), lebar: 33, tinggi: 27 }),
     lihat: { mirbad: { ...dariDepan, ada: () => kini === 0 }, masjid: { ...dariDepan, ada: () => kini === 1 } },
+    jadi: 2,
     bangun(k, langsung) { mau = k; if (langsung) { kini = k; terapkan() } },
     gerak(dt) { if (kini === mau) return; kini += Math.sign(mau - kini) * Math.min(Math.abs(mau - kini), dt * 0.16); terapkan() },
   }

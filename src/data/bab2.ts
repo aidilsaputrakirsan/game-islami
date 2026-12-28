@@ -7,7 +7,12 @@ export const bab2: Bab = {
   gambar: 'Diorama padang gembala di luar Makkah',
   mulai: 'b2-01-mulai',
   tamat: 'b2-80-tamat',
-  ilustrasi: 'Bentuk padang, kandang, sumur, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Ka\'bah dan Arafah tidak digambarkan. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
+  babak: [
+    { judul: 'Padang gembala', dari: 0, gambar: 'kota' },
+    { judul: "Di dekat Ka'bah", dari: 2, gambar: 'kota', ucap: 'b2-26-babak-kabah' },
+    { judul: 'Padang yang luas', dari: 3, gambar: 'kota', ucap: 'b2-37-babak-padang' },
+  ],
+  ilustrasi: 'Bentuk padang, kandang, sumur, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Arafah tidak digambarkan. Ka\'bah baru tampak di akhir kisah pembangunannya, tanpa orang di dekatnya dan tanpa berhala yang dulu ada di sekitarnya. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
   penutup: {
     ringkasan: 'Kamu sudah mengenal masa muda Rasulullah ﷺ: menggembala kambing, dikenal jujur, ikut mengangkut batu untuk Ka\'bah, wukuf di Arafah, dan menikah dengan Khadijah. Semua haditsnya tersimpan di catatan.',
     takDimuat: {
@@ -113,10 +118,10 @@ export const bab2: Bab = {
       }],
       status: 'shahih',
       kisah: 'b2-34-dinding-kisah',
-      adegan: ['karya', 'karya', 'kitab'],
+      adegan: ['karya', 'kitab', 'tengara'],
       kegiatan: 'dinding',
       kuisBesar: true,
-      catatan: "Yang dikutip adalah bagian awal haditsnya. Dinding yang kamu perbaiki hanya dinding halaman biasa, untuk berlatih bekerja bersama. Ka'bah tidak digambarkan di bab ini.",
+      catatan: "Yang dikutip adalah bagian awal haditsnya. Dinding yang kamu perbaiki hanya dinding halaman biasa, untuk berlatih bekerja bersama. Ka'bah di akhir kisah adalah ilustrasi, dengan bentuk setelah dibangun Quraisy: pintunya tinggi dan Hijr ada di luar bangunannya (Shahih al-Bukhari 1584). Cara membangunnya tidak digambarkan.",
       tantangan: {
         jenis: 'pilih',
         tanya: "Kapan peristiwa mengangkut batu Ka'bah ini terjadi?",

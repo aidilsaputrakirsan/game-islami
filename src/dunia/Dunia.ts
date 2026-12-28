@@ -93,7 +93,7 @@ export class Dunia {
   private makkah?: Makkah
   private hijrah?: Hijrah
   /** Ka'bah, gua, atau masjid di babak ini. */
-  private get tengara(): Tengara | undefined { return this.hijrah?.tengara ?? this.makkah?.tengara }
+  private get tengara(): Tengara | undefined { return this.hijrah?.tengara ?? this.makkah?.tengara ?? this.padang?.tengara }
   /** Pos pertama di babak ini. Di dalam kelas ini nomor pos selalu dihitung dari awal babaknya. */
   private awal: number
   /** Untanya berjalan sendiri meninggalkan babak ini, sebelum layarnya berganti. */
@@ -234,7 +234,7 @@ export class Dunia {
       this.adegan.add(buatBatu(kecil ? 120 : 230, (u) => u > 0.93), buatGua(), this.kemah.grup)
     } else if (bab === 2) {
       this.padang = buatPadang()
-      this.adegan.add(buatBatu(kecil ? 90 : 170), buatRumput(kecil ? 260 : 520), this.padang.grup)
+      this.adegan.add(buatBatu(kecil ? 100 : 190), buatRumput(kecil ? 200 : 380, '#ab9a55'), this.padang.grup)
     } else if (bab === 4) {
       this.makkah = buatMakkah(babak)
       this.adegan.add(buatBatu(kecil ? 120 : 230), buatRumput(kecil ? 110 : 200), this.makkah.grup)
@@ -425,8 +425,8 @@ export class Dunia {
     this.padang?.setel(n)
     this.makkah?.setel(n)
     this.hijrah?.setel(n)
-    // Selama kisahnya diceritakan, masjidnya sedang dibangun kalimat demi kalimat, jadi tidak disetel ulang.
-    if (!this.pandang) this.tengara?.bangun?.(+(this.selesai > 1), true)
+    // Selama kisahnya diceritakan, bangunannya mengikuti kalimat narator, jadi tidak disetel ulang.
+    if (!this.pandang) this.tengara?.bangun?.(+(this.selesai >= (this.tengara.jadi ?? 0)), true)
   }
 
   /** Meletakkan unta di jalur, menghadap pos berikutnya. */
@@ -966,8 +966,10 @@ export class Dunia {
     this.sasaran = null
     const baru = !this.pandang
     this.pandang = { jenis, ke, dari: new T.Vector3(), lihat: new T.Vector3() }
-    // Selama kisahnya berjalan, masjidnya dibangun sedikit demi sedikit di setiap kalimat.
+    // Selama kisahnya berjalan, masjidnya dibangun sedikit demi sedikit di setiap kalimat. Ka'bah di Bab 2 langsung tampak jadi.
     if (jenis === 'tengara') this.tengara?.bangun?.(Math.min(1, (ke + 1) / 3), this.tenang.matches)
+    // Kembali ke kalimat sebelumnya berarti Ka'bahnya belum dibangun lagi.
+    else if (this.tengara?.sekaligus && this.selesai < this.tengara.jadi!) this.tengara.bangun!(0)
     if (baru) this.menepi()
     this.hitungPandang()
     this.potong(this.pandang.dari)
