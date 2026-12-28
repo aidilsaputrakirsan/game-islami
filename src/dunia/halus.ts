@@ -1,12 +1,9 @@
 import * as T from 'three'
-import type { NomorBab } from '../data/bab'
-import { campur, hash, jepit, pengacak } from './acak'
+import { campur, halus, hash, jepit, pengacak } from './acak'
+import { kadarDebu } from './medan'
 
-/**
- * Percobaan gambar yang lebih halus: tekstur pasir dan batu, debu tertiup angin, dan awan. Baru dipasang di satu babak.
- * Semua gambarnya dihitung saat dunia dibuat, jadi tidak ada yang diunduh, dan semuanya bisa dimatikan tanpa memuat ulang.
- */
-export const babakHalus = (bab: NomorBab, babak: number) => bab === 5 && babak === 0
+// Gambar yang lebih halus: tekstur pasir dan batu, debu tertiup angin, dan awan.
+// Semua gambarnya dihitung di perangkat, jadi tidak ada yang diunduh, dan semuanya bisa dimatikan tanpa memuat ulang.
 
 const N = 256
 /** Derau -1 sampai 1 yang sambung di keempat tepinya. x dan y dari 0 sampai 1, kisi = banyak petaknya. */
@@ -15,6 +12,17 @@ export function deraUbin(x: number, y: number, kisi: number, benih: number) {
   const titik = (i: number, j: number) => hash(((xi + i) % kisi) + benih * 331, ((yi + j) % kisi) + benih * 57)
   const s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v)
   return campur(campur(titik(0, 0), titik(1, 0), s), campur(titik(0, 1), titik(1, 1), s), t) * 2 - 1
+}
+/** Jarak ke batas antarbongkah, 0 tepat di batasnya. Bongkahnya bersudut tidak beraturan, dan sambung di keempat tepinya. */
+function batas(x: number, y: number, kisi: number, benih: number) {
+  const px = x * kisi, py = y * kisi, xi = Math.floor(px), yi = Math.floor(py)
+  let a = 9, b = 9
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const kx = ((xi + i + kisi) % kisi) + benih * 97, ky = ((yi + j + kisi) % kisi) + benih * 41
+    const d = Math.hypot(xi + i + 0.15 + hash(kx, ky) * 0.7 - px, yi + j + 0.15 + hash(kx + 500, ky) * 0.7 - py)
+    if (d < a) { b = a; a = d } else if (d < b) b = d
+  }
+  return b - a
 }
 function tekstur(isi: (x: number, y: number, i: number) => { tinggi: number; terang: number }) {
   const n = N * N, tinggi = new Float32Array(n), data = new Uint8Array(n * 4), bulat = (v: number) => Math.round(jepit(v, 0, 1) * 255)
@@ -38,10 +46,11 @@ const pasir = () => tekstur((x, y, i) => {
 })
 /** Batu: retakan, lapisan, dan permukaan yang kasar. */
 const batu = () => tekstur((x, y, i) => {
-  const retak = (k: number, b: number) => 1 - Math.abs(deraUbin(x, y, k, b))
-  const celah = Math.pow(retak(5, 21), 7) * 0.8 + Math.pow(retak(11, 22), 9) * 0.45, lapis = Math.sin((y * 6 + 0.7 * deraUbin(x, y, 4, 23)) * Math.PI * 2)
+  // Retakannya bergerigi, dan hanya muncul di sebagian tempat.
+  const g = 0.012 * deraUbin(x, y, 19, 27), retak = (k: number, b: number, lebar: number) => halus(lebar, 0, batas((x + g + 1) % 1, (y - g + 1) % 1, k, b)) * halus(-0.25, 0.35, deraUbin(x, y, 4, b + 1))
+  const celah = retak(4, 21, 0.09) * 0.8 + retak(9, 28, 0.13) * 0.4, lapis = Math.sin((y * 6 + 0.7 * deraUbin(x, y, 4, 23)) * Math.PI * 2)
   const kasar = deraUbin(x, y, 38, 24) * 0.5 + (hash(i, 12) - 0.5) * 0.5
-  return { tinggi: -celah * 0.55 + lapis * 0.1 + kasar * 0.2 + deraUbin(x, y, 16, 25) * 0.2, terang: 0.56 - celah * 0.3 + lapis * 0.05 + kasar * 0.14 + deraUbin(x, y, 8, 26) * 0.14 }
+  return { tinggi: -celah * 0.42 + lapis * 0.1 + kasar * 0.2 + deraUbin(x, y, 16, 25) * 0.2, terang: 0.56 - celah * 0.3 + lapis * 0.05 + kasar * 0.14 + deraUbin(x, y, 8, 26) * 0.14 }
 })
 /** Gumpalan lembut, dipakai untuk awan dan untuk pasir yang tertiup di tanah. */
 function petaAwan() {
@@ -80,7 +89,7 @@ function pasangTekstur(m: T.MeshStandardMaterial, seragam: Seragam, tanah: boole
 #ifdef HALUS
 varying vec3 vDunia;
 #ifdef TANAH
-attribute float batu; varying float vBatu;
+attribute vec2 lapis; varying vec2 vLapis;
 #endif
 #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -91,7 +100,7 @@ letakDunia = instanceMatrix * letakDunia;
 #endif
 vDunia = (modelMatrix * letakDunia).xyz;
 #ifdef TANAH
-vBatu = batu;
+vLapis = lapis;
 #endif
 #endif`)
     s.fragmentShader = s.fragmentShader
@@ -101,7 +110,7 @@ varying vec3 vDunia;
 uniform sampler2D petaPasir, petaBatu;
 ${GLSL_LANGIT}
 #ifdef TANAH
-uniform sampler2D awan; uniform float jam, hembus; varying float vBatu;
+uniform sampler2D awan; uniform float jam, hembus; varying vec2 vLapis;
 #endif
 #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -112,9 +121,9 @@ vec2 uvH = datarH ? vDunia.xz : sampingH ? vDunia.zy : vDunia.xy;
 float jarakH = length(vViewPosition), dekatH = 1.0 - smoothstep(25.0, 110.0, jarakH);
 vec3 rinciH = texture2D(petaBatu, uvH * 0.24).xyz - 0.5, besarH = texture2D(petaBatu, uvH * 0.055 + 0.37).xyz - 0.5;
 #ifdef TANAH
-rinciH = mix(texture2D(petaPasir, uvH * 0.3).xyz - 0.5, rinciH, vBatu);
-besarH = mix(texture2D(petaPasir, uvH.yx * 0.071 + 0.61).xyz - 0.5, besarH, vBatu);
-dekatH = mix(1.0 - smoothstep(12.0, 55.0, jarakH), dekatH, vBatu);
+rinciH = mix(texture2D(petaPasir, uvH * 0.3).xyz - 0.5, rinciH, vLapis.x);
+besarH = mix(texture2D(petaPasir, uvH.yx * 0.071 + 0.61).xyz - 0.5, besarH, vLapis.x);
+dekatH = mix(1.0 - smoothstep(12.0, 55.0, jarakH), dekatH, vLapis.x);
 #endif
 diffuseColor.rgb *= 1.0 + rinciH.z * dekatH * 0.75 + besarH.z * 0.5;
 vec2 miringH = rinciH.xy * dekatH * 1.5 + besarH.xy * 0.6;
@@ -122,7 +131,7 @@ vec2 miringH = rinciH.xy * dekatH * 1.5 + besarH.xy * 0.6;
 // Pasir halus yang mengalir di atas tanah, searah dengan debu yang melayang.
 vec2 alirH = vec2(dot(vDunia.xz, vec2(0.91, 0.41)), dot(vDunia.xz, vec2(-0.41, 0.91)));
 float tiupH = texture2D(awan, vec2(alirH.x * 0.018 - jam * 0.06, alirH.y * 0.12)).r * 0.6 + texture2D(awan, alirH * 0.013 - vec2(jam * 0.02, 0.0)).r * 0.4;
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.76, 0.57), smoothstep(0.5, 0.68, tiupH) * (1.0 - smoothstep(20.0, 70.0, jarakH)) * (1.0 - smoothstep(0.1, 0.7, vBatu)) * hembus);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.76, 0.57), smoothstep(0.5, 0.68, tiupH) * (1.0 - smoothstep(20.0, 70.0, jarakH)) * (1.0 - smoothstep(0.1, 0.7, vLapis.x)) * (1.0 - smoothstep(0.1, 0.5, vLapis.y)) * hembus);
 #endif
 #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -140,7 +149,7 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, udaraH, 1.0 - exp(-fogDensity * fogDens
 }
 
 /** Debu yang melayang terbawa angin di sekitar pemain. Seluruh gerakannya dihitung di GPU. */
-function buatDebu(banyak: number, jam: { value: unknown }) {
+function buatDebu(banyak: number, jam: { value: unknown }, siang: { value: unknown }) {
   const r = pengacak(404), kabut = 12, letak = new Float32Array((banyak + kabut) * 3), ukuran = new Float32Array(banyak + kabut)
   for (let i = 0; i < ukuran.length; i++) {
     // Selain butiran kecil, ada beberapa gumpalan debu yang besar dan sangat tipis di dekat tanah.
@@ -148,7 +157,7 @@ function buatDebu(banyak: number, jam: { value: unknown }) {
     letak.set([r(), besar ? 0.02 + r() * 0.1 : Math.pow(r(), 1.6), r()], i * 3)
     ukuran[i] = besar ? 2.6 + r() * 2.4 : 0.022 + r() * 0.04
   }
-  const u = { jam, pusat: { value: new T.Vector3() }, sinar: { value: new T.Color() }, skala: { value: 1 } }
+  const u = { jam, siang, pusat: { value: new T.Vector3() }, sinar: { value: new T.Color() }, skala: { value: 1 } }
   const geo = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(letak, 3)).setAttribute('ukuran', new T.BufferAttribute(ukuran, 1))
   const o = new T.Points(geo, new T.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false,
@@ -168,10 +177,10 @@ function buatDebu(banyak: number, jam: { value: unknown }) {
         kuat *= min(1.0, titik * titik / 4.0);
         gl_PointSize = kuat < 0.004 ? 0.0 : max(2.0, titik);
       }`,
-    fragmentShader: `uniform vec3 sinar; varying float kuat, besar;
+    fragmentShader: `uniform vec3 sinar; uniform float siang; varying float kuat, besar;
       void main(){
         float r = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(sinar, kuat * (1.0 - smoothstep(mix(0.3, 0.0, besar), 1.0, r)));
+        gl_FragColor = vec4(sinar * mix(0.25, 1.0, siang), kuat * mix(0.5, 1.0, siang) * (1.0 - smoothstep(mix(0.3, 0.0, besar), 1.0, r)));
         #include <colorspace_fragment>
       }`,
   }))
@@ -181,10 +190,15 @@ function buatDebu(banyak: number, jam: { value: unknown }) {
   return { o, u }
 }
 
+/** Teksturnya sama di semua babak, jadi cukup dihitung sekali. */
+let gambar: { pasir: T.DataTexture; batu: T.DataTexture; awan: T.DataTexture } | undefined
+
 /** Memasang semuanya ke dunia yang sudah jadi. Awalnya mati, dan dinyalakan lewat `atur`. */
 export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
-  const peta = { petaPasir: { value: pasir() }, petaBatu: { value: batu() } }, awan = petaAwan(), hembus = { value: 0 }, bahan = new Set<T.MeshStandardMaterial>(), debu = buatDebu(kecil ? 170 : 320, langit.jam)
-  langit.awan.value = awan
+  gambar ??= { pasir: pasir(), batu: batu(), awan: petaAwan() }
+  const g = gambar, kadar = kadarDebu(), peta = { petaPasir: { value: g.pasir }, petaBatu: { value: g.batu } }, hembus = { value: 0 }, bahan = new Set<T.MeshStandardMaterial>()
+  const debu = buatDebu(Math.round((kecil ? 170 : 320) * kadar), langit.jam, langit.siang)
+  langit.awan.value = g.awan
   adegan.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
     for (const m of [o.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur && !bahan.has(m)) { bahan.add(m); pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur === 'tanah') }
@@ -194,7 +208,7 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
   return {
     atur(ya: boolean, tenang: boolean) {
       debu.o.visible = ya && !tenang
-      hembus.value = tenang ? 0 : 0.4
+      hembus.value = tenang ? 0 : 0.4 * kadar
       for (const m of bahan) { const { HALUS: _, ...lain } = m.defines ?? {}; m.defines = ya ? { ...lain, HALUS: '' } : lain; m.needsUpdate = true }
     },
     gerak(pusat: T.Vector3, sinar: T.Color, tinggiLayar: number, fov: number) {
@@ -203,7 +217,8 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
       debu.u.sinar.value.copy(sinar).multiply(debuWarna)
       debu.u.skala.value = tinggiLayar / Math.tan((fov * Math.PI) / 360) / 2
     },
-    buang() { peta.petaPasir.value.dispose(); peta.petaBatu.value.dispose(); awan.dispose() },
+    /** Hanya salinannya di kartu grafis yang dilepas. Gambarnya disimpan untuk babak berikutnya. */
+    buang() { g.pasir.dispose(); g.batu.dispose(); g.awan.dispose() },
   }
 }
 export type Halus = ReturnType<typeof buatHalus>

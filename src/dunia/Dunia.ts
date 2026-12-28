@@ -13,7 +13,7 @@ import { type Bingkai, buatKegiatan, type Kegiatan, type Maju } from './kegiatan
 import { buatKampung, type Kampung } from './kampung'
 import { buatKemah, type Kemah } from './kemah'
 import { type AksiUnta, Kendali } from './kendali'
-import { babakHalus, buatHalus, type Halus } from './halus'
+import { buatHalus, type Halus } from './halus'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
 import { batasi, bebas, depanGua, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
@@ -214,9 +214,10 @@ export class Dunia {
   private rasio: number
   private rasioPenuh: number
   private hemat = false
-  /** Hanya ada di babak percobaan. */
-  private halus?: Halus
+  private halus: Halus
   private mauHalus = false
+  /** Perangkatnya tidak kuat, jadi gambar halusnya dimatikan sendiri. */
+  private terlaluBerat = false
   private pencatat = buatPencatat()
   /** Pengali kecepatan jalan. Hanya diubah oleh uji otomatis. */
   cepat = 1
@@ -276,7 +277,7 @@ export class Dunia {
     this.tujuan = new T.Mesh(new T.RingGeometry(0.55, 0.72, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff1d8', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     this.tujuan.visible = false
     this.adegan.add(this.tujuan)
-    if (babakHalus(bab, babak)) this.halus = buatHalus(this.adegan, this.langit.seragam, kecil)
+    this.halus = buatHalus(this.adegan, this.langit.seragam, kecil)
     this.kendali = new Kendali(kanvas, {
       // Dari punggung unta, menggeser jari berarti menengok. Mengetuk atau menahan jari tetap berarti berjalan ke sana.
       tekan: (x, y) => { this.disentuh(); this.sentuh = { x, y }; if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else if (!this.menunggang) this.tunjuk(x, y) },
@@ -401,13 +402,13 @@ export class Dunia {
   aturHalus(ya: boolean) {
     if (ya === this.mauHalus) return
     this.mauHalus = ya
+    this.terlaluBerat = false
     this.pasangHalus()
   }
+  private get halusNyala() { return this.mauHalus && !this.hemat && !this.terlaluBerat }
   private pasangHalus() {
-    if (!this.halus) return
-    const ya = this.mauHalus && !this.hemat
-    this.halus.atur(ya, this.tenang.matches)
-    this.langit.aturHalus(ya)
+    this.halus.atur(this.halusNyala, this.tenang.matches)
+    this.langit.aturHalus(this.halusNyala)
   }
 
   /** Bercakap-cakap dengan orang di tepi jalan. langkah: 0 = pemain memberi salam, 1 = ia menjawab, 2 = ia berbicara. null = selesai. */
@@ -1246,7 +1247,7 @@ export class Dunia {
     if (this.hemat && ms - this.lalu < 30) return
     const dt = Math.min((ms - this.lalu) / 1000, 0.1)
     this.sesuaikan(ms - this.lalu)
-    this.pencatat?.catat(ms - this.lalu, this.rasio, !!this.halus && this.mauHalus && !this.hemat)
+    this.pencatat?.catat(ms - this.lalu, this.rasio, this.halusNyala)
     this.lalu = ms
     this.jam += dt
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
@@ -1313,7 +1314,7 @@ export class Dunia {
       if (this.hitung % 5 === 0) this.pandu()
     }
     this.langit.atur(jepit(this.waktu, 0, 1), this.mulai ? this.pos : this.kamera.position, this.kamera.position)
-    if (this.halus) {
+    if (this.halusNyala) {
       if (!this.tenang.matches) this.langit.gerak(this.jam)
       this.halus.gerak(this.mulai ? this.pos : this.kamera.position, this.langit.seragam.sinar.value, this.ukuran.t * this.rasio, this.kamera.fov)
     }
@@ -1394,7 +1395,8 @@ export class Dunia {
     if (++this.hitung < 60 || ms > 400 || this.hemat) return
     this.lambat = this.lambat * 0.96 + ms * 0.04
     if (this.hitung % 90 || this.lambat < 30) return
-    if (this.rasio > 0.8) { this.rasio = Math.max(0.75, this.rasio * 0.8); this.ukur() } else this.langit.surya.castShadow = false
+    // Urutannya: ketajaman dikurangi sedikit, lalu gambar halusnya dimatikan, baru ketajaman dan bayangannya.
+    if (this.rasio <= 1 && this.halusNyala) { this.terlaluBerat = true; this.pasangHalus() } else if (this.rasio > 0.8) { this.rasio = Math.max(0.75, this.rasio * 0.8); this.ukur() } else this.langit.surya.castShadow = false
     this.lambat = 16
   }
 
@@ -1404,7 +1406,7 @@ export class Dunia {
     this.kendali.buang()
     this.angin.buang()
     this.pencatat?.buang()
-    this.halus?.buang()
+    this.halus.buang()
     this.adegan.traverse((o) => {
       if (!(o instanceof T.Mesh || o instanceof T.Points)) return
       o.geometry.dispose()

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { hash, jepit } from './acak'
+import { campur, hash, jepit } from './acak'
 import { GLSL_LANGIT } from './halus'
 import { arahMatahari } from './medan'
 
@@ -16,14 +16,14 @@ const warna = KUNCI.map((k) => ({ atas: new T.Color(k.atas), ufuk: new T.Color(k
 
 export function buatLangit(adegan: T.Scene, bayangan: number) {
   const AZIMUT = arahMatahari()
-  const u = { atas: { value: new T.Color() }, ufuk: { value: new T.Color() }, sinar: { value: new T.Color() }, arah: { value: new T.Vector3(0, 1, 0) }, pijar: { value: 0 }, cakram: { value: 0 }, jam: { value: 0 }, awan: { value: null as T.Texture | null } }
+  const u = { atas: { value: new T.Color() }, ufuk: { value: new T.Color() }, sinar: { value: new T.Color() }, arah: { value: new T.Vector3(0, 1, 0) }, pijar: { value: 0 }, cakram: { value: 0 }, siang: { value: 1 }, jam: { value: 0 }, awan: { value: null as T.Texture | null } }
   const bahanKubah = new T.ShaderMaterial({
       uniforms: u, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `${GLSL_LANGIT}
         uniform float cakram; varying vec3 v;
         #ifdef HALUS
-        uniform float jam; uniform sampler2D awan;
+        uniform float jam, siang; uniform sampler2D awan;
         #endif
         void main(){
           vec3 n = normalize(v); float h = max(n.y, 0.0);
@@ -41,8 +41,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
           float tebal = texture2D(awan, q1).r * 0.66 + texture2D(awan, q2).r * 0.34;
           float sisi = texture2D(awan, q1 + ke).r * 0.66 + texture2D(awan, q2 + ke * 2.7).r * 0.34;
           float tutup = smoothstep(0.5, 0.66, tebal) * smoothstep(0.015, 0.14, n.y);
-          vec3 kapas = mix(mix(atas, ufuk, 0.8), ufuk * 0.45 + sinar * 0.6, clamp(0.75 + (tebal - sisi) * 6.0, 0.0, 1.0));
-          c = mix(c, kapas, tutup * 0.85);
+          vec3 kapas = mix(mix(atas, ufuk, 0.8), ufuk * 0.45 + sinar * 0.6 * siang, clamp(0.75 + (tebal - sisi) * 6.0, 0.0, 1.0));
+          c = mix(c, kapas, tutup * mix(0.45, 0.85, siang));
           // Sedikit bintik yang tidak terlihat mata, supaya peralihan warna langitnya tidak bergaris.
           c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0;
           #endif
@@ -75,7 +75,7 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
   adegan.add(kubah, bintang, surya, surya.target, ambien)
 
   return {
-    surya, seragam: { atas: u.atas, ufuk: u.ufuk, sinar: u.sinar, arah: u.arah, pijar: u.pijar, jam: u.jam, awan: u.awan },
+    surya, seragam: { atas: u.atas, ufuk: u.ufuk, sinar: u.sinar, arah: u.arah, pijar: u.pijar, siang: u.siang, jam: u.jam, awan: u.awan },
     /** Langit yang lebih halus dan berawan. */
     aturHalus(ya: boolean) {
       bahanKubah.defines = ya ? { HALUS: '' } : {}
@@ -92,6 +92,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
       u.ufuk.value.lerpColors(wa.ufuk, wb.ufuk, k)
       u.sinar.value.lerpColors(wa.sinar, wb.sinar, k)
       u.pijar.value = l(a.pijar, b.pijar, k)
+      // Setelah gelap, awan dan debunya hampir tidak memantulkan cahaya.
+      u.siang.value = campur(0.06, 1, T.MathUtils.smoothstep(t, 0.2, 0.7))
       u.cakram.value = T.MathUtils.smoothstep(t, 0.5, 0.62)
       const e = l(a.tinggi, b.tinggi, k)
       u.arah.value.set(Math.cos(AZIMUT) * Math.cos(e), Math.sin(e), Math.sin(AZIMUT) * Math.cos(e))

@@ -311,27 +311,27 @@ Ikon gerigi ada di layar judul dan di kanan atas selama bermain, jadi cukup seka
 
 - **Suara:** nyala atau mati, volume narator, serta volume angin dan ketukan.
 - **Kontrol:** analog, letaknya di kiri atau kanan, ukurannya, dan getar. Getar hanya ada di Android, karena iPhone tidak mengizinkannya untuk halaman web.
-- **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), dan layar penuh. Di babak percobaan ada satu lagi, yaitu gambar lebih halus.
+- **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), gambar lebih halus, dan layar penuh.
 - **Aplikasi** dan tombol untuk mengembalikan pengaturan awal.
 
 Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu per satu.
 
-### Gambar lebih halus (percobaan)
+### Gambar lebih halus
 
-Baru dipasang di satu babak, yaitu Bab 5 "Di Makkah". Kalau di HP tetap lancar dan tidak panas, baru diterapkan ke babak lain. Gaya gambarnya tidak berubah, hanya ditambah:
+Dicoba dulu di Bab 5 "Di Makkah". Setelah lancar di HP, dipasang di semua babak. Gaya gambarnya tidak berubah, hanya ditambah:
 
-- **Tekstur pasir dan batu** di tanah, gunung, dan batu lepas. Ka'bah, rumah, hewan, dan orang tidak diberi tekstur.
-- **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
-- **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya.
+- **Tekstur pasir dan batu** di tanah, gunung, batu lepas, gua, dinding rumah, batu alas Ka'bah, dan pagar Hijr. Kain dan pintu Ka'bah, Hajar Aswad, hewan, dan orang tidak diberi tekstur. Batu yang disusun pemain juga polos, karena teksturnya menempel di tempat dan tidak ikut bergerak.
+- **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Di kebun, padang rumput, dan tepi laut debunya lebih sedikit, dan di tanah yang hijau pasirnya tidak mengalir. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
+- **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya. Awannya ikut berwarna saat subuh, dan hampir tidak terlihat di malam hari.
 
-Tekstur dan awannya dihitung di perangkat saat babak dibuka, sekitar 20 milidetik di laptop, jadi tidak ada berkas tambahan yang diunduh. Debu, pasir, dan awan diam kalau perangkatnya meminta gerakan dikurangi. Semuanya mati selama hemat baterai menyala.
+Tekstur dan awannya dihitung sekali di perangkat, sekitar 50 milidetik di laptop, jadi tidak ada berkas tambahan yang diunduh. Debu, pasir, dan awan diam kalau perangkatnya meminta gerakan dikurangi. Semuanya mati selama hemat baterai menyala. Kalau gamenya tersendat, ketajamannya dikurangi dulu, lalu gambar halusnya mati sendiri, dan terakhir bayangannya.
 
-| Ukuran layar, diukur di MacBook Air M5 | Tanpa | Dengan |
+| Ukuran layar, diukur di MacBook Air M5 di semua babak | Tanpa | Dengan |
 |---|---|---|
-| Laptop, 2560 × 1520 | 2,3 ms per gambar | 3,0 ms per gambar |
-| HP, 585 × 1170 | 0,55 ms per gambar | 0,70 ms per gambar |
+| Laptop, 2560 × 1520 | 1,7 sampai 2,2 ms per gambar | 2,2 sampai 2,9 ms per gambar |
+| HP, 585 × 1170 | 0,45 sampai 0,61 ms per gambar | 0,56 sampai 0,72 ms per gambar |
 
-Batas untuk 60 gambar per detik adalah 16,7 ms. Beban dan panas di HP sungguhan belum diukur. Untuk mengukurnya, tambahkan `?ukur` di akhir alamat game. Di kiri atas muncul jumlah gambar per detik sekarang, dibandingkan dengan menit pertama.
+Batas untuk 60 gambar per detik adalah 16,7 ms. Babak percobaannya termasuk yang terberat, yaitu 0,69 ms di ukuran HP. Untuk mengukur di HP, tambahkan `?ukur` di akhir alamat game. Di kiri atas muncul jumlah gambar per detik sekarang, dibandingkan dengan menit pertama.
 
 Awan volumetrik dan motion blur tidak dipakai. Awan volumetrik terlalu berat untuk HP, dan motion blur bisa membuat pusing.
 

@@ -16,7 +16,7 @@ export const CELAH = [{ x: 0, baris: 1, l: 1.3 }, { x: -0.8, baris: 2, l: 0.7 },
 const WARNA_BATU = ['#b99a78', '#a88a6a', '#c4a684', '#b2916c']
 /** Batu dinding. Titik tengahnya di alas batu. */
 export function batuDinding(l: number, benih: number) {
-  const o = new T.Mesh(pahat(new T.BoxGeometry(l - 0.04, BATU.t - 0.03, BATU.d, Math.max(2, Math.round(l / 0.4)), 2, 2), 0.07, benih).translate(0, BATU.t / 2, 0), matBatu(WARNA_BATU[benih % 4]))
+  const o = new T.Mesh(pahat(new T.BoxGeometry(l - 0.04, BATU.t - 0.03, BATU.d, Math.max(2, Math.round(l / 0.4)), 2, 2), 0.07, benih).translate(0, BATU.t / 2, 0), matBatu(WARNA_BATU[benih % 4], true))
   o.castShadow = o.receiveShadow = true
   return o
 }

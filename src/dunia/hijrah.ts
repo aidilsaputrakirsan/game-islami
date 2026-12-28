@@ -97,7 +97,7 @@ function buatBekal() {
 
 /** Batu pipih penyusun penanda jalan, dari yang paling besar. t = tebalnya. Warnanya terang, supaya tidak tertukar dengan batu biasa di tepi jalan. */
 export const PIPIH = [{ r: 0.86, t: 0.4 }, { r: 0.66, t: 0.36 }, { r: 0.47, t: 0.32 }, { r: 0.3, t: 0.28 }]
-export const batuPipih = (i: number) => bayang(new T.Mesh(pahat(new T.CylinderGeometry(PIPIH[i].r * 0.84, PIPIH[i].r, PIPIH[i].t, 10, 2), 0.1, 63 + i).translate(0, PIPIH[i].t / 2, 0), matBatu(['#e0ccaa', '#ead8b8', '#d6c09a', '#f0e1c4'][i])))
+export const batuPipih = (i: number) => bayang(new T.Mesh(pahat(new T.CylinderGeometry(PIPIH[i].r * 0.84, PIPIH[i].r, PIPIH[i].t, 10, 2), 0.1, 63 + i).translate(0, PIPIH[i].t / 2, 0), matBatu(['#e0ccaa', '#ead8b8', '#d6c09a', '#f0e1c4'][i], true)))
 /** Tinggi alas batu ke-`i` di dalam susunannya. */
 export const susunan = (i: number) => PIPIH.slice(0, i).reduce((n, p) => n + p.t * 0.94, 0)
 /** Letak batunya saat roboh. Ukurannya sengaja tidak berurutan. */

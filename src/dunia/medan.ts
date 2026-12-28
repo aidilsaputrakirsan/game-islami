@@ -15,6 +15,8 @@ type Bentang = {
   alam: (x: number, z: number) => number
   /** Seberapa hijau tanahnya, 0 sampai 1. Kosong = tandus. */
   hijau?: (x: number, z: number) => number
+  /** Seberapa berdebu udaranya, 0 sampai 1. Kosong = penuh, seperti di lembah yang gersang. */
+  debu?: number
   /** Seberapa hitam batunya, 0 sampai 1. Kosong = batu biasa. */
   hitam?: (x: number, z: number) => number
   /** Seberapa dalam sebuah titik berada di laut, 0 sampai 1. Kosong = tidak ada laut. */
@@ -226,6 +228,7 @@ const tanjakan = (z: number) => 15 * Math.sin(z * 0.045 + 1)
 const naikBukit = (z: number) => 11 * halus(78, -60, z) + 0.5 * Math.sin(z * 0.06)
 const dariTanjakan = (x: number, z: number) => Math.abs(x - tanjakan(z)) + 5 * fbm(x * 0.035 - 8, z * 0.035 + 3)
 const bukitMalam: Bentang = {
+  debu: 0.5,
   pohon: 4,
   jalur(k) { const z = campur(76, -64, k); return { x: tanjakan(z), y: naikBukit(z), z } },
   lebar: () => 6,
@@ -257,6 +260,7 @@ const datar = (z: number) => 0.55 + 0.45 * Math.sin(z * 0.041 + 0.4)
 const dariPantai = (x: number, z: number) => x - pantai(z) + 6 * fbm(x * 0.03 + 11, z * 0.03 - 4)
 const dalamLaut = (x: number, z: number) => halus(2, 9, Math.max(0, -dariPantai(x, z) - 9.5))
 const tepiLaut: Bentang = {
+  debu: 0.5,
   jalur(k) { const z = campur(110, -110, k); return { x: pantai(z), y: datar(z), z } },
   lebar: () => 7,
   alam(x, z) {
@@ -286,6 +290,7 @@ const MASJID = { x: -18, z: -14 }
 /** Kebunnya paling rimbun di awal jalan, lalu menipis di perkampungan. */
 const kebunKurma = (z: number) => campur(0.3, 1, halus(-4, 34, z))
 const madinah: Bentang = {
+  debu: 0.35,
   jalur: kurva([[-14, 122], [6, 110], [22, 94], [27, 74], [22, 54], [12, 36], [8, 14], [9, -10], [3, -30], [-8, -44], [-12, -62], [-2, -80], [14, -92], [28, -108], [34, -126]]),
   lebar: () => 6.5,
   alam: (x, z) => dataran(x, z) + bukitDi(x, z, 34, 22, 0.42),
@@ -330,6 +335,7 @@ const lembahKemah: Bentang = {
 // Bab 2 juga punya tiga babak. Semuanya ilustrasi, bukan peta Makkah.
 // Babak 1: padang gembala di luar Makkah. Rumputnya kering dan jarang. Kandangnya di tengah tanah lapang yang bisa dikelilingi.
 const padangGembala: Bentang = {
+  debu: 0.6,
   jalur: kurva([[0, 108], [14, 94], [18, 76], [8, 60], [-8, 50], [-22, 38], [-26, 20], [-18, 3], [-2, -8], [14, -18], [20, -36], [12, -54], [-2, -66]]),
   lebar: () => 6.5,
   alam: (x, z) => dataran(x, z) + bukitDi(x, z, 32, 61, 0.55),
@@ -362,6 +368,7 @@ const membangunKabah: Bentang = {
 
 // Babak 3: padang yang luas di luar Makkah, dengan bukit di kejauhan. Arafah tidak digambarkan.
 const padangTerbuka: Bentang = {
+  debu: 0.6,
   jalur: kurva([[24, 98], [8, 86], [-9, 76], [-20, 60], [-16, 41], [0, 30], [17, 20], [24, 2], [18, -16], [3, -28], [-12, -40], [-17, -58], [-8, -74]]),
   lebar: () => 7,
   alam: (x, z) => dataran(x, z) + bukitDi(x, z, 42, 73, 0.6),
@@ -438,6 +445,7 @@ const perkampungan: Bentang = {
 
 // Babak 3: kebun di luar Makkah. Haditsnya tentang Thaif, tetapi kebun ini hanya tempat latihan, bukan gambaran kota itu.
 const kebunLuar: Bentang = {
+  debu: 0.35,
   jalur: kurva([[30, 94], [15, 80], [-2, 69], [-18, 56], [-26, 38], [-22, 18], [-10, 2], [2, -14], [4, -34], [-3, -52], [-6, -68]]),
   lebar: () => 6.5,
   alam: (x, z) => dataran(x, z) + bukitDi(x, z, 24, 35, 0.9),
@@ -469,6 +477,7 @@ const kebunLuar: Bentang = {
 // Babak 4: lembah di malam hari. Dua kisahnya terjadi pada malam hari menurut haditsnya, dan babnya ditutup saat fajar.
 const likuMalam = (z: number) => 21 * Math.sin(z * 0.034 + 2.4)
 const lembahMalam: Bentang = {
+  debu: 0.5,
   jalur(k) { const z = campur(98, -84, k), x = likuMalam(z); return { x, y: dataran(x, z), z } },
   lebar: () => 6.5,
   alam: (x, z) => dataran(x, z) + bukitDi(x, z, 15, 41),
@@ -528,6 +537,7 @@ export function pakaiMedan(nomor: NomorBab, babak = 0) {
 }
 export const batuan = (x: number, z: number, longgar?: number) => b.batuan(x, z, longgar)
 export const hijau = (x: number, z: number) => b.hijau?.(x, z) ?? 0
+export const kadarDebu = () => b.debu ?? 1
 export const hitam = (x: number, z: number) => b.hitam?.(x, z) ?? 0
 export const lautan = (x: number, z: number) => b.laut?.(x, z) ?? 0
 export const mendaki = (u: number) => b.mendaki(u)

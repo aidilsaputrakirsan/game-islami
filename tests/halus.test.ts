@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { babakHalus, deraUbin } from '../src/dunia/halus'
+import { matBatu } from '../src/dunia/bentang'
+import { batuPipih } from '../src/dunia/hijrah'
+import { deraUbin } from '../src/dunia/halus'
 
 it('tekstur pasir, batu, dan awan sambung di semua tepinya', () => {
   for (const kisi of [3, 5, 11, 46]) for (let i = 0; i <= 20; i++) {
@@ -9,7 +11,7 @@ it('tekstur pasir, batu, dan awan sambung di semua tepinya', () => {
     expect(Math.abs(deraUbin(t, 1 - t, kisi, 7))).toBeLessThanOrEqual(1)
   }
 })
-it('percobaannya baru dipasang di satu babak', () => {
-  const dipakai = ([1, 2, 3, 4, 5] as const).flatMap((bab) => [0, 1, 2, 3].filter((b) => babakHalus(bab, b)).map((b) => `${bab}.${b}`))
-  expect(dipakai).toEqual(['5.0'])
+it('batu yang dipindahkan pemain tidak diberi tekstur, karena teksturnya tidak ikut bergerak', () => {
+  expect(matBatu().userData.tekstur).toBe('batu')
+  for (let i = 0; i < 4; i++) expect(batuPipih(i).material.userData.tekstur).toBeUndefined()
 })

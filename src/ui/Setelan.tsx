@@ -3,7 +3,6 @@ import { bangunkan } from '../audio'
 import { bisaDisentuh, bisaGetar, bisaPenuh, layarPenuh, usePenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { bisaLuring, JUMLAH_SUARA, lewatBagikan, pasang, simpanSuara, usePwa } from '../pwa'
-import { babakHalus } from '../dunia/halus'
 import { type Setelan as Isi, SETELAN, umurTersedia, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
 import { PilihUmur } from './PilihUmur'
@@ -72,7 +71,7 @@ function Aplikasi() {
 }
 
 export function Setelan({ tutup }: { tutup: () => void }) {
-  const { suara, setelan: s, atur, mulai, bab, babak } = useToko(), penuh = usePenuh()
+  const { suara, setelan: s, atur, mulai } = useToko(), penuh = usePenuh()
   const contoh = () => { if (suara) ucapkan('03-bagus') }
   return (
     <Dialog judul="Pengaturan" tutup={tutup}>
@@ -92,8 +91,7 @@ export function Setelan({ tutup }: { tutup: () => void }) {
       <Bagian judul="Tampilan">
         <Sakelar nama="Naik di punggung unta" ket="Dunianya terlihat dari atas unta. Geser layar untuk menengok." nyala={s.tunggang} onUbah={(tunggang) => atur({ tunggang })} />
         <Sakelar nama="Hemat baterai" ket="Gambarnya lebih sederhana. Nyalakan kalau HP cepat panas atau tersendat." nyala={s.hemat} onUbah={(hemat) => atur({ hemat })} />
-        {/* Percobaan, jadi pilihannya hanya muncul di babak yang memakainya. */}
-        {babakHalus(bab, babak) && <Sakelar nama="Gambar lebih halus" ket={s.hemat ? 'Tidak dipakai selama hemat baterai menyala.' : 'Percobaan di babak ini: permukaan pasir dan batu, debu, dan awan.'} nyala={s.halus} onUbah={(halus) => atur({ halus })} />}
+        <Sakelar nama="Gambar lebih halus" ket={s.hemat ? 'Tidak dipakai selama hemat baterai menyala.' : 'Permukaan pasir dan batu, debu, dan awan.'} nyala={s.halus} onUbah={(halus) => atur({ halus })} />
         {/* Panelnya ditutup dulu, karena halaman yang menjadi layar penuh menutupi dialog yang sudah terbuka. */}
         {bisaPenuh && <Sakelar nama="Layar penuh" nyala={penuh} onUbah={(ya) => { tutup(); void layarPenuh(ya) }} />}
       </Bagian>

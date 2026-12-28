@@ -27,7 +27,7 @@ export type Setelan = {
   ukuran: 'kecil' | 'sedang' | 'besar'
   /** Gambar lebih sederhana dan 30 gambar per detik, supaya baterainya awet. */
   hemat: boolean
-  /** Tekstur, debu, dan awan. Percobaan, baru ada di satu babak. */
+  /** Tekstur, debu, dan awan. */
   halus: boolean
   getar: boolean
   /** Dunia dilihat dari punggung unta, bukan dari belakangnya. */

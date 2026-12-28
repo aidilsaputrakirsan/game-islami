@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { BAB } from '../../src/data/bab'
 import { awasi, isiSimpanan } from './bantu'
 
 const isi = (page: Page) => page.evaluate(() => { const s = (window as any).__toko.getState(); return { suara: s.suara, ...s.setelan } as Record<string, unknown> })
@@ -61,7 +62,7 @@ test('simpanan pengaturan yang rusak diganti nilai bawaan', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Lanjutkan dari bacaan 2' })).toBeVisible()
   expect(await isi(page)).toEqual({ suara: false, narator: 10, alam: 10, analog: false, sisi: 'kiri', ukuran: 'sedang', hemat: false, halus: true, getar: true, tunggang: false })
 })
-test('gambar lebih halus hanya ada di babak percobaan, dan benar-benar mati saat dimatikan', async ({ page }) => {
+test('gambar lebih halus dipakai di semua babak, dan benar-benar mati saat dimatikan', async ({ page }) => {
   const masalah = awasi(page)
   await isiSimpanan(page, 0, 'kecil', 5)
   await page.goto('/')
@@ -95,13 +96,21 @@ test('gambar lebih halus hanya ada di babak percobaan, dan benar-benar mati saat
   await page.getByRole('switch', { name: 'Hemat baterai' }).tap()
   await expect.poll(pakai).toEqual(nyala)
 
-  // Babak lain belum memakainya, jadi pilihannya juga tidak ditampilkan.
-  await page.evaluate(() => { const t = (window as any).__toko; t.setState({ kemajuan: { 5: 4 } }); t.getState().pilihBab(5) })
-  await expect.poll(() => page.evaluate(() => (window as any).__dunia.awal)).toBe(4)
-  expect(await pakai()).toEqual(mati)
-  await gerigi(page).tap()
-  await expect(page.getByRole('switch', { name: 'Hemat baterai' })).toBeVisible()
-  await expect(sakelar).toHaveCount(0)
+  // Di HP yang tidak kuat, gambarnya mati sendiri setelah ketajamannya dikurangi, sebelum bayangannya hilang.
+  await page.evaluate(() => { const d = (window as any).__dunia; d.rasio = 1; d.lambat = 60; d.hitung = 89 })
+  await expect.poll(pakai).toEqual(mati)
+  expect(await page.evaluate(() => { const d = (window as any).__dunia; return [d.rasio, d.langit.surya.castShadow] })).toEqual([1, true])
+  // Kalau pemain menyalakannya lagi, pilihannya diikuti.
+  await sakelar.tap()
+  await sakelar.tap()
+  await expect.poll(pakai).toEqual(nyala)
+
+  // Semua babak di semua bab.
+  for (const [bab, { babak }] of Object.entries(BAB)) for (const { dari } of babak ?? []) {
+    await page.evaluate(([bab, dari]) => { const t = (window as any).__toko; t.setState({ kemajuan: { [bab]: dari } }); t.getState().pilihBab(bab) }, [+bab, dari])
+    await expect.poll(() => page.evaluate(() => { const d = (window as any).__dunia; return [(window as any).__toko.getState().bab, d.awal] })).toEqual([+bab, dari])
+    await expect.poll(pakai, `Bab ${bab} mulai bacaan ${dari + 1}`).toEqual(nyala)
+  }
   expect(masalah).toEqual([])
 })
 test('debu dan awan diam kalau perangkatnya meminta gerakan dikurangi', async ({ page }) => {
