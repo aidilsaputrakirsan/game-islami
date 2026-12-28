@@ -311,10 +311,29 @@ Ikon gerigi ada di layar judul dan di kanan atas selama bermain, jadi cukup seka
 
 - **Suara:** nyala atau mati, volume narator, serta volume angin dan ketukan.
 - **Kontrol:** analog, letaknya di kiri atau kanan, ukurannya, dan getar. Getar hanya ada di Android, karena iPhone tidak mengizinkannya untuk halaman web.
-- **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), dan layar penuh.
+- **Tampilan:** naik di punggung unta, hemat baterai (tanpa bayangan, ketajaman lebih rendah, 30 gambar per detik), dan layar penuh. Di babak percobaan ada satu lagi, yaitu gambar lebih halus.
 - **Aplikasi** dan tombol untuk mengembalikan pengaturan awal.
 
 Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu per satu.
+
+### Gambar lebih halus (percobaan)
+
+Baru dipasang di satu babak, yaitu Bab 5 "Di Makkah". Kalau di HP tetap lancar dan tidak panas, baru diterapkan ke babak lain. Gaya gambarnya tidak berubah, hanya ditambah:
+
+- **Tekstur pasir dan batu** di tanah, gunung, dan batu lepas. Ka'bah, rumah, hewan, dan orang tidak diberi tekstur.
+- **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
+- **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya.
+
+Tekstur dan awannya dihitung di perangkat saat babak dibuka, sekitar 20 milidetik di laptop, jadi tidak ada berkas tambahan yang diunduh. Debu, pasir, dan awan diam kalau perangkatnya meminta gerakan dikurangi. Semuanya mati selama hemat baterai menyala.
+
+| Ukuran layar, diukur di MacBook Air M5 | Tanpa | Dengan |
+|---|---|---|
+| Laptop, 2560 × 1520 | 2,3 ms per gambar | 3,0 ms per gambar |
+| HP, 585 × 1170 | 0,55 ms per gambar | 0,70 ms per gambar |
+
+Batas untuk 60 gambar per detik adalah 16,7 ms. Beban dan panas di HP sungguhan belum diukur. Untuk mengukurnya, tambahkan `?ukur` di akhir alamat game. Di kiri atas muncul jumlah gambar per detik sekarang, dibandingkan dengan menit pertama.
+
+Awan volumetrik dan motion blur tidak dipakai. Awan volumetrik terlalu berat untuk HP, dan motion blur bisa membuat pusing.
 
 ### Dipasang sebagai aplikasi (PWA)
 
@@ -462,8 +481,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 521 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
-- 313 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 523 uji isi, medan, narasi, soal kegiatan, warga, gerak unta, dan tekstur lulus.
+- 316 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 300 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
@@ -471,7 +490,7 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kelima bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
-- Kode game sekitar 350 kB setelah gzip, belum termasuk font dan rekaman suara.
+- Kode game sekitar 360 kB setelah gzip, belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan

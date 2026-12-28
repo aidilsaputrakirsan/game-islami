@@ -10,13 +10,15 @@ const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = n
 
 export function buatTanah(ruas: number) {
   const halusGeo = new T.PlaneGeometry(330, 330, ruas, ruas).rotateX(-Math.PI / 2)
-  const p = halusGeo.attributes.position as T.BufferAttribute
+  const p = halusGeo.attributes.position as T.BufferAttribute, /** Seberapa berbatu tanahnya, untuk memilih teksturnya. */ g = new Float32Array(p.count)
   for (let i = 0; i < p.count; i++) {
     // Titik digeser supaya pola segitiganya tidak seperti kisi, dan di luar jalur dibuat kasar.
     const x = p.getX(i) + (hash(i, 5) - 0.5) * 0.9, z = p.getZ(i) + (hash(i, 6) - 0.5) * 0.9
     const { y, d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z)
     p.setXYZ(i, x, y + (hash(i, 8) - 0.5) * (0.35 + 1.15 * gunung) * halus(lebar + 0.4, lebar + 3, d), z)
+    g[i] = gunung
   }
+  halusGeo.setAttribute('batu', new T.BufferAttribute(g, 1))
   // Tiap segitiga punya satu warna, supaya bidang batunya terbaca tegas.
   const geo = halusGeo.toNonIndexed()
   halusGeo.dispose()
@@ -36,7 +38,7 @@ export function buatTanah(ruas: number) {
   }
   geo.setAttribute('color', new T.BufferAttribute(w, 3))
   geo.computeVertexNormals()
-  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, userData: { tekstur: 'tanah' } }))
   m.receiveShadow = m.castShadow = true
   return m
 }
@@ -60,7 +62,7 @@ export function buatCakrawala() {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(w, 3)).setIndex(idx)
   geo.computeVertexNormals()
-  return new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: T.DoubleSide }))
+  return new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: T.DoubleSide, userData: { tekstur: 'batu' } }))
 }
 
 /** Mengubah bentuk dasar jadi batu. Titik yang berimpit digeser sama, jadi permukaannya tidak robek. */
@@ -74,7 +76,7 @@ export function pahat<G extends T.BufferGeometry>(geo: G, kuat: number, benih: n
   geo.computeVertexNormals()
   return geo
 }
-export const matBatu = (warna = '#957a66') => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1 })
+export const matBatu = (warna = '#957a66') => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, userData: { tekstur: 'batu' } })
 
 function sebar(geo: T.BufferGeometry, mat: T.Material, jumlah: number, benih: number, taruh: (r: () => number, m: T.Object3D, w: T.Color) => boolean) {
   const mesh = new T.InstancedMesh(geo, mat, jumlah), r = pengacak(benih), o = new T.Object3D(), w = new T.Color()

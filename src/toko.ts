@@ -27,11 +27,13 @@ export type Setelan = {
   ukuran: 'kecil' | 'sedang' | 'besar'
   /** Gambar lebih sederhana dan 30 gambar per detik, supaya baterainya awet. */
   hemat: boolean
+  /** Tekstur, debu, dan awan. Percobaan, baru ada di satu babak. */
+  halus: boolean
   getar: boolean
   /** Dunia dilihat dari punggung unta, bukan dari belakangnya. */
   tunggang: boolean
 }
-export const SETELAN: Setelan = { narator: 10, alam: 10, analog: layarSentuh, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true, tunggang: false }
+export const SETELAN: Setelan = { narator: 10, alam: 10, analog: layarSentuh, sisi: 'kiri', ukuran: 'sedang', hemat: false, halus: true, getar: true, tunggang: false }
 const PILIHAN: { [K in keyof Setelan]?: Setelan[K][] } = { sisi: ['kiri', 'kanan'], ukuran: ['kecil', 'sedang', 'besar'] }
 /** Simpanan yang rusak atau dari versi lain diganti nilai bawaan, satu per satu. */
 export function setelanSah(simpan: unknown): Setelan {

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { hash, jepit } from './acak'
+import { GLSL_LANGIT } from './halus'
 import { arahMatahari } from './medan'
 
 // Waktu 0 = malam, 1 = pagi. Cahaya mengikuti kemajuan pemain, bukan keterangan waktu kejadian.
@@ -15,24 +16,41 @@ const warna = KUNCI.map((k) => ({ atas: new T.Color(k.atas), ufuk: new T.Color(k
 
 export function buatLangit(adegan: T.Scene, bayangan: number) {
   const AZIMUT = arahMatahari()
-  const u = { atas: { value: new T.Color() }, ufuk: { value: new T.Color() }, sinar: { value: new T.Color() }, arah: { value: new T.Vector3(0, 1, 0) }, pijar: { value: 0 }, cakram: { value: 0 } }
-  const kubah = new T.Mesh(
-    new T.SphereGeometry(700, 32, 20),
-    new T.ShaderMaterial({
+  const u = { atas: { value: new T.Color() }, ufuk: { value: new T.Color() }, sinar: { value: new T.Color() }, arah: { value: new T.Vector3(0, 1, 0) }, pijar: { value: 0 }, cakram: { value: 0 }, jam: { value: 0 }, awan: { value: null as T.Texture | null } }
+  const bahanKubah = new T.ShaderMaterial({
       uniforms: u, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 atas, ufuk, sinar, arah; uniform float pijar, cakram; varying vec3 v;
+      fragmentShader: `${GLSL_LANGIT}
+        uniform float cakram; varying vec3 v;
+        #ifdef HALUS
+        uniform float jam; uniform sampler2D awan;
+        #endif
         void main(){
           vec3 n = normalize(v); float h = max(n.y, 0.0);
           vec3 c = mix(ufuk, atas, pow(h, 0.5));
           float a = max(dot(n, arah), 0.0);
           c += sinar * pijar * (pow(a, 5.0) * 0.28 * (1.0 - h) + pow(a, 60.0) * 0.35);
+          #ifdef HALUS
+          c = warnaLangit(n);
+          #endif
           c = mix(c, vec3(1.0, 0.97, 0.9), smoothstep(0.9990, 0.9994, a) * cakram);
+          #ifdef HALUS
+          // Awan tipis di satu lapisan datar. Sisi yang menghadap matahari lebih terang.
+          vec2 q = n.xz / (h + 0.2), geser = vec2(jam * 0.0016, jam * 0.0007), ke = normalize(arah.xz + 0.0001) * 0.01;
+          vec2 q1 = q * vec2(0.1, 0.17) + geser, q2 = q * vec2(0.31, 0.47) + geser * 1.9;
+          float tebal = texture2D(awan, q1).r * 0.66 + texture2D(awan, q2).r * 0.34;
+          float sisi = texture2D(awan, q1 + ke).r * 0.66 + texture2D(awan, q2 + ke * 2.7).r * 0.34;
+          float tutup = smoothstep(0.5, 0.66, tebal) * smoothstep(0.015, 0.14, n.y);
+          vec3 kapas = mix(mix(atas, ufuk, 0.8), ufuk * 0.45 + sinar * 0.6, clamp(0.75 + (tebal - sisi) * 6.0, 0.0, 1.0));
+          c = mix(c, kapas, tutup * 0.85);
+          // Sedikit bintik yang tidak terlihat mata, supaya peralihan warna langitnya tidak bergaris.
+          c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0;
+          #endif
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
         }`,
-    }),
-  )
+  })
+  const kubah = new T.Mesh(new T.SphereGeometry(700, 32, 20), bahanKubah)
   kubah.renderOrder = -2
   kubah.frustumCulled = false
 
@@ -57,7 +75,13 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
   adegan.add(kubah, bintang, surya, surya.target, ambien)
 
   return {
-    surya,
+    surya, seragam: { atas: u.atas, ufuk: u.ufuk, sinar: u.sinar, arah: u.arah, pijar: u.pijar, jam: u.jam, awan: u.awan },
+    /** Langit yang lebih halus dan berawan. */
+    aturHalus(ya: boolean) {
+      bahanKubah.defines = ya ? { HALUS: '' } : {}
+      bahanKubah.needsUpdate = true
+    },
+    gerak(jam: number) { u.jam.value = jam },
     /** pusat = tengah daerah bayangan, mata = letak kamera. */
     atur(t: number, pusat: T.Vector3, mata = pusat) {
       let i = 0

@@ -179,6 +179,7 @@ export function App() {
       dunia.current = d
       d.atur(useToko.getState().selesai, false)
       d.aturHemat(useToko.getState().setelan.hemat)
+      d.aturHalus(useToko.getState().setelan.halus)
       d.aturTunggang(useToko.getState().setelan.tunggang)
       // Babaknya berganti di tengah permainan, jadi untanya langsung menunggu di awal jalan yang baru.
       const s = useToko.getState()
@@ -223,7 +224,7 @@ export function App() {
   }, [pindah])
   useEffect(() => dunia.current?.mengobrol(obrolan), [obrolan])
   useEffect(() => dunia.current?.mengamati(melihat), [melihat])
-  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
+  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturHalus(setelan.halus); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
   useEffect(() => {

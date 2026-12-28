@@ -9,7 +9,7 @@ test('pengaturan dibuka sekali tekan, langsung berlaku, dan tetap tersimpan', as
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Mulai perjalanan' })).toBeEnabled()
   // Di HP, analog menyala sejak awal untuk semua umur.
-  expect(await isi(page)).toEqual({ suara: true, narator: 10, alam: 10, analog: true, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true, tunggang: false })
+  expect(await isi(page)).toEqual({ suara: true, narator: 10, alam: 10, analog: true, sisi: 'kiri', ukuran: 'sedang', hemat: false, halus: true, getar: true, tunggang: false })
   await gerigi(page).tap()
   const dialog = page.getByRole('dialog', { name: 'Pengaturan' })
   await expect(dialog).toBeVisible()
@@ -35,7 +35,7 @@ test('pengaturan dibuka sekali tekan, langsung berlaku, dan tetap tersimpan', as
   await expect(page.locator('#analog')).toHaveCount(0)
   await gerigi(page).tap()
   await dialog.getByRole('button', { name: 'Kembalikan pengaturan awal' }).tap()
-  expect(await isi(page)).toEqual({ suara: true, narator: 10, alam: 10, analog: true, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true, tunggang: false })
+  expect(await isi(page)).toEqual({ suara: true, narator: 10, alam: 10, analog: true, sisi: 'kiri', ukuran: 'sedang', hemat: false, halus: true, getar: true, tunggang: false })
   await expect.poll(() => page.evaluate(() => (window as any).__dunia.langit.surya.castShadow)).toBe(true)
   expect(masalah).toEqual([])
 })
@@ -59,5 +59,70 @@ test('simpanan pengaturan yang rusak diganti nilai bawaan', async ({ page }) => 
   await isiSimpanan(page, 1, 'kecil', 3, false, { narator: 99, alam: '7', sisi: 'atas', ukuran: null, hemat: 'ya', analog: false } as never)
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Lanjutkan dari bacaan 2' })).toBeVisible()
-  expect(await isi(page)).toEqual({ suara: false, narator: 10, alam: 10, analog: false, sisi: 'kiri', ukuran: 'sedang', hemat: false, getar: true, tunggang: false })
+  expect(await isi(page)).toEqual({ suara: false, narator: 10, alam: 10, analog: false, sisi: 'kiri', ukuran: 'sedang', hemat: false, halus: true, getar: true, tunggang: false })
+})
+test('gambar lebih halus hanya ada di babak percobaan, dan benar-benar mati saat dimatikan', async ({ page }) => {
+  const masalah = awasi(page)
+  await isiSimpanan(page, 0, 'kecil', 5)
+  await page.goto('/')
+  /** Isi yang sedang dipakai di dunianya: bahan bertekstur, langit, dan debu. */
+  const pakai = () => page.evaluate(() => {
+    const d = (window as any).__dunia, bahan = new Set<any>()
+    let debu = false, langit = false
+    d.adegan.traverse((o: any) => {
+      if (o.material?.userData?.tekstur) bahan.add(o.material)
+      if (o.isPoints && o.geometry.attributes.ukuran) debu ||= o.visible
+      if (o.material?.uniforms?.cakram) langit = 'HALUS' in (o.material.defines ?? {})
+    })
+    const nyala = [...bahan].filter((m) => 'HALUS' in (m.defines ?? {})).length
+    return { tekstur: nyala === 0 ? 'mati' : nyala === bahan.size ? 'nyala' : 'sebagian', debu, langit }
+  })
+  const nyala = { tekstur: 'nyala', debu: true, langit: true }, mati = { tekstur: 'mati', debu: false, langit: false }
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  await expect.poll(pakai).toEqual(nyala)
+  // Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
+  expect(await page.evaluate(() => { let n = 9; (window as any).__dunia.adegan.traverse((o: any) => { if (o.isPoints && o.geometry.attributes.ukuran) n = o.renderOrder }); return n })).toBeLessThan(0)
+
+  await gerigi(page).tap()
+  const sakelar = page.getByRole('switch', { name: 'Gambar lebih halus' })
+  await sakelar.tap()
+  await expect.poll(pakai).toEqual(mati)
+  await sakelar.tap()
+  await expect.poll(pakai).toEqual(nyala)
+  await page.getByRole('switch', { name: 'Hemat baterai' }).tap()
+  await expect.poll(pakai).toEqual(mati)
+  await expect(page.getByText('Tidak dipakai selama hemat baterai menyala.')).toBeVisible()
+  await page.getByRole('switch', { name: 'Hemat baterai' }).tap()
+  await expect.poll(pakai).toEqual(nyala)
+
+  // Babak lain belum memakainya, jadi pilihannya juga tidak ditampilkan.
+  await page.evaluate(() => { const t = (window as any).__toko; t.setState({ kemajuan: { 5: 4 } }); t.getState().pilihBab(5) })
+  await expect.poll(() => page.evaluate(() => (window as any).__dunia.awal)).toBe(4)
+  expect(await pakai()).toEqual(mati)
+  await gerigi(page).tap()
+  await expect(page.getByRole('switch', { name: 'Hemat baterai' })).toBeVisible()
+  await expect(sakelar).toHaveCount(0)
+  expect(masalah).toEqual([])
+})
+test('debu dan awan diam kalau perangkatnya meminta gerakan dikurangi', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await isiSimpanan(page, 0, 'kecil', 5)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  await page.waitForTimeout(600)
+  expect(await page.evaluate(() => {
+    const d = (window as any).__dunia
+    let debu = true
+    d.adegan.traverse((o: any) => { if (o.isPoints && o.geometry.attributes.ukuran) debu = o.visible })
+    return { debu, jam: d.langit.seragam.jam.value }
+  })).toEqual({ debu: false, jam: 0 })
+})
+test('catatan kelancaran hanya tampil kalau diminta lewat alamatnya', async ({ page }) => {
+  await isiSimpanan(page, 0, 'kecil', 5)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  await page.waitForTimeout(2500)
+  await expect(page.getByText('gambar/detik')).toHaveCount(0)
+  await page.goto('/?ukur')
+  await expect(page.getByText(/^\d+ gambar\/detik.*halus nyala/s)).toBeVisible({ timeout: 10_000 })
 })

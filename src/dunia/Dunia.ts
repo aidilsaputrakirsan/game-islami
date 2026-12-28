@@ -13,11 +13,13 @@ import { type Bingkai, buatKegiatan, type Kegiatan, type Maju } from './kegiatan
 import { buatKampung, type Kampung } from './kampung'
 import { buatKemah, type Kemah } from './kemah'
 import { type AksiUnta, Kendali } from './kendali'
+import { babakHalus, buatHalus, type Halus } from './halus'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
 import { batasi, bebas, depanGua, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
 import { type Alir, arahJalan, keluarKotak, Peta, SELA } from './peta'
 import { buatHijrah, type Hijrah } from './hijrah'
+import { buatPencatat } from './ukur'
 import { buatMakkah, type Makkah } from './makkah'
 import { buatPadang, type Padang } from './padang'
 import { Angin } from './suara'
@@ -212,6 +214,10 @@ export class Dunia {
   private rasio: number
   private rasioPenuh: number
   private hemat = false
+  /** Hanya ada di babak percobaan. */
+  private halus?: Halus
+  private mauHalus = false
+  private pencatat = buatPencatat()
   /** Pengali kecepatan jalan. Hanya diubah oleh uji otomatis. */
   cepat = 1
   private tenang = matchMedia('(prefers-reduced-motion: reduce)')
@@ -270,6 +276,7 @@ export class Dunia {
     this.tujuan = new T.Mesh(new T.RingGeometry(0.55, 0.72, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#fff1d8', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     this.tujuan.visible = false
     this.adegan.add(this.tujuan)
+    if (babakHalus(bab, babak)) this.halus = buatHalus(this.adegan, this.langit.seragam, kecil)
     this.kendali = new Kendali(kanvas, {
       // Dari punggung unta, menggeser jari berarti menengok. Mengetuk atau menahan jari tetap berarti berjalan ke sana.
       tekan: (x, y) => { this.disentuh(); this.sentuh = { x, y }; if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else if (!this.menunggang) this.tunjuk(x, y) },
@@ -388,6 +395,19 @@ export class Dunia {
     this.langit.surya.castShadow = !ya
     this.lambat = 16
     this.ukur()
+    this.pasangHalus()
+  }
+  /** Tekstur, debu, dan awan. Selama mode hemat menyala, semuanya mati. */
+  aturHalus(ya: boolean) {
+    if (ya === this.mauHalus) return
+    this.mauHalus = ya
+    this.pasangHalus()
+  }
+  private pasangHalus() {
+    if (!this.halus) return
+    const ya = this.mauHalus && !this.hemat
+    this.halus.atur(ya, this.tenang.matches)
+    this.langit.aturHalus(ya)
   }
 
   /** Bercakap-cakap dengan orang di tepi jalan. langkah: 0 = pemain memberi salam, 1 = ia menjawab, 2 = ia berbicara. null = selesai. */
@@ -1226,6 +1246,7 @@ export class Dunia {
     if (this.hemat && ms - this.lalu < 30) return
     const dt = Math.min((ms - this.lalu) / 1000, 0.1)
     this.sesuaikan(ms - this.lalu)
+    this.pencatat?.catat(ms - this.lalu, this.rasio, !!this.halus && this.mauHalus && !this.hemat)
     this.lalu = ms
     this.jam += dt
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
@@ -1292,6 +1313,10 @@ export class Dunia {
       if (this.hitung % 5 === 0) this.pandu()
     }
     this.langit.atur(jepit(this.waktu, 0, 1), this.mulai ? this.pos : this.kamera.position, this.kamera.position)
+    if (this.halus) {
+      if (!this.tenang.matches) this.langit.gerak(this.jam)
+      this.halus.gerak(this.mulai ? this.pos : this.kamera.position, this.langit.seragam.sinar.value, this.ukuran.t * this.rasio, this.kamera.fov)
+    }
 
     const d = this.tenang.matches ? 0.5 : 0.5 + 0.5 * Math.sin(this.jam * 2.4), cincin = this.penanda[this.selesai]?.cincin
     if (cincin) {
@@ -1378,6 +1403,8 @@ export class Dunia {
     this.amati.disconnect()
     this.kendali.buang()
     this.angin.buang()
+    this.pencatat?.buang()
+    this.halus?.buang()
     this.adegan.traverse((o) => {
       if (!(o instanceof T.Mesh || o instanceof T.Points)) return
       o.geometry.dispose()
