@@ -10,7 +10,7 @@ export type Kemah = ReturnType<typeof buatKemah>
  * Perubahan dari lima kebaikan menetap setelah kegiatannya selesai.
  */
 export function buatKemah() {
-  const KEMAH = lapang[0], grup = new T.Group(), dekat = diSamping(KEMAH.u, 0)
+  const KEMAH = lapang.find((l) => l.nama === 'kemah')!, grup = new T.Group(), dekat = diSamping(KEMAH.u, 0)
   grup.position.set(KEMAH.x, 0, KEMAH.z)
   grup.rotation.y = Math.atan2(dekat.x - KEMAH.x, dekat.z - KEMAH.z)
   grup.updateMatrixWorld()

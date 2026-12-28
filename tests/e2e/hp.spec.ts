@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { awasi, dekati, isiSimpanan, jalan, jari, kerjakan, lanjut } from './bantu'
+import { BAB, DAFTAR_BAB } from '../../src/data/bab'
+import { awasi, dekati, isiSimpanan, jalan, jari, kerjakan, lanjut, lompat } from './bantu'
 
 test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bekal', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, true)
@@ -60,4 +61,18 @@ for (const [no, nama] of [[0, 'menyusun nampan nasab'], [1, 'menyalakan tujuh le
   await kerjakan(page, j, 'ketuk')
   await lanjut(page, no)
   expect(masalah).toEqual([])
+})
+
+// Di layar tegak, kitab di sisi dalam tikungan bisa keluar dari layar sebelum untanya sampai.
+for (const bab of DAFTAR_BAB) test(`di HP, Bab ${bab}: semua kitab dicapai hanya dengan mengetuk tempat yang ditunjuk gambar tangan`, async ({ page }) => {
+  const { pos } = BAB[bab], j = await jari(page, true)
+  test.setTimeout(20_000 + pos.length * 14_000)
+  await isiSimpanan(page, 0, 'kecil', bab)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  for (const no of pos.keys()) {
+    await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
+    await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no) }, no)
+    await jalan(page, j, 20)
+  }
 })

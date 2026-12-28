@@ -11,7 +11,7 @@ const RINTANGAN = ['batu', 'ranting']
 
 /** Menyingkirkan gangguan dari jalan setapak menuju rehal. Ini latihan, bukan adegan dari hadits. */
 export function jalan({ tingkat, tegak, lapor }: Ctx): Kegiatan {
-  const kecil = tingkat === 'kecil', u = letakPos[5].u, p = diJalur(u), m = meja(diSamping(u, 0.6), { x: -p.ax, z: -p.az })
+  const kecil = tingkat === 'kecil', u = letakPos[1].u, p = diJalur(u), m = meja(diSamping(u, 0.6), { x: -p.ax, z: -p.az })
   const isiJalan: [string, number, number][] = kecil
     ? [['batu', -0.3, 1.7], ['ranting', 0.15, 0], ['batu', -0.25, -1.8]]
     : [['batu', 0.35, 2.2], ['ranting', -0.1, 1.1], ['batu', 0.4, 0], ['ranting', -0.15, -1.2], ['batu', 0.3, -2.4]]

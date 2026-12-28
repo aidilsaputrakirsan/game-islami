@@ -15,7 +15,7 @@ import { buatKemah, type Kemah } from './kemah'
 import { type AksiUnta, Kendali } from './kendali'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
-import { batasi, bebas, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
+import { batasi, bebas, depanGua, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
 import { type Alir, arahJalan, keluarKotak, Peta, SELA } from './peta'
 import { buatHijrah, type Hijrah } from './hijrah'
 import { buatMakkah, type Makkah } from './makkah'
@@ -58,6 +58,8 @@ const LAJU = 7
 const ATAS = new T.Vector3(0, 1, 0)
 /** Pilihan sudut kamera untuk menyorot Ka'bah atau masjid, dari yang paling diutamakan. */
 const SUDUT_TENGARA = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]
+/** Ketukan di jalan yang jaraknya kurang dari ini dari kitab, diukur sepanjang jalan, dianggap menuju kitabnya. */
+const SEJAJAR = 3.6
 const SUDUT_KITAB = [0.4, -0.4, 0.8, -0.8, 1.15, -1.15]
 /** Jarak unta dari rehal saat sampai. */
 const SAMPAI = 3.6
@@ -88,6 +90,8 @@ export class Dunia {
   private tertulis = { mau: 0, kini: 0 }
   /** Isi khusus tiap bab: perkampungan di Bab 1, padang gembala di Bab 2, perkemahan di Bab 3, bukit-bukit di Bab 4. */
   private kemah?: Kemah
+  /** Benar di babak pendakian ke Gua Hira. Di sana satu sisi jalannya lereng. */
+  private gunung = false
   private padang?: Padang
   private kampung?: Kampung
   private makkah?: Makkah
@@ -228,10 +232,13 @@ export class Dunia {
     this.rasio = this.rasioPenuh = Math.min(devicePixelRatio, kecil ? 1.5 : 2)
     this.langit = buatLangit(this.adegan, kecil ? 1024 : 2048)
     this.adegan.add(buatTanah(kecil ? 150 : 210), buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
-    if (bab === 3) {
-      this.kemah = buatKemah()
+    if (bab === 3 && babak === 0) {
+      this.gunung = true
       // Pelataran gua dibiarkan kosong dari batu.
-      this.adegan.add(buatBatu(kecil ? 120 : 230, (u) => u > 0.93), buatGua(), this.kemah.grup)
+      this.adegan.add(buatBatu(kecil ? 130 : 250, (u) => u > 1 - 19 / PANJANG), buatGua())
+    } else if (bab === 3) {
+      this.kemah = buatKemah()
+      this.adegan.add(buatBatu(kecil ? 120 : 230), this.kemah.grup)
     } else if (bab === 2) {
       this.padang = buatPadang()
       this.adegan.add(buatBatu(kecil ? 100 : 190), buatRumput(kecil ? 200 : 380, '#ab9a55'), this.padang.grup)
@@ -420,7 +427,7 @@ export class Dunia {
   /** Mengembalikan isi bab ke keadaan yang sesuai dengan kemajuan. */
   private setelIsi() {
     const n = Math.max(this.selesai, this.beres)
-    this.kemah?.setel(n > 4)
+    this.kemah?.setel(n > 0)
     this.kampung?.setel()
     this.padang?.setel(n)
     this.makkah?.setel(n)
@@ -456,7 +463,7 @@ export class Dunia {
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
     this.aturSelesai(selesai, true)
     this.waktu = this.target
-    this.pindahKe(selesai ? Math.min(letakPos[selesai - 1].u, 0.985) : 0)
+    this.pindahKe(selesai ? Math.min(letakPos[selesai - 1].u, 1 - 4 / PANJANG) : 0)
     this.lihatDari.copy(this.kamera.position)
   }
 
@@ -575,7 +582,9 @@ export class Dunia {
     this.mundur = false
     this.kemudi = 'jalan'
     if (this.menunggang && (u - this.u) * this.arah * PANJANG < -2.5) this.balik()
-    this.sasaran = { u, sisi: jepit(sisi, -p.lebar * 0.75, p.lebar * 0.75) }
+    // Ketukan di jalan yang sejajar dengan kitabnya berarti menuju kitab itu. Kalau tidak, untanya bisa lewat di sisi jalan yang lain tanpa sampai.
+    const sejajar = kitab && !this.dekat && !this.batalDi && Math.abs(u - kitab.u) * PANJANG < SEJAJAR
+    this.sasaran = { u, sisi: jepit(sejajar ? sisiJalur(kitab, diJalur(kitab.u)) : sisi, -p.lebar * 0.75, p.lebar * 0.75) }
   }
   /** Menuju titik yang diketuk, lewat jalan mana pun yang bisa dilalui. */
   private tunjukBebas({ x, z }: { x: number; z: number }) {
@@ -993,7 +1002,7 @@ export class Dunia {
     if (nilai({ x: this.pos.x, z: this.pos.z, arah: this.hadap }) === 0) return
     // Pelataran gua sempit, jadi untanya selalu menunggu di mulut gua, di tempat yang sama dengan saat dunia hening.
     const keliling = this.peta && Array.from({ length: 48 }, (_, i) => { const a = i * 1.257, r = 5.2 + i * 0.24; return { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r } }).filter((t) => luar(t.x, t.z) < -0.7 && !lapang.some((l) => (l.kotak ? keluarKotak(l, t) : Math.hypot(l.x - t.x, l.z - t.z) < l.jari)))
-    const t = keliling?.length ? keliling.reduce((a, b) => (nilai(b) < nilai(a) ? b : a)) : p.u === 1 ? diSamping(0.97, 2.2) : [4.9, 7, 9.5, 12].flatMap((n) => [-n, n]).map((n) => diSamping(p.u + n / PANJANG, 0)).reduce((a, b) => (nilai(b) < nilai(a) ? b : a))
+    const t = keliling?.length ? keliling.reduce((a, b) => (nilai(b) < nilai(a) ? b : a)) : p.u === 1 ? depanGua() : [4.9, 7, 9.5, 12].flatMap((n) => [-n, n]).map((n) => diSamping(p.u + n / PANJANG, 0)).reduce((a, b) => (nilai(b) < nilai(a) ? b : a))
     this.tepi = { ...t, arah: Math.atan2(p.x - t.x, p.z - t.z) }
   }
   /** Benar kalau unta pemain masuk ke gambar. Unta itu milik pemain, jadi tidak ikut tersorot saat kisahnya menyebut perjalanan atau unta orang lain. */
@@ -1019,16 +1028,19 @@ export class Dunia {
   private bingkaiKitab(p: { x: number; y: number; z: number }, a: number): Bingkai { return { pusat: new T.Vector3(p.x, p.y + 1.5, p.z), dari: new T.Vector3(Math.sin(a), 0.24, Math.cos(a)), lebar: 3.9, tinggi: 4.3 } }
   /** Arah kamera ke kitab: untanya jauh dari tengah gambar, dan tidak ada barang yang menghalangi kitabnya. */
   private pilihSudut(p: { x: number; y: number; z: number; u: number }) {
-    const j = diJalur(p.u), depan = Math.atan2(j.x - p.x, j.z - p.z), kemah = this.untaKemah(), lain = kemah ?? this.hijrah?.penanda?.tempat.titik(0, 0), /** Kambingnya juga tidak boleh tampak di belakang nama. */ kandang = lapang.find((l) => l.nama === 'kandang'), dari = new T.Vector3(), lihat = new T.Vector3(), kitab = new T.Vector3()
+    const j = diJalur(p.u), depan = Math.atan2(j.x - p.x, j.z - p.z), kemah = this.untaKemah(), lain = kemah ?? this.hijrah?.penanda?.tempat.titik(0, 0), /** Kambing dan barang perkemahan juga tidak boleh tampak di belakang nama. */ ramai = lapang.find((l) => l.nama === 'kandang' || l.nama === 'kemah'), dari = new T.Vector3(), lihat = new T.Vector3(), kitab = new T.Vector3()
     // Cahaya pelita selalu menghadap kamera, jadi garis pandangnya perlu tahu kameranya.
     this.sinar.camera = this.kamera
     const benda = [...this.bekas, this.kemah?.grup, this.kampung?.grup, this.padang?.grup, this.makkah?.grup, this.hijrah?.grup].filter((g) => !!g)
     // Unta yang sudah di luar gambar tidak perlu lebih jauh lagi. Layar rebah lebih lebar, jadi batasnya ikut lebar layar.
     const luarGambar = Math.max(0.75, this.setengahLebar()), unta = this.tepi ?? { x: this.pos.x, z: this.pos.z, arah: this.hadap }
+    /** Titik-titik di sepanjang tali jemuran. Talinya terlalu tipis untuk garis pandang di bawah, jadi diperiksa menurut letaknya. */
+    const tali = this.bekas.flatMap((g) => (g.userData.tali ?? []) as { x: number; z: number }[])
     const nilai = (geser: number) => {
       this.bingkaikan(this.bingkaiKitab(p, depan + geser), dari, lihat)
       const kx = p.x - dari.x, kz = p.z - dari.z, jauh = Math.hypot(kx, kz)
       const beda = (u: { x: number; z: number }, r = 1.7) => { const ux = u.x - dari.x, uz = u.z - dari.z; return Math.abs(Math.atan2(ux * kz - uz * kx, ux * kx + uz * kz)) - Math.atan(r / Math.max(0.5, Math.hypot(ux, uz))) }
+      const jemuran = tali.some((t) => { const maju = ((t.x - dari.x) * kx + (t.z - dari.z) * kz) / jauh; return maju > 0 && maju < jauh + 1 && beda(t, 0.1) < Math.atan(1.9 / jauh) })
       // Garis pandang ke kiri, tengah, dan kanan kitab, di dua ketinggian.
       const halang = [-0.7, 0, 0.7].some((s) => [0.5, 1.3].some((y) => {
         kitab.set(p.x - (kz / jauh) * s, p.y + y, p.z + (kx / jauh) * s).sub(dari)
@@ -1038,9 +1050,11 @@ export class Dunia {
       }))
       this.sinar.far = Infinity
       // Unta di perkemahan dan batu penanda jalan boleh terlihat, asalkan tidak bertumpuk dengan nama di atas kitab. Kalau bertumpuk, namanya disembunyikan.
-      return Math.min(this.sudutUnta(dari, p, unta), luarGambar, lain ? beda(lain) + 0.25 : 9) - Math.abs(geser) * 0.12 - (halang ? 2 : 0) - (kemah && this.segarisUnta(kx, kz, kemah, kemah.hadap, dari) ? 1.5 : 0) - (kandang && beda(kandang, kandang.jari) < Math.atan(1.7 / jauh) ? 1 : 0)
+      return Math.min(this.sudutUnta(dari, p, unta), luarGambar, lain ? beda(lain) + 0.25 : 9) - Math.abs(geser) * 0.12 - (halang ? 2 : 0) - (jemuran ? 1 : 0) - (kemah && this.segarisUnta(kx, kz, kemah, kemah.hadap, dari) ? 1.5 : 0) - (ramai && beda(ramai, ramai.jari) < Math.atan(1.7 / jauh) ? 1 : 0)
     }
-    return depan + SUDUT_KITAB.map((g) => [g, nilai(g)]).reduce((a, b) => (b[1] > a[1] + 0.01 ? b : a))[0]
+    // Kitab di depan perkemahan dilihat dari samping, karena dari jalan tendanya selalu ada di belakang nama.
+    const sudut = kemah && Math.hypot(ramai!.x - p.x, ramai!.z - p.z) < 12 ? [...SUDUT_KITAB, 1.5, -1.5, 1.8, -1.8] : SUDUT_KITAB
+    return depan + sudut.map((g) => [g, nilai(g)]).reduce((a, b) => (b[1] > a[1] + 0.01 ? b : a))[0]
   }
   /** Perpindahan yang jauh langsung dipotong, seperti di film. Kamera yang melesat jauh membuat pusing dan bisa menembus bukit. */
   private potong(ke: T.Vector3) {
@@ -1085,8 +1099,8 @@ export class Dunia {
       return
     }
     if (jenis === 'lembah') {
-      // Dari atas kitab, memandang ke sisa jalan yang paling panjang.
-      const arah = p.u < 0.5 && !this.kemah ? 1 : -1, m = diJalur(p.u + (arah * 34) / PANJANG)
+      // Dari atas kitab, memandang ke sisa jalan yang paling panjang. Di kaki gunung selalu ke lembah, bukan ke lerengnya.
+      const arah = p.u < 0.5 && !this.gunung ? 1 : -1, m = diJalur(p.u + (arah * 34) / PANJANG)
       lihat.set(m.x, m.y + 1.5, m.z)
       for (const n of [-9, -4, 0, 4, 8]) {
         const q = diJalur(p.u + (arah * n) / PANJANG)
@@ -1132,14 +1146,16 @@ export class Dunia {
       if (!t) return null
       if (Math.hypot(t.x - this.pos.x, t.z - this.pos.z) < 13) {
         const dari = this.keLayar(new T.Vector3(t.x, t.y + 0.5, t.z))
-        // Setelah berkeliling, kitab yang dekat pun bisa berada di luar layar.
-        if (!this.peta || (dari.tampak && dari.x > k.left + 30 && dari.x < k.right - 30 && dari.y > k.top + 60 && dari.y < k.bottom - 30)) return { dari, ke: undefined }
-        return { dari: this.tunjukSisi(k), ke: undefined }
+        // Setelah berkeliling, atau di jalan yang menikung, kitab yang dekat pun bisa berada di luar layar.
+        if (dari.tampak && dari.x > k.left + 30 && dari.x < k.right - 30 && dari.y > k.top + 60 && dari.y < k.bottom - 30) return { dari, ke: undefined }
+        const lain = this.peta ? this.tunjukSisi(k) : this.tunjukSejajar(k, t)
+        if (this.peta || lain.tampak) return { dari: lain, ke: undefined }
       }
       // Titik di depan unta, agak ke samping supaya tidak tertutup badannya.
       let dari = { x: 0, y: 0, tampak: false }
       for (const [m, sisi] of [[15, 1.9], [15, -1.9], [9, 1.9], [9, -1.9], [5, 1.5], [5, -1.5], [3, 0]]) {
-        let p = diSamping(this.u + (Math.sign(t.u - this.u) * m) / PANJANG, sisi)
+        // Tidak melewati kitabnya.
+        let p = diSamping(this.u + (Math.sign(t.u - this.u) * Math.min(m, Math.max(3, Math.abs(t.u - this.u) * PANJANG))) / PANJANG, sisi)
         if (this.peta) { const q = this.peta.langkah(this.keKitab(), this.pos, m), d = Math.hypot(q.x - this.pos.x, q.z - this.pos.z) || 1; p = { x: q.x - ((q.z - this.pos.z) / d) * sisi, z: q.z + ((q.x - this.pos.x) / d) * sisi } }
         dari = this.keLayar(new T.Vector3(p.x, tinggi(p.x, p.z) + 0.1, p.z))
         // Kalau di titik itu ada orang yang bisa disapa, ketukannya membuka percakapan, bukan berjalan. Jadi dicari titik lain.
@@ -1155,6 +1171,15 @@ export class Dunia {
     if (i === 'geser-atas') return { dari: { x: k.left + k.width / 2, y: k.top + k.height * 0.7, tampak: true }, ke: { x: k.left + k.width / 2, y: k.top + k.height * 0.38, tampak: true } }
     if (i === 'periksa') { const t = this.opsi.tombolPeriksa(); return t && { dari: { x: t.x, y: t.y, tampak: true }, ke: undefined } }
     return { dari: this.keLayar(i.dari), ke: i.ke && this.keLayar(i.ke) }
+  }
+  /** Kitabnya di luar layar, di jalan biasa: yang ditunjuk jalan di sebelah kitab itu. Ketukan di sana membawa unta ke kitabnya. */
+  private tunjukSejajar(k: DOMRect, t: { x: number; z: number; u: number }) {
+    const sisi = sisiJalur(t, diJalur(t.u))
+    for (const s of [0.6, 0.3, 0, -0.3]) for (const m of [SEJAJAR - 0.6, 0, 0.6 - SEJAJAR]) {
+      const p = diSamping(t.u + (Math.sign(this.arah) * m) / PANJANG, sisi * s), q = this.keLayar(new T.Vector3(p.x, tinggi(p.x, p.z) + 0.1, p.z))
+      if (q.tampak && q.x > k.left + 40 && q.x < k.right - 40 && q.y > k.top + 90 && q.y < k.bottom - 60) return q
+    }
+    return { x: 0, y: 0, tampak: false }
   }
   /** Kitabnya di luar layar: yang ditunjuk tanah di sisi unta, ke arah kitabnya. Setelah diketuk, untanya membelok ke sana dan kameranya ikut. */
   private tunjukSisi(k: DOMRect) {

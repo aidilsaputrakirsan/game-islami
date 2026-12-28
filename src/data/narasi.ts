@@ -40,6 +40,7 @@ export const NARASI = {
   '40-iqra-hening': 'Kita sudah sampai di Gua Hira. Sekarang, mari tenang sebentar.',
   '41-iqra-kisah': 'Di Gua Hira, Malaikat Jibril datang membawa wahyu dari Allah, dan berkata, "Bacalah." Rasulullah ﷺ menjawab bahwa beliau tidak bisa membaca. Lalu turunlah ayat-ayat pertama surat Al-\'Alaq.',
 
+  '45-babak-lembah': 'Sekarang kita turun dari gunung, dan kembali ke lembah. Kisahnya belum selesai.',
   '50-kebaikan-ajak': 'Rasulullah ﷺ pulang dengan hati berdebar. Khadijah meneguhkan beliau, dan menyebut kebaikan-kebaikan beliau. Ayo kita berlatih melakukan kebaikan juga.',
   '51-silaturahmi': 'Menyambung silaturahmi. Antarkan kurma ke tenda keluarga.',
   '52-yang-lemah': 'Menolong yang lemah. Unta ini kelelahan. Turunkan bebannya.',

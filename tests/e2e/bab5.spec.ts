@@ -270,7 +270,11 @@ for (const { nama, no, pusat, sisi, lihat } of [
 test('melihat dari dekat: naratornya menjelaskan, haditsnya tampil, dan kemajuannya tidak berubah', async ({ page }) => {
   const masalah = awasi(page), kartu = page.getByRole('dialog')
   await mulai(page, 0)
-  const datangi = (id: string) => page.evaluate((id) => { const d = (window as any).__dunia, l = d.hijrah.tengara.lihat[id], b = l.bingkai.dari, r = Math.min(l.jangkau * 0.8, 13); d.sasaran = null; d.pos.x = l.tempat.x + (b.x / Math.hypot(b.x, b.z)) * r; d.pos.z = l.tempat.z + (b.z / Math.hypot(b.x, b.z)) * r }, id)
+  const datangi = async (id: string) => {
+    await page.evaluate((id) => { const d = (window as any).__dunia, l = d.hijrah.tengara.lihat[id], b = l.bingkai.dari, r = Math.min(l.jangkau * 0.8, 13); d.sasaran = null; d.pos.x = l.tempat.x + (b.x / Math.hypot(b.x, b.z)) * r; d.pos.z = l.tempat.z + (b.z / Math.hypot(b.x, b.z)) * r }, id)
+    // Tempat menjemur kurma dan masjidnya di tanah yang sama, jadi tombolnya bisa saja masih milik yang sebelumnya.
+    await expect.poll(() => page.evaluate(() => (window as any).__toko.getState().dekatLihat as string | null)).toBe(id)
+  }
   for (const id of ['zamzam', 'hijr'] as const) {
     await datangi(id)
     await page.getByRole('button', { name: 'Lihat dari dekat' }).click()

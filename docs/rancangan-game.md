@@ -77,6 +77,15 @@ Jarak ke tiap kitab sekitar 13 detik. Sebelumnya 2 sampai 8 detik, karena kelima
 
 Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaan.
 
+Bab ini terbagi menjadi dua babak:
+
+| Babak | Kisah | Dunianya |
+|---|---|---|
+| Mendaki ke Gua Hira | Mimpi yang benar, menyendiri di Hira, usia empat puluh, bacalah | Lembah di kaki Jabal Nur, lalu jalan yang melingkari gunung sampai mulut gua. Langitnya dari malam ke subuh |
+| Kembali ke lembah | Khadijah meneguhkan, jawaban Waraqah, Al-Muddatstsir | Lembah dengan perkemahan. Langitnya dari pagi ke siang |
+
+Semula ketujuh kitabnya ada di satu jalan. Setelah kisah di gua, pemain harus menuruni seluruh gunung, lalu tiga kitab terakhirnya berdekatan di lembah. Sekarang jarak ke tiap kitab 12 sampai 14 detik, dan pendakian terakhir ke gua sekitar 18 detik. Pendakian itu sengaja lebih panjang, karena guanya memang di dekat puncak. Kedua babaknya tetap satu jalan tanpa pelataran: jalan gunungnya sempit, dan tidak ada bangunan yang perlu dikelilingi.
+
 ### Kegiatan di Bab 4
 
 | Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
@@ -280,7 +289,7 @@ Tulisan nama beliau ﷺ disembunyikan kalau segaris dengan kepala unta atau tida
 
 ### Warga dan percakapan
 
-Jalan dan rumah di Bab 1, 2, 4, dan 5 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan perkemahan. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
+Jalan dan rumah di Bab 1, 2, 4, dan 5 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan di lembah. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
 
 - **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1, penjual kurma di Bab 4, dan pemetik kurma di Bab 5 perempuan. Di Bab 2 dan 3 semuanya laki-laki, supaya tidak ada yang disangka Khadijah.
 - **Menemani kegiatan.** Beberapa kegiatan ditemani seseorang, misalnya pemilik kambing atau tukang batu. Permintaan tolong dan tanggapannya diucapkan orang itu, dengan gambar kecilnya di sebelah teks. Petunjuk menyentuh layar, kisah, nasab, dan lima kebaikan tetap dibacakan narator tanpa gambar orang. Gambarnya hanya tampil untuk kalimat yang sudah direkam dengan suara warga (`SUARA_WARGA` di `src/data/warga.ts`), supaya suara dan orangnya selalu sama. Naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Lentera, fajar, usia, dan hening tidak ditemani.
@@ -453,12 +462,12 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 461 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
-- 292 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 521 uji isi, medan, narasi, soal kegiatan, warga, dan gerak unta lulus.
+- 313 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di Bab 4 dan Bab 5 jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu. Area Ka'bah, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
-- Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
+- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 300 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
+- Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan, dan di HP tegak juga hanya dengan mengetuk tempat yang ditunjuk gambar tangan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kelima bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.

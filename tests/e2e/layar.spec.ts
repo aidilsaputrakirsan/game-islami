@@ -60,13 +60,6 @@ test('ketukan beruntun di belakang unta: untanya berbalik ke sana, dan pandangan
   await page.waitForTimeout(2_500)
   expect((await dunia(page)).arah).toBe(-1)
 })
-test('setelah bacaan di puncak selesai, pandangan langsung menghadap jalan turun', async ({ page }) => {
-  await masuk(page, 3)
-  await page.evaluate(() => { (window as any).__dunia.pindahKe(0.97); (window as any).__toko.setState({ panel: 'baca' }) })
-  expect((await dunia(page)).arah).toBe(1)
-  await page.getByRole('button', { name: 'Lanjutkan perjalanan' }).tap()
-  await expect.poll(async () => (await dunia(page)).arah).toBe(-1)
-})
 test('ukuran gambar benar setelah layar diputar bolak-balik', async ({ page }) => {
   const masalah = awasi(page), v = page.viewportSize()!
   await masuk(page, 1)

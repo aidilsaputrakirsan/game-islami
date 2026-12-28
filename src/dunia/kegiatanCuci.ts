@@ -29,7 +29,7 @@ type Baju = { b: Butir; miring: T.Group; noda: { o: T.Mesh<T.CircleGeometry, T.M
 
 /** Pemain menggosok noda di pakaiannya sampai bersih, lalu menjemurnya. */
 export function cuci({ tingkat, lapor }: Ctx): Kegiatan {
-  const kecil = tingkat === 'kecil', u = letakPos[6].u, p = diJalur(u), m = meja(diSamping(u, 0.6), { x: -p.az, z: p.ax })
+  const kecil = tingkat === 'kecil', u = letakPos[2].u, p = diJalur(u), m = meja(diSamping(u, 0.6), { x: -p.az, z: p.ax })
   const banyak = kecil ? 1 : 2, gantungan = (kecil ? [0] : [-0.98, 0.98]).map((x) => { const [a, , c] = m.titik(x, -1.5); return new T.Vector3(a, m.titik(0, -1.5)[1] + TALI - 0.62, c) })
   const alas = new T.Vector3(...m.titik(0, 0.75, ATAS))
   let ke = 0, bunyi = 0, usai = false, gosok: T.Vector3 | null = null
@@ -87,6 +87,8 @@ export function cuci({ tingkat, lapor }: Ctx): Kegiatan {
   }
   const tali = taruh(mesh(new T.CylinderGeometry(0.014, 0.014, 4.2, 5).rotateZ(Math.PI / 2), new T.MeshStandardMaterial({ color: '#e3d3b0', roughness: 1 })), 0, -1.5)
   tali.position.y = dasar + TALI
+  // Dipakai kamera kisah, supaya talinya tidak melintang di depan kitab.
+  barang.grup.userData.tali = Array.from({ length: 15 }, (_, i) => { const [x, , z] = m.titik(i * 0.3 - 2.1, -1.5); return { x, z } })
 
   // Busa kecil di tempat yang digosok.
   const busa = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }), 18), butir = Array.from({ length: 18 }, () => ({ p: new T.Vector3(), t: 1 })), alat = new T.Object3D()

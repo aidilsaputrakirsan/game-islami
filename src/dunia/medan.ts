@@ -47,51 +47,6 @@ type Bentang = {
   waktu: (selesai: number, jumlah: number) => number
 }
 
-// Bab 3: Jabal Nur. Jalurnya masuk dari lembah, lalu melingkari gunung sampai mulut gua.
-const JARI = 84, TINGGI = 50, PUTARAN = 4.6, AKHIR = 19
-/** Bagian awal jalur yang berada di lembah datar. */
-const LEMBAH = 0.16
-const profil = (r: number) => TINGGI * Math.pow(jepit(1 - r / JARI, 0, 1), 1.3)
-const jabalNur: Bentang = {
-  pohon: 4,
-  jalur(k) {
-    let r: number, y: number, sudut: number
-    if (k < LEMBAH) {
-      const t = k / LEMBAH
-      r = campur(JARI + 46, JARI, t); y = 0; sudut = Math.PI / 2 + 0.1 * Math.sin(t * Math.PI)
-    } else {
-      const v = (k - LEMBAH) / (1 - LEMBAH), rr = AKHIR + (JARI - AKHIR) * Math.pow(1 - v, 1.5)
-      // Di ujung, jalur berbelok masuk ke tebing supaya pemain datang menghadap mulut gua.
-      r = rr - 6.5 * halus(0.95, 1, v); y = profil(rr); sudut = Math.PI / 2 - PUTARAN * (v < 0.95 ? v : 0.95 + (v - 0.95) * 0.4)
-    }
-    return { x: Math.cos(sudut) * r, y, z: Math.sin(sudut) * r }
-  },
-  // Lebar di lembah, menyempit di lereng, lalu melebar lagi di pelataran gua.
-  lebar: (u) => campur(11, 2.9, halus(0.12, 0.26, u)) + 1.7 * halus(0.95, 0.99, u),
-  alam(x, z) {
-    const r = Math.hypot(x, z)
-    const isi = halus(JARI + 8, JARI - 26, r)
-    const rr = r + 10 * fbm(x * 0.028 + 3, z * 0.028) * halus(6, 26, r)
-    const tebing = (Math.pow(1 - Math.abs(derau(x * 0.075, z * 0.075)), 2) * 7.5 + (1 - Math.abs(derau(x * 0.21 + 9, z * 0.21))) * 2.4) * isi * halus(3, 16, r)
-    const tepi = 9 * Math.pow(halus(JARI + 50, JARI + 90, r), 2) * (1 + fbm(x * 0.03, z * 0.03))
-    return profil(rr) + tebing - 2.5 * isi + 0.7 * fbm(x * 0.05, z * 0.05) + tepi
-  },
-  lereng: (u) => campur(7.5, 4.6, halus(0.9, 0.98, u)),
-  batuan: (x, z, longgar = 0) => halus(JARI + 6 + longgar, JARI - 12 - longgar, Math.hypot(x, z)),
-  mendaki: (u) => halus(0.15, 0.26, u),
-  tumbuh(r, semak) {
-    const a = r() * Math.PI * 2, j = semak ? JARI - 14 + r() * 66 : JARI + 8 + r() * 46
-    return { x: Math.cos(a) * j, z: Math.sin(a) * j }
-  },
-  pos: [[0.045, -4.5], [0.17, 4.2], [0.52, 2], [1, 0], [0.1, 0.6], [0.035, 5], [0.145, -5]],
-  // Perkemahan, tempat kegiatan lima kebaikan.
-  lapang: [{ u: 0.1, sisi: 7.6, jari: 5.6 }],
-  judul: { dari: [9, 9, 146], ke: [4, 21, 0] },
-  matahari: 2.6,
-  // Pos pertama membawa langit dari malam ke subuh. Pos berikutnya membawanya ke pagi.
-  waktu: (selesai, jumlah) => (selesai ? 0.6 + (0.4 * (selesai - 1)) / (jumlah - 1) : 0),
-}
-
 /** Garis lengkung yang melewati semua titiknya. */
 const kurva = (t: [number, number][]) => (k: number) => {
   const n = t.length - 1, s = jepit(k, 0, 1) * n, i = Math.min(Math.floor(s), n - 1), v = s - i
@@ -118,6 +73,51 @@ const tumbuhDi = ([x0, x1]: [number, number], [z0, z1]: [number, number]) => (r:
   let p = { x: 0, z: 0 }
   for (let i = 0; i < 12; i++) { p = { x: campur(x0, x1, r()), z: campur(z0, z1, r()) }; const d = luar(p.x, p.z); if (d > (semak ? 1.5 : 6) && d < (semak ? 26 : 22)) break }
   return p
+}
+
+// Bab 3 punya dua babak: pendakian ke Gua Hira, lalu lembah tempat kisahnya berlanjut. Semuanya ilustrasi, bukan peta.
+// Babak 1: Jabal Nur. Jalannya menyusuri kaki gunung, lalu melingkari gunung sampai mulut gua.
+const JARI = 84, TINGGI = 50, PUTARAN = 4.6, AKHIR = 19
+/** Bagian awal jalur yang berada di lembah datar, dan jauhnya jalan itu memutari kaki gunung, dalam radian. */
+const LEMBAH = 0.43, DATANG = 1.42
+const profil = (r: number) => TINGGI * Math.pow(jepit(1 - r / JARI, 0, 1), 1.3)
+const jabalNur: Bentang = {
+  pohon: 4,
+  jalur(k) {
+    let r: number, y: number, sudut: number
+    if (k < LEMBAH) {
+      const t = k / LEMBAH
+      r = campur(JARI + 42, JARI, halus(0, 1.25, t) / halus(0, 1.25, 1)) + 9 * Math.sin(t * Math.PI * 2) * (1 - t); y = 0; sudut = Math.PI / 2 + DATANG * (1 - t)
+    } else {
+      const v = (k - LEMBAH) / (1 - LEMBAH), rr = AKHIR + (JARI - AKHIR) * Math.pow(1 - v, 1.5)
+      // Di ujung, jalur berbelok masuk ke tebing supaya pemain datang menghadap mulut gua.
+      r = rr - 6.5 * halus(0.95, 1, v); y = profil(rr); sudut = Math.PI / 2 - PUTARAN * (v < 0.95 ? v : 0.95 + (v - 0.95) * 0.4)
+    }
+    return { x: Math.cos(sudut) * r, y, z: Math.sin(sudut) * r }
+  },
+  // Lebar di lembah, menyempit di lereng, lalu melebar lagi di pelataran gua.
+  lebar: (u) => campur(7, 2.9, halus(0.41, 0.5, u)) + 1.7 * halus(0.965, 0.993, u),
+  alam(x, z) {
+    const r = Math.hypot(x, z)
+    const isi = halus(JARI + 8, JARI - 26, r)
+    const rr = r + 10 * fbm(x * 0.028 + 3, z * 0.028) * halus(6, 26, r)
+    const tebing = (Math.pow(1 - Math.abs(derau(x * 0.075, z * 0.075)), 2) * 7.5 + (1 - Math.abs(derau(x * 0.21 + 9, z * 0.21))) * 2.4) * isi * halus(3, 16, r)
+    const tepi = 9 * Math.pow(halus(JARI + 50, JARI + 90, r), 2) * (1 + fbm(x * 0.03, z * 0.03))
+    return profil(rr) + tebing - 2.5 * isi + 0.7 * fbm(x * 0.05, z * 0.05) + tepi
+  },
+  lereng: (u) => campur(7.5, 4.6, halus(0.93, 0.986, u)),
+  batuan: (x, z, longgar = 0) => halus(JARI + 6 + longgar, JARI - 12 - longgar, Math.hypot(x, z)),
+  mendaki: (u) => halus(0.43, 0.5, u),
+  tumbuh(r, semak) {
+    const a = r() * Math.PI * 2, j = semak ? JARI - 14 + r() * 66 : JARI + 8 + r() * 46
+    return { x: Math.cos(a) * j, z: Math.sin(a) * j }
+  },
+  pos: [[0.22, -4.5], [0.44, 4.2], [0.67, 2], [1, 0]],
+  lapang: [],
+  judul: { dari: [-60, 9, 134], ke: [4, 21, 0] },
+  matahari: 2.6,
+  // Pos pertama membawa langit dari malam ke subuh. Pos berikutnya membawanya ke pagi.
+  waktu: (selesai) => [0, 0.6, 0.67, 0.73, 0.8][selesai] ?? 0.8,
 }
 
 // Bab 1 punya tiga babak di lembah Makkah, lembah tandus yang diapit gunung batu. Semuanya ilustrasi, bukan peta Makkah.
@@ -310,6 +310,23 @@ const madinah: Bentang = {
   waktu: (selesai) => [1, 1, 0.96, 0.92][selesai] ?? 1,
 }
 
+// Bab 3, babak 2: lembah di kaki gunung. Jalannya melebar di dekat perkemahan, tempat kegiatan lima kebaikan.
+const lembahKemah: Bentang = {
+  jalur: kurva([[-6, 128], [8, 113], [20, 97], [19, 77], [5, 63], [-12, 53], [-23, 37], [-21, 17], [-7, 4], [10, -5], [22, -20], [22, -40], [9, -55], [-8, -65], [-18, -81], [-15, -100], [-2, -113]]),
+  lebar: (u) => 6.5 + 4.5 * halus(0.09, 0.03, Math.abs(u - 0.31)),
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 21, 87),
+  lereng: () => 9,
+  batuan: batuanDi(21),
+  mendaki: () => 0,
+  pohon: 5,
+  tumbuh: tumbuhDi([-70, 70], [-132, 146]),
+  pos: [[0.31, 0.6], [0.61, 5], [0.92, -4.2]],
+  lapang: [{ nama: 'kemah', u: 0.31, sisi: 7.6, jari: 5.6 }],
+  judul: { dari: [-2, 13, 146], ke: [2, 1, 70] },
+  matahari: 1.2,
+  waktu: (selesai) => [0.8, 0.87, 0.93, 1][selesai] ?? 1,
+}
+
 // Bab 2 juga punya tiga babak. Semuanya ilustrasi, bukan peta Makkah.
 // Babak 1: padang gembala di luar Makkah. Rumputnya kering dan jarang. Kandangnya di tengah tanah lapang yang bisa dikelilingi.
 const padangGembala: Bentang = {
@@ -468,14 +485,14 @@ const lembahMalam: Bentang = {
 }
 
 /** Bentang tiap bab. Bab yang punya babak memakai satu bentang untuk tiap babaknya. */
-const BENTANG: Record<NomorBab, Bentang[]> = { 1: [rumahMakkah, pinggirLembah, jalanSepi], 2: [padangGembala, membangunKabah, padangTerbuka], 3: [jabalNur], 4: [dekatKabah, perkampungan, kebunLuar, lembahMalam], 5: [sekitarKabah, bukitMalam, tepiLaut, madinah] }
+const BENTANG: Record<NomorBab, Bentang[]> = { 1: [rumahMakkah, pinggirLembah, jalanSepi], 2: [padangGembala, membangunKabah, padangTerbuka], 3: [jabalNur, lembahKemah], 4: [dekatKabah, perkampungan, kebunLuar, lembahMalam], 5: [sekitarKabah, bukitMalam, tepiLaut, madinah] }
 
 // Hanya satu bentang yang aktif. Nilainya diganti oleh pakaiMedan sebelum dunia 3D dibuat.
 let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
-/** Tempat lapang beserta letaknya di dunia. Di Bab 3 yang pertama adalah perkemahan. Di bab lain tempatnya dicari menurut namanya. */
+/** Tempat lapang beserta letaknya di dunia. Tempatnya dicari menurut namanya. */
 export let lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true; kotak?: Kotak; ke?: [number, number]; x: number; z: number }[] = []
 /** Cabang jalan, sudah dipecah menjadi titik-titik yang rapat. */
 export let cabang: { titik: XZ[]; lebar: number }[] = []
@@ -597,6 +614,8 @@ export function diSamping(u: number, sisi: number) {
   const p = diJalur(u)
   return { x: p.x - p.az * sisi, z: p.z + p.ax * sisi }
 }
+/** Tempat unta menepi di pelataran Gua Hira, beberapa langkah sebelum ujung jalan. */
+export const depanGua = () => diSamping(1 - 8.2 / PANJANG, 2.2)
 /** Bidang tempat kegiatan. x ke kanan layar, z ke arah kamera, dan tingginya mengikuti tanah. */
 export function meja(pusat: { x: number; z: number }, kanan: { x: number; z: number }) {
   const letak = (x: number, z: number) => ({ x: pusat.x + kanan.x * x - kanan.z * z, z: pusat.z + kanan.z * x + kanan.x * z })

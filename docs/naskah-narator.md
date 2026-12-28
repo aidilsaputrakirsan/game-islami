@@ -1,6 +1,6 @@
 # Naskah narator Bab 3
 
-Naskah ini untuk pengisi suara. Ada 37 kalimat pendek, dan tiap baris direkam menjadi satu berkas MP3. Permintaan tolong dan tanggapan di kegiatan bekal dan jalan dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md).
+Naskah ini untuk pengisi suara. Ada 38 kalimat pendek: 37 kalimat semula dan satu kalimat tambahan nomor 202. Tiap baris direkam menjadi satu berkas MP3. Permintaan tolong dan tanggapan di kegiatan bekal dan jalan dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md).
 
 ## Cara merekam
 
@@ -99,6 +99,14 @@ Berkas boleh dikirim bertahap. Kalimat yang belum direkam dibacakan sementara ol
 | Nama berkas | Teks yang dibaca | Nada |
 |---|---|---|
 | `80-tamat.mp3` | Alhamdulillah, perjalanan kita di Bab Gua Hira sudah selesai. Semoga kita bisa meneladani Rasulullah shallallahu 'alaihi wa sallam. | Bersyukur, hangat |
+
+## Tambahan: pergantian babak
+
+Bab ini sekarang terbagi menjadi dua babak. Kalimat ini terdengar di layar di antara dua babak, setelah kisah di Gua Hira selesai.
+
+| No. | Nama berkas | Teks yang dibaca | Nada |
+|---|---|---|---|
+| 202 | `45-babak-lembah.mp3` | Sekarang kita turun dari gunung, dan kembali ke lembah. Kisahnya belum selesai. | Tenang, bercerita |
 
 ## Bacaan ayat (opsional)
 

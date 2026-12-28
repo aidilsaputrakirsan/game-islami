@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { bab3 } from '../../src/data/bab3'
-import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang } from './bantu'
+import { awasi, dekati, isiSimpanan, jalan, jari, jawab, kerjakan, lanjut, letakBarang, tungguBabak } from './bantu'
 
 test('umur 5–7: dari lembah sampai bekal hanya dengan mengetuk dan menggeser', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
@@ -31,11 +31,13 @@ test('umur 5–7: menghitung empat puluh tahun di lereng, lalu sampai gua', asyn
   await expect(page.getByRole('dialog').getByText('segumpal darah')).toBeVisible()
   await page.getByRole('button', { name: 'Kembali ke kisah' }).click()
   await lanjut(page, 3)
+  // Kitab berikutnya ada di babak lembah.
+  await tungguBabak(page, 4)
   await expect(page.getByText('Bacaan 5/7')).toBeVisible()
   expect(masalah).toEqual([])
 })
 
-test('umur 5–7: turun dari gua sampai ke perkemahan', async ({ page }) => {
+test('umur 5–7: dari awal babak lembah sampai ke perkemahan', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 4)
   await page.goto('/')

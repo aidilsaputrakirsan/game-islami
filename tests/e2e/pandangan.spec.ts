@@ -97,15 +97,17 @@ test('saat unta duduk dan kameranya bergeser ke samping, tulisan nama beliau ﷺ
   })
   expect(terpotong).toBe(0)
 })
-test('dari punggung unta: ke arah mana pun pandangannya dibiarkan, tulisan nama beliau ﷺ tidak pernah tampak terpotong', async ({ page }) => {
-  // Lima kitab pertama sudah terbuka, jadi namanya ada di beberapa arah sekaligus.
-  await isiSimpanan(page, 4, 'kecil', 3, false, { analog: true, tunggang: true })
+for (const layar of ['mendatar', 'tegak']) test(`dari punggung unta, layar ${layar}: ke arah mana pun pandangannya dibiarkan, tulisan nama beliau ﷺ tidak pernah tampak terpotong`, async ({ page }) => {
+  const v = page.viewportSize()!, [pendek, panjang] = [Math.min(v.width, v.height), Math.max(v.width, v.height)]
+  await page.setViewportSize(layar === 'tegak' ? { width: pendek, height: panjang } : { width: panjang, height: pendek })
+  // Untanya sedikit melewati kitab yang sudah terbuka, jadi namanya melintasi kedua tepi layar saat pandangannya diputar.
+  await isiSimpanan(page, 5, 'kecil', 3, false, { analog: true, tunggang: true })
   await page.goto('/')
   await page.locator('main').getByRole('button', { name: /Lanjutkan dari/ }).click()
   await expect.poll(async () => (await kini(page)).lekat).toBe(1)
   const hasil = await page.evaluate(async () => {
     const d = (window as any).__dunia, V = d.kamera.position.constructor, h = { tampil: 0, terpotong: [] as string[] }
-    d.pindahKe(0.112)
+    d.pindahKe(0.335)
     const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms))
     await tunggu(800)
     for (let i = 0; i < 9; i++) {
@@ -128,5 +130,6 @@ test('dari punggung unta: ke arah mana pun pandangannya dibiarkan, tulisan nama 
     return h
   })
   expect(hasil.terpotong).toEqual([])
-  expect(hasil.tampil, 'tulisannya memang sempat terlihat').toBeGreaterThan(0)
+  // Layar tegak terlalu sempit: namanya disembunyikan supaya tidak tampak di atas kepala unta.
+  if (layar === 'mendatar') expect(hasil.tampil, 'tulisannya memang sempat terlihat').toBeGreaterThan(0)
 })

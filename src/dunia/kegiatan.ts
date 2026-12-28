@@ -28,7 +28,7 @@ import { timbang } from './kegiatanTimbang'
 import { usia } from './kegiatanUsia'
 import type { Kemah } from './kemah'
 import type { Makkah } from './makkah'
-import { diJalur, diSamping, letakPos, tinggi } from './medan'
+import { depanGua, diJalur, diSamping, letakPos, PANJANG, tinggi } from './medan'
 import type { Padang } from './padang'
 import type { Bunyi } from './suara'
 
@@ -69,7 +69,7 @@ export interface Kegiatan {
 /** Pemain menggeser langit sampai cahaya subuh memperlihatkan lembah. */
 function fajar({ lapor }: Ctx): Kegiatan {
   let mau = 0, kini = 0, beres = false
-  const p = diJalur(0.045), pusat = new T.Vector3(p.x - 3.5, p.y + 3.9, p.z + 1)
+  const p = diJalur(letakPos[0].u), pusat = new T.Vector3(p.x - 3.5, p.y + 3.9, p.z + 1)
   const tambah = (n: number) => {
     if (beres) return
     mau = jepit(mau + n, 0, 1)
@@ -249,7 +249,7 @@ function kebaikan({ tingkat, kemah: ada, lapor }: Ctx): Kegiatan {
 
 /** Bukan permainan. Dunia hening sebentar di depan gua yang kosong sebelum ayatnya dibaca. */
 function hening({ lapor }: Ctx): Kegiatan {
-  const g = diJalur(1), b = diJalur(0.965), r = Math.hypot(g.x, g.z), sisi = diSamping(0.97, 2.2)
+  const g = diJalur(1), b = diJalur(1 - 9.6 / PANJANG), r = Math.hypot(g.x, g.z), sisi = depanGua()
   let t = 0, usai = false
   return {
     grup: new T.Group(),

@@ -7,6 +7,10 @@ export const bab3: Bab = {
   gambar: 'Diorama Jabal Nur dan Gua Hira',
   mulai: '01-mulai',
   tamat: '80-tamat',
+  babak: [
+    { judul: 'Mendaki ke Gua Hira', dari: 0, gambar: 'bukit' },
+    { judul: 'Kembali ke lembah', dari: 4, gambar: 'kota', ucap: '45-babak-lembah' },
+  ],
   ilustrasi: 'Bentuk gunung, gua, lembah, dan orang di kaki gunung adalah ilustrasi, bukan peta. Di dalam gua tidak ada siapa-siapa selain pemain dan untanya. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
   penutup: {
     ringkasan: 'Kamu sudah mengikuti awal turunnya wahyu, dari mimpi yang benar sampai perintah untuk memberi peringatan. Semua haditsnya tersimpan di catatan.',
