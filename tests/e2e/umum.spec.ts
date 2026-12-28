@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { awasi, dekati, isiSimpanan, jari, kerjakan, lanjut } from './bantu'
+import { awasi, dekati, isiSimpanan, jari, kerjakan, lanjut, lompat } from './bantu'
 
 test('kemajuan tersimpan setelah halaman dimuat ulang, dan bisa diulang dari awal', async ({ page }) => {
   await isiSimpanan(page, 3)
@@ -114,4 +114,25 @@ test('nama beliau ﷺ ada sejak awal Bab 3, dan disembunyikan selama kegiatan su
   await dekati(page, 1)
   await expect(page.getByText('Masukkan air')).toBeVisible()
   await expect.poll(tampak).toBe(0)
+})
+test('unta meninggalkan jejak di pasir: bertambah saat berjalan, tetap ada saat berhenti dan selama kisah, dan bersih lagi di babak berikutnya', async ({ page }) => {
+  const masalah = awasi(page), jejak = () => page.evaluate(() => (window as any).__dunia.jejak.mesh.count as number)
+  await isiSimpanan(page, 1, 'kecil', 5)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 2' }).click()
+  expect(await jejak()).toBe(0)
+  await page.keyboard.down('ArrowUp')
+  await expect.poll(jejak).toBeGreaterThan(12)
+  await page.keyboard.up('ArrowUp')
+  await expect.poll(() => page.evaluate(() => (window as any).__dunia.laju as number)).toBeLessThan(0.05)
+  const n = await jejak()
+  await page.waitForTimeout(600)
+  expect(await jejak()).toBe(n)
+  await dekati(page, 1)
+  await page.evaluate(() => (window as any).__toko.setState({ kegiatan: null, panel: 'baca' }))
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(await jejak()).toBeGreaterThanOrEqual(n)
+  await lompat(page, 2, { panel: null, dekat: false })
+  expect(await jejak()).toBeLessThan(4)
+  expect(masalah).toEqual([])
 })

@@ -14,6 +14,7 @@ import { buatKampung, type Kampung } from './kampung'
 import { buatKemah, type Kemah } from './kemah'
 import { type AksiUnta, Kendali } from './kendali'
 import { buatHalus, type Halus } from './halus'
+import { buatJejak, type Jejak } from './jejak'
 import { buatLangit } from './langit'
 import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
 import { batasi, bebas, depanGua, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
@@ -215,6 +216,7 @@ export class Dunia {
   private rasioPenuh: number
   private hemat = false
   private halus: Halus
+  private jejak: Jejak
   private mauHalus = false
   /** Perangkatnya tidak kuat, jadi gambar halusnya dimatikan sendiri. */
   private terlaluBerat = false
@@ -238,7 +240,10 @@ export class Dunia {
     this.render.toneMappingExposure = 1.12
     this.rasio = this.rasioPenuh = Math.min(devicePixelRatio, kecil ? 1.5 : 2)
     this.langit = buatLangit(this.adegan, kecil ? 1024 : 2048)
-    this.adegan.add(buatTanah(kecil ? 150 : 210), buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
+    const tanah = buatTanah(kecil ? 150 : 210)
+    this.jejak = buatJejak(tanah, this.langit.seragam)
+    this.unta.pijak = (x, z, kaki) => this.jejak.pijak(x, z, this.hadap, kaki)
+    this.adegan.add(tanah, this.jejak.mesh, buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
     if (bab === 3 && babak === 0) {
       this.gunung = true
       // Pelataran gua dibiarkan kosong dari batu.
@@ -465,6 +470,7 @@ export class Dunia {
     this.laju = 0
     this.sasaran = this.tunggu = this.obrolan = this.amatan = null
     this.unta.tegakkan()
+    this.jejak.hapus()
     this.lari = this.tuasHenti = false
     this.kemudi = 'jalan'
     this.opsi.onSikap({ duduk: false, lari: false })
@@ -1407,6 +1413,7 @@ export class Dunia {
     this.angin.buang()
     this.pencatat?.buang()
     this.halus.buang()
+    this.jejak.buang()
     this.adegan.traverse((o) => {
       if (!(o instanceof T.Mesh || o instanceof T.Points)) return
       o.geometry.dispose()

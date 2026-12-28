@@ -335,6 +335,15 @@ Batas untuk 60 gambar per detik adalah 16,7 ms. Babak percobaannya termasuk yang
 
 Awan volumetrik dan motion blur tidak dipakai. Awan volumetrik terlalu berat untuk HP, dan motion blur bisa membuat pusing.
 
+### Jejak kaki unta
+
+Unta pemain meninggalkan jejak di pasir, supaya tanahnya terasa lembut dan pemain bisa melihat jalan yang sudah ia lewati.
+
+- Bentuknya mengikuti telapak unta: lebar, bulat, terbelah di depan, dengan dua kuku. Jejaknya muncul tepat saat kakinya menapak, dan sisi yang terkena matahari lebih terang.
+- Disimpan 160 jejak, kira-kira 100 meter terakhir. Yang paling lama memudar lebih dulu. Di batu dan di rumput jejaknya lebih samar.
+- Hanya unta pemain yang meninggalkan jejak. Jejaknya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
+- Selalu menyala, juga selama hemat baterai, karena semuanya satu gambar. Dengan 160 jejak di layar, bebannya naik dari 0,60 ke 0,61 ms per gambar di ukuran HP, dan tidak terukur di ukuran laptop.
+
 ### Dipasang sebagai aplikasi (PWA)
 
 Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya ditulis `vite.config.ts` ke `sw.js` saat build, dari contoh di `scripts/sw.js`.
@@ -481,8 +490,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 523 uji isi, medan, narasi, soal kegiatan, warga, gerak unta, dan tekstur lulus.
-- 316 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 526 uji isi, medan, narasi, soal kegiatan, warga, gerak unta, jejak, dan tekstur lulus.
+- 317 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 300 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.

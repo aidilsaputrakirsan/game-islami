@@ -437,6 +437,8 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
     henti() { sisaMakan = 0 },
     /** 0 = tegak, 1 = menunduk lelah. */
     lelah: 0,
+    /** Dipanggil saat sebuah kaki menapak, dengan letaknya di dunia. Dipakai untuk jejaknya. */
+    pijak: null as ((x: number, z: number, kaki: number) => void) | null,
     /** laju negatif = melangkah mundur. tergesa = pengali kecepatan duduk dan berdiri. miring = kemiringan tanah ke arah hadapnya, dalam radian. */
     gerak(dt: number, laju: number, jam: number, tergesa = 1, miring = 0) {
       const k = Math.min(1, Math.abs(laju) / 2.2), lari = jepit((laju - 7.5) / 4, 0, 1)
@@ -445,9 +447,15 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
       turun = jepit(turun + cepat * dt, 0, 1)
       if (turun === (cepat > 0 ? 1 : 0)) cepat = 0
       sikap = sikapDuduk(turun)
-      fase += (dt * laju * 1.55) / skala / (1 + lari * 0.45)
-      for (const { paha, betis, s, d } of kaki) {
+      const maju = (dt * laju * 1.55) / skala / (1 + lari * 0.45)
+      fase += maju
+      for (const [i, { paha, betis, s, d }] of kaki.entries()) {
         const f = fase + (s > 0 ? Math.PI : 0) + (d > 0 ? 0 : 0.5), p = d > 0 ? sikap.depan : sikap.belakang
+        // Di tengah pijakannya, telapaknya tepat di bawah pangkal kakinya.
+        if (this.pijak && !turun && Math.floor((f - Math.PI) / (Math.PI * 2)) !== Math.floor((f - maju - Math.PI) / (Math.PI * 2))) {
+          const x = 0.28 * s * skala, z = SAMPING[d > 0 ? 'depan' : 'belakang'].telapak[1] * skala, a = grup.rotation.y
+          this.pijak(grup.position.x + x * Math.cos(a) + z * Math.sin(a), grup.position.z - x * Math.sin(a) + z * Math.cos(a), i)
+        }
         paha.position.y = p.y
         paha.position.z = p.z
         paha.rotation.x = p.paha - Math.sin(f) * (0.46 + 0.12 * lari) * k
