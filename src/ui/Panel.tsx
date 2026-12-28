@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import type { NomorBab } from '../data/bab'
+import { DENAH } from '../data/denah'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
 import { SALAM_DULU } from '../data/warga'
@@ -9,6 +11,7 @@ import { Bintang, WARNA_KEPING } from './Bintang'
 import { Dialog, Tombol } from './Dialog'
 import { type GAMBAR, Ikon } from './Ikon'
 import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
+import { type LetakUnta, Peta } from './Peta'
 import { Setelan } from './Setelan'
 import { Tantangan } from './Tantangan'
 
@@ -77,9 +80,10 @@ function Menu({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
       <p className="text-samar">Bab {bab.nomor}: {bab.judul} · {pos ? `Bacaan ${selesai + 1}/${bab.pos.length}` : 'Silakan berkeliling'}</p>
       <div className="mt-2 flex gap-1.5" aria-hidden>{bab.pos.map((p, i) => <span key={p.id} className={`h-2 flex-1 rounded-full ${i < selesai ? 'bg-fajar' : i === selesai ? 'bg-samar' : 'bg-garis'}`} />)}</div>
       <div className="mt-5 grid gap-2 pendek:mt-4 pendek:grid-cols-2">
+        {DENAH[bab.nomor as NomorBab] && <Pilihan g="peta" nama="Peta" onClick={() => buka('peta')} />}
         <Pilihan g="buku" nama="Catatan" onClick={() => buka('catatan')} />
         <Pilihan g="tanya" nama="Panduan" onClick={() => buka('tentang')} />
-        <Pilihan g="peta" nama="Pilih bab" onClick={keJudul} />
+        <Pilihan g="kisi" nama="Pilih bab" onClick={keJudul} />
         <Pilihan g="gerigi" nama="Pengaturan" onClick={() => buka('setelan')} />
       </div>
     </Dialog>
@@ -153,9 +157,10 @@ function Tentang({ tutup }: { tutup: () => void }) {
         <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta. Setelah dilepas, pandangannya menyusul' : 'Tekan panah bawah, atau ketuk tanah di belakang unta'} />
         {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
         <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${bisaDisentuh ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
+        {DENAH[bab.nomor as NomorBab] && <Baris t="Melihat peta" d="Ketuk panah di kiri atas, atau buka Menu lalu Peta" />}
         <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
         <Baris t="Melihat dari dekat" d="Di beberapa tempat, misalnya di dekat Ka'bah dan sumur, tekan Lihat" />
-        <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, Enter untuk langkah berikutnya" />
+        <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, M untuk peta, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>
       <p className="mt-2">{bisaPenuh ? 'Buka Pengaturan lewat ikon gerigi di kanan atas, lalu nyalakan Layar penuh. Di HP Android, layarnya ikut direbahkan.'
@@ -176,11 +181,12 @@ function Tentang({ tutup }: { tutup: () => void }) {
   )
 }
 
-export function Panel({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
+export function Panel({ tutup, keJudul, letak }: { tutup: () => void; keJudul: () => void; letak: () => LetakUnta | null }) {
   const panel = useToko((s) => s.panel)
   if (panel === 'baca') return <Baca tutup={tutup} />
   if (panel === 'setelan') return <Setelan tutup={tutup} />
   if (panel === 'menu') return <Menu tutup={tutup} keJudul={keJudul} />
+  if (panel === 'peta') return <Peta tutup={tutup} letak={letak} />
   if (panel === 'catatan') return <Catatan tutup={tutup} />
   if (panel === 'tentang') return <Tentang tutup={tutup} />
   if (panel === 'tamat') return <Tamat tutup={tutup} keJudul={keJudul} />

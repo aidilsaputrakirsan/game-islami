@@ -335,6 +335,24 @@ Batas untuk 60 gambar per detik adalah 16,7 ms. Babak percobaannya termasuk yang
 
 Awan volumetrik dan motion blur tidak dipakai. Awan volumetrik terlalu berat untuk HP, dan motion blur bisa membuat pusing.
 
+### Peta
+
+Peta satu bab dilihat dari atas, satu gambar per babak. Baru ada di Bab 5, sebagai percobaan. Dibuka dari Menu, dari penunjuk arah di kiri atas, atau dengan tombol M. Dunianya berhenti selama peta dibuka.
+
+| Keputusan | Alasan |
+|---|---|
+| Layar sendiri, bukan peta kecil di pojok | Di HP tegak bagian atas dan bawah layar sudah terisi, dan peta kecil [tidak boleh menutupi area bermain](https://www.gamedeveloper.com/disciplines/-where-should-we-place-the-mini-map-) |
+| Arah petanya tetap, hanya tanda untanya yang berputar | Untuk tempat luas yang sering dilewati, peta yang diam [lebih memudahkan mengingat denahnya](https://gamedeveloper.com/design/minimap-rotation) |
+| Seluruh babak langsung muat, tanpa digeser atau diperbesar | Peta yang harus digulir perlu [daftar tempat sebagai gantinya](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112) |
+| Kitab dibedakan dengan centang dan nomor, tempat dengan gambar dan nama | Keterangan [tidak boleh bergantung pada warna saja](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103) |
+| Dilihat agak miring, 55 derajat | Tegak lurus, Ka'bah dan rumah hanya kelihatan atapnya |
+
+- Yang ditandai hanya kitab, tempat, dan unta pemain. Tidak ada tanda untuk Rasulullah ﷺ, keluarga, atau sahabat. Di bawahnya selalu ada tulisan "Gambar ilustrasi, bukan letak dan jarak sebenarnya".
+- Babak yang belum dicapai tetap bisa dilihat, dengan tanda "Belum sampai". Di Madinah, tempat menjemur kurma berganti menjadi masjid setelah kisah pembangunannya tuntas.
+- Gambarnya difoto dari dunia 3D-nya sendiri oleh `scripts/foto-denah.mjs`, karena babak yang tidak sedang dimainkan tidak punya dunia untuk difoto di HP. Kelima gambar Bab 5 berjumlah 320 KB. Letak tandanya ikut dihitung di sana.
+- Kalau bentang alamnya berubah, jalankan `node scripts/foto-denah.mjs`. `tests/denah.test.ts` gagal kalau letak tandanya ketinggalan, tetapi tidak bisa mengenali bangunan atau warna yang berubah.
+- Bab lain mendapat peta dengan menambahkan nama tempatnya di `src/data/denah.ts`, lalu menjalankan skrip yang sama.
+
 ### Jejak kaki unta
 
 Unta pemain meninggalkan jejak di pasir, supaya tanahnya terasa lembut dan pemain bisa melihat jalan yang sudah ia lewati.
@@ -350,7 +368,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 
 | Bagian | Cara kerja |
 |---|---|
-| Kode, gaya, font, ikon (sekitar 1,5 MB) | Disimpan saat game pertama kali dibuka |
+| Kode, gaya, font, ikon, dan peta (sekitar 2,1 MB) | Disimpan saat game pertama kali dibuka |
 | Rekaman narator (sekitar 22 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
@@ -490,8 +508,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 526 uji isi, medan, narasi, soal kegiatan, warga, gerak unta, jejak, dan tekstur lulus.
-- 317 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 530 uji isi, medan, peta, narasi, soal kegiatan, warga, gerak unta, jejak, dan tekstur lulus.
+- 327 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 300 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.

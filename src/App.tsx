@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { aturKeras, bangunkan } from './audio'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
+import { DENAH } from './data/denah'
 import type { Adegan, JenisKegiatan } from './data/skema'
 import { PENDAMPING, SUARA_WARGA } from './data/warga'
 import { Dunia } from './dunia/Dunia'
@@ -139,6 +140,7 @@ export function App() {
         onUcap: (id) => ucap(id),
         onSikap: (sikap) => useToko.setState({ sikap }),
         onPandangan: gantiPandangan,
+        onPeta: () => { if (DENAH[nomorBab]) useToko.getState().buka('peta') },
         onDekatWarga: (dekatWarga) => {
           useToko.setState({ dekatWarga })
           // Sekali saja, anak diberi tahu bahwa yang berkendara memberi salam lebih dulu.
@@ -345,6 +347,7 @@ export function App() {
   const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), []), usaiMelihat = useCallback(() => useToko.setState({ melihat: null }), [])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
   const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
+  const letakUnta = useCallback(() => dunia.current?.letakUnta ?? null, [])
   const keJudul = useCallback(() => {
     diam()
     useToko.getState().keluar()
@@ -354,6 +357,7 @@ export function App() {
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
   const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, bisaLihat = berjalan && !bisaMulai && !bisaSapa && dekatLihat !== null, pendamping = kegiatan && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[kegiatan] : undefined
+  const adaPeta = !!DENAH[nomorBab], Penunjuk = adaPeta ? 'button' : 'div'
   const kontrol = analog && berjalan, namaAksi = pos?.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'
 
   return (
@@ -370,18 +374,21 @@ export function App() {
               <button type="button" onClick={batalkan} className="pointer-events-auto min-h-11 rounded-full bg-lembar px-4 text-base font-bold hover:bg-lapis">Nanti dulu</button>
             ) : pos || judulPenuh ? (
               // Judul tampil sebentar, lalu tinggal panah dan jarak. Judulnya tetap bisa dilihat di menu.
-              <div className="flex min-h-11 min-w-0 items-center gap-2 rounded-3xl bg-lembar py-1.5 pr-4 pl-3">
+              // Di bab yang punya peta, penunjuk arah ini sekaligus tombol untuk membukanya.
+              <Penunjuk {...(adaPeta ? { type: 'button' as const, onClick: () => buka('peta') } : {})} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-3xl bg-lembar py-1.5 pr-4 pl-3 text-left ${adaPeta ? 'pointer-events-auto relative before:absolute before:-inset-2 hover:bg-lapis' : ''}`}>
                 {pos && !tanpa3d && <svg ref={panah} viewBox="0 0 24 24" className="size-7 shrink-0 text-fajar" fill="currentColor" aria-hidden><path d="M12 2.5 19.5 20 12 16 4.5 20z" /></svg>}
-                <div className="min-w-0 leading-tight">
-                  <div className={`grid duration-500 motion-safe:transition-[grid-template-columns,grid-template-rows] ${judulPenuh ? 'grid-cols-[1fr] grid-rows-[1fr]' : 'grid-cols-[0fr] grid-rows-[0fr]'}`}>
-                    <p className="min-h-0 min-w-0 overflow-hidden font-bold text-ellipsis whitespace-nowrap">{pos ? pos.judul : 'Semua bacaan selesai'}</p>
-                  </div>
-                  <p className={judulPenuh ? 'truncate text-base text-samar' : 'font-bold whitespace-nowrap'}>
+                <span className="block min-w-0 leading-tight">
+                  <span className={`grid duration-500 motion-safe:transition-[grid-template-columns,grid-template-rows] ${judulPenuh ? 'grid-cols-[1fr] grid-rows-[1fr]' : 'grid-cols-[0fr] grid-rows-[0fr]'}`}>
+                    <span className="min-h-0 min-w-0 overflow-hidden font-bold text-ellipsis whitespace-nowrap">{pos ? pos.judul : 'Semua bacaan selesai'}</span>
+                  </span>
+                  <span className={`block ${judulPenuh ? 'truncate text-base text-samar' : 'font-bold whitespace-nowrap'}`}>
                     {!pos ? 'Silakan berkeliling' : judulPenuh && <>Bacaan {selesai + 1}/{jumlah}{!tanpa3d && ' · '}</>}
                     {pos && !tanpa3d && <span ref={jarak} className="tabular-nums" />}
-                  </p>
-                </div>
-              </div>
+                  </span>
+                </span>
+                {adaPeta && !judulPenuh && <span className="-mr-1 text-samar"><Ikon g="peta" /></span>}
+                {adaPeta && <span className="sr-only">Buka peta</span>}
+              </Penunjuk>
             ) : <span />}
             {/* Di layar tegak yang sempit, tombol pandangan turun ke baris kedua supaya judul bacaannya tidak terpotong. */}
             <div className="flex w-24.5 shrink-0 flex-wrap justify-end gap-2.5 lapang:w-auto">
@@ -436,7 +443,7 @@ export function App() {
       <div ref={tangan} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300">
         <svg viewBox="0 0 24 24" className="size-16 drop-shadow-lg" fill="#fff" stroke="#1a2445" strokeWidth="1.3" strokeLinejoin="round"><path d="M7.2 3.4a1.6 1.6 0 0 1 3.2 0v6.1l.3-.1a1.6 1.6 0 0 1 2.7.6 1.6 1.6 0 0 1 2.7.5 1.6 1.6 0 0 1 2.7 1.2v4.1c0 3.4-2.2 5.7-5.5 5.7h-1c-2 0-3.500-.9-4.600-2.600L4.300 14c-.5-.8-.3-1.700.4-2.200.7-.4 1.500-.300 2.100.300l.4.500z" /></svg>
       </div>
-      {(mulai || panel === 'setelan') && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} />)}
+      {(mulai || panel === 'setelan') && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} letak={letakUnta} />)}
       {mulai && pindah === 'tirai' && <Tirai siap={siap} usai={bukaTirai} />}
     </>
   )

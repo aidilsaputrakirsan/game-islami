@@ -47,6 +47,8 @@ type Opsi = {
   onSikap: (s: Sikap) => void
   /** Dipanggil saat pemain menekan tombol V untuk berganti pandangan. */
   onPandangan: () => void
+  /** Dipanggil saat pemain menekan tombol M untuk membuka peta. */
+  onPeta: () => void
   /** Orang di tepi jalan yang sekarang bisa disapa, atau null. */
   onDekatWarga: (i: number | null) => void
   /** Pemain mengetuk orangnya langsung. */
@@ -298,6 +300,7 @@ export class Dunia {
       aksi: (a) => this.aksi(a),
       lari: (ya) => this.aturSikap({ lari: ya }),
       pandangan: () => opsi.onPandangan(),
+      peta: () => opsi.onPeta(),
     })
     this.waktu = this.target = waktuLangit(0)
     this.pindahKe(0)
@@ -410,6 +413,8 @@ export class Dunia {
     this.terlaluBerat = false
     this.pasangHalus()
   }
+  /** Letak dan arah hadap unta pemain, untuk ditandai di peta. */
+  get letakUnta() { const { x, y, z } = this.pos; return { x, y, z, hadap: this.hadap } }
   private get halusNyala() { return this.mauHalus && !this.hemat && !this.terlaluBerat }
   private pasangHalus() {
     this.halus.atur(this.halusNyala, this.tenang.matches)

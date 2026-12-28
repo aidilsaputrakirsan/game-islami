@@ -52,6 +52,8 @@ button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit
 .dipegang .tuas { transition: none; }
 canvas { touch-action: none; user-select: none; -webkit-user-select: none; }
 
+/* Tulisan di atas peta mengecil bersama petanya, supaya nama tempat tidak terpotong di HP kecil. */
+.tulisan-peta { font-size: clamp(0.75rem, 5cqw, 1.0625rem); line-height: 1.25; }
 dialog { color: var(--tinta); }
 dialog::backdrop { background: transparent; }
 /* Layar di antara dua babak. Membukanya dengan memudar, supaya dunia yang baru tidak muncul tiba-tiba. */

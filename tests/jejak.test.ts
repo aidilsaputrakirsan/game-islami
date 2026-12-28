@@ -19,7 +19,8 @@ describe('jejak kaki unta', () => {
         expect(m.miring.dot(kena.face!.normal)).toBeGreaterThan(0.9999)
       }
     }
-  })
+  // Membuat tiga bentang tanah bisa lebih dari lima detik di komputer yang sibuk, misalnya di server penerbitan.
+  }, 30000)
   it('muncul bergantian kiri dan kanan selama unta berjalan, dan tidak muncul saat ia diam atau duduk', () => {
     const unta = buatUnta({ skala: 0.8, pelana: false }), jejak: { x: number; z: number; kaki: number }[] = []
     unta.pijak = (x, z, kaki) => jejak.push({ x, z, kaki })

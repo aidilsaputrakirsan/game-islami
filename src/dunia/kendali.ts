@@ -10,6 +10,7 @@ type Terima = {
   lari(ya: boolean): void
   /** Berganti antara melihat unta dari belakang dan dari punggungnya. */
   pandangan(): void
+  peta(): void
 }
 export type AksiUnta = 'duduk' | 'makan' | 'elus' | 'lari'
 const TOMBOL: Record<string, [number, number]> = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
@@ -30,6 +31,7 @@ export class Kendali {
       else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); terima.langkah(e.code === 'Space') }
       else if (!e.repeat && (e.code === 'KeyE' || e.code === 'KeyQ')) terima.aksi(e.code === 'KeyE' ? 'makan' : 'elus')
       else if (!e.repeat && e.code === 'KeyV') terima.pandangan()
+      else if (!e.repeat && e.code === 'KeyM') terima.peta()
       else if (!e.repeat && e.key === 'Shift') terima.lari(true)
     }, o)
     addEventListener('keyup', (e) => { this.tombol.delete(e.code); if (e.key === 'Shift') terima.lari(false) }, o)
