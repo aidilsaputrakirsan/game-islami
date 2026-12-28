@@ -1,14 +1,18 @@
 import * as T from 'three'
-import { campur, halus, jepit, pengacak } from './acak'
+import { campur, halus, jepit } from './acak'
 import { pahat } from './bentang'
 import { gabung, kain } from './benda'
+import { alasPelana, buatKulit } from './kulitUnta'
 
 const mat = (warna: string) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1 })
+
+/** Barang yang dibawa unta: membulat, tidak bersudut seperti batu. */
+const lembut = (warna: string) => new T.MeshStandardMaterial({ color: warna, roughness: 0.92 })
 
 /** Batang di antara dua titik, dipakai untuk leher dan kaki. */
 function ruas(a: number[], b: number[], r1: number, r2: number, m: T.Material) {
   const p = new T.Vector3().fromArray(a), q = new T.Vector3().fromArray(b), arah = q.clone().sub(p)
-  const o = new T.Mesh(new T.CylinderGeometry(r2, r1, arah.length(), 7), m)
+  const o = new T.Mesh(new T.CylinderGeometry(r2, r1, arah.length(), 9), m)
   o.position.copy(p).addScaledVector(arah, 0.5)
   o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), arah.normalize())
   return o
@@ -20,194 +24,10 @@ const gumpal = (r: number, skala: [number, number, number], p: [number, number, 
   return o
 }
 
-/**
- * Irisan tabung: [x, y, z, lebar, tinggi atas, tinggi bawah, tulang, gelap, punuk, bulat].
- * gelap: 0 = warna badan, 1 = lebih gelap, 2 = warna surai. bulat: 1 = lonjong, makin kecil makin persegi.
- * Angka tulang boleh pecahan: 1.5 berarti kulitnya ikut tulang ke-1 dan ke-2 sama kuat, sehingga sendinya melengkung.
- */
-type Iris = [x: number, y: number, z: number, w: number, a: number, b: number, t: number, g?: number, h?: number, q?: number]
-
-/** Titik di permukaan irisan. Punuk hanya mengangkat bagian atasnya. */
-function titik([x, y, z, w, a, b, , , h = 0, q = 1]: Iris, ty: number, tz: number, sudut: number, tebal = 0) {
-  const kotak = (v: number) => Math.sign(v) * Math.abs(v) ** q
-  const s = kotak(Math.sin(sudut)), n = s * ((s > 0 ? a : b) + tebal) + h * Math.max(0, s) ** 3
-  return [x + kotak(Math.cos(sudut)) * (w + tebal), y + tz * n, z - ty * n] as const
-}
-/** Arah tabung di irisan ke-i, dilihat dari irisan tetangganya. */
-function arahnya(iris: Iris[], i: number) {
-  const p = iris[Math.max(0, i - 1)], q = iris[Math.min(iris.length - 1, i + 1)], n = Math.hypot(q[1] - p[1], q[2] - p[2]) || 1
-  return [(q[1] - p[1]) / n, (q[2] - p[2]) / n] as const
-}
-
-/** Menyusun kulit hewan dari beberapa tabung menjadi satu mesh. */
-class Kulit {
-  private pos: number[] = []
-  private warna: number[] = []
-  private tulang: number[] = []
-  private bobot: number[] = []
-  private muka: number[] = []
-  constructor(private terang: T.Color, private gelap: T.Color, private surai: T.Color) {}
-  private titik(p: readonly number[], rantai: number[], t: number, g: number) {
-    const i = Math.min(Math.floor(t), rantai.length - 1), j = Math.min(i + 1, rantai.length - 1), c = this.terang.clone().lerp(this.gelap, jepit(g, 0, 1)).lerp(this.surai, jepit(g - 1, 0, 1))
-    this.pos.push(...p)
-    this.warna.push(c.r, c.g, c.b)
-    this.tulang.push(rantai[i], rantai[j], 0, 0)
-    this.bobot.push(1 - (t - i), t - i, 0, 0)
-    return this.pos.length / 3 - 1
-  }
-  tabung(rantai: number[], keliling: number, iris: Iris[]) {
-    const cincin = iris.map((r, i) => {
-      const [ty, tz] = arahnya(iris, i)
-      return Array.from({ length: keliling }, (_, k) => {
-        const s = (k / keliling) * Math.PI * 2
-        return this.titik(titik(r, ty, tz, s), rantai, r[6], (r[7] ?? 0) + (r[8] ?? 0) * Math.max(0, Math.sin(s)) ** 3)
-      })
-    })
-    for (let i = 0; i + 1 < cincin.length; i++) for (let k = 0; k < keliling; k++) {
-      const a = cincin[i][k], b = cincin[i][(k + 1) % keliling], c = cincin[i + 1][k], d = cincin[i + 1][(k + 1) % keliling]
-      this.muka.push(...((i + k) % 2 ? [a, b, c, b, d, c] : [a, b, d, a, d, c]))
-    }
-    for (const [i, arah] of [[0, -1], [iris.length - 1, 1]]) {
-      const r = iris[i], [ty, tz] = arahnya(iris, i), maju = arah * Math.min(r[3], r[4]) * 0.4
-      const ujung = this.titik([r[0], r[1] + ty * maju, r[2] + tz * maju], rantai, r[6], r[7] ?? 0)
-      for (let k = 0; k < keliling; k++) {
-        const a = cincin[i][k], b = cincin[i][(k + 1) % keliling]
-        this.muka.push(...(arah > 0 ? [a, b, ujung] : [b, a, ujung]))
-      }
-    }
-  }
-  /** Sejumput bulu yang meruncing dari `p` ke `ke`. */
-  jumput(rantai: number[], p: T.Vector3, ke: T.Vector3, tebal: number, t: number, g = 2) {
-    const arah = ke.clone().sub(p).normalize(), sisi = new T.Vector3(1, 0, 0).cross(arah)
-    if (sisi.lengthSq() < 0.01) sisi.set(0, 0, 1).cross(arah)
-    sisi.normalize()
-    const lain = arah.clone().cross(sisi), n = 4
-    const alas = Array.from({ length: n }, (_, k) => { const s = (k / n) * Math.PI * 2; return this.titik(p.clone().addScaledVector(sisi, Math.cos(s) * tebal).addScaledVector(lain, Math.sin(s) * tebal).toArray(), rantai, t, g) })
-    const ujung = this.titik(ke.toArray(), rantai, t, g - 0.35)
-    for (let k = 0; k < n; k++) this.muka.push(alas[k], alas[(k + 1) % n], ujung)
-  }
-  jadi(tulang: T.Bone[]) {
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3))
-    geo.setAttribute('color', new T.Float32BufferAttribute(this.warna, 3))
-    geo.setAttribute('skinIndex', new T.Uint16BufferAttribute(this.tulang, 4))
-    geo.setAttribute('skinWeight', new T.Float32BufferAttribute(this.bobot, 4))
-    geo.setIndex(this.muka)
-    geo.computeVertexNormals()
-    const mesh = new T.SkinnedMesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }))
-    mesh.bind(new T.Skeleton(tulang))
-    // Batas yang cukup untuk semua gerakannya, supaya tidak dihitung ulang.
-    mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 1.5, 0.4), 2.7)
-    return mesh
-  }
-}
-
-const BADAN: Iris[] = [
-  [0, 1.8, -1.12, 0.12, 0.12, 0.18, 0],
-  [0, 1.74, -1.02, 0.27, 0.28, 0.32, 0],
-  [0, 1.7, -0.8, 0.4, 0.42, 0.4, 0],
-  [0, 1.68, -0.5, 0.46, 0.46, 0.42, 0, 0, 0.1],
-  [0, 1.67, -0.26, 0.49, 0.49, 0.46, 0, 0, 0.4],
-  [0, 1.66, -0.04, 0.5, 0.5, 0.5, 0, 0, 0.5],
-  [0, 1.65, 0.18, 0.5, 0.5, 0.54, 0, 0, 0.36],
-  [0, 1.63, 0.42, 0.48, 0.49, 0.56, 0, 0, 0.1],
-  [0, 1.62, 0.7, 0.41, 0.45, 0.53, 0],
-  [0, 1.61, 0.94, 0.31, 0.36, 0.4, 0.35],
-  [0, 1.6, 1.16, 0.205, 0.25, 0.28, 1],
-  [0, 1.65, 1.39, 0.155, 0.195, 0.225, 1.4],
-  [0, 1.79, 1.6, 0.128, 0.165, 0.19, 1.8],
-  [0, 2.01, 1.75, 0.11, 0.145, 0.165, 2],
-  [0, 2.28, 1.82, 0.098, 0.125, 0.145, 2.3],
-  [0, 2.55, 1.83, 0.09, 0.112, 0.13, 2.65],
-  [0, 2.8, 1.83, 0.085, 0.1, 0.11, 3],
-]
-/** Tengkorak dan moncong atas. Dahinya lebar, batang hidungnya menyempit, lalu moncongnya melebar lagi dan persegi. */
-const KEPALA: Iris[] = [
-  [0, 2.9, 1.68, 0.06, 0.055, 0.07, 3],
-  [0, 2.91, 1.75, 0.118, 0.1, 0.13, 3, 0, 0, 0.85],
-  [0, 2.92, 1.87, 0.142, 0.112, 0.15, 3, 0, 0, 0.72],
-  [0, 2.91, 1.99, 0.152, 0.1, 0.13, 3, 0, 0, 0.62],
-  [0, 2.88, 2.08, 0.108, 0.068, 0.1, 3, 0.1, 0, 0.62],
-  [0, 2.85, 2.21, 0.09, 0.056, 0.072, 3, 0.25, 0, 0.62],
-  [0, 2.835, 2.33, 0.108, 0.07, 0.07, 3, 0.7, 0, 0.55],
-  [0, 2.815, 2.44, 0.114, 0.066, 0.078, 3, 1, 0, 0.52],
-  [0, 2.79, 2.5, 0.086, 0.042, 0.066, 3, 1.15, 0, 0.6],
-]
-/** Rahang bawah terpisah dari moncong atasnya, dan lebih pendek. */
-const RAHANG: Iris[] = [
-  [0, 2.83, 1.8, 0.075, 0.04, 0.07, 3, 0.3, 0, 0.75],
-  [0, 2.785, 1.94, 0.102, 0.05, 0.085, 3, 0.35, 0, 0.7],
-  [0, 2.765, 2.12, 0.08, 0.04, 0.062, 3, 0.6, 0, 0.7],
-  [0, 2.748, 2.28, 0.09, 0.03, 0.058, 3, 1, 0, 0.62],
-  [0, 2.724, 2.39, 0.078, 0.022, 0.052, 3, 1.2, 0, 0.65],
-  [0, 2.708, 2.43, 0.05, 0.016, 0.034, 3, 1.25, 0, 0.7],
-]
-/** Telinga kiri: daun pendek yang berdiri miring ke luar. */
-const TELINGA: Iris[] = [
-  [0.1, 2.965, 1.8, 0.036, 0.03, 0.03, 3],
-  [0.146, 3.02, 1.785, 0.054, 0.026, 0.026, 3, 0.2],
-  [0.186, 3.08, 1.77, 0.046, 0.02, 0.02, 3, 0.7],
-  [0.212, 3.135, 1.76, 0.014, 0.01, 0.01, 3, 1.2],
-]
-const EKOR: Iris[] = [
-  [0, 1.95, -1.06, 0.06, 0.06, 0.06, 0.3],
-  [0, 1.75, -1.17, 0.045, 0.045, 0.045, 1],
-  [0, 1.25, -1.2, 0.03, 0.03, 0.03, 1, 0.3],
-  [0, 1.1, -1.2, 0.065, 0.065, 0.065, 1, 1],
-  [0, 0.92, -1.2, 0.075, 0.075, 0.075, 1, 1],
-  [0, 0.74, -1.19, 0.02, 0.02, 0.02, 1, 1],
-]
-/** Kaki kiri dari bahu ke telapak. Kaki belakang bersendi ke belakang, seperti unta sungguhan. */
-const KAKI: Record<'depan' | 'belakang', Iris[]> = {
-  depan: [
-    [0.2, 1.76, 0.6, 0.08, 0.13, 0.13, 0],
-    [0.27, 1.55, 0.62, 0.15, 0.2, 0.22, 0.5],
-    [0.3, 1.32, 0.64, 0.14, 0.18, 0.2, 1],
-    [0.29, 1.06, 0.65, 0.105, 0.125, 0.135, 1],
-    [0.28, 0.88, 0.66, 0.085, 0.095, 0.095, 1.15],
-    [0.28, 0.76, 0.66, 0.1, 0.115, 0.1, 1.5, 0.45],
-    [0.28, 0.63, 0.66, 0.074, 0.08, 0.08, 1.9, 0.1],
-    [0.28, 0.38, 0.66, 0.06, 0.064, 0.064, 2],
-    [0.28, 0.18, 0.67, 0.07, 0.078, 0.072, 2, 0.15],
-    [0.28, 0.09, 0.69, 0.11, 0.14, 0.12, 2, 0.6],
-    [0.28, 0.02, 0.7, 0.135, 0.18, 0.14, 2, 0.8],
-  ],
-  belakang: [
-    [0.18, 1.84, -0.64, 0.08, 0.15, 0.13, 0],
-    [0.26, 1.66, -0.66, 0.17, 0.27, 0.24, 0.4],
-    [0.29, 1.4, -0.67, 0.165, 0.27, 0.25, 1],
-    [0.29, 1.16, -0.7, 0.125, 0.19, 0.18, 1],
-    [0.28, 0.95, -0.77, 0.09, 0.12, 0.12, 1.1],
-    [0.28, 0.78, -0.83, 0.085, 0.09, 0.115, 1.5, 0.35],
-    [0.28, 0.63, -0.81, 0.07, 0.075, 0.08, 1.9, 0.1],
-    [0.28, 0.38, -0.76, 0.06, 0.064, 0.064, 2],
-    [0.28, 0.18, -0.72, 0.07, 0.078, 0.072, 2, 0.15],
-    [0.28, 0.09, -0.69, 0.11, 0.14, 0.12, 2, 0.6],
-    [0.28, 0.02, -0.68, 0.135, 0.18, 0.14, 2, 0.8],
-  ],
-}
-/** Alas pelana mengikuti lekuk punggung dan punuk. */
-function alasPelana() {
-  const iris = BADAN.slice(3, 8), n = 14, pos: number[] = [], uv: number[] = [], muka: number[] = []
-  iris.forEach((r, i) => {
-    for (let k = 0; k <= n; k++) {
-      pos.push(...titik(r, 0, 1, -0.2 + (k / n) * (Math.PI + 0.4), 0.035))
-      uv.push(k / n, i / (iris.length - 1))
-      if (i && k) { const d = (n + 1) * i + k, c = d - 1, b = d - n - 1, a = b - 1; muka.push(a, b, c, b, d, c) }
-    }
-  })
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  geo.setIndex(muka)
-  geo.computeVertexNormals()
-  return geo
-}
-
 /** Kantong kulit yang menggembung, tanpa sudut tajam. */
 function karung(lebar: number, tinggi: number, panjang: number) {
-  const g = new T.SphereGeometry(1, 10, 8), p = g.attributes.position
-  const bulat = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55
+  const g = new T.SphereGeometry(1, 24, 16), p = g.attributes.position
+  const bulat = (v: number) => Math.sign(v) * Math.abs(v) ** 0.6
   for (let i = 0; i < p.count; i++) p.setXYZ(i, (bulat(p.getX(i)) * lebar) / 2, (bulat(p.getY(i)) * tinggi) / 2, (bulat(p.getZ(i)) * panjang) / 2)
   g.computeVertexNormals()
   return g
@@ -243,31 +63,9 @@ export function sikapDuduk(t: number) {
   return { condong, y: PANGKAL * (1 - Math.cos(condong)) - turun, z: -PANGKAL * Math.sin(condong), depan: kaki[0], belakang: kaki[1] }
 }
 
-/** Surai unta Arab: panjang di sepanjang tenggorokan, pendek di tengkuk, dan lebat di ubun-ubun. Tanpa ini leher dan kepalanya tampak polos seperti tabung. */
-function pasangSurai(kulit: Kulit, rantai: number[]) {
-  const acak = pengacak(17), LEHER = BADAN.slice(10), LANGKAH = [0, 0.25, 0.5, 0.75]
-  for (let i = 0; i + 1 < LEHER.length; i++) for (const [m, f] of LANGKAH.entries()) {
-    const r = LEHER[i].map((v, k) => campur(v ?? 0, LEHER[i + 1][k] ?? 0, f)) as unknown as Iris, [ty, tz] = arahnya(LEHER, i)
-    // Berselang-seling, supaya jumputannya bertumpuk seperti bulu yang disisir ke bawah.
-    for (const geser of m % 2 ? [-0.32, 0.32] : [-0.62, 0, 0.62]) {
-      const sudut = -Math.PI / 2 + geser, n = 0.17 * (0.8 + acak() * 0.4) * (1 - Math.abs(geser) * 0.35)
-      const p = new T.Vector3(...titik([...r.slice(0, 9), 1] as unknown as Iris, ty, tz, sudut, -0.025)), luar = new T.Vector3(...titik([...r.slice(0, 9), 1] as unknown as Iris, ty, tz, sudut, 0.5)).sub(p).normalize()
-      // Pangkalnya terbenam di kulit. Ujungnya menjuntai menjauhi kepala, rapat ke leher.
-      kulit.jumput(rantai, p, p.clone().addScaledVector(luar, n * 0.36).add(new T.Vector3((acak() - 0.5) * 0.03, -ty * n, -tz * n)), 0.056, r[6], 1.55 + acak() * 0.45)
-    }
-  }
-  // Ubun-ubun: jumputan pendek yang rebah ke segala arah, bukan satu gumpalan bulat.
-  for (let i = 0; i < 15; i++) {
-    const a = i * 2.4, l = 0.024 * Math.sqrt(i), p = new T.Vector3(Math.cos(a) * l, 3.005 - l * 0.12, 1.83 + Math.sin(a) * l * 1.5)
-    kulit.jumput(rantai, p, p.clone().add(new T.Vector3(Math.cos(a) * 0.07, 0.055 + acak() * 0.035, Math.sin(a) * 0.1 + 0.035)), 0.042, 3, 1.6 + acak() * 0.4)
-  }
-  // Janggut di bawah rahang.
-  for (const [x, z, n] of [[0, 1.98, 0.13], [0.05, 1.9, 0.12], [-0.05, 1.9, 0.12], [0.03, 2.07, 0.08], [-0.03, 2.07, 0.08]]) { const p = new T.Vector3(x, 2.73, z); kulit.jumput(rantai, p, p.clone().add(new T.Vector3(x * 0.3, -n, -0.05)), 0.045, 3, 1.7) }
-}
-
 /** Rangka kayu pelana unta (rahl): tiang silang di depan dan belakang punuk, dihubungkan bilah di kedua sisinya. */
 function rangkaPelana() {
-  const g = new T.Group(), kayu = mat('#6e4628'), bulat = new T.SphereGeometry(0.062, 8, 6)
+  const g = new T.Group(), kayu = lembut('#6e4628'), bulat = new T.SphereGeometry(0.062, 14, 10)
   for (const [z, atas] of [[0.5, 2.88], [-0.62, 2.8]]) {
     for (const s of [-1, 1]) g.add(ruas([0.47 * s, 1.9, z], [-0.07 * s, atas, z], 0.046, 0.036, kayu))
     const knop = new T.Mesh(bulat, kayu)
@@ -306,16 +104,16 @@ function buatTali(tebal: number, warna: string) {
 function rumbai(p: number[], panjang: number, warna: string[]) {
   const g = new T.Group()
   warna.forEach((w, i) => {
-    const o = new T.Mesh(new T.ConeGeometry(0.036 + 0.008 * i, panjang * 0.5, 6), mat(w))
+    const o = new T.Mesh(new T.ConeGeometry(0.036 + 0.008 * i, panjang * 0.5, 9), lembut(w))
     o.position.set(0, -panjang * (0.25 + 0.27 * i), 0)
     g.add(o)
   })
   g.position.fromArray(p)
   return g
 }
-const cincinTali = (y: number, z: number, lebar: number, tinggi: number, miring: number, tebal: number, m: T.Material) => {
-  const o = new T.Mesh(new T.TorusGeometry(1, tebal, 5, 16), m)
-  o.scale.set(lebar, tinggi, 1)
+const cincinTali = (y: number, z: number, lebar: number, tinggi: number, miring: number, tebal: number, m: T.Material, busur = Math.PI * 2) => {
+  const kecil = Math.min(lebar, tinggi), o = new T.Mesh(new T.TorusGeometry(1, tebal / kecil, 6, 24, busur), m)
+  o.scale.set(lebar, tinggi, kecil)
   o.position.set(0, y, z)
   o.rotation.x = miring
   return o
@@ -323,21 +121,23 @@ const cincinTali = (y: number, z: number, lebar: number, tinggi: number, miring:
 const MERAH = '#b23c2c', KREM = '#f0dfb6', BIRU = '#3f7f9a'
 /** Halter di kepala: tali di moncong, di dahi, dan di belakang telinga, dengan rumbai di kedua pipi. Letaknya terhadap tulang kepala. */
 function hiasanKepala() {
-  const g = new T.Group(), merah = mat(MERAH), biru = mat(BIRU)
-  g.add(cincinTali(-0.018, 0.38, 0.112, 0.118, 0.12, 0.017, merah), cincinTali(0.075, -0.045, 0.158, 0.185, 0.1, 0.017, merah))
+  const g = new T.Group(), merah = lembut(MERAH), biru = lembut(BIRU)
+  g.add(cincinTali(-0.018, 0.38, 0.122, 0.128, 0.12, 0.017, merah), cincinTali(0.075, -0.045, 0.165, 0.19, 0.1, 0.017, merah))
+  // Tali dahi melengkung di atas kulit dari pipi ke pipi, di depan telinga.
+  const dahi = cincinTali(0.07, -0.035, 0.17, 0.235, 0.72, 0.02, biru, Math.PI)
+  g.add(dahi)
   for (const s of [-1, 1]) {
-    g.add(ruas([0.11 * s, -0.005, 0.38], [0.158 * s, 0.07, -0.04], 0.016, 0.016, merah), ruas([0.158 * s, 0.09, -0.03], [0.12 * s, 0.19, 0.13], 0.015, 0.015, biru))
-    const knop = new T.Mesh(new T.SphereGeometry(0.036, 8, 6), mat(KREM))
-    knop.position.set(0.162 * s, 0.075, -0.035)
-    g.add(knop, rumbai([0.172 * s, 0.05, -0.035], 0.2, [KREM, MERAH, BIRU]))
+    g.add(ruas([0.125 * s, -0.005, 0.38], [0.165 * s, 0.07, -0.04], 0.016, 0.016, merah))
+    const knop = new T.Mesh(new T.SphereGeometry(0.036, 12, 8), lembut(KREM))
+    knop.position.set(0.17 * s, 0.075, -0.035)
+    g.add(knop, rumbai([0.18 * s, 0.05, -0.035], 0.2, [KREM, MERAH, BIRU]))
   }
-  g.add(ruas([-0.12, 0.19, 0.13], [0.12, 0.19, 0.13], 0.018, 0.018, biru))
   return gabung(g)
 }
 /** Kalung di pertengahan leher. Letaknya terhadap tulang tengkuk. */
 function hiasanLeher() {
   const g = new T.Group(), y = 0.42, z = 0.265
-  g.add(cincinTali(y, z, 0.125, 0.16, Math.PI / 2 - 0.12, 0.026, mat(MERAH)), cincinTali(y + 0.045, z, 0.12, 0.155, Math.PI / 2 - 0.12, 0.018, mat(KREM)))
+  g.add(cincinTali(y, z, 0.125, 0.16, Math.PI / 2 - 0.12, 0.026, lembut(MERAH)), cincinTali(y + 0.045, z, 0.12, 0.155, Math.PI / 2 - 0.12, 0.018, lembut(KREM)))
   for (let i = 0; i < 7; i++) { const a = -0.5 + (i / 6) * (Math.PI + 1); g.add(rumbai([Math.cos(a) * 0.135, y - 0.01, z + Math.sin(a) * 0.165], i % 2 ? 0.17 : 0.23, i % 2 ? [KREM, BIRU] : [MERAH, KREM, MERAH])) }
   return gabung(g)
 }
@@ -347,7 +147,9 @@ const DUDUK = new T.Vector3(0, 2.7, -0.5), MATA = 0.88
 export type Unta = ReturnType<typeof buatUnta>
 /** Unta menghadap ke +z. Kulitnya satu mesh utuh yang digerakkan tulang. Wajahnya sengaja tidak dirinci. */
 export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skala?: number; warna?: string; pelana?: boolean } = {}) {
-  const grup = new T.Group(), tulang: T.Bone[] = []
+  const grup = new T.Group()
+  // Urutannya sama dengan nomor tulang di kulit yang dipahat.
+  const tulang: T.Bone[] = []
   grup.rotation.order = 'YXZ'
   const sendi = (induk: T.Object3D, x: number, y: number, z: number) => {
     const t = new T.Bone(), asal = induk.getWorldPosition(new T.Vector3())
@@ -357,21 +159,13 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
     return t
   }
   const badan = sendi(grup, 0, 0, 0), leher = sendi(badan, 0, 1.62, 1), tengkuk = sendi(leher, 0, 1.8, 1.55), kepala = sendi(tengkuk, 0, 2.8, 1.86), ekor = sendi(badan, 0, 1.92, -1.08)
-  const kulit = new Kulit(new T.Color(warna), new T.Color(warna).multiplyScalar(0.72), new T.Color(warna).multiplyScalar(0.44)), rantaiLeher = [0, 1, 2, 3]
-  kulit.tabung(rantaiLeher, 12, BADAN)
-  kulit.tabung(rantaiLeher, 8, KEPALA)
-  kulit.tabung([0, 4], 5, EKOR)
-  kulit.tabung(rantaiLeher, 8, RAHANG)
-  for (const s of [-1, 1]) kulit.tabung(rantaiLeher, 6, TELINGA.map(([x, ...r]) => [x * s, ...r] as Iris))
-  pasangSurai(kulit, rantaiLeher)
   // Unta melangkah dengan dua kaki di sisi yang sama secara bersamaan.
   const kaki = ([[-1, 1], [1, 1], [-1, -1], [1, -1]] as const).map(([s, d]) => {
-    const paha = sendi(grup, 0.28 * s, 1.5, 0.66 * d), betis = sendi(paha, 0.28 * s, 0.77, d > 0 ? 0.66 : -0.82), n = tulang.length
-    kulit.tabung([0, n - 2, n - 1], 8, KAKI[d > 0 ? 'depan' : 'belakang'].map(([x, ...r]) => [x * s, ...r] as Iris))
+    const paha = sendi(grup, 0.28 * s, 1.5, 0.66 * d), betis = sendi(paha, 0.28 * s, 0.77, d > 0 ? 0.66 : -0.82)
     return { paha, betis, s, d }
   })
   grup.updateMatrixWorld(true)
-  grup.add(kulit.jadi(tulang))
+  grup.add(buatKulit(warna, tulang))
   grup.scale.setScalar(skala)
 
   /** Tas di sisi kiri unta (x positif), tempat bekal masuk. */
@@ -379,7 +173,7 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
   if (pelana) {
     badan.add(new T.Mesh(alasPelana(), kain('#a8402f', '#e7c487')))
     for (const s of [-1, 1]) {
-      const kantong = new T.Mesh(karung(0.3, 0.62, 0.84), mat('#7c4f2e')), tutup = new T.Mesh(karung(0.32, 0.17, 0.76), mat('#a8402f'))
+      const kantong = new T.Mesh(karung(0.3, 0.62, 0.84), lembut('#7c4f2e')), tutup = new T.Mesh(karung(0.32, 0.17, 0.76), lembut('#a8402f'))
       kantong.position.set(0.64 * s, 1.6, -0.04)
       tutup.position.set(0.63 * s, 1.88, -0.04)
       ;(s > 0 ? tas : badan).add(kantong, tutup)

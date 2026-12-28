@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { BAB, DAFTAR_BAB } from '../../src/data/bab'
-import { awasi, dekati, isiSimpanan, jalan, jari, kerjakan, lanjut, lompat } from './bantu'
+import { letakPos, PANJANG } from '../../src/dunia/medan'
+import { awasi, dekati, isiSimpanan, jalan, jari, jedaGambar, kerjakan, lanjut, lompat } from './bantu'
 
 test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bekal', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, true)
@@ -74,5 +75,21 @@ for (const bab of DAFTAR_BAB) test(`di HP, Bab ${bab}: semua kitab dicapai hanya
     await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
     await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no) }, no)
     await jalan(page, j, 20)
+  }
+})
+
+// Di HP tegak tombol pandangan ada di baris kedua. Kitab yang jauh bisa tampak tepat di belakangnya, dan ketukan anak malah memindahkan pandangan.
+for (const tunggang of [false, true]) test(`gambar tangan tetap muncul di tikungan dan tidak menunjuk ke atas tombol, ${tunggang ? 'dari punggung unta' : 'dari belakang unta'}`, async ({ page }) => {
+  test.setTimeout(60_000)
+  await isiSimpanan(page, 0, 'kecil', 3, false, { analog: false, tunggang })
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  const di = await lompat(page, 3, { dekat: false, kegiatan: null, panel: null }), tujuan = letakPos[di].u
+  for (let jauh = 19; jauh > 4; jauh -= 1) {
+    await page.evaluate((u) => { const d = (window as any).__dunia; d.pindahKe(u); d.lihatDari.copy(d.kamera.position) }, tujuan - jauh / PANJANG)
+    await jedaGambar(page, 60)
+    const [tampak, kena] = await page.evaluate(() => { const q = (window as any).__dunia.petunjuk()?.dari; return [!!q?.tampak, q && document.elementFromPoint(q.x, q.y)?.tagName] })
+    expect(tampak, `petunjuk ${jauh} meter dari kitab`).toBe(true)
+    expect(kena, `yang ditunjuk ${jauh} meter dari kitab`).toBe('CANVAS')
   }
 })

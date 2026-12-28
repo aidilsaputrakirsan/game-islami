@@ -6,10 +6,10 @@ import { kadarDebu } from './medan'
 // Semua gambarnya dihitung di perangkat, jadi tidak ada yang diunduh, dan semuanya bisa dimatikan tanpa memuat ulang.
 
 const N = 256
-/** Derau -1 sampai 1 yang sambung di keempat tepinya. x dan y dari 0 sampai 1, kisi = banyak petaknya. */
-export function deraUbin(x: number, y: number, kisi: number, benih: number) {
-  const px = x * kisi, py = y * kisi, xi = Math.floor(px), yi = Math.floor(py), u = px - xi, v = py - yi
-  const titik = (i: number, j: number) => hash(((xi + i) % kisi) + benih * 331, ((yi + j) % kisi) + benih * 57)
+/** Derau -1 sampai 1 yang sambung di keempat tepinya. x dan y dari 0 sampai 1, kisi = banyak petaknya, tegak = banyak petaknya ke arah y. */
+export function deraUbin(x: number, y: number, kisi: number, benih: number, tegak = kisi) {
+  const px = x * kisi, py = y * tegak, xi = Math.floor(px), yi = Math.floor(py), u = px - xi, v = py - yi
+  const titik = (i: number, j: number) => hash(((xi + i) % kisi) + benih * 331, ((yi + j) % tegak) + benih * 57)
   const s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v)
   return campur(campur(titik(0, 0), titik(1, 0), s), campur(titik(0, 1), titik(1, 1), s), t) * 2 - 1
 }
@@ -52,6 +52,12 @@ const batu = () => tekstur((x, y, i) => {
   const kasar = deraUbin(x, y, 38, 24) * 0.5 + (hash(i, 12) - 0.5) * 0.5
   return { tinggi: -celah * 0.42 + lapis * 0.1 + kasar * 0.2 + deraUbin(x, y, 16, 25) * 0.2, terang: 0.56 - celah * 0.3 + lapis * 0.05 + kasar * 0.14 + deraUbin(x, y, 8, 26) * 0.14 }
 })
+/** Bulu pendek: helai tipis yang rebah ke bawah, sedikit bergelombang, dan menggumpal di sana-sini. */
+const bulu = () => tekstur((x, y) => {
+  const g = (x + 0.02 * deraUbin(x, y, 5, 41) + 0.006 * deraUbin(x, y, 13, 42) + 1) % 1
+  const helai = deraUbin(g, y, 90, 43, 24) * 0.6 + deraUbin(g, y, 45, 44, 15) * 0.5, gumpal = deraUbin(g, y, 13, 45, 9)
+  return { tinggi: helai * 0.24 + gumpal * 0.3, terang: 0.5 + helai * 0.3 + gumpal * 0.2 }
+})
 /** Gumpalan lembut, dipakai untuk awan dan untuk pasir yang tertiup di tanah. */
 function petaAwan() {
   const data = new Uint8Array(N * N)
@@ -73,6 +79,13 @@ vec3 warnaLangit(vec3 n){
   float h = max(n.y, 0.0), a = max(dot(n, arah), 0.0);
   return mix(atas, ufuk, 1.0 - exp(-0.17 / (h + 0.035))) + sinar * pijar * (pow(a, 4.0) * 0.3 * pow(1.0 - h, 3.0) + pow(a, 24.0) * 0.22 + pow(a, 160.0) * 0.4);
 }`
+/** Kabut berwarna langit di belakangnya. */
+const KABUT = `#if defined(HALUS) && defined(USE_FOG)
+vec3 udaraH = linearToOutputTexel(vec4(warnaLangit(normalize(vDunia - cameraPosition)), 1.0)).rgb;
+gl_FragColor.rgb = mix(gl_FragColor.rgb, udaraH, 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth));
+#else
+#include <fog_fragment>
+#endif`
 type Seragam = Record<string, { value: unknown }>
 
 /**
@@ -139,12 +152,55 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.76, 0.57), smoothstep(0.5, 
 vec3 belokH = datarH ? vec3(miringH.x, 0.0, miringH.y) : sampingH ? vec3(0.0, miringH.y, miringH.x) : vec3(miringH, 0.0);
 normal = normalize(normal - (viewMatrix * vec4(belokH, 0.0)).xyz);
 #endif`)
-      .replace('#include <fog_fragment>', `#if defined(HALUS) && defined(USE_FOG)
-vec3 udaraH = linearToOutputTexel(vec4(warnaLangit(normalize(vDunia - cameraPosition)), 1.0)).rgb;
-gl_FragColor.rgb = mix(gl_FragColor.rgb, udaraH, 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth));
-#else
-#include <fog_fragment>
+      .replace('#include <fog_fragment>', KABUT)
+  }
+}
+
+/**
+ * Bulu hewan. Teksturnya menempel menurut letak kulitnya sebelum digerakkan tulang, jadi bulunya ikut bergerak bersama badannya.
+ * Badannya membulat, jadi ketiga arahnya dicampur supaya tidak ada sambungan yang kelihatan.
+ */
+function pasangBulu(m: T.MeshStandardMaterial, seragam: Seragam) {
+  m.customProgramCacheKey = () => 'bulu'
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, seragam)
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>
+#ifdef HALUS
+varying vec3 vDunia, vKulit, vArahKulit;
 #endif`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef HALUS
+vDunia = (modelMatrix * vec4(transformed, 1.0)).xyz; vKulit = position; vArahKulit = normal;
+#endif`)
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+#ifdef HALUS
+varying vec3 vDunia, vKulit, vArahKulit;
+uniform sampler2D petaBulu;
+${GLSL_LANGIT}
+#endif`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef HALUS
+vec3 bagiB = pow(abs(vArahKulit), vec3(4.0)); bagiB /= bagiB.x + bagiB.y + bagiB.z;
+vec3 sampingB = texture2D(petaBulu, vKulit.zy * 2.1).xyz - 0.5, depanB = texture2D(petaBulu, vKulit.xy * 2.1).xyz - 0.5, atasB = texture2D(petaBulu, vKulit.xz * 2.1).xyz - 0.5;
+float lebarB = texture2D(petaBulu, vec2(vKulit.z + vKulit.x * 0.6, vKulit.y) * 0.62 + 0.3).z - 0.5, jauhB = 1.0 - smoothstep(9.0, 26.0, length(vViewPosition));
+diffuseColor.rgb *= 1.0 + dot(bagiB, vec3(sampingB.z, atasB.z, depanB.z)) * 0.62 * jauhB + lebarB * 0.24;
+#endif`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#ifdef HALUS
+// Kemiringan helainya dihitung di kulit yang diam, lalu dipindahkan ke kulit yang sedang bergerak lewat perubahannya di layar.
+vec3 lerengB = (vec3(0.0, sampingB.y, sampingB.x) * bagiB.x + vec3(atasB.x, 0.0, atasB.y) * bagiB.y + vec3(depanB.xy, 0.0) * bagiB.z) * 0.05 * jauhB;
+vec3 kananB = dFdx(-vViewPosition), naikB = dFdy(-vViewPosition), aB = cross(naikB, normal), bB = cross(normal, kananB);
+float luasB = dot(kananB, aB);
+normal = normalize(abs(luasB) * normal - sign(luasB) * (dot(lerengB, dFdx(vKulit)) * aB + dot(lerengB, dFdy(vKulit)) * bB) * 8.0);
+#endif`)
+      .replace('#include <opaque_fragment>', `#ifdef HALUS
+// Ujung bulu yang halus menangkap cahaya di tepi badannya.
+outgoingLight += pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0) * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * 0.6;
+#endif
+#include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', KABUT)
   }
 }
 
@@ -191,17 +247,21 @@ function buatDebu(banyak: number, jam: { value: unknown }, siang: { value: unkno
 }
 
 /** Teksturnya sama di semua babak, jadi cukup dihitung sekali. */
-let gambar: { pasir: T.DataTexture; batu: T.DataTexture; awan: T.DataTexture } | undefined
+let gambar: Record<'pasir' | 'batu' | 'bulu' | 'awan', T.DataTexture> | undefined
 
 /** Memasang semuanya ke dunia yang sudah jadi. Awalnya mati, dan dinyalakan lewat `atur`. */
 export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
-  gambar ??= { pasir: pasir(), batu: batu(), awan: petaAwan() }
+  gambar ??= { pasir: pasir(), batu: batu(), bulu: bulu(), awan: petaAwan() }
   const g = gambar, kadar = kadarDebu(), peta = { petaPasir: { value: g.pasir }, petaBatu: { value: g.batu } }, hembus = { value: 0 }, bahan = new Set<T.MeshStandardMaterial>()
   const debu = buatDebu(Math.round((kecil ? 170 : 320) * kadar), langit.jam, langit.siang)
   langit.awan.value = g.awan
   adegan.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
-    for (const m of [o.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur && !bahan.has(m)) { bahan.add(m); pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur === 'tanah') }
+    for (const m of [o.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur && !bahan.has(m)) {
+      bahan.add(m)
+      if (m.userData.tekstur === 'bulu') pasangBulu(m, { ...langit, petaBulu: { value: g.bulu } })
+      else pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur === 'tanah')
+    }
   })
   debu.o.visible = false
   adegan.add(debu.o)
@@ -218,7 +278,7 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
       debu.u.skala.value = tinggiLayar / Math.tan((fov * Math.PI) / 360) / 2
     },
     /** Hanya salinannya di kartu grafis yang dilepas. Gambarnya disimpan untuk babak berikutnya. */
-    buang() { g.pasir.dispose(); g.batu.dispose(); g.awan.dispose() },
+    buang() { g.pasir.dispose(); g.batu.dispose(); g.bulu.dispose(); g.awan.dispose() },
   }
 }
 export type Halus = ReturnType<typeof buatHalus>

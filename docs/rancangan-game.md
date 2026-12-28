@@ -320,7 +320,7 @@ Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu 
 
 Dicoba dulu di Bab 5 "Di Makkah". Setelah lancar di HP, dipasang di semua babak. Gaya gambarnya tidak berubah, hanya ditambah:
 
-- **Tekstur pasir dan batu** di tanah, gunung, batu lepas, gua, dinding rumah, batu alas Ka'bah, dan pagar Hijr. Kain dan pintu Ka'bah, Hajar Aswad, hewan, dan orang tidak diberi tekstur. Batu yang disusun pemain juga polos, karena teksturnya menempel di tempat dan tidak ikut bergerak.
+- **Tekstur pasir dan batu** di tanah, gunung, batu lepas, gua, dinding rumah, batu alas Ka'bah, dan pagar Hijr. Unta punya tekstur bulunya sendiri. Kain dan pintu Ka'bah, Hajar Aswad, kambing, dan orang tidak diberi tekstur. Batu yang disusun pemain juga polos, karena teksturnya menempel di tempat dan tidak ikut bergerak.
 - **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Di kebun, padang rumput, dan tepi laut debunya lebih sedikit, dan di tanah yang hijau pasirnya tidak mengalir. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
 - **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya. Awannya ikut berwarna saat subuh, dan hampir tidak terlihat di malam hari.
 
@@ -353,6 +353,17 @@ Peta satu bab dilihat dari atas, satu gambar per babak. Baru ada di Bab 5, sebag
 - Kalau bentang alamnya berubah, jalankan `node scripts/foto-denah.mjs`. `tests/denah.test.ts` gagal kalau letak tandanya ketinggalan, tetapi tidak bisa mengenali bangunan atau warna yang berubah.
 - Bab lain mendapat peta dengan menambahkan nama tempatnya di `src/data/denah.ts`, lalu menjalankan skrip yang sama.
 
+### Bentuk unta
+
+Unta pemain dan unta di perkemahan Bab 3 dibuat menyerupai unta Arab sungguhan. Sebelumnya badannya tersusun dari delapan tabung bersudut, jadi sambungan kakinya patah dan warnanya rata.
+
+- **Badannya satu kulit yang menyatu**, dengan punuk, otot bahu dan paha, bantalan di dada dan lutut, dan telapak berjari dua. Bulu panjangnya ada di tenggorokan, tengkuk, ubun-ubun, dan dagu.
+- **Warnanya tidak rata.** Lekukan lebih gelap, dan surai, ujung punuk, lutut, dan ujung ekor lebih tua. Kalau gambar lebih halus menyala, kulitnya bertekstur bulu yang ikut bergerak bersama badannya.
+- **Wajahnya tetap tidak dirinci**: tanpa mata, lubang hidung, dan mulut. Bentuknya dilihat dari semua sisi, saat berdiri, berjalan, duduk, makan, dan menoleh.
+- **Bebannya hampir sama.** Dibandingkan dengan unta sebelumnya, bebannya naik paling banyak 0,08 ms per gambar di ukuran HP, dan tidak terukur di ukuran laptop.
+
+Kulitnya dihitung sekali oleh `scripts/pahat-unta.mjs` dan disimpan di `src/dunia/pahatanUnta.ts` (sekitar 115 KB), jadi HP tidak menghitungnya lagi. Kalau `src/dunia/irisUnta.ts` atau bentuk di skrip itu diubah, jalankan lagi skripnya.
+
 ### Jejak kaki unta
 
 Unta pemain meninggalkan jejak di pasir, supaya tanahnya terasa lembut dan pemain bisa melihat jalan yang sudah ia lewati.
@@ -368,7 +379,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 
 | Bagian | Cara kerja |
 |---|---|
-| Kode, gaya, font, ikon, dan peta (sekitar 2,1 MB) | Disimpan saat game pertama kali dibuka |
+| Kode, gaya, font, ikon, dan peta (sekitar 2,2 MB) | Disimpan saat game pertama kali dibuka |
 | Rekaman narator (sekitar 22 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
@@ -430,7 +441,7 @@ Sekali saja di awal, setelah push pertama: buka Settings → Pages di GitHub, pi
 | Penanda pos berupa kitab di atas rehal, bukan titik cahaya | Cahaya di dalam gua bisa disalahartikan sebagai simbol malaikat atau Nabi ﷺ |
 | Pemain selalu menjadi dirinya sendiri. Untanya milik pemain, bukan unta siapa pun di dalam kisah | Pemain tidak memerankan Nabi ﷺ atau sahabat |
 | Wahyu, ibadah, dan wafatnya Nabi ﷺ tidak dijadikan permainan | Menjaga adab |
-| Unta dan kambing ditampilkan sederhana, tanpa rincian wajah | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mengecualikan gambar digital dan mainan anak dari larangan menggambar makhluk bernyawa. Tetap perlu ditanyakan ke ustaz |
+| Badan unta dibuat menyerupai aslinya, dan kambing tetap sederhana. Keduanya tanpa rincian wajah: tidak ada mata, lubang hidung, atau mulut | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mengecualikan gambar digital dan mainan anak dari larangan menggambar makhluk bernyawa. Tetap perlu ditanyakan ke ustaz |
 | Perang tidak dimainkan. Pemain mempelajari medan dan pelajarannya | Menjaga adab dan menghindari ucapan atau adegan karangan |
 | Tanpa musik. Game memakai suara angin, ketukan kayu, dan narator | [Islam Q&A 310089](https://islamqa.info/ar/answers/310089) mensyaratkan game bebas musik |
 
@@ -508,16 +519,16 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 530 uji isi, medan, peta, narasi, soal kegiatan, warga, gerak unta, jejak, dan tekstur lulus.
-- 327 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 535 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, jejak, dan tekstur lulus.
+- 329 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 394 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 300 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
+- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
 - Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan, dan di HP tegak juga hanya dengan mengetuk tempat yang ditunjuk gambar tangan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kelima bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
-- Kode game sekitar 360 kB setelah gzip, belum termasuk font dan rekaman suara.
+- Kode game sekitar 440 kB setelah gzip, termasuk bentuk untanya, dan belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan

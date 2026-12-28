@@ -1169,6 +1169,8 @@ export class Dunia {
     const v = this.v.copy(p).project(this.kamera), k = this.kanvas.getBoundingClientRect()
     return { x: k.left + ((v.x + 1) / 2) * k.width, y: k.top + ((1 - v.y) / 2) * k.height, tampak: v.z < 1 }
   }
+  /** Tidak tertutup tombol. Di HP tegak tombol pandangan ada di baris kedua, dan kitab yang jauh bisa tepat di belakangnya. */
+  private bebas(q: Titik) { return document.elementFromPoint(q.x, q.y) === this.kanvas }
   /** Titik awal dan akhir sentuhan yang benar, dalam piksel. Dipakai petunjuk tangan dan uji otomatis. */
   petunjuk() {
     if (this.tunggu) return null
@@ -1179,7 +1181,7 @@ export class Dunia {
       if (Math.hypot(t.x - this.pos.x, t.z - this.pos.z) < 13) {
         const dari = this.keLayar(new T.Vector3(t.x, t.y + 0.5, t.z))
         // Setelah berkeliling, atau di jalan yang menikung, kitab yang dekat pun bisa berada di luar layar.
-        if (dari.tampak && dari.x > k.left + 30 && dari.x < k.right - 30 && dari.y > k.top + 60 && dari.y < k.bottom - 30) return { dari, ke: undefined }
+        if (dari.tampak && dari.x > k.left + 30 && dari.x < k.right - 30 && dari.y > k.top + 60 && dari.y < k.bottom - 30 && this.bebas(dari)) return { dari, ke: undefined }
         const lain = this.peta ? this.tunjukSisi(k) : this.tunjukSejajar(k, t)
         if (this.peta || lain.tampak) return { dari: lain, ke: undefined }
       }
@@ -1192,9 +1194,10 @@ export class Dunia {
         dari = this.keLayar(new T.Vector3(p.x, tinggi(p.x, p.z) + 0.1, p.z))
         // Kalau di titik itu ada orang yang bisa disapa, ketukannya membuka percakapan, bukan berjalan. Jadi dicari titik lain.
         if (this.dekatWarga !== null && this.warga.kena(this.bidik(dari.x, dari.y)) === this.dekatWarga) continue
-        if (dari.x > k.left + 50 && dari.x < k.right - 70 && dari.y > k.top + 90 && dari.y < k.bottom - 60) break
+        if (dari.x > k.left + 50 && dari.x < k.right - 70 && dari.y > k.top + 90 && dari.y < k.bottom - 60 && this.bebas(dari)) break
       }
-      dari.tampak &&= dari.x > k.left && dari.x < k.right && dari.y > k.top + 60 && dari.y < k.bottom
+      dari.tampak &&= dari.x > k.left && dari.x < k.right && dari.y > k.top + 60 && dari.y < k.bottom && this.bebas(dari)
+      if (!this.peta && !dari.tampak) dari = this.tunjukTanah(k, t)
       if (this.peta && !dari.tampak) dari = this.tunjukSisi(k)
       return { dari, ke: undefined }
     }
@@ -1209,7 +1212,18 @@ export class Dunia {
     const sisi = sisiJalur(t, diJalur(t.u))
     for (const s of [0.6, 0.3, 0, -0.3]) for (const m of [SEJAJAR - 0.6, 0, 0.6 - SEJAJAR]) {
       const p = diSamping(t.u + (Math.sign(this.arah) * m) / PANJANG, sisi * s), q = this.keLayar(new T.Vector3(p.x, tinggi(p.x, p.z) + 0.1, p.z))
-      if (q.tampak && q.x > k.left + 40 && q.x < k.right - 40 && q.y > k.top + 90 && q.y < k.bottom - 60) return q
+      if (q.tampak && q.x > k.left + 40 && q.x < k.right - 40 && q.y > k.top + 90 && q.y < k.bottom - 60 && this.bebas(q)) return q
+    }
+    return { x: 0, y: 0, tampak: false }
+  }
+  /** Dari punggung unta, jalan yang menikung bisa keluar dari layar. Ketukan di luar jalan membawa unta ke titik jalan terdekatnya, jadi yang ditunjuk tanah mana pun yang membuatnya maju. */
+  private tunjukTanah(k: DOMRect, t: { u: number }) {
+    const mata = this.kamera.getWorldDirection(this.v), depan = Math.atan2(mata.x, mata.z)
+    for (const jauh of [6, 9, 13, 4]) for (const g of [0, 0.2, -0.2, 0.4, -0.4]) {
+      const x = this.pos.x + Math.sin(depan + g) * jauh, z = this.pos.z + Math.cos(depan + g) * jauh
+      if ((terdekat(x, z).u - this.u) * Math.sign(t.u - this.u) * PANJANG < 1.5) continue
+      const q = this.keLayar(new T.Vector3(x, tinggi(x, z) + 0.1, z))
+      if (q.tampak && q.x > k.left + 40 && q.x < k.right - 40 && q.y > k.top + 90 && q.y < k.bottom - 40 && this.bebas(q)) return q
     }
     return { x: 0, y: 0, tampak: false }
   }
@@ -1221,7 +1235,7 @@ export class Dunia {
       const t = this.peta!.bisa(this.pos.x + Math.sin(depan + s * g) * 5.5, this.pos.z + Math.cos(depan + s * g) * 5.5)
       if (Math.hypot(t.x - this.pos.x, t.z - this.pos.z) < 2.5) continue
       dari = this.keLayar(new T.Vector3(t.x, tinggi(t.x, t.z) + 0.1, t.z))
-      dari.tampak &&= dari.x > k.left + 40 && dari.x < k.right - 40 && dari.y > k.top + 90 && dari.y < k.bottom - 40
+      dari.tampak &&= dari.x > k.left + 40 && dari.x < k.right - 40 && dari.y > k.top + 90 && dari.y < k.bottom - 40 && this.bebas(dari)
       if (dari.tampak) break
     }
     return dari

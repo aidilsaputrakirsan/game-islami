@@ -33,7 +33,7 @@ export default defineConfig({
   define: { __MB_SUARA__: Math.round(mb) },
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 650,
+    chunkSizeWarningLimit: 800,
     rollupOptions: { output: { manualChunks: (id) => (id.includes('node_modules/three/') ? 'three' : undefined) } },
   },
 })
