@@ -23,7 +23,7 @@ export type Tengara = {
   lihat?: Partial<Record<IdLihat, Lihat>>
 }
 /** tempat = letak bendanya, bingkai = pandangan kamera saat pemain melihatnya. */
-export type Lihat = { tempat: { x: number; z: number }; /** Sedekat apa untanya supaya bendanya bisa dilihat, dalam meter. */ jangkau: number; bingkai: Bingkai; /** Kosong = selalu ada. */ ada?: () => boolean }
+export type Lihat = { tempat: { x: number; z: number }; /** Sedekat apa untanya supaya bendanya bisa dilihat, dalam meter. */ jangkau: number; bingkai: Bingkai | ((unta: { x: number; y: number; z: number; hadap: number }, tegak: boolean) => Bingkai); /** Kosong = selalu ada. */ ada?: () => boolean; /** Unta pemainnya ikut dilihat, jadi tidak disembunyikan. */ unta?: true }
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, ...lain })
 /** Tinggi tanah yang paling tinggi di dalam lingkaran berjari-jari `r`, supaya lantainya tidak tertembus tanah. */
 const tertinggi = ({ titik }: Tempat, r: number) => Math.max(...[0, 0.35, 0.7, 1].flatMap((k) => Array.from({ length: 12 }, (_, i) => titik(Math.cos(i * 0.524) * r * k, Math.sin(i * 0.524) * r * k).y)))

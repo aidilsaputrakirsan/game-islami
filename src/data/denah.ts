@@ -34,7 +34,7 @@ export const DENAH: Record<NomorBab, Bagian[]> = {
   1: [
     { nama: 'Rumah-rumah', tempat: [rumah(-33, 22)] },
     { nama: 'Pinggir lembah', tempat: [{ nama: 'Kandang', ikon: 'kandang', dari: 'kandang', di: [18, -3, 0], sisi: 'bawah' }] },
-    { nama: 'Jalan sepi', tempat: [{ ...rumah(-8, 40), sisi: 'bawah' }] },
+    { nama: 'Jalan sepi', tempat: [rumah(1, 32.4)] },
   ],
   2: [
     { nama: 'Padang gembala', tempat: [{ nama: 'Kandang', ikon: 'kandang', dari: 'kandang', di: [16, 0, 0], sisi: 'bawah' }, { nama: 'Sumur', ikon: 'sumur', dari: 'sumur', di: [0, 0, 3], sisi: 'atas' }] },

@@ -184,7 +184,7 @@ for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab $
     // Titik kalimatnya baru bisa ditekan setelah kisahnya habis, jadi kisahnya dipercepat dulu. Sesudah itu lajunya dibuat biasa, supaya kalimatnya diam selama diperiksa.
     await page.evaluate(() => { (window as any).__lajuBaca = 12 })
     // Kegiatannya langsung dianggap tuntas, karena yang diperiksa di sini hanya pandangan kisahnya.
-    await page.evaluate((k) => { const d = (window as any).__dunia; if (k) { d.mulaiKegiatan(k, 'kecil'); d.akhiriKegiatan(true) } (window as any).__toko.setState({ panel: 'baca', kegiatan: null }) }, p.kegiatan)
+    await page.evaluate((k) => { const d = (window as any).__dunia; if (k) { d.mulaiKegiatan(k, 'kecil'); d.akhiriKegiatan(true) } (window as any).__toko.setState({ panel: 'baca', kegiatan: null }) }, p.singgah ? undefined : p.kegiatan)
     await expect(page.getByRole('dialog').getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: /Lanjutkan perjalanan|Selesaikan bab/ })).toBeEnabled({ timeout: 12_000 })
     await page.evaluate(() => { (window as any).__lajuBaca = 1 })

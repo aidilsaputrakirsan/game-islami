@@ -115,6 +115,14 @@ const SHAMELA = [
   // Tumbuhan di daerah Makkah.
   ['bukhari-1834', 1681, 2933, '١٨٣٤ - '],
   ['bukhari-1889', 1681, 3017, '١٨٨٩ - '],
+  ['fath-4-49', 1673, 2339, 'نبت معروف عند أهل مكة طيب الريح'],
+  // Membantu seorang ibu membawa air di Bab 1.
+  ['bukhari-5971', 1681, 8942, '٥٩٧١ - '],
+  ['muslim-2548', 1727, 6435, '(٢٥٤٨)'],
+  ['fath-10-402', 1673, 6163, 'والصواب الأول'],
+  ['nawawi-16-102', 1711, 3593, 'كثرة تعبها عليه'],
+  ['bukhari-344', 1681, 588, '٣٤٤ - '],
+  ['fath-1-452', 1673, 938, 'قربة كبيرة'],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],
@@ -133,7 +141,7 @@ const SHAMELA = [
   ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
   ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
@@ -150,7 +158,7 @@ const HADITHPROPHET = [
 // Bukhari 3906 adalah lanjutan 3905 dari Ibnu Syihab, dan situs ini menerjemahkan keduanya dalam satu halaman bernomor 3905.
 const SEKALIAN = { 34569: { nomor: 3906, isiArab: 'جاءنا رسل كفار قريش' } }
 // [nomor surat, ayat pertama, ayat terakhir]
-const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1], [9, 40, 40]]
+const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1], [9, 40, 40], [88, 17, 20]]
 
 const ambil = async (url) => {
   const r = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })

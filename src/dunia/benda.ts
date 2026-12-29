@@ -186,6 +186,50 @@ export const benda = {
     g.add(new T.Mesh(new T.TorusGeometry(0.19, 0.035, 5, 12).rotateX(Math.PI / 2).translate(0, 0.26, 0), mat('#b98d4f')))
     return bayang(g)
   },
+  /**
+   * Kantung air besar dari kulit, seperti dua kantung di kanan dan kiri unta yang disebut di Shahih al-Bukhari 344. Lembar tengahnya kulit tambahan (Fathul Bari 1/452).
+   * Pipih ke arah x, supaya menempel di sisi unta. Lehernya diikat, dan alasnya di y = 0.
+   */
+  kirbat: () => {
+    const kulit = mat('#8a5836', { flatShading: false, roughness: 0.78 }), tambahan = mat('#a26f45', { flatShading: false, roughness: 0.82 }), tali = mat('#dcc393')
+    const badan = (tebal: number, lebar: number) => {
+      const g = new T.SphereGeometry(1, 26, 18), p = g.getAttribute('position') as T.BufferAttribute
+      const tumpul = (n: number, k: number) => Math.sign(n) * Math.abs(n) ** k
+      for (let i = 0; i < p.count; i++) {
+        const y = tumpul(p.getY(i), 0.8), z = tumpul(p.getZ(i), 0.78)
+        // Airnya mengumpul di bawah, jadi bagian bawahnya lebih gemuk.
+        p.setXYZ(i, p.getX(i) * tebal * (1 - 0.3 * y), 0.37 + y * 0.37, z * lebar * (1 - 0.13 * y))
+      }
+      g.computeVertexNormals()
+      return g
+    }
+    const jahitan = new T.TorusGeometry(1, 0.03, 5, 30).rotateY(Math.PI / 2).scale(0.5, 0.375, 0.325).translate(0, 0.365, 0)
+    // Dililit tali dua kali, supaya jelas terbaca sebagai barang bawaan.
+    const lilit = (y: number, k: number) => new T.Mesh(new T.TorusGeometry(1, 0.05, 6, 34).rotateX(Math.PI / 2).scale(0.178 * k, 0.42, 0.335 * k).translate(0, y, 0), tali)
+    const g = new T.Group().add(new T.Mesh(badan(0.17, 0.33), kulit), new T.Mesh(badan(0.178, 0.15), tambahan), new T.Mesh(jahitan, tali), lilit(0.24, 1.03), lilit(0.5, 0.97))
+    const leher = new T.Group().add(new T.Mesh(new T.CylinderGeometry(0.066, 0.075, 0.12, 10).translate(0, 0.05, 0), kulit), new T.Mesh(new T.TorusGeometry(0.052, 0.02, 6, 12).rotateX(Math.PI / 2).translate(0, 0.1, 0), tali), new T.Mesh(new T.CylinderGeometry(0.085, 0.04, 0.07, 10).translate(0, 0.145, 0), kulit))
+    leher.position.set(0, 0.68, 0.17)
+    leher.rotation.x = 0.5
+    // Tali untuk menggantungkannya di pelana.
+    const gantungan = new T.Mesh(new T.TorusGeometry(0.17, 0.016, 5, 14, Math.PI).rotateY(Math.PI / 2).translate(0, 0.69, -0.06), tali)
+    return gabung(g.add(leher, gantungan))
+  },
+  /** Serumpun rumput idzkhir: batangnya tipis dan tegak (Fathul Bari 4/49). ikat = sudah dipotong dan diikat. */
+  idzkhir: (ikat = false, benih = 0) => {
+    const g = new T.Group(), warna = [mat('#b5ad62'), mat('#99a052'), mat('#cbbb78')]
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4 + benih, r = (ikat ? 0.028 : 0.05) * Math.sqrt(i), t = 0.62 + ((i * 7 + benih) % 5) * 0.09, rebah = ikat ? 0.5 : 1.7, o = new T.Mesh(new T.CylinderGeometry(0.006, 0.014, t, 4).translate(0, t / 2, 0), warna[i % 3])
+      o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
+      o.rotation.set(Math.sin(a) * r * rebah, 0, -Math.cos(a) * r * rebah)
+      // Ujungnya berbulir kecil.
+      const bulir = new T.Mesh(new T.ConeGeometry(0.02, 0.13, 4).translate(0, t + 0.04, 0), warna[2])
+      bulir.position.copy(o.position)
+      bulir.rotation.copy(o.rotation)
+      g.add(o, bulir)
+    }
+    if (ikat) g.add(new T.Mesh(new T.TorusGeometry(0.15, 0.024, 5, 14).rotateX(Math.PI / 2).translate(0, 0.33, 0), mat('#8d6a3c')))
+    return gabung(g)
+  },
   tikar: (p: number, l: number, dasar = '#a8402f', garis = '#f0d9a4') => {
     const o = new T.Mesh(new T.BoxGeometry(p, 0.05, l), kain(dasar, garis, 6))
     o.receiveShadow = true

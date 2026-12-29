@@ -172,6 +172,9 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
     }
     badan.add(tas, rangkaPelana())
   }
+  /** Barang yang digantungkan pemain di pelananya. Ikut bergoyang bersama badannya. */
+  const beban = new T.Group()
+  badan.add(beban)
   /** Tali kekang dari moncong ke tiang pelana. */
   const kekang = pelana ? buatTali(0.02, '#e0c38c') : null, moncong = new T.Vector3(0.1, 2.785, 2.24).sub(new T.Vector3(0, 2.8, 1.86)), ikat = new T.Vector3(0.05, 2.82, 0.52), ujung = new T.Vector3()
   if (kekang) {
@@ -183,9 +186,11 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
 
   let sikap = sikapDuduk(0)
   const m = new T.Matrix4(), putar = new T.Quaternion(), miringnya = new T.Euler(), satu = new T.Vector3(1, 1, 1), geser = new T.Vector3()
-  let fase = 0, tunduk = 0, turun = 0, cepat = 0, merumput = 0, menoleh = 0, sisaMakan = 0, sisaElus = 0, arahElus = 1
+  let fase = 0, tunduk = 0, turun = 0, cepat = 0, merumput = 0, menoleh = 0, sisaMakan = 0, sisaElus = 0, arahElus = 1, sebelah = 0
   return {
-    grup, tas,
+    grup, tas, beban,
+    /** Beban yang berat sebelah: 1 = condong ke kirinya (x positif), -1 = ke kanannya, 0 = seimbang. */
+    berat: 0,
     /** Yang diminta: duduk atau berdiri. Gerakannya mengikuti pelan-pelan. */
     duduk: false,
     /** 0 = berdiri, 1 = duduk. */
@@ -250,7 +255,8 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
       badan.position.y = sikap.y + Math.abs(Math.sin(fase)) * (0.05 + 0.05 * lari) * k + Math.sin(jam * 1.5) * 0.012
       badan.position.z = sikap.z
       badan.rotation.x = sikap.condong
-      badan.rotation.z = Math.sin(fase) * 0.035 * k
+      sebelah += (this.berat - sebelah) * (1 - Math.exp(-dt * 5))
+      badan.rotation.z = Math.sin(fase) * 0.035 * k - sebelah * 0.085
       // Di lereng, badan yang duduk ikut miring supaya dadanya tidak menembus tanah.
       grup.rotation.x = -miring * turun
       tunduk += (this.lelah - tunduk) * (1 - Math.exp(-dt * 2.5))

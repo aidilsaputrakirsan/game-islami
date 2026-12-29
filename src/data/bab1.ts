@@ -11,7 +11,7 @@ export const bab1: Bab = {
   babak: [
     { judul: 'Rumah-rumah Makkah', dari: 0, gambar: 'kota' },
     { judul: 'Di pinggir lembah', dari: 2, gambar: 'kota', ucap: 'b1-28-babak-lembah' },
-    { judul: 'Jalan yang sepi', dari: 4, gambar: 'kota', ucap: 'b1-45-babak-sepi' },
+    { judul: 'Jalan yang sepi', dari: 4, gambar: 'kota', ucap: 'b1-46-babak-ibu' },
   ],
   ilustrasi: 'Bentuk lembah, gunung, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
   penutup: {
@@ -178,7 +178,38 @@ export const bab1: Bab = {
       status: 'shahih',
       kisah: 'b1-50-ziarah-kisah',
       adegan: ['kampung', 'lembah', 'kitab'],
-      catatan: 'Hadits ini tidak menyebut letak makamnya, jadi makam tidak digambarkan. Bagian tentang izin memohonkan ampun sebaiknya dibaca bersama orang tua atau guru.',
+      kegiatan: 'kantung',
+      kuisBesar: true,
+      singgah: {
+        judul: 'Membantu seorang ibu',
+        antar: 'Mengantar ke rumahnya',
+        pesan: {
+          judul: 'Berbakti kepada ibu',
+          ucap: 'b1-66-air-kisah',
+          kutipan: {
+            arab: 'جَاءَ رَجُلٌ إِلَى رَسُولِ اللهِ ﷺ ، فَقَالَ: يَا رَسُولَ اللهِ، مَنْ أَحَقُّ بِحُسْنِ صَحَابَتِي؟ قَالَ: أُمُّكَ، قَالَ: ثُمَّ مَنْ؟ قَالَ أُمُّكَ، قَالَ: ثُمَّ مَنْ؟ قَالَ: أُمُّكَ، قَالَ: ثُمَّ مَنْ؟ قَالَ: ثُمَّ أَبُوكَ',
+            rujukan: { label: 'Shahih al-Bukhari 5971', sumber: 'bukhari-5971' },
+          },
+          terjemah: {
+            teks: '"Wahai Rasulullah, siapakah orang yang paling berhak aku pergauli dengan baik?" Beliau bersabda, "Ibumu." Orang itu bertanya lagi, "Lalu siapa?" Beliau menjawab, "Ibumu." Orang itu bertanya lagi, "Kemudian siapa?" Nabi bersabda, "Ibumu." Orang itu bertanya lagi, "Lalu siapa?" Beliau bersabda, "Bapakmu."',
+            sumber: 'hadeethenc-4182',
+          },
+          jugaDi: ['Shahih Muslim 2548'],
+          ulama: [{
+            nama: 'an-Nawawi',
+            teks: 'Ibu didahulukan karena ia banyak bersusah payah untuk anaknya, serta karena kasih sayang dan pelayanannya. Ia menanggung beratnya mengandung, melahirkan, menyusui, lalu mendidiknya.',
+            arab: 'وَسَبَبُ تَقْدِيمِ الْأُمِّ كَثْرَةُ تَعَبِهَا عَلَيْهِ وَشَفَقَتُهَا وَخِدْمَتُهَا وَمُعَانَاةُ الْمَشَاقِّ فِي حَمْلِهِ ثُمَّ وَضْعِهِ ثُمَّ إِرْضَاعِهِ ثُمَّ تَرْبِيَتِهِ',
+            rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-16-102' },
+          }, {
+            nama: "Qadhi 'Iyadh",
+            teks: 'Mayoritas ulama berpendapat bakti kepada ibu lebih utama daripada kepada ayah. Ada yang berpendapat keduanya sama, dan ada yang menukilnya dari Imam Malik. Pendapat yang pertama itulah yang benar.',
+            arab: 'وَذَهَبَ الْجُمْهُورُ إِلَى أَنَّ الْأُمَّ تَفْضُلُ الْبِرِّ عَلَى الْأَبِ، وَقِيلَ: يَكُونُ بِرُّهُمَا سَوَاءً، وَنَقَلَهُ بَعْضُهُمْ عَنْ مَالِكٍ وَالصَّوَابُ الْأَوَّلُ',
+            rujukan: { label: 'Fathul Bari', sumber: 'fath-10-402' },
+          }],
+        },
+        lalu: 'b1-67-ziarah-ajak',
+      },
+      catatan: 'Hadits ini tidak menyebut letak makamnya, jadi makam tidak digambarkan. Bagian tentang izin memohonkan ampun sebaiknya dibaca bersama orang tua atau guru. Ibu yang dibantu di jalan adalah warga biasa di dalam game, bukan siapa pun di dalam kisah. Mengantar airnya hanya latihan berbuat baik kepada seorang ibu. Air yang dibawa dalam dua kantung kulit di kanan dan kiri unta mengikuti Shahih al-Bukhari 344.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Menurut hadits ini, ziarah kubur mengingatkan kita pada apa?',

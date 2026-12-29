@@ -1,0 +1,27 @@
+{
+  "arab": "Quran.com (Utsmani)",
+  "terjemah": "Kementerian Agama RI, lewat QuranEnc.com versi 1.0.1",
+  "url": "https://quranenc.com/id/browse/indonesian_affairs/88",
+  "ayat": [
+    {
+      "kunci": "88:17",
+      "arab": "أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ",
+      "arti": "Maka tidakkah mereka memperhatikan unta, bagaimana diciptakan?"
+    },
+    {
+      "kunci": "88:18",
+      "arab": "وَإِلَى ٱلسَّمَآءِ كَيْفَ رُفِعَتْ",
+      "arti": "Dan langit, bagaimana ditinggikan?"
+    },
+    {
+      "kunci": "88:19",
+      "arab": "وَإِلَى ٱلْجِبَالِ كَيْفَ نُصِبَتْ",
+      "arti": "Dan gunung-gunung bagaimana ditegakkan?"
+    },
+    {
+      "kunci": "88:20",
+      "arab": "وَإِلَى ٱلْأَرْضِ كَيْفَ سُطِحَتْ",
+      "arti": "Dan bumi bagaimana dihamparkan?"
+    }
+  ]
+}

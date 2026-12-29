@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { BAB, DAFTAR_BAB } from '../../src/data/bab'
 import { letakPos, PANJANG } from '../../src/dunia/medan'
-import { awasi, dekati, isiSimpanan, jalan, jari, jedaGambar, kerjakan, lanjut, lompat } from './bantu'
+import { awasi, dekati, isiSimpanan, jalan, jari, jedaGambar, kerjakan, lanjut, lompat, sudahSinggah } from './bantu'
 
 test('di HP: satu jari cukup untuk berjalan, menggeser fajar, dan menyiapkan bekal', async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, true)
@@ -53,7 +53,7 @@ for (const [no, nama] of [[2, 'menghitung empat puluh tahun'], [5, 'membersihkan
   await lanjut(page, no)
   expect(masalah).toEqual([])
 })
-for (const [no, nama] of [[0, 'menyusun nampan nasab'], [1, 'menyalakan tujuh lentera'], [2, 'memberi makan kambing']] as const) test(`di HP, Bab 1: ${nama} dengan ketukan`, async ({ page }) => {
+for (const [no, nama] of [[0, 'menyusun nampan nasab'], [1, 'menyalakan tujuh lentera'], [2, 'memberi makan kambing'], [4, 'membantu ibu pembawa air']] as const) test(`di HP, Bab 1: ${nama} dengan ketukan`, async ({ page }) => {
   const masalah = awasi(page), j = await jari(page, true)
   await isiSimpanan(page, no, 'kecil', 1)
   await page.goto('/')
@@ -75,6 +75,11 @@ for (const bab of DAFTAR_BAB) test(`di HP, Bab ${bab}: semua kitab dicapai hanya
     await lompat(page, no, { dekat: false, kegiatan: null, panel: null })
     await page.evaluate((no) => { const d = (window as any).__dunia; d.mulaiDari(no) }, no)
     await jalan(page, j, 20)
+    if (!pos[no].singgah) continue
+    // Yang pertama dicapai tempat singgahnya. Setelah itu kitabnya sendiri.
+    await sudahSinggah(page, no)
+    await jalan(page, j, 20)
+    expect(await page.evaluate(() => (window as any).__toko.getState().panel)).toBe('baca')
   }
 })
 

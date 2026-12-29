@@ -280,7 +280,7 @@ test('melihat dari dekat: naratornya menjelaskan, haditsnya tampil, dan kemajuan
     await page.getByRole('button', { name: 'Lihat dari dekat' }).click()
     await expect(kartu.getByRole('heading', { name: LIHAT[id].judul })).toBeVisible()
     await expect(kartu.getByText(NARASI[LIHAT[id].ucap])).toBeVisible()
-    await expect(kartu.getByText(LIHAT[id].kutipan.rujukan.label)).toBeVisible()
+    await expect(kartu.getByText(LIHAT[id].kutipan!.rujukan.label)).toBeVisible()
     // Selama melihat, tidak ada orang di gambar, dan nama beliau ﷺ juga tidak ikut tampil di sana.
     await page.waitForTimeout(700)
     expect(await page.evaluate(() => { const d = (window as any).__dunia; return { orang: d.warga.semua.some((a: any) => a.o.grup.visible), nama: d.tulisan.some((m: any) => m?.visible) } })).toEqual({ orang: false, nama: false })

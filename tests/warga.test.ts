@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { AYAT, NAMA_SURAH } from '../src/data/ayat'
 import { BAB, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { LIHAT } from '../src/data/lihat'
@@ -51,7 +52,13 @@ describe('ucapan warga', () => {
       // Setelah direkam, teks di layar harus sama dengan yang diucapkan.
       if (SUARA_WARGA.has(id)) expect(NARASI[id], id).toBe(teks)
     }
-    for (const id of SUARA_WARGA) expect(baris.map((b) => b.id)).toContain(id)
+    // Naskah tambahan Bab 1 memuat narator dan ibu pembawa air dalam satu tabel.
+    const tambahan = susun(baca('bab-1-tambahan')), ibu = tambahan.filter((b) => b.peran === 'Perempuan')
+    expect(tambahan.map((b) => b.no), 'melanjutkan nomor terakhir Bab 5').toEqual(tambahan.map((_, i) => 203 + i))
+    for (const p of [PENDAMPING.kantung!, PENDAMPING.antar!]) { expect(p.peran).toBe('Ibu pembawa air'); expect(perempuan(p.busana)).toBe(true) }
+    for (const { id, teks } of ibu) { expect(NARASI[id], id).toBe(teks); expect(ucapanWarga(teks), id).toBe(true); expect(teks, id).not.toMatch(/ketuk|geser|Nabi|Aminah|ibunda/i) }
+    for (const b of tambahan) expect(SUARA_WARGA.has(b.id), b.id).toBe(b.peran === 'Perempuan')
+    for (const id of SUARA_WARGA) expect([...baris, ...ibu].map((b) => b.id)).toContain(id)
   })
   it('orang hanya disorot saat kisahnya tentang penduduk Makkah atau orang Quraisy secara umum', () => {
     // Daftarnya ditulis tangan, supaya kalimat baru harus dibaca dulu sebelum boleh memperlihatkan orang.
@@ -62,16 +69,25 @@ describe('ucapan warga', () => {
   })
 })
 describe('yang bisa dilihat dari dekat', () => {
-  for (const [id, l] of Object.entries(LIHAT)) it(`${l.judul}: haditsnya dari Bukhari atau Muslim dan sama persis dengan edisi cetak`, () => {
-    const { sumber, label } = l.kutipan.rujukan, s = JSON.parse(readFileSync(new URL(`../data/sumber/${sumber}.json`, import.meta.url), 'utf8'))
-    expect(sumber).toMatch(/^(bukhari|muslim)-\d+$/)
-    expect(label.match(/\d+$/)![0]).toBe(sumber.split('-')[1])
-    expect(rapi(s.teks), id).toContain(rapi(l.kutipan.arab))
-    expect(INFO_SUMBER[sumber]).toEqual({ juz: s.juz, halaman: s.halaman, url: s.url, edisi: s.edisi })
+  it.each(Object.entries(LIHAT))('%s: naratornya singkat dan ada di naskah pengisi suara', (id, l) => {
     // Dibacakan sambil berdiri di depannya, jadi kalimatnya pendek.
     expect(NARASI[l.ucap].split(/\s+/).length, id).toBeLessThanOrEqual(28)
     for (const k of kalimat(l.ucap)) expect(k.split(/\s+/).length, k).toBeLessThanOrEqual(16)
-    expect(baca('bab-5'), id).toContain(`\`${l.ucap}.mp3\``)
+    expect(baca('bab-5') + baca('bab-1-tambahan'), id).toContain(`\`${l.ucap}.mp3\``)
+    expect(!!l.kutipan !== !!l.ayat, 'dasarnya satu: hadits atau ayat').toBe(true)
+  })
+  for (const [id, l] of Object.entries(LIHAT)) if (l.ayat) it(`${l.judul}: ayatnya sama persis dengan sumbernya`, () => {
+    const a = AYAT[l.ayat!], s = JSON.parse(readFileSync(new URL(`../data/sumber/${l.ayat}.json`, import.meta.url), 'utf8'))
+    expect(NAMA_SURAH[l.ayat!], id).toMatch(/^al-Ghasyiyah 17.20$/)
+    expect(a.ayat).toHaveLength(4)
+    for (const b of a.ayat) expect(JSON.stringify(s), b.arab).toContain(b.arab)
+  })
+  for (const [id, l] of Object.entries(LIHAT)) if (l.kutipan) it(`${l.judul}: haditsnya dari Bukhari atau Muslim dan sama persis dengan edisi cetak`, () => {
+    const k = l.kutipan!, { sumber, label } = k.rujukan, s = JSON.parse(readFileSync(new URL(`../data/sumber/${sumber}.json`, import.meta.url), 'utf8'))
+    expect(sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+    expect(label.match(/\d+$/)![0]).toBe(sumber.split('-')[1])
+    expect(rapi(s.teks), id).toContain(rapi(k.arab))
+    expect(INFO_SUMBER[sumber]).toEqual({ juz: s.juz, halaman: s.halaman, url: s.url, edisi: s.edisi })
   })
 })
 for (const bab of DAFTAR_BAB) describe(`letak warga Bab ${bab}`, () => {

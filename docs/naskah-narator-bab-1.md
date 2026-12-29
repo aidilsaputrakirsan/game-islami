@@ -1,6 +1,6 @@
 # Naskah narator Bab 1
 
-Naskah ini untuk pengisi suara. Ada 28 kalimat: 26 bernomor antara 42 dan 72, dan dua kalimat tambahan nomor 198 dan 199. Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Banyak yang hanya satu atau dua kata. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
+Naskah ini untuk pengisi suara. Ada 28 kalimat: 26 bernomor antara 42 dan 72, dan dua kalimat tambahan nomor 198 dan 199. Nomor 199 tidak dipakai lagi, dan sepuluh kalimat yang lebih baru ada di [naskah-narator-bab-1-tambahan.md](naskah-narator-bab-1-tambahan.md). Nomor yang tidak ada di sini dibacakan suara warga, dan naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Banyak yang hanya satu atau dua kata. Dua kalimat umum, "Ketuk jalan di depan untamu" dan "Masya Allah, bagus sekali", memakai rekaman Bab 3.
 
 ## Cara merekam
 
@@ -95,6 +95,8 @@ Bab ini sekarang terbagi menjadi tiga babak. Kalimat ini terdengar di layar di a
 |---|---|---|---|
 | 198 | `b1-28-babak-lembah.mp3` | Sekarang kita ke pinggir lembah. Di sana ada kandang kambing. | Ringan, mengajak |
 | 199 | `b1-45-babak-sepi.mp3` | Jalannya sekarang sepi. Ayo dengarkan kisah tentang ibunda Rasulullah shallallahu 'alaihi wa sallam. | Pelan dan lembut |
+
+Nomor 199 sudah diganti nomor 203 (`b1-46-babak-ibu.mp3`), karena di jalan itu sekarang ada seorang ibu yang membawa air.
 
 ## Dasar isi
 

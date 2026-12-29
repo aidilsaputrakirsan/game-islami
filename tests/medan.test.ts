@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { awalBabak, BAB, babakKe, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
 import { MUKA_LAUT } from '../src/dunia/laut'
-import { banyakPohon, batasi, bebas, cabang, diJalur, jalur, lapang, lautan, letakPos, luar, pakaiMedan, PANJANG, pelataran, terdekat, tinggi } from '../src/dunia/medan'
+import { banyakPohon, batasi, bebas, cabang, diJalur, jalur, lapang, lautan, letakPos, letakSinggah, luar, pakaiMedan, PANJANG, pelataran, terdekat, tinggi } from '../src/dunia/medan'
 import { arahJalan, diKotak, keluarKotak, Peta, SELA, terhalang } from '../src/dunia/peta'
 
 /** Satu baris untuk tiap dunia: bab tanpa babak punya satu. */
@@ -29,6 +29,21 @@ for (const { nomor, babak, awal, nama } of DUNIA) describe(`medan ${nama}`, () =
   it('setiap pos di data punya letak yang bisa didatangi', () => {
     expect(letakPos).toHaveLength((babak + 1 < jumlahBabak(nomor) ? awalBabak(nomor, babak + 1) : BAB[nomor].pos.length) - awal)
     for (const p of letakPos) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar) }
+  })
+  it('pos yang bersinggah punya dua tempat di jalan, sebelum kitabnya, dan jauh dari kitab itu', () => {
+    const singgah = BAB[nomor].pos.slice(awal, awal + letakPos.length).flatMap((p, i) => (p.singgah ? [i] : []))
+    expect(letakSinggah).toHaveLength(singgah.length * 2)
+    for (const i of singgah) {
+      expect(i, 'baru didukung untuk kitab pertama di babaknya').toBe(0)
+      const [ambil, antar] = letakSinggah, kitab = letakPos[i]
+      for (const p of letakSinggah) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar); expect(Math.hypot(p.x - kitab.x, p.z - kitab.z)).toBeGreaterThan(20) }
+      expect(ambil.u).toBeLessThan(antar.u)
+      expect(antar.u).toBeLessThan(kitab.u)
+      expect((antar.u - ambil.u) * PANJANG, 'mengantarnya terasa, tetapi tidak lama').toBeGreaterThan(15)
+      expect((antar.u - ambil.u) * PANJANG).toBeLessThan(35)
+      // Rumah yang dituju memang ada di dekat tempat mengantarnya.
+      expect(Math.min(...lapang.filter((l) => l.rumah).map((l) => Math.hypot(l.x - antar.x, l.z - antar.z)))).toBeLessThan(18)
+    }
   })
   it('pemain tidak bisa keluar jalur, sejauh apa pun didorong', () => {
     for (let i = 0; i < 400; i++) {

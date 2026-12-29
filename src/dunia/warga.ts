@@ -4,11 +4,11 @@ import type { JenisKegiatan } from '../data/skema'
 import { PENDAMPING, SAPAAN } from '../data/warga'
 import { jepit, pengacak } from './acak'
 import { benda, gabung } from './benda'
-import { setempat } from './kampung'
+import { type Kampung, setempat } from './kampung'
 import type { Bingkai } from './kegiatan'
 import type { Kemah } from './kemah'
 import type { Makkah } from './makkah'
-import { diJalur, diSamping, letakRumah, PANJANG, tinggi } from './medan'
+import { diJalur, diSamping, letakRumah, letakSinggah, PANJANG, terdekat, tinggi } from './medan'
 import { bahanOrang, buatOrang, BUSANA, type Gaya, type NamaBusana, type Orang } from './orang'
 
 type Titik = { x: number; z: number }
@@ -91,6 +91,8 @@ const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: nu
   bata: { kanan: 0, belakang: 2.3, gaya: 'kerja', duduk: true },
   bagi: { kanan: 0, belakang: 2.4, gaya: 'simak', duduk: true },
 }
+/** Yang sedang dilakukan ibu pembawa air: menunggu di jalan, ikut berjalan di samping unta, berdiri di depan rumahnya, atau sudah pulang. */
+export type TugasIbu = 'tunggu' | 'ikut' | 'sampai' | 'pulang'
 /** Dari jarak ini orang di tepi jalan bisa disapa. */
 export const JARAK_SAPA = 7.6
 const putarDekat = (dari: number, ke: number, k: number) => dari + Math.atan2(Math.sin(ke - dari), Math.cos(ke - dari)) * k
@@ -100,7 +102,7 @@ const menghadap = (a: Titik, b: Titik) => Math.atan2(b.x - a.x, b.z - a.z)
  * Warga biasa di sekitar jalan dan rumah. Mereka menghilang selama kisah diceritakan dan selama hari gelap,
  * supaya tidak ada yang disangka tokoh di dalam kisah.
  */
-export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?: number; kemah?: Kemah; makkah?: Makkah } = {}) {
+export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung }: { babak?: number; kemah?: Kemah; makkah?: Makkah; kampung?: Kampung } = {}) {
   const grup = new T.Group(), bahan = bahanOrang(), semua: Anggota[] = [], hiasan = new T.Group(), r = pengacak(bab * 13 + 5)
   let benih = bab * 100
   const tambah = (busana: NamaBusana, p: Titik, arah: number, lain: Partial<Anggota> & { duduk?: boolean; tongkat?: boolean } = {}) => {
@@ -122,7 +124,8 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?:
   const taruh = (o: T.Object3D, p: Titik, naik = 0, putar = r() * 6) => { o.position.set(p.x, tinggi(p.x, p.z) + naik, p.z); o.rotation.y = putar; hiasan.add(o) }
 
   // Kehidupan di sekitar rumah: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat.
-  letakRumah().forEach((l, i) => {
+  // Di babak yang jalannya sepi, hanya ada ibu pembawa air.
+  if (!letakSinggah.length) letakRumah().forEach((l, i) => {
     const { titik, putar } = setempat(l), rumah = true, lain = i % 2 === 1
     if (lain) {
       const tikar = benda.tikar(2.1, 1.3, ['#3f6f86', '#8d5a43'][(i >> 1) % 2], '#e8dcc0')
@@ -176,6 +179,8 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?:
     tambah('gamisCokelat', c, menghadap(c, titik(-3.7, -2.6)), { gaya: 'kerja' })
   }
   if (hiasan.children.length) grup.add(gabung(hiasan))
+  const letakIbu = kampung?.singgah?.ibu, ibu = letakIbu && tambah(PENDAMPING.kantung!.busana, letakIbu.tunggu, letakIbu.tunggu.arah, { gaya: 'simak' })
+  let tugas: TugasIbu = 'tunggu', pulang = false
 
   let kini = 0, saring: 'semua' | 'rumah' = 'semua'
   let damping: { a: Anggota; bahan: T.MeshStandardMaterial; pudar: number; pergi: boolean } | null = null
@@ -234,12 +239,53 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?:
     o.gerak(dt, jam)
   }
 
+  /** Ibu pembawa airnya berjalan di samping unta yang membawa airnya, sedikit di depan, di sisi yang sama dengan rumahnya. */
+  function gerakIbu(a: Anggota, dt: number, jam: number, s: Suasana) {
+    const { o } = a, g = o.grup, p = g.position
+    let tuju: Titik & { arah?: number } = tugas === 'sampai' ? letakIbu!.sampai : letakIbu!.tunggu
+    if (tugas === 'ikut') {
+      const n = terdekat(s.unta.x, s.unta.z), j = diJalur(n.u), sisi = -(s.unta.x - j.x) * j.az + (s.unta.z - j.z) * j.ax
+      // Ia berjalan di depan sebagai penunjuk jalan, jadi tetap terlihat dari punggung unta. Mendekati rumahnya, ia langsung ke tikarnya.
+      const u = n.u + 3.4 / PANJANG
+      tuju = u < letakSinggah[1].u ? diSamping(u, Math.max(-6.8, sisi - 1.8)) : letakIbu!.sampai
+    }
+    const dx = tuju.x - p.x, dz = tuju.z - p.z, d = Math.hypot(dx, dz), jarak = Math.hypot(s.unta.x - p.x, s.unta.z - p.z)
+    // Kalau pemain sudah jauh sekali, ia tidak perlu berlari mengejar.
+    if (d > 14) p.set(tuju.x, tinggi(tuju.x, tuju.z), tuju.z)
+    const jalan = d > (o.laju > 0.2 ? 0.12 : 0.5) && d <= 14, arah = jalan ? Math.atan2(dx, dz) : tugas === 'ikut' ? menghadap(p, s.unta) : tuju.arah!
+    o.laju = jalan ? Math.min(3.4, 0.5 + d * 1.8) : 0
+    if (jalan) {
+      const maju = Math.min(d, o.laju * Math.max(0.25, Math.cos(arah - g.rotation.y)) * dt)
+      p.x += (dx / d) * maju
+      p.z += (dz / d) * maju
+      p.y = tinggi(p.x, p.z)
+    }
+    if (s.main && jarak < 9 && !a.kenal) { a.kenal = true; a.lambai = 2 }
+    if (a.lambai > 0) a.lambai -= dt
+    const dekat = s.main && jarak < 9
+    o.gaya = a.lambai > 0 && !jalan ? 'sapa' : s.bicara && dekat && !jalan ? (Math.floor(jam / 3.2) % 2 ? 'bicara' : 'tunjuk') : jalan ? 'diam' : a.gaya
+    o.lihat = jalan || !dekat ? null : s.bicara ? s.kamera : s.pemain
+    g.rotation.y = putarDekat(g.rotation.y, arah, 1 - Math.exp(-dt * 6))
+    o.gerak(dt, jam)
+  }
+
   return {
     grup, semua, sapaan,
+    /** Mengatur ibu pembawa air. Kalau misinya diulang dari awal, ia langsung kembali ke tempatnya menunggu. */
+    aturIbu(t: TugasIbu) {
+      if (!ibu || t === tugas) return
+      tugas = t
+      if (t !== 'tunggu') return
+      const { x, z, arah } = letakIbu!.tunggu
+      ibu.o.grup.position.set(x, tinggi(x, z), z)
+      ibu.o.grup.rotation.y = arah
+      ibu.kenal = false
+    },
+    letakIbu: () => (ibu && tugas !== 'pulang' ? { ...ibu.o.grup.position, tampak: ibu.o.grup.visible && kini > 0.9 } : null),
     /** Benda diam di dekat orangnya, supaya unta mengitarinya. */
     *halang(): Generator<Titik & { r: number }> {
       if (kini < 0.3 || saring === 'rumah') return
-      for (const a of semua) if (a.sapa !== undefined || a.rute) yield { x: a.o.grup.position.x, z: a.o.grup.position.z, r: 1.35 }
+      for (const a of semua) if (a.sapa !== undefined || a.rute || (a === ibu && tugas === 'tunggu')) yield { x: a.o.grup.position.x, z: a.o.grup.position.z, r: 1.35 }
     },
     /** Nomor orang terdekat yang bisa disapa dari sini. */
     dekat(p: Titik): number | null {
@@ -291,18 +337,21 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah }: { babak?:
     gerak(dt: number, jam: number, s: Suasana) {
       // Saringannya hanya berganti selagi tidak ada yang tampak, supaya orangnya tidak hilang tiba-tiba.
       if (kini === 0 && s.tampak !== 'kosong') saring = s.tampak
+      // Begitu juga ibu pembawa airnya: setelah airnya sampai ia hilang bersama yang lain, dan tidak muncul lagi.
+      if (kini === 0 || tugas !== 'pulang') pulang = tugas === 'pulang'
       const mau = s.tampak === saring
       kini = jepit(kini + (mau ? dt : -dt) / 0.45, 0, 1)
       bahan.opacity = kini
       for (const a of semua) {
         const p = a.o.grup.position, d = Math.hypot(p.x - s.kamera.x, p.z - s.kamera.z)
         // Saat kisah, orang yang lewat disembunyikan karena bisa berjalan tepat di depan kamera.
-        const ya = kini > 0 && d < 100 && (saring === 'semua' || (!!a.rumah && !a.rute))
+        const ya = kini > 0 && d < 100 && !(a === ibu && pulang) && (saring === 'semua' || (!!a.rumah && !a.rute))
         a.o.grup.visible = ya
         if (!ya) continue
         a.o.badan.castShadow = kini > 0.6 && d < 60
         // Yang jauh tidak perlu digerakkan, karena gerakannya tidak terlihat.
-        if (d < 62 || a.rute) hidupkan(a, dt, jam, s)
+        if (a === ibu) gerakIbu(a, dt, jam, s)
+        else if (d < 62 || a.rute) hidupkan(a, dt, jam, s)
       }
       if (!damping) return
       damping.pudar = jepit(damping.pudar + ((damping.pergi || !mau ? -1 : 1) * dt) / 0.5, 0, 1)

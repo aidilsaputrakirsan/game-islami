@@ -10,6 +10,8 @@ export const Rujukan = z.strictObject({
   sumber: nama,
 })
 const Kutipan = z.strictObject({ arab: z.string().min(5), rujukan: Rujukan })
+const Terjemah = z.strictObject({ teks: z.string().min(10), sumber: nama })
+const Ulama = z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1)
 const Dasar = { tanya: z.string().min(10), penjelasan: z.string().min(10) }
 export const Tantangan = z.discriminatedUnion('jenis', [
   z.strictObject({ jenis: z.literal('pilih'), ...Dasar, opsi: z.array(z.string()).min(3), benar: z.array(z.int().min(0)).min(1) }),
@@ -20,12 +22,12 @@ export const Pos = z.strictObject({
   judul: z.string().min(3),
   tempat: z.string().min(3),
   kutipan: Kutipan,
-  terjemah: z.strictObject({ teks: z.string().min(10), sumber: nama }),
+  terjemah: Terjemah,
   jugaDi: z.array(z.string()).optional(),
   ayat: nama.optional(),
   /** Hadits shahih lain yang melengkapi kisahnya. */
   terkait: z.array(z.strictObject({ teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
-  ulama: z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1).optional(),
+  ulama: Ulama.optional(),
   status: z.enum(['shahih', 'pendapat-ulama']),
   /** Kalimat narator untuk pos ini, kunci di src/data/narasi.ts. */
   kisah: narasi,
@@ -37,7 +39,19 @@ export const Pos = z.strictObject({
    */
   adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga', 'tengara'])).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung']).optional(),
+  /**
+   * Kegiatannya dikerjakan di tempat lain, sebelum sampai di kitabnya. Selama itu yang tampil judul dan arah singgahannya, bukan judul bacaannya.
+   * Kebaikan yang dilatih di sana punya hadits sendiri, dan pesannya selesai dulu sebelum kisah di kitabnya dimulai.
+   */
+  singgah: z.strictObject({
+    /** Judul selama menuju tempatnya, dan selama mengantar barangnya. */
+    judul: z.string().min(3),
+    antar: z.string().min(3),
+    pesan: z.strictObject({ judul: z.string().min(3), ucap: narasi, kutipan: Kutipan, terjemah: Terjemah, jugaDi: z.array(z.string()).optional(), ulama: Ulama }),
+    /** Kalimat narator setelah pesannya ditutup, yang mengajak ke kitabnya. */
+    lalu: narasi,
+  }).optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
   kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */
@@ -73,4 +87,6 @@ export type Bab = z.infer<typeof Bab>
 export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>
 export type Adegan = Pos['adegan'][number]
-export type JenisKegiatan = NonNullable<Pos['kegiatan']>
+export type Singgah = NonNullable<Pos['singgah']>
+/** 'antar' tidak bisa dipilih di data. Kegiatan itu selalu lanjutan dari 'kantung', setelah untanya sampai di rumah yang dituju. */
+export type JenisKegiatan = NonNullable<Pos['kegiatan']> | 'antar'

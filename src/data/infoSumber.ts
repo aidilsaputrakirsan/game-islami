@@ -105,4 +105,11 @@ export const INFO_SUMBER: Record<string, { /** Kosong untuk kitab satu jilid. */
   'awsyan-85': { halaman: 85, url: 'https://shamela.ws/book/97932/84', edisi: "Ma Sya'a wa Lam Yatsbut fis Sirah an-Nabawiyyah, Muhammad al-'Awsyan" },
   'fath-7-243': { juz: 7, halaman: 243, url: 'https://shamela.ws/book/1673/4071', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
   'bukhari-2979': { juz: 4, halaman: 54, url: 'https://shamela.ws/book/1681/4718', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'fath-4-49': { juz: 4, halaman: 49, url: 'https://shamela.ws/book/1673/2339', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'bukhari-5971': { juz: 8, halaman: 2, url: 'https://shamela.ws/book/1681/8942', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'muslim-2548': { juz: 4, halaman: 1974, url: 'https://shamela.ws/book/1727/6435', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'fath-10-402': { juz: 10, halaman: 402, url: 'https://shamela.ws/book/1673/6163', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'nawawi-16-102': { juz: 16, halaman: 102, url: 'https://shamela.ws/book/1711/3593', edisi: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)" },
+  'bukhari-344': { juz: 1, halaman: 76, url: 'https://shamela.ws/book/1681/588', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'fath-1-452': { juz: 1, halaman: 452, url: 'https://shamela.ws/book/1673/938', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
 }

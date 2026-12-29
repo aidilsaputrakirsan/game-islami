@@ -95,7 +95,7 @@ for (const nomor of DAFTAR_BAB) test(`Bab ${nomor}: di HP rebah, unta pemain tid
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
   const terlihat: string[] = []
   for (const n of BAB[nomor].pos.keys()) {
-    await lompat(page, n)
+    await lompat(page, n, { dikerjakan: n })
     await dekati(page, n)
     const isi = await page.evaluate(() => {
       const d = (window as any).__dunia, g = d.unta.grup, titik = d.pos.clone(), kamera = d.kamera.clone()

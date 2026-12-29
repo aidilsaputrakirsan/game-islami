@@ -78,6 +78,10 @@ type Toko = {
   /** Yang sekarang bisa dilihat dari dekat, dan yang sedang dilihat. */
   dekatLihat: IdLihat | null
   melihat: IdLihat | null
+  /** Barangnya sudah dimuat ke unta dan sedang diantar. */
+  antar: boolean
+  /** Pesan singgahannya sedang dibacakan, sebelum pemain berjalan ke kitabnya. */
+  pesan: boolean
   suara: boolean
   setelan: Setelan
   /** Gambar halusnya sedang dimatikan sendiri oleh gamenya, karena perangkatnya kewalahan. */
@@ -110,12 +114,12 @@ function dariLama(isi: string | null) {
   } catch { return null }
 }
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
-const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, pindah: null } as const
+const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, antar: false, pesan: false, pindah: null } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, suara: true, setelan: SETELAN, kewalahan: false, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, antar: false, pesan: false, suara: true, setelan: SETELAN, kewalahan: false, tanpa3d: false,
       masuk: (ulang) => set((s) => {
         const selesai = ulang ? 0 : s.selesai, babak = babakKe(s.bab, selesai)
         // Mengulang bab bisa memindahkan pemain ke babak pertama. Layarnya ditutup dulu selama dunianya diganti.

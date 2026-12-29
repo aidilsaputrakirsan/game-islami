@@ -8,7 +8,7 @@ import { useBab, useToko } from '../toko'
 import { Bintang, WARNA_KEPING } from './Bintang'
 import { Dialog, Tombol } from './Dialog'
 import { type GAMBAR, Ikon } from './Ikon'
-import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
+import { AyatPos, IsiPos, KutipanUtama, PesanSinggah, Rujukan } from './Isi'
 import { Pasang } from './Pasang'
 import { type LetakUnta, Peta } from './Peta'
 import { Setelan } from './Setelan'
@@ -99,6 +99,7 @@ function Catatan({ tutup }: { tutup: () => void }) {
             <li key={p.id}>
               <h3 className="mb-2 font-judul text-xl">{p.judul}</h3>
               <KutipanUtama p={p} />
+              <PesanSinggah p={p} ringkas />
             </li>
           ))}
         </ol>
@@ -158,7 +159,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
         <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${analog ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
         <Baris t="Melihat peta" d="Ketuk panah di kiri atas, atau buka Menu lalu Peta" />
         <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
-        <Baris t="Melihat dari dekat" d="Di beberapa tempat, misalnya di dekat Ka'bah dan sumur, tekan Lihat" />
+        <Baris t="Melihat dari dekat" d="Di beberapa tempat, misalnya di dekat rumput idzkhir, sumur, dan Ka'bah, tekan Lihat" />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, M untuk peta, Enter untuk langkah berikutnya" />
       </dl>
       <h3 className="mt-7 font-judul text-xl">Layar lebar</h3>

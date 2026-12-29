@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { awalBabak, BAB, babakKe, type NomorBab } from '../../src/data/bab'
 import { ayatMenurutKunci } from '../../src/data/ayat'
-import { diJalur, letakPos, pakaiMedan } from '../../src/dunia/medan'
+import { diJalur, letakPos, letakSinggah, pakaiMedan } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
 
 type Titik = { x: number; y: number; tampak: boolean }
@@ -72,6 +72,16 @@ export async function jalan(page: Page, j: Jari, detik = 25) {
   }
   throw new Error('Pos berikutnya tidak tercapai: ' + JSON.stringify(await page.evaluate(() => (window as any).__dunia.pos.toArray())))
 }
+/** Mengantar barang yang sudah di unta ke tujuannya, mendengar pesannya sampai selesai, lalu berjalan ke kitabnya. */
+export async function antarkan(page: Page, j: Jari) {
+  await jalan(page, j)
+  const lagi = page.getByRole('dialog').getByRole('button', { name: 'Jalan lagi' })
+  await expect(lagi, 'pesannya terbuka setelah barangnya diturunkan').toBeVisible({ timeout: 20_000 })
+  await expect(lagi, 'naratornya ditunggu sampai selesai').toBeEnabled({ timeout: 45_000 })
+  await lagi.click()
+  await expect(lagi).toHaveCount(0)
+  await jalan(page, j)
+}
 /** Menuntaskan kegiatan dengan mengetuk atau menggeser di tempat yang ditunjuk gambar tangan. */
 export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   const dialog = page.getByRole('dialog')
@@ -79,6 +89,7 @@ export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   // Lima kebaikan butuh sekitar 25 detik di laptop yang sibuk, jadi batasnya dibuat longgar.
   for (const batas = Date.now() + 45_000; Date.now() < batas; ) {
     if (await dialog.isVisible()) return
+    if (await page.evaluate(() => (window as any).__toko.getState().antar as boolean)) return antarkan(page, j)
     const p = (await keadaan(page)).petunjuk
     // Kamera ditunggu sampai diam, seperti pemain yang melihat dulu sebelum menyentuh.
     const diam = p && lama && Math.hypot(p.dari.x - lama.x, p.dari.y - lama.y) < 6
@@ -138,13 +149,33 @@ export async function tungguBabak(page: Page, no: number) {
 export async function lompat(page: Page, no: number, lain: Record<string, unknown> = {}) {
   const babak = babakKe((await babnya(page)).nomor as NomorBab, no)
   await page.evaluate(([isi]) => (window as any).__toko.setState(isi), [{ selesai: no, babak, pindah: null, ...lain }])
-  return tungguBabak(page, no)
+  const di = await tungguBabak(page, no)
+  if (lain.dikerjakan === no) await sudahSinggah(page, no)
+  return di
 }
-/** Meletakkan unta beberapa meter dari rehal, lalu membiarkannya sampai sendiri. */
+/** Menganggap kegiatan sebelum kitab sudah tuntas, jadi yang dituju berikutnya kitabnya sendiri. Tidak berpengaruh di pos lain. */
+export async function sudahSinggah(page: Page, no: number) {
+  if (!(await babnya(page)).pos[no].singgah) return
+  await page.evaluate((no) => {
+    const d = (window as any).__dunia
+    if (d.kegiatan) d.akhiriKegiatan(false)
+    d.beres = d.selesai + 1
+    d.setelIsi()
+    // Sama seperti setelah airnya diturunkan: untanya tidak lagi dianggap berada di tempat tujuannya, lalu menghadap ke kitab.
+    d.batalDi = null
+    d.aturDekat(false)
+    d.hadapTujuan()
+    ;(window as any).__toko.setState({ kegiatan: null, dekat: false, dikerjakan: no })
+  }, no)
+  // Tombol yang dilepas selama kegiatan baru terbaca di gambar berikutnya.
+  await jedaGambar(page, 100)
+}
+/** Meletakkan unta beberapa meter dari rehal, lalu membiarkannya sampai sendiri. Kalau kegiatannya dikerjakan sebelum kitab, untanya diletakkan di tempat kegiatan itu. */
 export async function dekati(page: Page, no: number) {
   // Babaknya dipasang dulu, karena letakPos diganti isinya oleh pakaiMedan.
   const di = await tungguBabak(page, no)
-  const p = letakPos[di], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
+  const singgah = !!(await babnya(page)).pos[no].singgah && (await page.evaluate(() => (window as any).__toko.getState().dikerjakan)) !== no
+  const p = singgah ? letakSinggah[0] : letakPos[di], q = diJalur(p.u === 1 ? 0.975 : p.u), d = Math.hypot(q.x - p.x, q.z - p.z) || 1
   await page.evaluate(([x, z]) => { const g = (window as any).__dunia; g.pos.x = x; g.pos.z = z }, [p.x + ((q.x - p.x) / d) * 2.6, p.z + ((q.z - p.z) / d) * 2.6])
 }
 /** Titik di layar tempat sebuah barang berada, dicari menurut jenisnya, setelah kamera diam. */
@@ -183,6 +214,14 @@ export async function dorongLurus(page: Page, bab: NomorBab, daftar: number[], t
     await kameraDiLuar(page)
     await page.keyboard.down('ArrowUp')
     await expect.poll(() => page.evaluate(() => (window as any).__dunia.dekat as boolean), { timeout: 20_000, message: `kitab ${no + 1}` }).toBe(true)
+    await page.keyboard.up('ArrowUp')
+    expect(await kameraMasuk(page)).toBe(0)
+    if (!BAB[bab].pos[no].singgah || (await page.evaluate(() => (window as any).__toko.getState().dikerjakan)) === no) continue
+    // Yang baru dicapai tempat singgahnya. Setelah kegiatannya tuntas, kitabnya juga harus bisa dicapai.
+    await sudahSinggah(page, no)
+    await kameraDiLuar(page)
+    await page.keyboard.down('ArrowUp')
+    await expect.poll(() => page.evaluate(() => (window as any).__dunia.dekat as boolean), { timeout: 20_000, message: `kitab ${no + 1} setelah singgah` }).toBe(true)
     await page.keyboard.up('ArrowUp')
     expect(await kameraMasuk(page)).toBe(0)
   }

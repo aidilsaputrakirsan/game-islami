@@ -1,5 +1,6 @@
 import { AYAT, NAMA_SURAH } from '../data/ayat'
 import { INFO_SUMBER } from '../data/infoSumber'
+import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
 import { bacaanAyat, putarAyat } from '../narator'
 
@@ -19,7 +20,7 @@ const Arab = ({ children, kecil }: { children: string; kecil?: boolean }) => (
 /** Nama penerbit terjemahan menurut awalan nama berkas sumbernya. */
 const PENERBIT: Record<string, string> = { hadeethenc: 'HadeethEnc.com', islamqa: 'Islam Q&A (islamqa.info)', hadithprophet: 'hadithprophet.com' }
 
-export function KutipanUtama({ p, tanpaArab }: { p: Pos; tanpaArab?: boolean }) {
+export function KutipanUtama({ p, tanpaArab }: { p: Pick<Pos, 'kutipan' | 'terjemah' | 'jugaDi' | 'status'>; tanpaArab?: boolean }) {
   return (
     <>
       {!tanpaArab && <Arab>{p.kutipan.arab}</Arab>}
@@ -55,6 +56,34 @@ export function AyatPos({ p }: { p: Pos }) {
   )
 }
 
+function Ulama({ semua }: { semua: NonNullable<Pos['ulama']> }) {
+  return (
+    <section className="mt-7">
+      <h3 className="font-judul text-xl">Penjelasan {new Intl.ListFormat('id').format(new Set(semua.map((k) => k.nama)))}</h3>
+      {semua.map((k) => (
+        <div key={k.arab} className="mt-2 not-first-of-type:mt-6">
+          <p>{k.teks}</p>
+          <Arab kecil>{k.arab}</Arab>
+          <p className="text-base text-samar"><Rujukan r={k.rujukan} /></p>
+        </div>
+      ))}
+    </section>
+  )
+}
+/** Hadits di balik kebaikan yang dikerjakan sebelum sampai di kitabnya. */
+export function PesanSinggah({ p, ringkas }: { p: Pos; /** Hanya haditsnya, tanpa penjelasan ulama. */ ringkas?: boolean }) {
+  const s = p.singgah?.pesan
+  if (!s) return null
+  return (
+    <section className="mt-7 rounded-xl bg-lapis px-5 py-5">
+      <h3 className="font-judul text-xl">Kebaikan di perjalanan: {s.judul}</h3>
+      {!ringkas && <p className="mt-2 mb-4">{NARASI[s.ucap]}</p>}
+      <KutipanUtama p={{ ...s, status: 'shahih' }} />
+      {!ringkas && <Ulama semua={s.ulama} />}
+    </section>
+  )
+}
+
 export function IsiPos({ p, tanpaAyat }: { p: Pos; tanpaAyat?: boolean }) {
   return (
     <>
@@ -72,18 +101,8 @@ export function IsiPos({ p, tanpaAyat }: { p: Pos; tanpaAyat?: boolean }) {
           ))}
         </section>
       )}
-      {p.ulama && (
-        <section className="mt-7">
-          <h3 className="font-judul text-xl">Penjelasan {new Intl.ListFormat('id').format(new Set(p.ulama.map((k) => k.nama)))}</h3>
-          {p.ulama.map((k) => (
-            <div key={k.arab} className="mt-2 not-first-of-type:mt-6">
-              <p>{k.teks}</p>
-              <Arab kecil>{k.arab}</Arab>
-              <p className="text-base text-samar"><Rujukan r={k.rujukan} /></p>
-            </div>
-          ))}
-        </section>
-      )}
+      {p.ulama && <Ulama semua={p.ulama} />}
+      <PesanSinggah p={p} />
     </>
   )
 }

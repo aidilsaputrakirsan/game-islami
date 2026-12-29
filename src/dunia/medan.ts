@@ -31,6 +31,8 @@ type Bentang = {
   tumbuh: (r: () => number, semak: boolean) => XZ
   /** Letak pos: u di jalur, dan sisi dalam meter agar tidak menghalangi jalan. */
   pos: [number, number][]
+  /** Tempat singgah sebelum kitab pertamanya, dengan ukuran yang sama: tempat barangnya diambil, lalu tempat barangnya diantar. */
+  singgah?: [number, number][]
   /** Tempat yang dibiarkan kosong dari batu dan tumbuhan, dan tidak bisa ditembus unta. */
   lapang: ({ nama?: string; jari: number; rumah?: true; /** Bangunan persegi yang bisa dikelilingi sampai dekat dindingnya. */ kotak?: Kotak } & ({ u: number; sisi: number } | { x: number; z: number; /** Titik yang dihadapi bagian depannya. */ ke: [number, number] }))[]
   /** Jalan lain yang bercabang dari jalan utama. */
@@ -139,6 +141,7 @@ const rumahMakkah: Bentang = {
   lapang: [
     { x: 27, z: 93, ke: [4, 80], jari: 9, rumah: true }, { x: -10, z: 58, ke: [14, 58], jari: 10, rumah: true }, { x: 36, z: 28, ke: [12, 34], jari: 9, rumah: true },
     { x: -36, z: 22, ke: [-13, 12], jari: 9, rumah: true }, { x: 13, z: 4, ke: [-12, 0], jari: 9, rumah: true }, { x: -16, z: -38, ke: [10, -32], jari: 9, rumah: true }, { x: 36, z: -56, ke: [12, -50], jari: 9, rumah: true },
+    { nama: 'idzkhir', u: 0.25, sisi: -10, jari: 2.6 },
   ],
   judul: { dari: [-13, 14, 122], ke: [2, 3, 56] },
   matahari: 1.2,
@@ -176,7 +179,9 @@ const jalanSepi: Bentang = {
   pohon: 3,
   tumbuh: tumbuhDi([-56, 58], [-80, 100]),
   pos: [[0.53, -4]],
-  lapang: [{ x: -8, z: 32, ke: [14, 42], jari: 9, rumah: true }],
+  // Rumah yang dituju ada di seberang tikarnya, di sisi jalan yang sama dengan kitabnya.
+  singgah: [[0.15, -2], [0.3, -4.2]],
+  lapang: [{ x: 1, z: 32.4, ke: [15.2, 42.3], jari: 9, rumah: true }],
   judul: { dari: [-20, 12, 100], ke: [8, 3, 34] },
   matahari: 1.2,
   waktu: (selesai) => (selesai ? 1 : 0.93),
@@ -501,6 +506,8 @@ let b = jabalNur
 export let jalur: Titik[] = []
 export let PANJANG = 0
 export let letakPos: { u: number; x: number; y: number; z: number }[] = []
+/** Tempat singgah sebelum kitab pertama di babak ini: tempat barangnya diambil, lalu tempat barangnya diantar. Kosong kalau tidak ada. */
+export let letakSinggah: typeof letakPos = []
 /** Tempat lapang beserta letaknya di dunia. Tempatnya dicari menurut namanya. */
 export let lapang: { nama?: string; u: number; sisi: number; jari: number; rumah?: true; kotak?: Kotak; ke?: [number, number]; x: number; z: number }[] = []
 /** Cabang jalan, sudah dipecah menjadi titik-titik yang rapat. */
@@ -530,10 +537,9 @@ export function pakaiMedan(nomor: NomorBab, babak = 0) {
     const n = terdekat(l.x, l.z), p = diJalur(n.u)
     return { ...l, u: n.u, sisi: -(l.x - p.x) * p.az + (l.z - p.z) * p.ax }
   })
-  letakPos = b.pos.map(([u, sisi]) => {
-    const { x, z } = diSamping(u, sisi)
-    return { u, x, z, y: tinggi(x, z) }
-  })
+  const letakkan = ([u, sisi]: [number, number]) => { const { x, z } = diSamping(u, sisi); return { u, x, z, y: tinggi(x, z) } }
+  letakPos = b.pos.map(letakkan)
+  letakSinggah = (b.singgah ?? []).map(letakkan)
 }
 export const batuan = (x: number, z: number, longgar?: number) => b.batuan(x, z, longgar)
 export const hijau = (x: number, z: number) => b.hijau?.(x, z) ?? 0

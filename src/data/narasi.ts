@@ -101,8 +101,19 @@ export const NARASI = {
 
   'b1-40-dada-kisah': 'Suatu hari, Rasulullah ﷺ yang masih kecil sedang bermain bersama anak-anak lain. Malaikat Jibril datang kepada beliau. Hati beliau dibersihkan dengan air Zamzam, lalu dikembalikan ke tempatnya.',
 
-  'b1-45-babak-sepi': 'Jalannya sekarang sepi. Ayo dengarkan kisah tentang ibunda Rasulullah ﷺ.',
+  'b1-46-babak-ibu': 'Jalannya sekarang sepi. Di depan ada seorang ibu yang membawa air. Ayo kita bantu.',
   'b1-50-ziarah-kisah': 'Rasulullah ﷺ tumbuh sebagai anak yatim, dan Allah melindungi beliau. Di kemudian hari, beliau berziarah ke makam ibunya. Beliau menangis, dan orang-orang di sekitar beliau ikut menangis.',
+
+  'b1-60-air-ajak': 'Kantung airku berat. Tolong gantungkan di kanan dan kiri untamu, ya.',
+  'b1-62-air-bantu': 'Ketuk kantung airnya, atau geser ke unta.',
+  'b1-63-air-lain': 'Sisi itu sudah penuh. Coba sisi yang satunya, supaya seimbang.',
+  'b1-64-air-antar': 'Nah, sudah seimbang. Rumahku tidak jauh dari sini. Ayo kita antar.',
+  'b1-65-air-terima-kasih': 'Terima kasih sudah membantuku. Sekarang anak-anakku bisa minum.',
+  'b1-66-air-kisah': 'Seorang laki-laki pernah bertanya, siapa orang yang paling berhak ia perlakukan dengan baik. Rasulullah ﷺ menjawab, ibumu. Beliau menjawab begitu tiga kali. Sesudah itu, beliau menjawab, ayahmu.',
+  'b1-67-ziarah-ajak': 'Sekarang, mari dengarkan kisah tentang ibunda Rasulullah ﷺ.',
+
+  'b1-90-idzkhir': 'Ini rumput idzkhir. Baunya harum. Penduduk Makkah memakainya untuk atap rumah mereka.',
+  'b1-91-ciptaan': 'Di dalam Al-Qur\'an, Allah menyuruh kita memperhatikan unta, langit, gunung, dan bumi. Semuanya ciptaan Allah.',
 
   'b1-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Kecil sudah selesai. Semoga kita semakin mengenal dan mencintai Rasulullah ﷺ.',
 

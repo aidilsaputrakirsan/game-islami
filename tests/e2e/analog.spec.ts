@@ -221,7 +221,8 @@ for (const bab of DAFTAR_BAB) test(`Bab ${bab}: semua kitab bisa dicapai hanya d
   await masuk(page, 0, 'besar', bab)
   const a = await analog(page)
   for (const no of BAB[bab].pos.keys()) {
-    const di = await lompat(page, no, { dekat: false, dikerjakan: null })
+    // Pos yang bersinggah dianggap sudah mengerjakan kegiatannya, karena yang dituju di sini kitabnya.
+    const di = await lompat(page, no, { dekat: false, dikerjakan: BAB[bab].pos[no].singgah ? no : null })
     // Unta diletakkan di tengah jalan, 14 meter sebelum kitabnya, dari arah datangnya pemain.
     const ke = letakPos[di].u, dari = di ? letakPos[di - 1].u : 0
     await page.evaluate((u) => (window as any).__dunia.pindahKe(u), ke - Math.sign(ke - dari) * Math.min(Math.abs(ke - dari), 14 / PANJANG))

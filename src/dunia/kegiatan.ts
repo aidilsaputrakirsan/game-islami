@@ -18,6 +18,7 @@ import { giring } from './kegiatanGiring'
 import { ikat } from './kegiatanIkat'
 import { jalan } from './kegiatanJalan'
 import { kambing } from './kegiatanKambing'
+import { antar, kantung } from './kegiatanKantung'
 import { lentera } from './kegiatanLentera'
 import { nasab } from './kegiatanNasab'
 import { penanda } from './kegiatanPenanda'
@@ -269,4 +270,4 @@ function hening({ lapor }: Ctx): Kegiatan {
   }
 }
 
-export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam, ikat, penanda, teduh, bata, bagi }
+export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam, ikat, penanda, teduh, bata, bagi, kantung, antar }

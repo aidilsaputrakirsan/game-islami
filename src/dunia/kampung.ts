@@ -1,9 +1,11 @@
 import * as T from 'three'
+import type { IdLihat } from '../data/lihat'
 import { campur, pengacak } from './acak'
 import { benda, gabung, kain } from './benda'
 import { matBatu, pahat } from './bentang'
 import { buatKambing } from './hewan'
-import { diSamping, lapang, letakRumah, tinggi } from './medan'
+import { diJalur, diSamping, lapang, letakRumah, letakSinggah, meja, tinggi } from './medan'
+import type { Lihat } from './tengara'
 
 export type Kampung = ReturnType<typeof buatKampung>
 const DINDING = ['#b7936b', '#a5835f', '#c4a27a', '#b08d68']
@@ -116,17 +118,93 @@ function buatKandang(grup: T.Group, l: (typeof lapang)[number], r: () => number)
 }
 
 /**
- * Isi ketiga babak di Bab 1: rumah-rumah Makkah, dan kandang kambing di pinggir lembah.
+ * Rumah kecil yang atapnya kayu dan rumput idzkhir, dengan rumputnya yang masih tumbuh dan yang sudah diikat di depannya.
+ * Penduduk Makkah menaruhnya di antara kayu atap (Fathul Bari 4/49).
+ */
+function buatIdzkhir(grup: T.Group, l: (typeof lapang)[number], cahaya: T.Material): Lihat {
+  const { titik, putar } = setempat(l), g = new T.Group(), kayu = new T.MeshStandardMaterial({ color: '#5f4229', flatShading: true, roughness: 1 }), jerami = ['#b9a566', '#a8985a', '#c9b878'].map((color) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: 1 }))
+  const taruh = (o: T.Object3D, x: number, z: number, naik = 0, arah = 0) => { o.position.copy(titik(x, z, naik)); o.rotation.y = putar + arah; g.add(o); return o }
+  const r = pengacak(63), P = 3, D = 2.5, T0 = 2.05, badan = taruh(rumah(P, T0 - 0.25, D, 2, cahaya), 0, -0.7)
+  const atap = new T.Group()
+  for (let i = 0; i < 5; i++) atap.add(new T.Mesh(new T.CylinderGeometry(0.06, 0.07, D + 0.9, 6).rotateX(Math.PI / 2).translate((i / 4 - 0.5) * (P + 0.1), 0.1, 0.05), kayu))
+  // Batang-batang idzkhirnya ditumpuk melintang di atas kayu, dan ujungnya terurai di tepi depan.
+  for (let i = 0; i < 230; i++) {
+    const panjang = 0.9 + r() * 0.7, o = new T.Mesh(new T.CylinderGeometry(0.012, 0.02, panjang, 4).rotateX(Math.PI / 2), jerami[i % 3]), z = (r() - 0.5) * (D + 0.35)
+    o.position.set((r() - 0.5) * (P + 0.3), 0.2 + r() * 0.13, z)
+    o.rotation.set(z > 0.8 ? 0.35 + r() * 0.3 : (r() - 0.5) * 0.12, (r() - 0.5) * 0.5, 0)
+    atap.add(o)
+  }
+  atap.add(new T.Mesh(pahat(new T.BoxGeometry(P + 0.25, 0.14, D + 0.2, 5, 1, 5), 0.06, 12).translate(0, 0.2, 0), jerami[1]))
+  atap.position.y = T0
+  badan.add(atap)
+  ;([[2.05, 0.5], [2.6, 0.05], [2.35, 1.15], [-2.15, 0.75], [-2.55, 0.2], [1.55, 1.35]] as const).forEach(([x, z], i) => taruh(benda.idzkhir(false, i * 3), x, z, -0.03, i).scale.setScalar(0.85 + (i % 3) * 0.14))
+  // Ikatan yang sudah dipotong, bersandar di dinding.
+  for (const [x, m] of [[0.55, 0.1], [0.92, -0.06], [1.24, 0.05]]) { const o = taruh(benda.idzkhir(true, x * 9), x, 0.95, 0, 0); o.scale.setScalar(1.25); o.rotation.set(-0.24, putar, m, 'YXZ') }
+  grup.add(gabung(g))
+  const depan = titik(0, 4).sub(titik(0, 0)).setY(0).normalize()
+  return { tempat: titik(0, 0), jangkau: 11, bingkai: { pusat: titik(0.35, 0, 1.4), dari: new T.Vector3(depan.x + depan.z * 0.35, 0.42, depan.z - depan.x * 0.35), lebar: 5.4, tinggi: 5.2 } }
+}
+/** Tempat memandang ke gunung-gunung di seberang lembah, bersama unta pemain. */
+function pandanganLuas(): Lihat {
+  const { x, z } = diJalur(0.17)
+  // Kameranya rendah, supaya untanya, gunung, langit, dan tanahnya terlihat sekaligus.
+  return { tempat: { x, z }, jangkau: 9, unta: true, bingkai: (u, tegak) => ({ pusat: new T.Vector3(u.x, u.y + 2, u.z), dari: new T.Vector3(-0.7, 0.02, 0.7), lebar: tegak ? 5.4 : 7.4, tinggi: 6.4 }) }
+}
+
+/** Ukuran kantung air di tanah. Sama dengan ukurannya setelah tergantung di unta pemain. */
+const BESAR_KANTUNG = 0.8
+/**
+ * Empat kantung air di tepi jalan, dan tikar di depan rumah yang dituju. Letak ibu pembawa airnya juga ditentukan di sini.
+ * Bidangnya: x searah jalan, z menuju tengah jalan, yaitu ke arah kamera.
+ */
+function buatSinggah(grup: T.Group) {
+  const [a, b] = letakSinggah.map((l) => diJalur(l.u)), muat = meja(letakSinggah[0], { x: a.ax, z: a.az }), turun = meja(diSamping(letakSinggah[1].u, -7.7), { x: b.ax, z: b.az })
+  const tikar = benda.tikar(2.3, 1.5, '#7a4a34', '#e8d2a0'), t = turun.titik(0.95, -0.35, 0.04)
+  tikar.position.fromArray(t)
+  tikar.rotation.y = turun.putar
+  grup.add(tikar)
+  const kantung = [-1.65, -0.6, 0.45, 1.5].map((x, i) => {
+    const o = benda.kirbat(), miring = [0.12, -0.16, 0.1, -0.08][i]
+    Object.assign(o.userData, {
+      jalan: new T.Vector3(...muat.titik(x, 0.75 + (i % 2) * 0.12, 0.01)), arahJalan: muat.putar + Math.PI / 2 + miring,
+      tikar: new T.Vector3(...turun.titik(0.95 + ((i % 2) - 0.5) * 0.95, i < 2 ? -0.62 : -0.1, 0.07)), arahTikar: turun.putar + Math.PI / 2 - miring, besar: BESAR_KANTUNG,
+    })
+    grup.add(o)
+    return o
+  })
+  const orang = (m: typeof muat, x: number, z: number, kx: number, kz: number) => { const p = m.letak(x, z), k = m.letak(kx, kz); return { ...p, arah: Math.atan2(k.x - p.x, k.z - p.z) } }
+  return {
+    muat, turun, kantung,
+    /** Tempat ibu pembawa airnya: menunggu di samping kantungnya, lalu di samping tikarnya. */
+    ibu: { tunggu: orang(muat, 2.35, -1.5, 0.6, 3), sampai: orang(turun, 2.75, -0.9, 0, 3) },
+    /** beres = airnya sudah sampai di depan rumah. */
+    setel(beres: boolean) {
+      for (const o of kantung) {
+        grup.add(o)
+        o.position.copy(beres ? o.userData.tikar : o.userData.jalan)
+        o.rotation.set(0, beres ? o.userData.arahTikar : o.userData.arahJalan, 0)
+        o.scale.setScalar(BESAR_KANTUNG)
+      }
+    },
+  }
+}
+
+/**
+ * Isi ketiga babak di Bab 1: rumah-rumah Makkah, kandang kambing di pinggir lembah, dan kantung air di jalan yang sepi.
  * Ka'bah tidak ditampilkan. Alasannya ada di medan.ts.
  */
 export function buatKampung() {
   const grup = new T.Group(), cahaya = bahanJendela(), r = pengacak(41), letak = lapang.find((l) => l.nama === 'kandang')
   grup.add(permukiman(letakRumah(), cahaya, r))
-  const kandang = letak && buatKandang(grup, letak, r)
+  const kandang = letak && buatKandang(grup, letak, r), singgah = letakSinggah.length ? buatSinggah(grup) : undefined
+  singgah?.setel(false)
+  const semak = lapang.find((l) => l.nama === 'idzkhir'), lihat: Partial<Record<IdLihat, Lihat>> = {}
+  if (semak) lihat.idzkhir = buatIdzkhir(grup, semak, cahaya)
+  if (letak) lihat.ciptaan = pandanganLuas()
   return {
-    grup, kandang,
-    /** Kambingnya santai sebelum dan sesudah kegiatan. */
-    setel() { kandang?.kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat); k.grup.rotation.y = k.hadap }) },
+    grup, kandang, singgah, lihat,
+    /** Kambingnya santai sebelum dan sesudah kegiatan. Kantung airnya di tepi jalan, atau di depan rumah kalau sudah diantar. */
+    setel(beres: boolean) { singgah?.setel(beres); kandang?.kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat); k.grup.rotation.y = k.hadap }) },
     gerak(jam: number, waktu: number) {
       kandang?.kambing.forEach((k) => k.badan.gerak(jam))
       redupkan(cahaya, waktu)
