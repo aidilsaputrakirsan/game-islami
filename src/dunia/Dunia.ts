@@ -20,6 +20,7 @@ import { buatNama, LEBAR as LEBAR_NAMA, TINGGI as TINGGI_NAMA } from './nama'
 import { batasi, bebas, depanGua, diJalur, diSamping, kameraJudul, lapang, letakPos, luar, mendaki, pakaiMedan, PANJANG, letakRumah, terdekat, tinggi, waktuLangit } from './medan'
 import { type Alir, arahJalan, keluarKotak, Peta, SELA } from './peta'
 import { buatHijrah, type Hijrah } from './hijrah'
+import { buatIrama } from './irama'
 import { buatPencatat } from './ukur'
 import { buatMakkah, type Makkah } from './makkah'
 import { buatPadang, type Padang } from './padang'
@@ -49,6 +50,8 @@ type Opsi = {
   onPandangan: () => void
   /** Dipanggil saat pemain menekan tombol M untuk membuka peta. */
   onPeta: () => void
+  /** Perangkatnya kewalahan, jadi gambar halusnya dimatikan sendiri. */
+  onKewalahan: (ya: boolean) => void
   /** Orang di tepi jalan yang sekarang bisa disapa, atau null. */
   onDekatWarga: (i: number | null) => void
   /** Pemain mengetuk orangnya langsung. */
@@ -207,7 +210,9 @@ export class Dunia {
   private dekat = false
   private jam = 0
   private lalu = 0
-  private lambat = 0
+  private irama = buatIrama()
+  /** Mengetuk atau menahan jari di tanah menjalankan unta. Dimatikan selama analog dipakai, supaya untanya tidak pergi karena sentuhan yang tidak disengaja. */
+  private ketukJalan = true
   private hitung = 0
   /** Lama pemain tidak menyentuh apa pun, dan berapa kali sudah diingatkan. */
   private sepi = 0
@@ -287,15 +292,15 @@ export class Dunia {
     this.halus = buatHalus(this.adegan, this.langit.seragam, kecil)
     this.kendali = new Kendali(kanvas, {
       // Dari punggung unta, menggeser jari berarti menengok. Mengetuk atau menahan jari tetap berarti berjalan ke sana.
-      tekan: (x, y) => { this.disentuh(); this.sentuh = { x, y }; if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else if (!this.menunggang) this.tunjuk(x, y) },
+      tekan: (x, y) => { this.disentuh(); this.sentuh = { x, y }; if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.tekan(this.bidik(x, y)); else if (!this.menunggang) this.sentuhTanah(x, y) },
       geser: (x, y, naik, kanan) => {
         this.disentuh()
         if (this.jeda) return
         if (this.kegiatan && !this.tunggu) this.kegiatan.geser(this.bidik(x, y), naik)
         else if (this.menunggang && this.jariJalan !== this.kendali.tahan) this.tengok(kanan, naik)
-        else if (!this.tunggu) this.tunjuk(x, y)
+        else if (!this.tunggu && this.ketukJalan) this.tunjuk(x, y)
       },
-      lepas: (ketuk) => { if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.lepas(ketuk); else if (ketuk && this.menunggang && this.main) this.tunjuk(this.sentuh.x, this.sentuh.y) },
+      lepas: (ketuk) => { if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.lepas(ketuk); else if (ketuk && this.menunggang && this.main) this.sentuhTanah(this.sentuh.x, this.sentuh.y) },
       langkah: (spasi) => { this.disentuh(); if (this.tunggu || this.jeda) return; if (this.kegiatan) this.kegiatan.langkah(); else if (spasi) this.aksi('duduk'); else if (this.dekatWarga !== null) opsi.onSapa(this.dekatWarga) },
       aksi: (a) => this.aksi(a),
       lari: (ya) => this.aturSikap({ lari: ya }),
@@ -400,19 +405,30 @@ export class Dunia {
   aturHemat(ya: boolean) {
     if (ya === this.hemat) return
     this.hemat = ya
-    this.rasio = ya ? Math.min(1, this.rasioPenuh) : this.rasioPenuh
-    this.langit.surya.castShadow = !ya
-    this.lambat = 16
+    this.pulihkan()
+  }
+  /** Ketajaman, bayangan, dan gambar halusnya dicoba lagi dari awal. */
+  private pulihkan() {
+    this.rasio = this.hemat ? Math.min(1, this.rasioPenuh) : this.rasioPenuh
+    this.langit.surya.castShadow = !this.hemat
+    this.irama.ulang()
     this.ukur()
+    this.aturBerat(false)
+  }
+  private aturBerat(ya: boolean) {
+    this.terlaluBerat = ya
+    this.opsi.onKewalahan(ya)
     this.pasangHalus()
   }
   /** Tekstur, debu, dan awan. Selama mode hemat menyala, semuanya mati. */
   aturHalus(ya: boolean) {
     if (ya === this.mauHalus) return
     this.mauHalus = ya
-    this.terlaluBerat = false
-    this.pasangHalus()
+    // Dinyalakan lagi oleh pemain, jadi dicoba lagi dengan gambar yang penuh.
+    if (ya) this.pulihkan()
+    else this.pasangHalus()
   }
+  aturKetukJalan(ya: boolean) { this.ketukJalan = ya; if (!ya) this.jariJalan = null }
   /** Letak dan arah hadap unta pemain, untuk ditandai di peta. */
   get letakUnta() { const { x, y, z } = this.pos; return { x, y, z, hadap: this.hadap } }
   private get halusNyala() { return this.mauHalus && !this.hemat && !this.terlaluBerat }
@@ -597,10 +613,15 @@ export class Dunia {
     this.sinar.setFromCamera(new T.Vector2(((x - k.left) / k.width) * 2 - 1, 1 - ((y - k.top) / k.height) * 2), this.kamera)
     return this.sinar.ray
   }
+  /** Orang yang sudah dekat bisa disapa dengan mengetuknya. Selain itu, ketukannya berarti berjalan ke sana. */
+  private sentuhTanah(x: number, y: number) {
+    const orang = this.warga.kena(this.bidik(x, y))
+    if (orang !== null && orang === this.dekatWarga) this.opsi.onSapa(orang)
+    else if (this.ketukJalan) this.tunjuk(x, y)
+  }
   /** Mencari titik tanah yang ditunjuk, lalu menyuruh unta ke titik jalur terdekatnya. */
   private tunjuk(x: number, y: number) {
-    const s = this.bidik(x, y), v = this.v, orang = this.warga.kena(s)
-    if (orang !== null && orang === this.dekatWarga && !this.kendali.tahan?.jauh) return this.opsi.onSapa(orang)
+    const s = this.bidik(x, y), v = this.v
     let d = 2
     for (; d < 90; d += Math.max(0.35, d * 0.03)) { s.at(d, v); if (v.y < tinggi(v.x, v.z) || lapang.some((l) => l.kotak && v.y < tinggi(l.x, l.z) + l.kotak.t && keluarKotak(l, v, 0.1))) break }
     if (this.peta) return this.tunjukBebas(v)
@@ -726,7 +747,7 @@ export class Dunia {
     return a
   }
   private jalan(dt: number) {
-    const tombol = this.kendali.arah(), p = diJalur(this.u), jari = this.tuas ? null : this.kendali.tahan, t = this.tunggang, sebelum = this.hadap
+    const tombol = this.kendali.arah(), p = diJalur(this.u), jari = this.tuas || !this.ketukJalan ? null : this.kendali.tahan, t = this.tunggang, sebelum = this.hadap
     // Jempol yang diam di tengah analog sama dengan tidak menyetir.
     const setir = [this.tuas, tombol].find((a) => a && (a.x || a.y)) ?? null
     // Jari yang ditahan terus memandu unta, walaupun tidak bergeser.
@@ -1271,9 +1292,12 @@ export class Dunia {
     // Layar 60 Hz melewati satu dari dua gambar.
     if (this.hemat && ms - this.lalu < 30) return
     const dt = Math.min((ms - this.lalu) / 1000, 0.1)
-    this.sesuaikan(ms - this.lalu)
-    this.pencatat?.catat(ms - this.lalu, this.rasio, this.halusNyala)
+    const langkah = this.hemat ? 'gambar' : this.irama.catat(ms - this.lalu, this.halusNyala || this.rasio > 0.8 || this.langit.surya.castShadow)
+    this.hitung++
+    this.pencatat?.catat(ms - this.lalu, this.rasio, this.halusNyala, this.irama.batas)
     this.lalu = ms
+    if (langkah === 'lewati') return
+    if (langkah === 'turunkan') this.turunkan()
     this.jam += dt
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
     if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
@@ -1415,14 +1439,11 @@ export class Dunia {
     return beda < Math.atan(badan / unta) + separuh + 0.09
   }
 
-  /** Menurunkan ketajaman, lalu mematikan bayangan, kalau perangkat kewalahan. */
-  private sesuaikan(ms: number) {
-    if (++this.hitung < 60 || ms > 400 || this.hemat) return
-    this.lambat = this.lambat * 0.96 + ms * 0.04
-    if (this.hitung % 90 || this.lambat < 30) return
-    // Urutannya: ketajaman dikurangi sedikit, lalu gambar halusnya dimatikan, baru ketajaman dan bayangannya.
-    if (this.rasio <= 1 && this.halusNyala) { this.terlaluBerat = true; this.pasangHalus() } else if (this.rasio > 0.8) { this.rasio = Math.max(0.75, this.rasio * 0.8); this.ukur() } else this.langit.surya.castShadow = false
-    this.lambat = 16
+  /** Satu langkah lebih ringan, karena perangkatnya kewalahan. Urutannya: ketajaman dikurangi sedikit, lalu gambar halusnya dimatikan, baru ketajaman dan bayangannya. */
+  private turunkan() {
+    if (this.rasio <= 1 && this.halusNyala) this.aturBerat(true)
+    else if (this.rasio > 0.8) { this.rasio = Math.max(0.75, this.rasio * 0.8); this.ukur() }
+    else this.langit.surya.castShadow = false
   }
 
   buang() {

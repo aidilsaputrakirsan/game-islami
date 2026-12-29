@@ -91,12 +91,22 @@ test('pembuka untuk pemain analog disambung kalimat tentang analog, bukan tentan
   await expect.poll(() => page.evaluate(() => ((window as any).__suara ?? []).join(', ') as string), { timeout: 15_000 }).toContain('selesai b1-01-mulai, mulai 04-analog')
   await expect(page.getByText('Geser lingkaran di bawah layar')).toBeAttached()
 })
-test('ketukan di jalan tetap bisa dipakai bersama analog', async ({ page }) => {
+test('selama analognya tampil, mengetuk atau menahan jari di jalan tidak menjalankan unta', async ({ page }) => {
   await masuk(page, 0, 'sedang', 2)
   const awal = (await dunia(page)).u, titik = () => page.evaluate(() => (window as any).__dunia.petunjuk().dari as { x: number; y: number; tampak: boolean })
   // Sebelum gambar pertama tampil, titiknya masih dihitung dari kamera yang lama.
   await expect.poll(async () => (await titik()).tampak).toBe(true)
   const t = await titik()
+  await page.touchscreen.tap(t.x, t.y)
+  await page.waitForTimeout(900)
+  expect((await dunia(page)).u).toBeCloseTo(awal, 4)
+  await page.mouse.move(t.x, t.y)
+  await page.mouse.down()
+  await page.waitForTimeout(900)
+  await page.mouse.up()
+  expect((await dunia(page)).u).toBeCloseTo(awal, 4)
+  // Kalau analognya dimatikan, ketukan menjadi cara berjalannya.
+  await page.evaluate(() => (window as any).__toko.getState().atur({ analog: false }))
   await page.touchscreen.tap(t.x, t.y)
   await expect.poll(async () => (await dunia(page)).u).toBeGreaterThan(awal + 0.004)
 })

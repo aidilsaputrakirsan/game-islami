@@ -7,7 +7,7 @@ export const SUDUT = (55 * Math.PI) / 180
 export const RASIO = 3 / 4
 const bulat = (v: number, n: number) => Math.round(v * 10 ** n) / 10 ** n
 
-/** Bingkai peta untuk babak yang sedang aktif: semua jalan dan pelatarannya muat, lalu letak kitab dan tempatnya dihitung dengan bingkai itu. */
+/** Bingkai peta untuk babak yang sedang aktif: semua jalan, kitab, dan pelatarannya muat, lalu letak kitab dan tempatnya dihitung dengan bingkai itu. */
 export function hitungDenah(tempat: Tempat[]): Letak {
   const c = Math.cos(SUDUT), s = Math.sin(SUDUT)
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
@@ -15,6 +15,8 @@ export function hitungDenah(tempat: Tempat[]): Letak {
   for (const t of jalur) muat(t.x, t.z, t.lebar, t.y)
   for (const k of cabang) for (const t of k.titik) muat(t.x, t.z, k.lebar)
   for (const p of pelataran) muat(p.x, p.z, p.jari)
+  // Tanda kitab di tepi jalan juga harus utuh, termasuk lingkarannya.
+  for (const k of letakPos) muat(k.x, k.z, 9)
   const l = Math.max((x1 - x0) * 1.1, (y1 - y0) * 1.08 * RASIO), t = l / RASIO, a = 100 / l, b = 100 / t
   const p = [a, 50 - ((x0 + x1) / 2) * a, -c * b, s * b, 50 + ((y0 + y1) / 2) * b].map((v) => bulat(v, 6)) as Proyeksi
   const letak = (x: number, z: number, naik = 0) => proyeksikan(p, { x, y: tinggi(x, z) + naik, z }).map((v) => bulat(v, 2))

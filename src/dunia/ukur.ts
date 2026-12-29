@@ -9,7 +9,8 @@ export function buatPencatat() {
   document.body.append(o)
   const mulai = performance.now(), awal = { n: 0, ms: 0 }, kini = { n: 0, ms: 0 }
   return {
-    catat(ms: number, rasio: number, halus: boolean) {
+    /** batas = jeda antargambar yang ditetapkan perangkatnya, atau 0. */
+    catat(ms: number, rasio: number, halus: boolean, batas: number) {
       // Jeda panjang berarti layarnya sempat ditinggal, bukan tersendat.
       if (ms > 1000) return
       const lama = performance.now() - mulai
@@ -17,7 +18,7 @@ export function buatPencatat() {
       kini.n++; kini.ms += ms
       if (kini.ms < 2000) return
       const laju = (h: typeof kini) => (h.n ? Math.round((h.n * 1000) / h.ms) : '-')
-      o.textContent = `${laju(kini)} gambar/detik (menit pertama ${laju(awal)})\nketajaman ${rasio.toFixed(2)} · halus ${halus ? 'nyala' : 'mati'} · ${Math.floor(lama / 60_000)} menit`
+      o.textContent = `${laju(kini)} gambar/detik (menit pertama ${laju(awal)})\nketajaman ${rasio.toFixed(2)} · halus ${halus ? 'nyala' : 'mati'} · ${Math.floor(lama / 60_000)} menit${batas ? `\nHP membatasi ke ${Math.round(1000 / batas)} gambar/detik` : ''}`
       kini.n = kini.ms = 0
     },
     buang() { o.remove() },

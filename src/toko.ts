@@ -80,6 +80,8 @@ type Toko = {
   melihat: IdLihat | null
   suara: boolean
   setelan: Setelan
+  /** Gambar halusnya sedang dimatikan sendiri oleh gamenya, karena perangkatnya kewalahan. */
+  kewalahan: boolean
   /** Diisi true kalau WebGL 2 tidak tersedia. Pos tetap bisa dibaca tanpa 3D. */
   tanpa3d: boolean
   masuk: (ulang?: boolean) => void
@@ -113,7 +115,7 @@ const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, deka
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, suara: true, setelan: SETELAN, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, suara: true, setelan: SETELAN, kewalahan: false, tanpa3d: false,
       masuk: (ulang) => set((s) => {
         const selesai = ulang ? 0 : s.selesai, babak = babakKe(s.bab, selesai)
         // Mengulang bab bisa memindahkan pemain ke babak pertama. Layarnya ditutup dulu selama dunianya diganti.

@@ -14,6 +14,11 @@ const IKON: Record<IkonTempat, string> = {
   gua: 'M2.500 19.500C3.500 11 7 5 12 5s8.500 6 9.500 14.500zM9 19.500c0-4 1.200-6 3-6s3 2 3 6',
   laut: 'M3 9q2.250-2.500 4.500 0T12 9t4.500 0T21 9M3 15.500q2.250-2.500 4.500 0t4.500 0 4.500 0 4.500 0',
   kurma: 'M11.500 21c.8-4 .8-7.500.5-11M12 10C10 7.500 7 7.500 5 10M12 10c2-2.500 5-2.500 7 0M12 10c-.5-3-2.500-5-5.500-5M12 10c.5-3 2.500-5 5.500-5',
+  rumah: 'M3.500 20V8.500h17V20zM3.500 8.500V6h3v2.500M17.500 8.500V6h3v2.500M10 20v-5.500h4V20',
+  kandang: 'M5.500 5v15M12 5v15M18.500 5v15M2.500 9.500h19M2.500 15h19',
+  tenda: 'M2.500 19.500 12 5l9.500 14.500zM12 5v-2M12 11.500 8.500 19.500M12 11.500l3.500 8',
+  kolam: 'M12 6.500c5.500 0 9.500 2.500 9.500 5.500s-4 5.500-9.500 5.500S2.500 15 2.500 12 6.500 6.500 12 6.500M7.500 12q1.500-1.500 3 0t3 0 3 0',
+  batu: 'M3 19.500v-6h8.500v6zM12.500 19.500v-6H21v6zM7.500 13V7H16v6z',
   masjid: 'M3 8.500h18M4.500 8.500V20M19.500 8.500V20M9.500 8.500V20M14.500 8.500V20M2.500 20h19',
 }
 
@@ -31,9 +36,7 @@ export function Peta({ tutup, letak }: { tutup: () => void; letak: () => LetakUn
     addEventListener('keydown', h)
     return () => removeEventListener('keydown', h)
   }, [tutup])
-  const denah = DENAH[nomor], semua = LETAK[nomor]
-  if (!denah || !semua) return null
-  const bagian = denah[no], { p, kitab, tempat } = semua[no], awal = awalBabak(nomor, no)
+  const denah = DENAH[nomor], bagian = denah[no], { p, kitab, tempat } = LETAK[nomor][no], awal = awalBabak(nomor, no)
   const foto = FOTO[`../denah/${nomor}-${no}${bagian.jadi && selesai >= bagian.jadi ? '-jadi' : ''}.webp`]
   const di = ([x, y]: number[]) => ({ left: `${x}%`, top: `${y}%` })
   const tampil = bagian.tempat.map((t, i) => ({ ...t, di: tempat[i] })).filter((t) => selesai >= (t.sejak ?? 0) && selesai < (t.sebelum ?? Infinity))

@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import type { NomorBab } from '../data/bab'
-import { DENAH } from '../data/denah'
 import { NARASI } from '../data/narasi'
 import type { Pos } from '../data/skema'
 import { SALAM_DULU } from '../data/warga'
-import { bisaDisentuh, bisaPenuh } from '../layar'
+import { bisaPenuh } from '../layar'
 import { ucapkan } from '../narator'
 import { useBab, useToko } from '../toko'
 import { Bintang, WARNA_KEPING } from './Bintang'
@@ -80,7 +78,7 @@ function Menu({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
       <p className="text-samar">Bab {bab.nomor}: {bab.judul} · {pos ? `Bacaan ${selesai + 1}/${bab.pos.length}` : 'Silakan berkeliling'}</p>
       <div className="mt-2 flex gap-1.5" aria-hidden>{bab.pos.map((p, i) => <span key={p.id} className={`h-2 flex-1 rounded-full ${i < selesai ? 'bg-fajar' : i === selesai ? 'bg-samar' : 'bg-garis'}`} />)}</div>
       <div className="mt-5 grid gap-2 pendek:mt-4 pendek:grid-cols-2">
-        {DENAH[bab.nomor as NomorBab] && <Pilihan g="peta" nama="Peta" onClick={() => buka('peta')} />}
+        <Pilihan g="peta" nama="Peta" onClick={() => buka('peta')} />
         <Pilihan g="buku" nama="Catatan" onClick={() => buka('catatan')} />
         <Pilihan g="tanya" nama="Panduan" onClick={() => buka('tentang')} />
         <Pilihan g="kisi" nama="Pilih bab" onClick={keJudul} />
@@ -145,19 +143,19 @@ function Tamat({ tutup, keJudul }: { tutup: () => void; keJudul: () => void }) {
 
 const Baris = ({ t, d }: { t: string; d: string }) => <div className="flex justify-between gap-6 border-b border-garis py-2"><dt>{t}</dt><dd className="text-right text-samar">{d}</dd></div>
 function Tentang({ tutup }: { tutup: () => void }) {
-  const bab = useBab()
+  const bab = useBab(), analog = useToko((s) => s.setelan.analog)
   return (
     <Dialog judul="Panduan" tutup={tutup}>
       <h3 className="font-judul text-xl">Cara bermain</h3>
       <p className="mt-2">Antar untamu ke rehal berikutnya, kerjakan kegiatannya, lalu dengarkan haditsnya. Semuanya bisa dengan satu jari.</p>
       <dl className="mt-3">
-        <Baris t="Berjalan" d={bisaDisentuh ? 'Geser analognya, atau ketuk jalannya' : 'Ketuk jalannya, atau tahan jari di sana'} />
-        {bisaDisentuh && <Baris t="Memulai kegiatan" d="Tekan tombol di seberang analog saat menyala" />}
+        <Baris t="Berjalan" d={analog ? 'Geser analognya' : 'Ketuk jalannya, atau tahan jari di sana'} />
+        {analog && <Baris t="Memulai kegiatan" d="Tekan tombol di seberang analog saat menyala" />}
         <Baris t="Mengambil barang" d="Ketuk, atau geser ke tujuannya" />
-        <Baris t="Putar balik" d={bisaDisentuh ? 'Tarik analognya ke bawah, atau ketuk tanah di belakang unta. Setelah dilepas, pandangannya menyusul' : 'Tekan panah bawah, atau ketuk tanah di belakang unta'} />
-        {bisaDisentuh && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
-        <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${bisaDisentuh ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
-        {DENAH[bab.nomor as NomorBab] && <Baris t="Melihat peta" d="Ketuk panah di kiri atas, atau buka Menu lalu Peta" />}
+        <Baris t="Putar balik" d={analog ? 'Tarik analognya ke bawah. Setelah dilepas, pandangannya menyusul' : 'Tekan panah bawah, atau ketuk tanah di belakang unta'} />
+        {analog && <Baris t="Bermain dengan unta" d="Duduk, berdiri, makan, dielus, dan lari" />}
+        <Baris t="Naik di punggung unta" d={`Tekan ikon mata di atas, lalu geser layar untuk menengok. ${analog ? 'Analog' : 'Panah'} ke kiri dan kanan membelokkan unta, ke bawah membuatnya mundur pelan`} />
+        <Baris t="Melihat peta" d="Ketuk panah di kiri atas, atau buka Menu lalu Peta" />
         <Baris t="Menyapa orang" d="Dekati orang di tepi jalan, lalu tekan Beri salam" />
         <Baris t="Melihat dari dekat" d="Di beberapa tempat, misalnya di dekat Ka'bah dan sumur, tekan Lihat" />
         <Baris t="Papan tombol" d="Panah untuk berjalan, Shift untuk lari, Spasi untuk duduk, E untuk makan, Q untuk mengelus, V untuk naik di punggung unta, M untuk peta, Enter untuk langkah berikutnya" />

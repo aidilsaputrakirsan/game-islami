@@ -8,8 +8,9 @@ const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuK
 const batuHitam = new T.Color('#4a4344')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
 
-export function buatTanah(ruas: number) {
-  const halusGeo = new T.PlaneGeometry(330, 330, ruas, ruas).rotateX(-Math.PI / 2)
+/** luas = panjang sisinya, dalam meter. Peta Bab 3 difoto dengan tanah yang lebih luas, supaya tepinya tidak kelihatan. */
+export function buatTanah(ruas: number, luas = 330) {
+  const halusGeo = new T.PlaneGeometry(luas, luas, ruas, ruas).rotateX(-Math.PI / 2)
   const p = halusGeo.attributes.position as T.BufferAttribute, /** Seberapa berbatu dan seberapa hijau tanahnya, untuk memilih teksturnya. */ g = new Float32Array(p.count * 2)
   for (let i = 0; i < p.count; i++) {
     // Titik digeser supaya pola segitiganya tidak seperti kisi, dan di luar jalur dibuat kasar.
@@ -40,6 +41,7 @@ export function buatTanah(ruas: number) {
   geo.computeVertexNormals()
   const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, userData: { tekstur: 'tanah' } }))
   m.receiveShadow = m.castShadow = true
+  m.name = 'tanah'
   return m
 }
 
@@ -62,7 +64,9 @@ export function buatCakrawala() {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(w, 3)).setIndex(idx)
   geo.computeVertexNormals()
-  return new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: T.DoubleSide, userData: { tekstur: 'batu' } }))
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: T.DoubleSide, userData: { tekstur: 'batu' } }))
+  m.name = 'cakrawala'
+  return m
 }
 
 /** Mengubah bentuk dasar jadi batu. Titik yang berimpit digeser sama, jadi permukaannya tidak robek. */

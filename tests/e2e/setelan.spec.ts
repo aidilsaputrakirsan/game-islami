@@ -96,14 +96,21 @@ test('gambar lebih halus dipakai di semua babak, dan benar-benar mati saat dimat
   await page.getByRole('switch', { name: 'Hemat baterai' }).tap()
   await expect.poll(pakai).toEqual(nyala)
 
-  // Di HP yang tidak kuat, gambarnya mati sendiri setelah ketajamannya dikurangi, sebelum bayangannya hilang.
-  await page.evaluate(() => { const d = (window as any).__dunia; d.rasio = 1; d.lambat = 60; d.hitung = 89 })
-  await expect.poll(pakai).toEqual(mati)
-  expect(await page.evaluate(() => { const d = (window as any).__dunia; return [d.rasio, d.langit.surya.castShadow] })).toEqual([1, true])
-  // Kalau pemain menyalakannya lagi, pilihannya diikuti.
+  // Di HP yang tidak kuat, gambarnya mati sendiri setelah ketajamannya dikurangi, sebelum bayangannya hilang. Di sini tiap gambar sengaja dibuat berat.
+  await page.evaluate(() => {
+    const d = (window as any).__dunia, asli = d.render.render.bind(d.render)
+    d.rasio = 1
+    d.beban = 60
+    d.render.render = (...a: unknown[]) => { const t = performance.now(); while (performance.now() - t < d.beban); asli(...a) }
+  })
+  await expect.poll(pakai, { timeout: 25_000 }).toEqual(mati)
+  expect(await page.evaluate(() => { const d = (window as any).__dunia; d.beban = 0; return [d.rasio, d.langit.surya.castShadow] })).toEqual([1, true])
+  // Pengaturannya mengatakan yang sebenarnya. Kalau pemain menyalakannya lagi, gambarnya dicoba lagi dari awal.
+  await expect(page.getByText('Sedang berhenti sendiri karena gamenya tersendat.')).toBeVisible()
   await sakelar.tap()
   await sakelar.tap()
   await expect.poll(pakai).toEqual(nyala)
+  await expect(page.getByText('Sedang berhenti sendiri')).toHaveCount(0)
 
   // Semua babak di semua bab.
   for (const [bab, { babak }] of Object.entries(BAB)) for (const { dari } of babak ?? []) {
@@ -112,6 +119,24 @@ test('gambar lebih halus dipakai di semua babak, dan benar-benar mati saat dimat
     await expect.poll(pakai, `Bab ${bab} mulai bacaan ${dari + 1}`).toEqual(nyala)
   }
   expect(masalah).toEqual([])
+})
+test('HP yang membatasi 30 gambar per detik tetap mendapat gambar halus dan ketajaman penuh', async ({ page }) => {
+  // iPhone dalam Mode Daya Rendah melewatkan setiap gambar kedua, seringan apa pun gamenya.
+  await page.addInitScript(() => {
+    const asli = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (f) => asli(() => asli(f))
+  })
+  await isiSimpanan(page, 0, 'kecil', 5)
+  await page.goto('/?ukur')
+  await page.getByRole('button', { name: 'Mulai perjalanan' }).tap()
+  const keadaan = () => page.evaluate(() => { const d = (window as any).__dunia; return { halus: d.halusNyala, penuh: d.rasio === d.rasioPenuh, bayangan: d.langit.surya.castShadow, kewalahan: (window as any).__toko.getState().kewalahan } })
+  const baik = { halus: true, penuh: true, bayangan: true, kewalahan: false }
+  await expect(page.getByText(/HP membatasi ke \d+ gambar\/detik/)).toBeVisible({ timeout: 25_000 })
+  expect(await keadaan()).toEqual(baik)
+  // Babak berikutnya sudah tahu, dan kualitasnya tetap.
+  await page.evaluate(() => { const t = (window as any).__toko; t.setState({ kemajuan: { 1: 0 } }); t.getState().pilihBab(1) })
+  await page.waitForTimeout(8_000)
+  expect(await keadaan()).toEqual(baik)
 })
 test('debu dan awan diam kalau perangkatnya meminta gerakan dikurangi', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })

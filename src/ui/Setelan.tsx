@@ -71,7 +71,7 @@ function Aplikasi() {
 }
 
 export function Setelan({ tutup }: { tutup: () => void }) {
-  const { suara, setelan: s, atur, mulai } = useToko(), penuh = usePenuh()
+  const { suara, setelan: s, atur, mulai, kewalahan } = useToko(), penuh = usePenuh()
   const contoh = () => { if (suara) ucapkan('03-bagus') }
   return (
     <Dialog judul="Pengaturan" tutup={tutup}>
@@ -82,7 +82,7 @@ export function Setelan({ tutup }: { tutup: () => void }) {
       </Bagian>
       {bisaDisentuh && (
         <Bagian judul="Kontrol">
-          <Sakelar nama="Analog dan tombol aksi" ket="Mengetuk jalannya tetap bisa, dengan atau tanpa analog." nyala={s.analog} onUbah={(analog) => atur({ analog })} />
+          <Sakelar nama="Analog dan tombol aksi" ket="Kalau dimatikan, untamu berjalan ke tempat yang kamu ketuk." nyala={s.analog} onUbah={(analog) => atur({ analog })} />
           {s.analog && <Pilih nama="Letak analog" isi={{ kiri: 'Kiri', kanan: 'Kanan' }} nilai={s.sisi} onUbah={(sisi) => atur({ sisi })} />}
           {s.analog && <Pilih nama="Ukuran" isi={{ kecil: 'Kecil', sedang: 'Sedang', besar: 'Besar' } satisfies Record<Isi['ukuran'], string>} nilai={s.ukuran} onUbah={(ukuran) => atur({ ukuran })} />}
           {bisaGetar && <Sakelar nama="Getar" nyala={s.getar} onUbah={(getar) => atur({ getar })} />}
@@ -91,7 +91,7 @@ export function Setelan({ tutup }: { tutup: () => void }) {
       <Bagian judul="Tampilan">
         <Sakelar nama="Naik di punggung unta" ket="Dunianya terlihat dari atas unta. Geser layar untuk menengok." nyala={s.tunggang} onUbah={(tunggang) => atur({ tunggang })} />
         <Sakelar nama="Hemat baterai" ket="Gambarnya lebih sederhana. Nyalakan kalau HP cepat panas atau tersendat." nyala={s.hemat} onUbah={(hemat) => atur({ hemat })} />
-        <Sakelar nama="Gambar lebih halus" ket={s.hemat ? 'Tidak dipakai selama hemat baterai menyala.' : 'Permukaan pasir dan batu, debu, dan awan.'} nyala={s.halus} onUbah={(halus) => atur({ halus })} />
+        <Sakelar nama="Gambar lebih halus" ket={s.hemat ? 'Tidak dipakai selama hemat baterai menyala.' : s.halus && kewalahan ? 'Sedang berhenti sendiri karena gamenya tersendat. Matikan lalu nyalakan lagi untuk mencobanya lagi.' : 'Permukaan pasir dan batu, debu, dan awan.'} nyala={s.halus} onUbah={(halus) => atur({ halus })} />
         {/* Panelnya ditutup dulu, karena halaman yang menjadi layar penuh menutupi dialog yang sudah terbuka. */}
         {bisaPenuh && <Sakelar nama="Layar penuh" nyala={penuh} onUbah={(ya) => { tutup(); void layarPenuh(ya) }} />}
       </Bagian>

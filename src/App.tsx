@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { aturKeras, bangunkan } from './audio'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
-import { DENAH } from './data/denah'
 import type { Adegan, JenisKegiatan } from './data/skema'
 import { PENDAMPING, SUARA_WARGA } from './data/warga'
 import { Dunia } from './dunia/Dunia'
@@ -140,7 +139,8 @@ export function App() {
         onUcap: (id) => ucap(id),
         onSikap: (sikap) => useToko.setState({ sikap }),
         onPandangan: gantiPandangan,
-        onPeta: () => { if (DENAH[nomorBab]) useToko.getState().buka('peta') },
+        onPeta: () => useToko.getState().buka('peta'),
+        onKewalahan: (kewalahan) => useToko.setState({ kewalahan }),
         onDekatWarga: (dekatWarga) => {
           useToko.setState({ dekatWarga })
           // Sekali saja, anak diberi tahu bahwa yang berkendara memberi salam lebih dulu.
@@ -179,10 +179,12 @@ export function App() {
         },
       })
       dunia.current = d
+      useToko.setState({ kewalahan: false })
       d.atur(useToko.getState().selesai, false)
       d.aturHemat(useToko.getState().setelan.hemat)
       d.aturHalus(useToko.getState().setelan.halus)
       d.aturTunggang(useToko.getState().setelan.tunggang)
+      d.aturKetukJalan(!useToko.getState().setelan.analog)
       // Babaknya berganti di tengah permainan, jadi untanya langsung menunggu di awal jalan yang baru.
       const s = useToko.getState()
       if (s.mulai) { d.mulaiDari(s.selesai); d.atur(s.selesai, !s.panel && !s.pindah); d.angin.nyala(s.suara) }
@@ -226,7 +228,7 @@ export function App() {
   }, [pindah])
   useEffect(() => dunia.current?.mengobrol(obrolan), [obrolan])
   useEffect(() => dunia.current?.mengamati(melihat), [melihat])
-  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturHalus(setelan.halus); dunia.current?.aturTunggang(setelan.tunggang) }, [setelan])
+  useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturHalus(setelan.halus); dunia.current?.aturTunggang(setelan.tunggang); dunia.current?.aturKetukJalan(!setelan.analog) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
   useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai) }, [siap, suara, nomorBab, selesai])
   useEffect(() => {
@@ -357,7 +359,6 @@ export function App() {
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
   const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, bisaLihat = berjalan && !bisaMulai && !bisaSapa && dekatLihat !== null, pendamping = kegiatan && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[kegiatan] : undefined
-  const adaPeta = !!DENAH[nomorBab], Penunjuk = adaPeta ? 'button' : 'div'
   const kontrol = analog && berjalan, namaAksi = pos?.kegiatan && !tinggalBaca ? 'Mulai kegiatan' : 'Baca'
 
   return (
@@ -374,8 +375,8 @@ export function App() {
               <button type="button" onClick={batalkan} className="pointer-events-auto min-h-11 rounded-full bg-lembar px-4 text-base font-bold hover:bg-lapis">Nanti dulu</button>
             ) : pos || judulPenuh ? (
               // Judul tampil sebentar, lalu tinggal panah dan jarak. Judulnya tetap bisa dilihat di menu.
-              // Di bab yang punya peta, penunjuk arah ini sekaligus tombol untuk membukanya.
-              <Penunjuk {...(adaPeta ? { type: 'button' as const, onClick: () => buka('peta') } : {})} className={`flex min-h-11 min-w-0 items-center gap-2 rounded-3xl bg-lembar py-1.5 pr-4 pl-3 text-left ${adaPeta ? 'pointer-events-auto relative before:absolute before:-inset-2 hover:bg-lapis' : ''}`}>
+              // Penunjuk arah ini sekaligus tombol untuk membuka peta.
+              <button type="button" onClick={() => buka('peta')} className="pointer-events-auto relative flex min-h-11 min-w-0 items-center gap-2 rounded-3xl bg-lembar py-1.5 pr-4 pl-3 text-left before:absolute before:-inset-2 hover:bg-lapis">
                 {pos && !tanpa3d && <svg ref={panah} viewBox="0 0 24 24" className="size-7 shrink-0 text-fajar" fill="currentColor" aria-hidden><path d="M12 2.5 19.5 20 12 16 4.5 20z" /></svg>}
                 <span className="block min-w-0 leading-tight">
                   <span className={`grid duration-500 motion-safe:transition-[grid-template-columns,grid-template-rows] ${judulPenuh ? 'grid-cols-[1fr] grid-rows-[1fr]' : 'grid-cols-[0fr] grid-rows-[0fr]'}`}>
@@ -386,9 +387,9 @@ export function App() {
                     {pos && !tanpa3d && <span ref={jarak} className="tabular-nums" />}
                   </span>
                 </span>
-                {adaPeta && !judulPenuh && <span className="-mr-1 text-samar"><Ikon g="peta" /></span>}
-                {adaPeta && <span className="sr-only">Buka peta</span>}
-              </Penunjuk>
+                {!judulPenuh && <span className="-mr-1 text-samar"><Ikon g="peta" /></span>}
+                <span className="sr-only">Buka peta</span>
+              </button>
             ) : <span />}
             {/* Di layar tegak yang sempit, tombol pandangan turun ke baris kedua supaya judul bacaannya tidak terpotong. */}
             <div className="flex w-24.5 shrink-0 flex-wrap justify-end gap-2.5 lapang:w-auto">

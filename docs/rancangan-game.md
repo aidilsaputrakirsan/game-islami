@@ -212,7 +212,7 @@ Umur 8 tahun ke atas tetap membaca di panel. Kalau browser tidak mendukung 3D, u
 ### Dasar perancangan
 
 - Pelajaran menyatu dengan permainannya. [Riset Habgood](https://eprints.nottingham.ac.uk/10385) dan [Cutting dan Iacovides](https://eprints.whiterose.ac.uk/189921/1/LearningByDoingCuttingAndIacovides090822.pdf) menemukan hasil belajar yang lebih tinggi dengan cara ini.
-- Semua gerakan cukup dengan satu jari, dan setiap barang bisa diketuk atau digeser. [Uji Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) menunjukkan anak 5 tahun kesulitan memakai kontrol dua tangan dan menggeser dengan tepat. Karena itu analog dan tombol aksi tidak pernah harus dipakai bersamaan, dan mengetuk jalan tetap bisa.
+- Semua gerakan cukup dengan satu jari, dan setiap barang bisa diketuk atau digeser. [Uji Nielsen Norman Group](https://www.nngroup.com/articles/children-ux-physical-development/) menunjukkan anak 5 tahun kesulitan memakai kontrol dua tangan dan menggeser dengan tepat. Karena itu analog dan tombol aksi tidak pernah harus dipakai bersamaan. Kalau analognya dimatikan di pengaturan, unta berjalan ke jalan yang diketuk.
 - Petunjuk disampaikan lewat suara dan gambar tangan, lalu diulang kalau pemain diam. Ini mengikuti [panduan Sesame Workshop](https://joanganzcooneycenter.org/publication/best-practices-designing-touch-tablet-experiences-for-preschoolers/).
 - Setiap model dilihat dari semua sisi sebelum dipakai, supaya tidak ada bentuk yang bisa disalahartikan anak. Karena itu untanya punya rahang, surai, telinga, dan rumbai yang jelas, kurmanya berwarna keemasan lengkap dengan tangkainya, dan biji kurmanya bertunas.
 - Tidak ada kalah, waktu habis, atau nilai. Barang yang salah kembali ke tempatnya.
@@ -263,7 +263,7 @@ Di perjalanan, tombol di seberang analog dipakai untuk bermain dengan unta:
 | Beri salam (menggantikan tombol besar di dekat orang) | Membuka percakapan dengan orang itu | Enter |
 
 - Kamera bergeser ke samping selama unta duduk, makan, atau dielus, karena dari belakang gerakannya tertutup badan. Kamera memilih sisi yang lebih lapang.
-- Unta yang duduk berdiri sendiri saat pemain mendorong analog atau mengetuk jalan.
+- Unta yang duduk berdiri sendiri saat pemain mendorong analog, atau mengetuk jalan kalau analognya dimatikan.
 - Selama kegiatan dan kisah, unta duduk menunggu, apa pun cara bermainnya.
 - Bentuk duduknya dihitung di `sikapDuduk` dalam `src/dunia/hewan.ts`, sehingga lutut dan telapaknya tidak menembus tanah.
 
@@ -281,7 +281,7 @@ Ikon mata di atas layar, atau tombol V, memindahkan kamera ke punggung unta. Pil
 | Analog ke kiri atau kanan | Menjadi tali kekang: unta berbelok di tempat selama ditahan. Setelah dilepas, unta dan pandangannya tetap di arah itu. Mendorong ke atas berarti maju ke arah yang dilihat, dan di tepi jalan untanya menyusuri tepinya |
 | Analog serong ke depan | Unta maju sambil berpindah sisi jalan |
 | Analog ditarik ke bawah | Unta mundur pelan dan pandangan tetap ke depan, seperti [kuda di Minecraft](https://minecraft.wiki/w/Horse). Pemain tidak bisa melihat ke belakang, jadi mundurnya sengaja pelan |
-| Jari digeser di layar | Menengok ke kiri, kanan, atas, atau bawah. Mengetuk atau menahan jari tetap berarti berjalan |
+| Jari digeser di layar | Menengok ke kiri, kanan, atas, atau bawah. Tanpa analog, mengetuk atau menahan jari berarti berjalan |
 | Kegiatan dan kisah | Kamera kembali ke pandangan biasa, lalu naik lagi sesudahnya |
 | Perangkat meminta gerakan dikurangi | Ayunannya dimatikan, supaya pemain yang mudah pusing tetap nyaman |
 
@@ -324,7 +324,9 @@ Dicoba dulu di Bab 5 "Di Makkah". Setelah lancar di HP, dipasang di semua babak.
 - **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Di kebun, padang rumput, dan tepi laut debunya lebih sedikit, dan di tanah yang hijau pasirnya tidak mengalir. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
 - **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya. Awannya ikut berwarna saat subuh, dan hampir tidak terlihat di malam hari.
 
-Tekstur dan awannya dihitung sekali di perangkat, sekitar 50 milidetik di laptop, jadi tidak ada berkas tambahan yang diunduh. Debu, pasir, dan awan diam kalau perangkatnya meminta gerakan dikurangi. Semuanya mati selama hemat baterai menyala. Kalau gamenya tersendat, ketajamannya dikurangi dulu, lalu gambar halusnya mati sendiri, dan terakhir bayangannya.
+Tekstur dan awannya dihitung sekali di perangkat, sekitar 50 milidetik di laptop, jadi tidak ada berkas tambahan yang diunduh. Debu, pasir, dan awan diam kalau perangkatnya meminta gerakan dikurangi. Semuanya mati selama hemat baterai menyala. Kalau gamenya tersendat, ketajamannya dikurangi dulu, lalu gambar halusnya mati sendiri, dan terakhir bayangannya. Selama mati sendiri, pengaturannya mengatakan begitu, dan menyalakannya lagi berarti mencoba lagi dengan gambar penuh.
+
+iPhone dalam Mode Daya Rendah (ikon baterainya kuning) hanya memberi 30 gambar per detik ke semua halaman web, seringan apa pun gamenya. Dulu keadaan ini disangka tersendat, sehingga gambar halusnya mati di semua bab. Sekarang, sebelum mengurangi apa pun, gamenya berhenti menggambar sekitar seperempat detik. Kalau jedanya tetap panjang, HP-nya yang membatasi dan kualitas gambarnya dipertahankan. Hitungannya ada di `src/dunia/irama.ts`, dan `?ukur` menampilkan batasnya.
 
 | Ukuran layar, diukur di MacBook Air M5 di semua babak | Tanpa | Dengan |
 |---|---|---|
@@ -337,7 +339,7 @@ Awan volumetrik dan motion blur tidak dipakai. Awan volumetrik terlalu berat unt
 
 ### Peta
 
-Peta satu bab dilihat dari atas, satu gambar per babak. Baru ada di Bab 5, sebagai percobaan. Dibuka dari Menu, dari penunjuk arah di kiri atas, atau dengan tombol M. Dunianya berhenti selama peta dibuka.
+Peta satu bab dilihat dari atas, satu gambar per babak, di kelima bab. Dibuka dari Menu, dari penunjuk arah di kiri atas, atau dengan tombol M. Dunianya berhenti selama peta dibuka.
 
 | Keputusan | Alasan |
 |---|---|
@@ -348,10 +350,11 @@ Peta satu bab dilihat dari atas, satu gambar per babak. Baru ada di Bab 5, sebag
 | Dilihat agak miring, 55 derajat | Tegak lurus, Ka'bah dan rumah hanya kelihatan atapnya |
 
 - Yang ditandai hanya kitab, tempat, dan unta pemain. Tidak ada tanda untuk Rasulullah ﷺ, keluarga, atau sahabat. Di bawahnya selalu ada tulisan "Gambar ilustrasi, bukan letak dan jarak sebenarnya".
-- Babak yang belum dicapai tetap bisa dilihat, dengan tanda "Belum sampai". Di Madinah, tempat menjemur kurma berganti menjadi masjid setelah kisah pembangunannya tuntas.
-- Gambarnya difoto dari dunia 3D-nya sendiri oleh `scripts/foto-denah.mjs`, karena babak yang tidak sedang dimainkan tidak punya dunia untuk difoto di HP. Kelima gambar Bab 5 berjumlah 320 KB. Letak tandanya ikut dihitung di sana.
+- Babak yang belum dicapai tetap bisa dilihat, dengan tanda "Belum sampai". Di Madinah, tempat menjemur kurma berganti menjadi masjid setelah kisah pembangunannya tuntas. Begitu juga tumpukan batu di Bab 2, yang berganti menjadi Ka'bah. Di Bab 1 Ka'bah tidak ada di peta, dan makam serta Arafah tidak disebut di peta mana pun.
+- Gambarnya difoto dari dunia 3D-nya sendiri oleh `scripts/foto-denah.mjs`, karena babak yang tidak sedang dimainkan tidak punya dunia untuk difoto di HP. Kedelapan belas gambarnya berjumlah 1,1 MB. Letak tandanya ikut dihitung di sana. Gunung di kejauhan tidak ikut difoto, dan di babak yang luas tanahnya diperluas supaya tepinya tidak kelihatan.
 - Kalau bentang alamnya berubah, jalankan `node scripts/foto-denah.mjs`. `tests/denah.test.ts` gagal kalau letak tandanya ketinggalan, tetapi tidak bisa mengenali bangunan atau warna yang berubah.
-- Bab lain mendapat peta dengan menambahkan nama tempatnya di `src/data/denah.ts`, lalu menjalankan skrip yang sama.
+- Rumah di peta selalu bernama "Rumah warga", karena tidak ada rumah yang menggambarkan rumah siapa pun di dalam kisah.
+- Bab baru mendapat peta dengan menambahkan nama tempatnya di `src/data/denah.ts`, lalu menjalankan skrip yang sama.
 
 ### Bentuk unta
 
@@ -379,7 +382,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 
 | Bagian | Cara kerja |
 |---|---|
-| Kode, gaya, font, ikon, dan peta (sekitar 2,2 MB) | Disimpan saat game pertama kali dibuka |
+| Kode, gaya, font, ikon, dan peta (sekitar 3,1 MB) | Disimpan saat game pertama kali dibuka |
 | Rekaman narator (sekitar 22 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
@@ -395,7 +398,8 @@ Browser hanya mengizinkan mode ini di alamat `https`. Alamat `http` situsnya jug
 | iPhone, Safari maupun Chrome | [Layar penuh](https://developer.mozilla.org/docs/Web/API/Element/requestFullscreen) dan [kunci arah layar](https://developer.mozilla.org/docs/Web/API/ScreenOrientation/lock) tidak tersedia untuk halaman web. Pemain disarankan memutar HP. Bilah browser hilang kalau game dibuka dari ikon di layar utama |
 | Layar tegak | Tetap bisa dimainkan, dengan sudut pandang yang dilebarkan |
 
-- Ketukan di tanah di belakang unta membuatnya berbalik dan berjalan ke sana. Pandangannya baru menyusul setelah untanya berhenti, sama seperti dengan analog.
+- Selama analog menyala, menyentuh tanah tidak menjalankan unta, supaya untanya tidak pergi karena sentuhan yang tidak disengaja. Orang yang sudah dekat tetap bisa disapa dengan mengetuknya. Mengetuk jalan menjadi cara berjalan di laptop, dan di HP yang analognya dimatikan.
+- Tanpa analog, ketukan di tanah di belakang unta membuatnya berbalik dan berjalan ke sana. Pandangannya baru menyusul setelah untanya berhenti, sama seperti dengan analog.
 - Setelah sebuah bacaan selesai, pandangan otomatis menghadap pos berikutnya, termasuk saat harus turun dari gua.
 - Kotak teks tidak menangkap sentuhan, kecuali ikon pengerasnya.
 - Saat berjalan, yang tampil hanya panah, jarak, pengaturan, menu, dan kontrolnya. Judul bacaan tampil 5 detik di awal, lalu mengecil. Catatan, panduan, dan pilihan bab ada di menu.
@@ -519,8 +523,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 535 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, jejak, dan tekstur lulus.
-- 329 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 543 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, jejak, dan tekstur lulus.
+- 338 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
