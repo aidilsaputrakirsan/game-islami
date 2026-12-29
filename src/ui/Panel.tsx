@@ -9,6 +9,7 @@ import { Bintang, WARNA_KEPING } from './Bintang'
 import { Dialog, Tombol } from './Dialog'
 import { type GAMBAR, Ikon } from './Ikon'
 import { AyatPos, IsiPos, KutipanUtama, Rujukan } from './Isi'
+import { Pasang } from './Pasang'
 import { type LetakUnta, Peta } from './Peta'
 import { Setelan } from './Setelan'
 import { Tantangan } from './Tantangan'
@@ -183,6 +184,7 @@ export function Panel({ tutup, keJudul, letak }: { tutup: () => void; keJudul: (
   const panel = useToko((s) => s.panel)
   if (panel === 'baca') return <Baca tutup={tutup} />
   if (panel === 'setelan') return <Setelan tutup={tutup} />
+  if (panel === 'pasang') return <Pasang tutup={tutup} />
   if (panel === 'menu') return <Menu tutup={tutup} keJudul={keJudul} />
   if (panel === 'peta') return <Peta tutup={tutup} letak={letak} />
   if (panel === 'catatan') return <Catatan tutup={tutup} />

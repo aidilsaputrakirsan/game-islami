@@ -387,6 +387,14 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
 | iPhone | Bagikan, lalu Tambah ke Layar Utama. Gamenya perlu dibuka sekali dari ikonnya selagi ada internet, karena simpanannya terpisah dari Safari |
+| Tautan untuk dibagikan | https://myst-tech.com/jejak-sirah/?pasang langsung membuka layar "Pasang Jejak Sirah" |
+
+Tidak ada browser yang mengizinkan game terpasang tanpa ketukan pemain, jadi `?pasang` hanya menyiapkan layarnya:
+
+- **Laptop (Chrome dan Edge):** tombol "Pasang game" langsung siap, lewat [`navigator.install`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/install).
+- **Android (Chrome):** langkah-langkah lewat menu browser tampil lebih dulu. Tombolnya menggantikan langkah itu setelah Chrome mengizinkan, yaitu setelah halamannya [diketuk sekali dan dibuka 30 detik](https://web.dev/articles/install-criteria).
+- **iPhone:** tidak ada tombol pasang untuk halaman web, jadi yang tampil langkah lewat tombol Bagikan.
+- Layarnya bisa dilewati dengan "Main tanpa memasang", dan tidak muncul kalau game dibuka dari ikonnya.
 
 Browser hanya mengizinkan mode ini di alamat `https`. Alamat `http` situsnya juga melayani game tanpa dialihkan, jadi `index.html` memindahkan pemain ke `https` dan membawa kemajuannya. Cache dihapus hanya kalau namanya berawalan `jejak-sirah:`, karena domainnya dipakai aplikasi lain juga.
 
@@ -524,7 +532,7 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 ## Hasil uji Bab 1 sampai Bab 5
 
 - 543 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, jejak, dan tekstur lulus.
-- 338 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 342 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.

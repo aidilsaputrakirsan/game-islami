@@ -444,7 +444,7 @@ export function App() {
       <div ref={tangan} aria-hidden className="pointer-events-none absolute top-0 left-0 opacity-0 transition-opacity duration-300">
         <svg viewBox="0 0 24 24" className="size-16 drop-shadow-lg" fill="#fff" stroke="#1a2445" strokeWidth="1.3" strokeLinejoin="round"><path d="M7.2 3.4a1.6 1.6 0 0 1 3.2 0v6.1l.3-.1a1.6 1.6 0 0 1 2.7.6 1.6 1.6 0 0 1 2.7.5 1.6 1.6 0 0 1 2.7 1.2v4.1c0 3.4-2.2 5.7-5.5 5.7h-1c-2 0-3.500-.9-4.600-2.600L4.300 14c-.5-.8-.3-1.700.4-2.200.7-.4 1.500-.300 2.100.300l.4.500z" /></svg>
       </div>
-      {(mulai || panel === 'setelan') && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} letak={letakUnta} />)}
+      {(mulai || panel === 'setelan' || panel === 'pasang') && (cerita ? <Kisah key={pos.id} p={pos} tutup={tutup} sorot={sorot} /> : <Panel tutup={tutup} keJudul={keJudul} letak={letakUnta} />)}
       {mulai && pindah === 'tirai' && <Tirai siap={siap} usai={bukaTirai} />}
     </>
   )

@@ -7,8 +7,10 @@ import './gaya.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { jagaLayar } from './layar'
-import { siapkanPwa } from './pwa'
+import { mintaPasang, siapkanPwa } from './pwa'
+import { useToko } from './toko'
 
 jagaLayar()
 siapkanPwa()
+if (mintaPasang) useToko.getState().buka('pasang')
 createRoot(document.getElementById('akar')!).render(<App />)

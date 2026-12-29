@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 import { bangunkan } from '../audio'
 import { bisaDisentuh, bisaGetar, bisaPenuh, layarPenuh, usePenuh } from '../layar'
 import { ucapkan } from '../narator'
-import { bisaLuring, JUMLAH_SUARA, lewatBagikan, pasang, simpanSuara, usePwa } from '../pwa'
+import { bisaLuring, JUMLAH_SUARA, simpanSuara, usePwa } from '../pwa'
 import { type Setelan as Isi, SETELAN, umurTersedia, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
+import { CaraPasang } from './Pasang'
 import { PilihUmur } from './PilihUmur'
 
 const Bagian = ({ judul, children }: { judul: string; children: ReactNode }) => (
@@ -55,8 +56,7 @@ function Aplikasi() {
     <Bagian judul="Aplikasi">
       <div className="py-3">
         <p className="font-bold">{p.terpasang ? 'Game sudah terpasang' : 'Pasang di layar utama'}</p>
-        {!p.terpasang && (p.bisaPasang ? <div className="mt-2"><Tombol onClick={() => void pasang()}>Pasang game</Tombol></div>
-          : <p className="text-base leading-snug text-samar">{lewatBagikan ? 'Ketuk tombol Bagikan di browser, lalu pilih Tambah ke Layar Utama. Setelah itu buka game dari ikonnya selagi masih ada internet.' : 'Buka menu browser, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.'}</p>)}
+        {!p.terpasang && <div className="mt-2 text-base"><CaraPasang /></div>}
       </div>
       <div className="py-3">
         <p className="font-bold">Main tanpa internet</p>
