@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { campur, pengacak } from './acak'
-import { benda, gabung, kain, tenda } from './benda'
+import { pengacak } from './acak'
+import { benda, gabung, isiMangkuk, kain, tenda } from './benda'
 import { matBatu, pahat, pohonBerduri } from './bentang'
 import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat, sumur } from './kampung'
@@ -84,14 +84,11 @@ function buatKolam(titik: ReturnType<typeof setempat>['titik'], muka: number, r:
 
 /** Mangkuk yang isinya bisa naik sedikit demi sedikit. */
 function mangkukAir() {
-  const g = benda.mangkuk(), air = new T.Mesh(new T.CircleGeometry(1, 18).rotateX(-Math.PI / 2), new T.MeshStandardMaterial(AIR))
-  g.add(air)
+  const g = benda.mangkuk(), { o, isi } = isiMangkuk(new T.MeshStandardMaterial(AIR))
+  g.add(o)
   g.scale.setScalar(1.05)
-  return {
-    grup: g,
-    /** k = 0 kosong, 1 penuh. */
-    isi(k: number) { air.visible = k > 0.01; air.position.y = campur(0.09, 0.3, k); air.scale.setScalar(campur(0.24, 0.5, Math.sqrt(k))) },
-  }
+  /** k = 0 kosong, 1 penuh. */
+  return { grup: g, isi }
 }
 
 /** Bidang di sebuah tempat lapang yang bernama. */

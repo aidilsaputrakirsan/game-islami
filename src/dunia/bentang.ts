@@ -1,44 +1,51 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { campur, derau, fbm, halus, hash, pengacak } from './acak'
-import { banyakPohon, batuan, cabang, diJalur, diLapang, hijau, hitam, lautan, tinggi, tinggiDanJalur, tumbuh } from './medan'
+import { campur, derau, fbm, halus, hash, jepit, pengacak } from './acak'
+import { banyakPohon, batuan, cabang, diJalur, diLapang, hijau, hitam, lautan, luar, tinggi, tinggiDanJalur, tumbuh } from './medan'
 
 const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuKelabu = new T.Color('#85786f')
 /** Batu hitam di kedua sisi Madinah. */
 const batuHitam = new T.Color('#4a4344')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
 
-/** luas = panjang sisinya, dalam meter. Peta Bab 3 difoto dengan tanah yang lebih luas, supaya tepinya tidak kelihatan. */
+/**
+ * luas = panjang sisinya, dalam meter. Peta Bab 3 difoto dengan tanah yang lebih luas, supaya tepinya tidak kelihatan.
+ * Titiknya dipakai bersama oleh segitiga di sekitarnya, jadi warna dan lekuknya mengalir, dan HP menghitung jauh lebih sedikit titik.
+ */
 export function buatTanah(ruas: number, luas = 330) {
-  const halusGeo = new T.PlaneGeometry(luas, luas, ruas, ruas).rotateX(-Math.PI / 2)
-  const p = halusGeo.attributes.position as T.BufferAttribute, /** Seberapa berbatu dan seberapa hijau tanahnya, untuk memilih teksturnya. */ g = new Float32Array(p.count * 2)
-  for (let i = 0; i < p.count; i++) {
+  const geo = new T.PlaneGeometry(luas, luas, ruas, ruas).rotateX(-Math.PI / 2), p = geo.attributes.position as T.BufferAttribute, n = p.count, sela = ruas + 1
+  /** Seberapa berbatu dan seberapa hijau tanahnya, untuk memilih teksturnya. */
+  const lapis = new Float32Array(n * 2), tapaknya = new Float32Array(n), w = new Float32Array(n * 3), c = new T.Color()
+  for (let i = 0; i < n; i++) {
     // Titik digeser supaya pola segitiganya tidak seperti kisi, dan di luar jalur dibuat kasar.
     const x = p.getX(i) + (hash(i, 5) - 0.5) * 0.9, z = p.getZ(i) + (hash(i, 6) - 0.5) * 0.9
-    const { y, d, lebar } = tinggiDanJalur(x, z), gunung = batuan(x, z)
+    const { y, d, lebar, kasar } = tinggiDanJalur(x, z), gunung = batuan(x, z)
     p.setXYZ(i, x, y + (hash(i, 8) - 0.5) * (0.35 + 1.15 * gunung) * halus(lebar + 0.4, lebar + 3, d), z)
-    g.set([gunung, hijau(x, z)], i * 2)
+    lapis.set([gunung, hijau(x, z)], i * 2)
+    // Pelataran tidak punya jalan yang rata. Tanahnya belang, bekas pijakan yang tidak beraturan.
+    tapaknya[i] = (1 - halus(lebar * 0.55, lebar + 0.9, d)) * campur(0.85, 0.12 + 0.6 * halus(-0.25, 0.45, fbm(x * 0.09 + 31, z * 0.09)), kasar)
+    w[i * 3] = campur(0.86, 0.82, kasar)
   }
-  halusGeo.setAttribute('lapis', new T.BufferAttribute(g, 2))
-  // Tiap segitiga punya satu warna, supaya bidang batunya terbaca tegas.
-  const geo = halusGeo.toNonIndexed()
-  halusGeo.dispose()
-  const q = geo.attributes.position as T.BufferAttribute, w = new Float32Array(q.count * 3), c = new T.Color()
-  for (let i = 0; i < q.count; i += 3) {
-    const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3
-    const y0 = q.getY(i), curam = Math.max(Math.abs(y0 - q.getY(i + 1)), Math.abs(y0 - q.getY(i + 2)))
-    const { d, lebar, kasar } = tinggiDanJalur(x, z), gunung = batuan(x, z, 1)
-    c.copy(pasir).lerp(padang, hijau(x, z) * 0.75).lerp(batuMuda, gunung)
+  geo.setAttribute('lapis', new T.BufferAttribute(lapis, 2))
+  geo.computeVertexNormals()
+  const arah = geo.attributes.normal as T.BufferAttribute, petak = luas / ruas
+  /** Tinggi rata-rata di sekitarnya dikurangi tinggi di titik itu. Positif = di celah atau di kaki tebing. */
+  const cekung = (i: number, j: number) => {
+    const kol = i % sela, bar = (i / sela) | 0, y = (a: number, b: number) => p.getY(jepit(bar + b, 0, ruas) * sela + jepit(kol + a, 0, ruas))
+    return ((y(j, 0) + y(-j, 0) + y(0, j) + y(0, -j)) / 4 - p.getY(i)) / (petak * j)
+  }
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), z = p.getZ(i), ny = arah.getY(i), gunung = lapis[i * 2], curam = (Math.sqrt(Math.max(0, 1 - ny * ny)) / Math.max(0.1, ny)) * 1.8
+    c.copy(pasir).lerp(padang, lapis[i * 2 + 1] * 0.75).lerp(batuMuda, gunung)
     c.lerp(batuKelabu, gunung * halus(-0.1, 0.6, derau(x * 0.07 + 20, z * 0.07)) * 0.8)
     c.lerp(batuTua, gunung * halus(0.7, 2.6, curam) * 0.8)
     c.lerp(batuHitam, hitam(x, z) * 0.85)
-    // Pelataran tidak punya jalan yang rata. Tanahnya belang, bekas pijakan yang tidak beraturan.
-    c.lerp(tapak, (1 - halus(lebar * 0.55, lebar + 0.9, d)) * campur(0.85, 0.12 + 0.6 * halus(-0.25, 0.45, fbm(x * 0.09 + 31, z * 0.09)), kasar))
-    c.multiplyScalar(campur(0.86, 0.82, kasar) + hash(i, 7) * 0.22)
-    for (let k = 0; k < 3; k++) c.toArray(w, (i + k) * 3)
+    c.lerp(tapak, tapaknya[i])
+    // Celah dan kaki tebing lebih gelap, dan punggungnya lebih terang, seperti batu yang terkena cahaya langit.
+    c.multiplyScalar((w[i * 3] + hash(i, 7) * 0.22) * (1 - gunung * jepit(cekung(i, 1) * 0.3 + cekung(i, 3) * 0.45, -0.16, 0.5)))
+    c.toArray(w, i * 3)
   }
   geo.setAttribute('color', new T.BufferAttribute(w, 3))
-  geo.computeVertexNormals()
   const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, userData: { tekstur: 'tanah' } }))
   m.receiveShadow = m.castShadow = true
   m.name = 'tanah'
@@ -64,7 +71,7 @@ export function buatCakrawala() {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(w, 3)).setIndex(idx)
   geo.computeVertexNormals()
-  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, side: T.DoubleSide, userData: { tekstur: 'batu' } }))
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: T.DoubleSide, userData: { tekstur: 'gunung' } }))
   m.name = 'cakrawala'
   return m
 }
@@ -80,8 +87,20 @@ export function pahat<G extends T.BufferGeometry>(geo: G, kuat: number, benih: n
   geo.computeVertexNormals()
   return geo
 }
+/** Menumpulkan sudut: arah permukaan di tiap titik dibaurkan dengan bidang di sebelahnya. kadar: 0 = tegas, 1 = bulat. Jumlah segitiganya tetap. */
+export function tumpulkan<G extends T.BufferGeometry>(geo: G, kadar = 0.6): G {
+  const p = geo.attributes.position as T.BufferAttribute, n = geo.attributes.normal as T.BufferAttribute, jumlah = new Map<string, T.Vector3>(), v = new T.Vector3()
+  const kunci = Array.from({ length: p.count }, (_, i) => `${Math.round(p.getX(i) * 1e3)},${Math.round(p.getY(i) * 1e3)},${Math.round(p.getZ(i) * 1e3)}`)
+  kunci.forEach((k, i) => { v.fromBufferAttribute(n, i); const a = jumlah.get(k); if (a) a.add(v); else jumlah.set(k, v.clone()) })
+  for (const a of jumlah.values()) a.normalize()
+  kunci.forEach((k, i) => { v.fromBufferAttribute(n, i).lerp(jumlah.get(k)!, kadar).normalize(); n.setXYZ(i, v.x, v.y, v.z) })
+  return geo
+}
 /** Batu yang bisa dipindahkan pemain dibuat polos, karena teksturnya menempel di tempat, tidak ikut bergerak. */
 export const matBatu = (warna = '#957a66', polos = false) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, userData: polos ? {} : { tekstur: 'batu' } })
+
+/** Batu alam yang sudutnya sudah aus. Dipakai bersama `tumpulkan`. */
+const matAus = () => { const m = matBatu('#ffffff'); m.flatShading = false; return m }
 
 function sebar(geo: T.BufferGeometry, mat: T.Material, jumlah: number, benih: number, taruh: (r: () => number, m: T.Object3D, w: T.Color) => boolean) {
   const mesh = new T.InstancedMesh(geo, mat, jumlah), r = pengacak(benih), o = new T.Object3D(), w = new T.Color()
@@ -98,23 +117,35 @@ function sebar(geo: T.BufferGeometry, mat: T.Material, jumlah: number, benih: nu
   return mesh
 }
 
+/** Batu di dekat jalan dibagi menjadi empat wilayah, jadi yang di belakang kamera tidak ikut digambar. Batu yang jauh di gunung cukup 20 segitiga, bukan 80. */
+const WILAYAH = 4, JAUH = 20
 /** kosong = tempat yang tidak boleh ditumpuki batu, selain jalur dan tempat lapang. */
 export function buatBatu(banyak: number, kosong: (u: number) => boolean = () => false) {
-  const grup = new T.Group()
+  const grup = new T.Group(), isi: { m: T.Matrix4; w: T.Color }[][] = Array.from({ length: WILAYAH + 2 }, () => []), o = new T.Object3D()
   for (let v = 0; v < 3; v++) {
-    const geo = pahat(new T.IcosahedronGeometry(1, 1), 0.42, v + 1)
-    grup.add(sebar(geo, matBatu('#ffffff'), banyak, 90 + v, (r, o, w) => {
+    const r = pengacak(90 + v)
+    for (let coba = 0, n = 0; coba < banyak * 6 && n < banyak; coba++) {
       const a = r() * Math.PI * 2, j = 8 + Math.pow(r(), 0.7) * 128, x = Math.cos(a) * j, z = Math.sin(a) * j
       const besar = 0.35 + Math.pow(r(), 3) * (batuan(x, z) > 0.1 ? 2.9 : 1.2)
       const t = tinggiDanJalur(x, z)
-      if (t.d < t.lebar + besar * 1.3 + 0.3 || kosong(t.u) || diLapang(x, z, besar)) return false
+      if (t.d < t.lebar + besar * 1.3 + 0.3 || kosong(t.u) || diLapang(x, z, besar)) continue
       o.position.set(x, t.y + besar * 0.12, z)
       o.scale.set(besar * (0.8 + r() * 0.6), besar * (0.6 + r() * 0.5), besar * (0.8 + r() * 0.6))
       o.rotation.set(r() * 0.5, r() * 6.3, r() * 0.5)
-      w.copy(batuKelabu).lerp(batuMuda, r()).lerp(batuHitam, hitam(x, z) * 0.85)
-      return true
-    }))
+      o.updateMatrix()
+      isi[luar(x, z) > JAUH ? WILAYAH + (n % 2) : Math.floor((a / (Math.PI * 2)) * WILAYAH) % WILAYAH].push({ m: o.matrix.clone(), w: new T.Color().copy(batuKelabu).lerp(batuMuda, r()).lerp(batuHitam, hitam(x, z) * 0.85) })
+      n++
+    }
   }
+  const bentuk = isi.map((_, k) => tumpulkan(pahat(new T.IcosahedronGeometry(1, k < WILAYAH ? 1 : 0), 0.42, k + 1))), bahan = matAus()
+  isi.forEach((daftar, k) => {
+    if (!daftar.length) return
+    const mesh = new T.InstancedMesh(bentuk[k], bahan, daftar.length)
+    daftar.forEach(({ m, w }, i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, w) })
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.computeBoundingSphere()
+    grup.add(mesh)
+  })
   return grup
 }
 
@@ -122,7 +153,7 @@ export function buatBatu(banyak: number, kosong: (u: number) => boolean = () => 
 export function buatTepiJalur() {
   const grup = new T.Group(), n = 330, tepi = cabang.flatMap((c) => c.titik.slice(1).flatMap((q, i) => { const p = c.titik[i], d = Math.hypot(q.x - p.x, q.z - p.z); return [0, 0.5].map((t) => ({ x: campur(p.x, q.x, t), z: campur(p.z, q.z, t), ax: (q.x - p.x) / d, az: (q.z - p.z) / d, lebar: c.lebar })) }))
   let i = 0
-  grup.add(sebar(pahat(new T.DodecahedronGeometry(1, 0), 0.35, 4), matBatu('#ffffff'), n + tepi.length * 2, 61, (r, o, w) => {
+  grup.add(sebar(tumpulkan(pahat(new T.DodecahedronGeometry(1, 0), 0.35, 4)), matAus(), n + tepi.length * 2, 61, (r, o, w) => {
     const k = i++, m = k - n
     if (m >= tepi.length * 2) return false
     const p = m < 0 ? diJalur((k + r() * 0.8) / n * 0.965) : tepi[m >> 1], sisi = (k % 2 ? 1 : -1) * (p.lebar + 0.55 + r() * 0.5), s = 0.13 + r() * r() * 0.34
@@ -146,12 +177,82 @@ export function buatTepiJalur() {
   return grup
 }
 
-const batangDuri = () => pahat(new T.CylinderGeometry(0.1, 0.22, 3, 5, 3).translate(0, 1.5, 0), 0.16, 8)
-const tajukDuri = () => pahat(new T.IcosahedronGeometry(1, 1).scale(2.3, 0.5, 2.3), 0.34, 9)
-const HIJAU_GERSANG = '#7d7c4c'
+/** Batang yang bercabang seperti payung, sampai masuk ke dalam tajuknya. */
+const batangDuri = () => {
+  const ranting = ([[-0.5, 0.1, 2.75, 0.4], [0.75, 0.25, 2.85, -0.5], [0.1, -0.85, 2.8, 0.1], [1.25, -0.1, 2.5, 0]] as const).map(([x, z, y, geser]) => {
+    const dari = new T.Vector3(geser * 0.08, 1.75, 0), arah = new T.Vector3(x, y, z).sub(dari), c = new T.CylinderGeometry(0.035, 0.085, arah.length(), 4, 1, true)
+    return c.translate(0, arah.length() / 2, 0).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), arah.normalize())).translate(dari.x, dari.y, dari.z).toNonIndexed()
+  })
+  return mergeGeometries([pahat(new T.CylinderGeometry(0.1, 0.22, 2.3, 6, 3).translate(0, 1.15, 0), 0.14, 8), ...ranting].map((g) => { const h = g.index ? g.toNonIndexed() : g; h.deleteAttribute('uv'); return h }))
+}
+let petaDaun: T.CanvasTexture | undefined
+/** Satu ranting penuh daun kecil di atas latar tembus pandang. Pojok kiri bawahnya putih penuh, dipakai oleh bagian yang tidak berlubang. */
+function rantingDaun() {
+  if (petaDaun) return petaDaun
+  const k = document.createElement('canvas'), c = k.getContext('2d')!, r = pengacak(58)
+  k.width = k.height = 128
+  c.lineCap = 'round'
+  for (let i = 0; i < 7; i++) {
+    const a = -Math.PI / 2 + (i - 3) * 0.4, p = i % 2 ? 80 : 104, x = 64 + Math.cos(a) * p * 0.62, y = 120 + Math.sin(a) * p
+    c.strokeStyle = '#8f8578'
+    c.lineWidth = 2.5
+    c.beginPath(); c.moveTo(64, 124); c.lineTo(x, y); c.stroke()
+    for (let j = 2; j < 10; j++) for (const s of [-1, 1]) {
+      const t = j / 9, g = 190 + Math.round(r() * 65)
+      c.fillStyle = `rgb(${g}, ${g}, ${g})`
+      c.beginPath(); c.ellipse(campur(64, x, t) + s * 5.5 * Math.sin(-a), campur(124, y, t) + s * 5.5 * Math.cos(a), 7, 2.9, a + s * 0.8, 0, 7); c.fill()
+    }
+  }
+  c.fillStyle = '#fff'
+  c.fillRect(0, 118, 10, 10)
+  petaDaun = new T.CanvasTexture(k)
+  petaDaun.colorSpace = T.SRGBColorSpace
+  return petaDaun
+}
+/**
+ * Dedaunan dari ranting-ranting di sekeliling gumpal yang gelap, jadi tepinya tampak berdaun dan bukan seperti batu.
+ * jari = separuh lebar, tinggi, dan panjangnya. Alasnya hampir rata. pangkal = tempat ranting-rantingnya mulai, 0 = di tengah dan 1 = di permukaan.
+ */
+function dedaunan(banyak: number, [jx, jy, jz]: [number, number, number], besar: number, benih: number, inti: number, pangkal: number) {
+  const r = pengacak(benih), pos: number[] = [], nor: number[] = [], uv: number[] = [], warna: number[] = [], n = new T.Vector3(), p = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3()
+  const gumpal = pahat(new T.IcosahedronGeometry(1, inti), 0.3, benih).getAttribute('position')
+  for (let i = 0; i < gumpal.count; i++) {
+    n.fromBufferAttribute(gumpal, i)
+    pos.push(n.x * jx * pangkal, n.y * jy * pangkal, n.z * jz * pangkal)
+    n.set(n.x / jx, n.y / jy, n.z / jz).normalize()
+    nor.push(n.x, n.y, n.z)
+    uv.push(0.03, 0.03)
+    const t = 0.5 + Math.max(0, n.y) * 0.2
+    warna.push(t, t, t)
+  }
+  for (let i = 0; i < banyak; i++) {
+    const s = i * 2.4 + r(), y = campur(-0.35, 0.95, (i + r()) / banyak), d = Math.sqrt(1 - y * y) * (pangkal - 0.12 + r() * 0.24), u = besar * (0.75 + r() * 0.5), t = 0.78 + r() * 0.22
+    p.set(Math.cos(s) * d * jx, y * jy * pangkal, Math.sin(s) * d * jz)
+    // Rantingnya mengarah ke luar dan agak ke atas. Cahayanya mengikuti bulatnya tajuk, jadi tidak berkelap-kelip.
+    n.set(p.x / jx ** 2, p.y / jy ** 2 + 0.25 / jy, p.z / jz ** 2).normalize()
+    a.set(Math.cos(s) + (r() - 0.5) * 0.9, 0.25 + r() * 0.8 + Math.max(0, y) * 0.6, Math.sin(s) + (r() - 0.5) * 0.9).normalize()
+    b.crossVectors(a, n).addScaledVector(n, (r() - 0.5) * 0.9).normalize()
+    for (const [m, k] of [[-1, 0], [1, 0], [1, 2], [-1, 0], [1, 2], [-1, 2]]) {
+      pos.push(p.x + (b.x * m + a.x * k) * u, p.y + (b.y * m + a.y * k) * u, p.z + (b.z * m + a.z * k) * u)
+      nor.push(n.x, n.y, n.z)
+      uv.push((m + 1) / 2, k / 2)
+      warna.push(t, t, t * 0.95)
+    }
+  }
+  return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('normal', new T.Float32BufferAttribute(nor, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setAttribute('color', new T.Float32BufferAttribute(warna, 3))
+}
+/** Kedua sisi daun mendapat cahaya yang sama, supaya sisi belakangnya tidak menghitam. */
+function matDaun(warna: string) {
+  const m = new T.MeshStandardMaterial({ color: warna, vertexColors: true, roughness: 1, side: T.DoubleSide, map: rantingDaun(), alphaTest: 0.4 })
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;') }
+  m.customProgramCacheKey = () => 'daun'
+  return m
+}
+const tajukDuri = () => dedaunan(58, [2.3, 0.62, 2.3], 0.46, 9, 1, 0.7)
+const HIJAU_GERSANG = '#8a8a52'
 /** Satu pohon berduri yang berdiri sendiri. Alasnya di titik nol. */
 export function pohonBerduri() {
-  const g = new T.Group(), hijau = new T.MeshStandardMaterial({ color: HIJAU_GERSANG, flatShading: true, roughness: 1 })
+  const g = new T.Group(), hijau = matDaun(HIJAU_GERSANG)
   g.add(new T.Mesh(batangDuri(), matBatu('#5d4634')), new T.Mesh(tajukDuri().translate(0.2, 3.05, 0), hijau), new T.Mesh(tajukDuri().scale(0.6, 0.6, 0.6).translate(1.3, 2.6, 0), hijau))
   g.children.forEach((m) => { m.castShadow = m.receiveShadow = true })
   return g
@@ -180,10 +281,10 @@ export function buatTumbuhan() {
       return true
     })
   }
-  const hijau = new T.MeshStandardMaterial({ color: gersang ? HIJAU_GERSANG : '#6f7a45', flatShading: true, roughness: 1 })
+  const hijau = matDaun(gersang ? HIJAU_GERSANG : '#7d8a4c')
   grup.add(pasang(batang, matBatu('#5d4634'), -0.1, 0, 1), pasang(tajuk, hijau, 3.05, 0.2, 1), pasang(tajuk, hijau, 2.6, 1.3, 0.6))
-  const semak = pahat(new T.IcosahedronGeometry(0.5, 0), 0.3, 12)
-  grup.add(sebar(semak, new T.MeshStandardMaterial({ color: gersang ? '#928563' : '#8c8a58', flatShading: true, roughness: 1 }), gersang ? 60 : 150, 33, (acak, o, w) => {
+  const semak = dedaunan(20, [0.5, 0.42, 0.5], 0.27, 12, 0, 0.42)
+  grup.add(sebar(semak, matDaun(gersang ? '#a59a6c' : '#98995c'), gersang ? 60 : 150, 33, (acak, o, w) => {
     const { x, z } = tumbuh(acak, true), t = tinggiDanJalur(x, z)
     if (t.d < t.lebar * 0.8 + 0.8 || diLapang(x, z)) return false
     o.position.set(x, t.y + 0.1, z)

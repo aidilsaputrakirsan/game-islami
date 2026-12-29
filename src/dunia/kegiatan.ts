@@ -60,6 +60,12 @@ export interface Kegiatan {
   isyarat(): Isyarat
   /** Pemain menekan "Sudah pas". Hanya untuk kegiatan yang jawabannya dinyatakan sendiri oleh pemain. */
   periksa?(): void
+  /** Terang langit selama kegiatan ini, 0 = malam dan 1 = pagi. Selama kisahnya diceritakan langitnya tetap begitu, supaya tidak terkesan menggambarkan waktu kejadiannya. */
+  suasana?: number
+  /** Petunjuk tangannya ditampilkan segera, tanpa menunggu pemain diam lama. */
+  readonly segera?: boolean
+  /** Dipanggil terus selama kisahnya diceritakan. ke = nomor kalimat yang sedang memandang hasil kegiatan ini, -1 = kalimatnya memandang yang lain. */
+  kisahkan?(ke: number, dt: number): void
   /** Barangnya dibiarkan di dunia setelah kegiatan selesai. */
   menetap?: boolean
   /** Membereskan benda yang dipasang di luar `grup`. Dipanggil saat kegiatan ditutup, selesai atau tidak. */

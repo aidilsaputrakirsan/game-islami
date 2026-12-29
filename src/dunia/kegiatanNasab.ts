@@ -20,8 +20,10 @@ export function nasab({ tingkat, lapor }: Ctx): Kegiatan {
   // Yang lebih besar mengurutkan namanya, jadi semua nampan mula-mula sama besar.
   const awal = NASAB.map((n) => (kecil ? 0.66 : 0.68 / n.jari)), urutan = kecil ? [1, 0, 2] : [2, 0, 1]
   const lebar = urutan.map((i) => NASAB[i].jari * awal[i] * 2), total = lebar.reduce((a, b) => a + b, 0.28 * 2)
-  const potong = NASAB.map((n, i) => nampan(n.jari, n.dasar, n.tepi, n.nama, i < 2))
-  let isi = 0, sampai = 0, jeda = 0, usai = false
+  const potong = NASAB.map((n, i) => nampan(n.jari, n.dasar, n.tepi, n.nama, NASAB[i + 1]?.jari))
+  let isi = 0, sampai = 0, jeda = 0, usai = false, baru = 0
+  // Nampan yang namanya sedang disebut menyala, dan yang lain meredup sedikit.
+  const terang = NASAB.map(() => 0), sorot = (ke: number, dt: number) => potong.forEach((p, i) => p.sorot((terang[i] += ((ke < 0 ? 0 : i === ke ? 1 : -1) - terang[i]) * (1 - Math.exp(-dt * 4)))))
   const lapori = () => lapor.maju({ isi: sampai, total: 3, rincian: NASAB.map((n, i) => ({ nama: n.nama, isi: +(i < sampai), butuh: 1 })) })
   const barang = new Barang({
     angkat: () => lapor.bunyi('angkat'),
@@ -35,6 +37,7 @@ export function nasab({ tingkat, lapor }: Ctx): Kegiatan {
       potong[sampai].pasang()
       lapor.ucap(NASAB[sampai].id)
       sampai++
+      baru = 1.4
       lapori()
       if (sampai === 3) { lapor.bunyi('selesai'); jeda = 1.7 }
     },
@@ -59,12 +62,15 @@ export function nasab({ tingkat, lapor }: Ctx): Kegiatan {
     parkir: { ...m.letak(-total / 2 - 1.9, -1), arah: Math.atan2(p.ax, p.az) },
     bingkai: () => ({ pusat: new T.Vector3(...m.titik(0, 0.15, 0.2)), dari: new T.Vector3(m.dekat.x, 1.25, m.dekat.z), lebar: total + 0.7, tinggi: 5 }),
     kenang: () => ({ pusat: pusat.clone(), dari: new T.Vector3(m.dekat.x, 1.05, m.dekat.z), lebar: 3.7, tinggi: 3.7 }),
+    kisahkan: sorot,
     bantu: 'b1-12-nasab-bantu',
     perbarui(dt, jam) {
       const b = berikut()
       barang.perbarui(dt, jam, (y) => kecil && y === b)
       // Nampan membesar ke ukuran aslinya sambil terbang ke tempatnya.
       for (const c of barang.semua) if (c.keadaan === 'terbang' || c.keadaan === 'jadi') c.o.scale.setScalar(c.o.scale.x + (1 - c.o.scale.x) * (1 - Math.exp(-dt * 7)))
+      baru = Math.max(0, baru - dt)
+      sorot(baru > 0 ? sampai - 1 : -1, dt)
       cincin.scale.setScalar(1 + Math.sin(jam * 3) * 0.03)
       cincin.visible = sampai < 3
       if (jeda > 0 && (jeda -= dt) <= 0 && !usai) { usai = true; lapor.selesai() }

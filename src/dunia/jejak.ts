@@ -10,17 +10,17 @@ const SISI = 0.44
  * Tinggi dan arah permukaan tanah yang benar-benar digambar. Tanahnya tersusun dari segitiga besar, jadi bisa sedikit berbeda dari `tinggi()`,
  * dan jejak yang memakai `tinggi()` akan melayang atau terkubur.
  */
-export function mukaTanah(p: T.BufferAttribute, x: number, z: number) {
-  const n = Math.round(Math.sqrt(p.count / 6)), petak = 330 / n, i0 = Math.floor((x + 165) / petak), j0 = Math.floor((z + 165) / petak)
+export function mukaTanah({ attributes, index }: T.BufferGeometry, x: number, z: number) {
+  const p = attributes.position, segi = index!, n = Math.round(Math.sqrt(segi.count / 6)), petak = 330 / n, i0 = Math.floor((x + 165) / petak), j0 = Math.floor((z + 165) / petak)
   // Titik-titiknya digeser sedikit saat tanahnya dibuat, jadi segitiganya bisa berada di petak sebelah.
   for (const dj of [0, -1, 1]) for (const di of [0, -1, 1]) {
     const i = i0 + di, j = j0 + dj
     if (i < 0 || j < 0 || i >= n || j >= n) continue
     for (let k = (j * n + i) * 6, akhir = k + 6; k < akhir; k += 3) {
-      const ax = p.getX(k), az = p.getZ(k), bx = p.getX(k + 1) - ax, bz = p.getZ(k + 1) - az, cx = p.getX(k + 2) - ax, cz = p.getZ(k + 2) - az
+      const a = segi.getX(k), b = segi.getX(k + 1), c = segi.getX(k + 2), ax = p.getX(a), az = p.getZ(a), bx = p.getX(b) - ax, bz = p.getZ(b) - az, cx = p.getX(c) - ax, cz = p.getZ(c) - az
       const luas = bx * cz - cx * bz, u = ((x - ax) * cz - cx * (z - az)) / luas, v = (bx * (z - az) - (x - ax) * bz) / luas
       if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue
-      const ay = p.getY(k), by = p.getY(k + 1) - ay, cy = p.getY(k + 2) - ay
+      const ay = p.getY(a), by = p.getY(b) - ay, cy = p.getY(c) - ay
       return { y: ay + u * by + v * cy, miring: new T.Vector3((bz * cy - by * cz) / luas, 1, (by * cx - bx * cy) / luas).normalize() }
     }
   }
@@ -47,7 +47,7 @@ function petaTelapak() {
 
 /** Jejak kaki unta di pasir. Semuanya satu gambar, dan tidak ada yang dihitung selama untanya diam. */
 export function buatJejak(tanah: T.Mesh, langit: { arah: { value: unknown }; siang: { value: unknown } }) {
-  const letak = tanah.geometry.attributes.position as T.BufferAttribute, peta = petaTelapak(), urutan = { value: 0 }
+  const peta = petaTelapak(), urutan = { value: 0 }
   const geo = new T.PlaneGeometry(SISI, SISI), rupa = new T.InstancedBufferAttribute(new Float32Array(BANYAK_JEJAK * 2), 2)
   geo.setAttribute('rupa', rupa)
   const mesh = new T.InstancedMesh(geo, new T.ShaderMaterial({
@@ -81,7 +81,7 @@ export function buatJejak(tanah: T.Mesh, langit: { arah: { value: unknown }; sia
       const l = terakhir[kaki]
       // Unta yang berputar di tempat tidak menumpuk jejak di titik yang sama.
       if (l && Math.hypot(l.x - x, l.z - z) < 0.3) return
-      const muka = mukaTanah(letak, x, z)
+      const muka = mukaTanah(tanah.geometry, x, z)
       if (!muka) return
       terakhir[kaki] = { x, z }
       // Di batu jejaknya hampir tidak membekas, dan di rumput lebih samar.

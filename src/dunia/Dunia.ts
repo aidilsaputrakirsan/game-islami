@@ -121,6 +121,8 @@ export class Dunia {
   private kendali: Kendali
   private kegiatan: Kegiatan | null = null
   private jenis: JenisKegiatan | null = null
+  /** Kegiatan yang baru dituntaskan, selama hasilnya masih ada di dunia. */
+  private hasil: Kegiatan | null = null
   /** Hasil kegiatan yang tetap tinggal di dunia, misalnya batu pijakan dan jemuran. */
   private bekas: T.Group[] = []
   /** Bacaan yang kegiatannya sudah tuntas, walau kuisnya belum dijawab. Tanpa ini, hasil kerja pemain tampak batal di belakang panel. */
@@ -249,7 +251,11 @@ export class Dunia {
     this.langit = buatLangit(this.adegan, kecil ? 1024 : 2048)
     const tanah = buatTanah(kecil ? 150 : 210)
     this.jejak = buatJejak(tanah, this.langit.seragam)
-    this.unta.pijak = (x, z, kaki) => this.jejak.pijak(x, z, this.hadap, kaki)
+    this.unta.pijak = (x, z, kaki) => {
+      this.jejak.pijak(x, z, this.hadap, kaki)
+      // Cukup kaki depannya yang berbunyi, dan tidak selama kisah diceritakan.
+      if (kaki < 2 && !this.pandang) this.angin.ketuk('langkah')
+    }
     this.adegan.add(tanah, this.jejak.mesh, buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
     if (bab === 3 && babak === 0) {
       this.gunung = true
@@ -509,6 +515,7 @@ export class Dunia {
     this.pandang = this.karya = null
     this.buangKegiatan(true)
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
+    this.hasil = null
     this.aturSelesai(selesai, true)
     this.waktu = this.target
     this.pindahKe(selesai ? Math.min(letakPos[selesai - 1].u, 1 - 4 / PANJANG) : 0)
@@ -533,6 +540,7 @@ export class Dunia {
     this.aturDekat(false)
     this.buangKegiatan(true)
     this.bekas.splice(0).forEach((g) => g.removeFromParent())
+    this.hasil = null
     this.aturSelesai(this.selesai, false)
     this.setelIsi()
     this.opsi.onTangan(null)
@@ -555,13 +563,14 @@ export class Dunia {
       tingkat, tegak: this.kamera.aspect < 0.8, unta: this.unta, kemah: this.kemah, kampung: this.kampung, padang: this.padang, makkah: this.makkah, hijrah: this.hijrah,
       lapor: {
         maju: opsi.onMaju, ucap: opsi.onUcap,
-        bunyi: (b) => { this.angin.ketuk(b); if (b !== 'gosok') getar(b === 'keliru' ? [18, 50, 18] : b === 'selesai' ? 45 : 14) },
+        bunyi: (b) => { this.angin.ketuk(b); if (b !== 'gosok' && b !== 'teguk') getar(b === 'keliru' ? [18, 50, 18] : b === 'selesai' ? 45 : 14) },
         waktu: (t) => { this.waktu = t * 0.6 },
         nama: () => { this.tertulis.mau = 1 },
         selesai: () => opsi.onKegiatanSelesai(),
       },
     })
     this.adegan.add(this.kegiatan.grup)
+    this.halus.tambah(this.kegiatan.grup)
     this.warga.dampingi(jenis, this.kegiatan.bingkai())
   }
   /** Pemain menyatakan jawabannya sudah pas. */
@@ -572,6 +581,7 @@ export class Dunia {
     const menetap = tuntas && !!this.kegiatan?.menetap, k = this.kegiatan
     if (tuntas && k) { const b = k.kenang?.() ?? k.bingkai(); this.karya = { ...b, pusat: b.pusat.clone(), dari: b.dari.clone() } }
     this.buangKegiatan(!menetap)
+    this.hasil = menetap ? k : null
     // Langitnya ikut maju. Kalau tidak, fajar yang baru diterbitkan pemain kembali menjadi malam selama kisahnya diceritakan.
     if (tuntas) { this.beres = this.selesai + 1; this.target = this.waktuKini() }
     if (tuntas && !menetap && !this.bekas.length) this.setelIsi()
@@ -1272,7 +1282,7 @@ export class Dunia {
     this.sepi += dt
     this.senyap = sedangBicara() ? 0 : this.senyap + dt
     if (this.jeda) return this.opsi.onTangan(null)
-    const mulai = this.pernah || (this.kegiatan && this.sepi > 30) ? 7 : 1.6
+    const mulai = this.kegiatan?.segera ? 0.7 : this.pernah || (this.kegiatan && this.sepi > 30) ? 7 : 1.6
     const t0 = letakPos[this.selesai], diam = this.main && this.sepi > mulai && this.laju < 0.3
     const tuntun = this.main && !this.kegiatan && !this.tunggu && t0 ? this.opsi.tuntun(this.dekat, this.geserKeKitab(t0.u)) : null
     const p = diam ? tuntun ?? this.petunjuk() : null
@@ -1302,7 +1312,9 @@ export class Dunia {
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
     if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
     // Selama kegiatan fajar, langitnya diatur oleh jari pemain.
-    if (!(this.kegiatan && this.jenis === 'fajar')) this.waktu += (this.target - this.waktu) * (1 - Math.exp(-dt * 0.7))
+    const langit = this.kegiatan?.suasana ?? (this.pandang ? this.hasil?.suasana : undefined) ?? this.target
+    if (!(this.kegiatan && this.jenis === 'fajar')) this.waktu += (langit - this.waktu) * (1 - Math.exp(-dt * 0.7))
+    this.hasil?.kisahkan?.(this.pandang?.jenis === 'karya' ? this.pandang.ke : -1, dt)
     if (this.tunggu) {
       // Berhenti sejenak selama menu terbuka. Batas waktunya hanya untuk berjaga-jaga.
       if (this.main) {

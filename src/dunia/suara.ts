@@ -1,13 +1,64 @@
 import { bangunkan, konteks, saluran } from '../audio'
 
-export type Bunyi = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
+type Ketukan = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
+export type Bunyi = Ketukan | 'langkah' | 'api' | 'teguk' | 'embik' | 'embik-anak'
 /** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
-const KETUK: Record<Bunyi, [number, number, number, number][]> = {
+const KETUK: Record<Ketukan, [number, number, number, number][]> = {
   angkat: [[0, 900, 0.05, 0.5]],
   taruh: [[0, 420, 0.11, 1]],
   keliru: [[0, 190, 0.13, 0.7], [0.13, 170, 0.13, 0.5]],
   gosok: [[0, 1500, 0.12, 0.22]],
   selesai: [[0, 520, 0.09, 0.9], [0.12, 520, 0.09, 0.9], [0.24, 640, 0.14, 1]],
+}
+
+/** Desis: [frekuensi awal, frekuensi akhir, lama, kuat, lama membesarnya, lebar saringannya]. */
+const DESIS: Record<'langkah' | 'api' | 'teguk', [number, number, number, number, number, number]> = {
+  langkah: [820, 330, 0.17, 0.2, 0.025, 0.8],
+  api: [260, 1700, 0.42, 0.6, 0.1, 0.7],
+  teguk: [1250, 520, 0.12, 0.34, 0.03, 3],
+}
+function derau(c: BaseAudioContext, lama: number) {
+  const n = Math.ceil(c.sampleRate * lama), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
+  return new AudioBufferSourceNode(c, { buffer: buf })
+}
+/** Embikan: pita suara yang bergetar cepat, lewat tiga rongga yang menyerupai mulut. Nadanya turun di ujungnya. */
+function embikan(c: BaseAudioContext, ke: AudioNode, t: number, anak: boolean) {
+  const lama = (anak ? 0.55 : 0.75) * (0.9 + Math.random() * 0.2), f = (anak ? 470 : 255) * (0.94 + Math.random() * 0.12)
+  const pita = new OscillatorNode(c, { type: 'sawtooth', frequency: f }), getar = new OscillatorNode(c, { frequency: anak ? 10.5 : 8 }), keras = new GainNode(c, { gain: 0 }), gema = new GainNode(c, { gain: 0.62 })
+  pita.frequency.setValueAtTime(f * 0.9, t)
+  pita.frequency.linearRampToValueAtTime(f * 1.06, t + lama * 0.2)
+  pita.frequency.linearRampToValueAtTime(f * 0.84, t + lama)
+  getar.connect(new GainNode(c, { gain: f * 0.045 })).connect(pita.frequency)
+  getar.connect(new GainNode(c, { gain: 0.38 })).connect(gema.gain)
+  keras.gain.setValueAtTime(0, t)
+  keras.gain.linearRampToValueAtTime(anak ? 0.3 : 0.36, t + 0.06)
+  keras.gain.setValueAtTime(anak ? 0.3 : 0.36, t + lama * 0.6)
+  keras.gain.linearRampToValueAtTime(0, t + lama)
+  for (const [pusat, kuat, q] of anak ? [[820, 1, 4], [1900, 0.6, 6], [3100, 0.25, 7]] : [[620, 1, 4], [1450, 0.6, 6], [2600, 0.25, 7]]) pita.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: pusat, Q: q })).connect(new GainNode(c, { gain: kuat })).connect(gema)
+  gema.connect(keras).connect(ke)
+  for (const o of [pita, getar]) { o.start(t); o.stop(t + lama + 0.05) }
+}
+/** Membunyikan satu bunyi pada waktu t. Dipisah dari kelasnya supaya bisa diperiksa tanpa pengeras suara. */
+export function bunyikan(c: BaseAudioContext, ke: AudioNode, b: Bunyi, t: number) {
+  if (b === 'embik' || b === 'embik-anak') return embikan(c, ke, t, b === 'embik-anak')
+  if (b === 'langkah' || b === 'api' || b === 'teguk') {
+    const [awal, akhir, lama, kuat, naik, q] = DESIS[b], s = derau(c, lama), acak = 0.85 + Math.random() * 0.3, saring = new BiquadFilterNode(c, { type: 'bandpass', Q: q }), keras = new GainNode(c, { gain: 0 })
+    saring.frequency.setValueAtTime(awal * acak, t)
+    saring.frequency.exponentialRampToValueAtTime(akhir * acak, t + lama)
+    keras.gain.setValueAtTime(0, t)
+    keras.gain.linearRampToValueAtTime(kuat * acak, t + naik)
+    keras.gain.exponentialRampToValueAtTime(0.001, t + lama)
+    s.connect(saring).connect(keras).connect(ke)
+    return s.start(t)
+  }
+  for (const [jeda, f, lama, kuat] of KETUK[b]) {
+    const s = derau(c, lama), keras = new GainNode(c, { gain: kuat * 1.6 })
+    keras.gain.setValueAtTime(kuat * 1.6, t + jeda)
+    keras.gain.exponentialRampToValueAtTime(kuat * 1.6 * Math.exp(-7), t + jeda + lama)
+    s.connect(keras).connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: f, Q: 7 })).connect(ke)
+    s.start(t + jeda)
+  }
 }
 
 /** Suara angin dan ketukan yang dibuat langsung di browser. Tanpa berkas audio dan tanpa musik. */
@@ -17,17 +68,11 @@ export class Angin {
   private keluar?: GainNode
   private jalan: AudioScheduledSourceNode[] = []
 
-  /** Bunyi pendek sebagai jawaban atas sentuhan pemain. */
+  /** Bunyi pendek sebagai jawaban atas sentuhan pemain, dan bunyi hewan serta langkah di sekitarnya. */
   ketuk(b: Bunyi) {
     const c = this.ctx
     if (!c || !this.aktif) return
-    for (const [jeda, f, lama, kuat] of KETUK[b]) {
-      const t = c.currentTime + jeda, n = Math.ceil(c.sampleRate * lama), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0)
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-7 * i) / n)
-      const s = new AudioBufferSourceNode(c, { buffer: buf })
-      s.connect(new BiquadFilterNode(c, { type: 'bandpass', frequency: f, Q: 7 })).connect(new GainNode(c, { gain: kuat * 1.6 })).connect(saluran('alam'))
-      s.start(t)
-    }
+    bunyikan(c, saluran('alam'), b, c.currentTime)
   }
   /** Angin dipelankan saat ayat dibaca. */
   hening(ya: boolean) { if (this.ctx && this.keluar) this.keluar.gain.setTargetAtTime(ya || !this.aktif ? 0 : 0.16, this.ctx.currentTime, 1.2) }

@@ -239,7 +239,7 @@ const KAMBING: Record<number, [number, number, number][]> = {
 function buatKawanan(babak: number) {
   const grup = new T.Group(), warna = ['#7a5a44', '#efe6d6', '#8a6a50', '#d9c7a6', '#e9dfcd']
   const kawanan = (KAMBING[babak] ?? []).map(([x, z, arah], i) => {
-    const k = buatKambing(warna[i], babak * 40 + i * 5 + 3), p = { x, z }
+    const k = buatKambing(warna[i], babak * 40 + i * 5 + 3, i % 3 === 1), p = { x, z }
     k.grup.position.set(p.x, tinggi(p.x, p.z), p.z)
     k.grup.rotation.y = arah
     k.grup.scale.setScalar(i % 3 === 1 ? 0.74 : 1.05)

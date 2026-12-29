@@ -84,7 +84,7 @@ function tempatKandang(l: Lapang, { grup, r }: Wadah) {
   grup.add(pagarKandang(kandang.titik, r))
   const warna = ['#efe6d6', '#7a5a44', '#e9dfcd', '#8a6a50', '#d9c7a6'], besar = [1.1, 0.78, 1.1, 0.78, 1]
   const kambing = warna.map((w, i) => {
-    const badan = buatKambing(w, i * 7 + 61)
+    const badan = buatKambing(w, i * 7 + 61, besar[i] < 0.9)
     badan.grup.scale.setScalar(besar[i])
     grup.add(badan.grup)
     return {

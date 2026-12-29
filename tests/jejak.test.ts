@@ -10,9 +10,9 @@ describe('jejak kaki unta', () => {
   it('menempel di tanah yang digambar, dengan kemiringan yang sama', () => {
     for (const [bab, babak] of [[1, 0], [3, 0], [5, 2]] as const) {
       pakaiMedan(bab, babak)
-      const tanah = buatTanah(150), p = tanah.geometry.attributes.position as T.BufferAttribute, sinar = new T.Raycaster()
+      const tanah = buatTanah(150), sinar = new T.Raycaster()
       for (const u of [0.1, 0.45, 0.8]) for (const sisi of [-2, 0.3, 2]) {
-        const { x, z } = diSamping(u, sisi), m = mukaTanah(p, x, z)!
+        const { x, z } = diSamping(u, sisi), m = mukaTanah(tanah.geometry, x, z)!
         sinar.set(new T.Vector3(x, 200, z), new T.Vector3(0, -1, 0))
         const kena = sinar.intersectObject(tanah)[0]
         expect(m.y).toBeCloseTo(kena.point.y, 3)

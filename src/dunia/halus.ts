@@ -90,10 +90,11 @@ type Seragam = Record<string, { value: unknown }>
 
 /**
  * Tekstur menempel menurut letaknya di dunia, jadi bentuknya tidak perlu punya koordinat tekstur sendiri.
- * Tiap segitiga memakai satu arah saja, yaitu yang paling menghadap ke mukanya. Bidangnya memang rata, jadi sambungannya tidak kelihatan.
+ * Tiap titik memakai satu arah saja, yaitu yang paling menghadap ke mukanya. Di benda yang bidangnya rata, sambungannya jatuh di sudutnya.
+ * Tanah dan gunung permukaannya mengalir, jadi arahnya diambil dari lekuknya, dan bidang segitiganya hanya disisakan sedikit supaya batunya tetap tegas.
  */
-function pasangTekstur(m: T.MeshStandardMaterial, seragam: Seragam, tanah: boolean) {
-  m.defines = { ...m.defines, ...(tanah ? { TANAH: '' } : {}) }
+function pasangTekstur(m: T.MeshStandardMaterial, seragam: Seragam, jenis: 'tanah' | 'gunung' | 'batu') {
+  m.defines = { ...m.defines, ...(jenis === 'tanah' ? { TANAH: '' } : {}), ...(jenis === 'batu' ? {} : { ALIR: '' }) }
   m.customProgramCacheKey = () => 'halus'
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, seragam)
@@ -128,7 +129,11 @@ uniform sampler2D awan; uniform float jam, hembus; varying vec2 vLapis;
 #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef HALUS
+#ifdef ALIR
+vec3 mukaH = abs(inverseTransformDirection(vNormal, viewMatrix));
+#else
 vec3 mukaH = abs(cross(dFdx(vDunia), dFdy(vDunia)));
+#endif
 bool datarH = mukaH.y > max(mukaH.x, mukaH.z) * 0.75, sampingH = mukaH.x > mukaH.z;
 vec2 uvH = datarH ? vDunia.xz : sampingH ? vDunia.zy : vDunia.xy;
 float jarakH = length(vViewPosition), dekatH = 1.0 - smoothstep(25.0, 110.0, jarakH);
@@ -138,8 +143,16 @@ rinciH = mix(texture2D(petaPasir, uvH * 0.3).xyz - 0.5, rinciH, vLapis.x);
 besarH = mix(texture2D(petaPasir, uvH.yx * 0.071 + 0.61).xyz - 0.5, besarH, vLapis.x);
 dekatH = mix(1.0 - smoothstep(12.0, 55.0, jarakH), dekatH, vLapis.x);
 #endif
-diffuseColor.rgb *= 1.0 + rinciH.z * dekatH * 0.75 + besarH.z * 0.5;
-vec2 miringH = rinciH.xy * dekatH * 1.5 + besarH.xy * 0.6;
+// Retakan besar di gunung dipertegas, karena bentuknya sendiri sudah tidak bersudut.
+#ifdef TANAH
+float retakH = 1.0 + vLapis.x * 0.9;
+#elif defined(ALIR)
+float retakH = 1.9;
+#else
+float retakH = 1.0;
+#endif
+diffuseColor.rgb *= 1.0 + rinciH.z * dekatH * 0.75 + besarH.z * 0.5 * retakH;
+vec2 miringH = rinciH.xy * dekatH * 1.5 + besarH.xy * 0.6 * retakH;
 #ifdef TANAH
 // Pasir halus yang mengalir di atas tanah, searah dengan debu yang melayang.
 vec2 alirH = vec2(dot(vDunia.xz, vec2(0.91, 0.41)), dot(vDunia.xz, vec2(-0.41, 0.91)));
@@ -150,6 +163,14 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.76, 0.57), smoothstep(0.5, 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 #ifdef HALUS
 vec3 belokH = datarH ? vec3(miringH.x, 0.0, miringH.y) : sampingH ? vec3(0.0, miringH.y, miringH.x) : vec3(miringH, 0.0);
+#ifdef ALIR
+#ifdef TANAH
+float tegasH = vLapis.x * 0.5;
+#else
+float tegasH = 0.55;
+#endif
+normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), tegasH));
+#endif
 normal = normalize(normal - (viewMatrix * vec4(belokH, 0.0)).xyz);
 #endif`)
       .replace('#include <fog_fragment>', KABUT)
@@ -157,11 +178,14 @@ normal = normalize(normal - (viewMatrix * vec4(belokH, 0.0)).xyz);
 }
 
 /**
- * Bulu hewan. Teksturnya menempel menurut letak kulitnya sebelum digerakkan tulang, jadi bulunya ikut bergerak bersama badannya.
- * Badannya membulat, jadi ketiga arahnya dicampur supaya tidak ada sambungan yang kelihatan.
+ * Tekstur yang ikut bergerak bersama bendanya, untuk bulu hewan dan wadah tanah liat. Tempatnya dihitung dari bentuk aslinya, sebelum digerakkan tulang atau dipindahkan pemain.
+ * Bendanya membulat, jadi ketiga arahnya dicampur supaya tidak ada sambungan yang kelihatan.
  */
-function pasangBulu(m: T.MeshStandardMaterial, seragam: Seragam) {
-  m.customProgramCacheKey = () => 'bulu'
+function pasangKulit(m: T.MeshStandardMaterial, seragam: Seragam, jenis: 'bulu' | 'liat') {
+  const bulu = jenis === 'bulu'
+  // Pasirnya bergaris mendatar. Kalau dirapatkan, garis itu tampak seperti bekas putaran tangan di tanah liat.
+  m.defines = { ...m.defines, ...(bulu ? { BULU: '' } : {}), ULANG: bulu ? '2.1' : '2.7', TERANG: bulu ? '0.62' : '0.5', LEBAR: bulu ? '0.24' : '0.55', TEBAL: bulu ? '0.05' : '0.018' }
+  m.customProgramCacheKey = () => 'kulit'
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, seragam)
     s.vertexShader = s.vertexShader
@@ -183,19 +207,19 @@ ${GLSL_LANGIT}
       .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef HALUS
 vec3 bagiB = pow(abs(vArahKulit), vec3(4.0)); bagiB /= bagiB.x + bagiB.y + bagiB.z;
-vec3 sampingB = texture2D(petaBulu, vKulit.zy * 2.1).xyz - 0.5, depanB = texture2D(petaBulu, vKulit.xy * 2.1).xyz - 0.5, atasB = texture2D(petaBulu, vKulit.xz * 2.1).xyz - 0.5;
+vec3 sampingB = texture2D(petaBulu, vKulit.zy * ULANG).xyz - 0.5, depanB = texture2D(petaBulu, vKulit.xy * ULANG).xyz - 0.5, atasB = texture2D(petaBulu, vKulit.xz * ULANG).xyz - 0.5;
 float lebarB = texture2D(petaBulu, vec2(vKulit.z + vKulit.x * 0.6, vKulit.y) * 0.62 + 0.3).z - 0.5, jauhB = 1.0 - smoothstep(9.0, 26.0, length(vViewPosition));
-diffuseColor.rgb *= 1.0 + dot(bagiB, vec3(sampingB.z, atasB.z, depanB.z)) * 0.62 * jauhB + lebarB * 0.24;
+diffuseColor.rgb *= 1.0 + dot(bagiB, vec3(sampingB.z, atasB.z, depanB.z)) * TERANG * jauhB + lebarB * LEBAR;
 #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 #ifdef HALUS
 // Kemiringan helainya dihitung di kulit yang diam, lalu dipindahkan ke kulit yang sedang bergerak lewat perubahannya di layar.
-vec3 lerengB = (vec3(0.0, sampingB.y, sampingB.x) * bagiB.x + vec3(atasB.x, 0.0, atasB.y) * bagiB.y + vec3(depanB.xy, 0.0) * bagiB.z) * 0.05 * jauhB;
+vec3 lerengB = (vec3(0.0, sampingB.y, sampingB.x) * bagiB.x + vec3(atasB.x, 0.0, atasB.y) * bagiB.y + vec3(depanB.xy, 0.0) * bagiB.z) * TEBAL * jauhB;
 vec3 kananB = dFdx(-vViewPosition), naikB = dFdy(-vViewPosition), aB = cross(naikB, normal), bB = cross(normal, kananB);
 float luasB = dot(kananB, aB);
 normal = normalize(abs(luasB) * normal - sign(luasB) * (dot(lerengB, dFdx(vKulit)) * aB + dot(lerengB, dFdy(vKulit)) * bB) * 8.0);
 #endif`)
-      .replace('#include <opaque_fragment>', `#ifdef HALUS
+      .replace('#include <opaque_fragment>', `#if defined(HALUS) && defined(BULU)
 // Ujung bulu yang halus menangkap cahaya di tepi badannya.
 outgoingLight += pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0) * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * 0.6;
 #endif
@@ -255,21 +279,29 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
   const g = gambar, kadar = kadarDebu(), peta = { petaPasir: { value: g.pasir }, petaBatu: { value: g.batu } }, hembus = { value: 0 }, bahan = new Set<T.MeshStandardMaterial>()
   const debu = buatDebu(Math.round((kecil ? 170 : 320) * kadar), langit.jam, langit.siang)
   langit.awan.value = g.awan
-  adegan.traverse((o) => {
-    if (!(o instanceof T.Mesh)) return
-    for (const m of [o.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur && !bahan.has(m)) {
-      bahan.add(m)
-      if (m.userData.tekstur === 'bulu') pasangBulu(m, { ...langit, petaBulu: { value: g.bulu } })
-      else pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur === 'tanah')
-    }
+  const seragamKulit = { bulu: { ...langit, petaBulu: { value: g.bulu } }, liat: { ...langit, petaBulu: { value: g.pasir } } }, ikut = (m: T.Material) => m.userData.tekstur === 'bulu' || m.userData.tekstur === 'liat'
+  const semuaBahan = (o: T.Object3D, pakai: (m: T.MeshStandardMaterial) => void) => o.traverse((x) => {
+    if (x instanceof T.Mesh) for (const m of [x.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur) pakai(m)
   })
+  const pasang = (m: T.MeshStandardMaterial) => {
+    if (bahan.has(m)) return
+    bahan.add(m)
+    if (ikut(m)) pasangKulit(m, seragamKulit[m.userData.tekstur as 'bulu'], m.userData.tekstur)
+    else pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur)
+  }
+  const nyalakan = (m: T.MeshStandardMaterial, ya: boolean) => { const { HALUS: _, ...lain } = m.defines ?? {}; m.defines = ya ? { ...lain, HALUS: '' } : lain; m.needsUpdate = true }
+  let nyala = false
+  semuaBahan(adegan, pasang)
   debu.o.visible = false
   adegan.add(debu.o)
   return {
+    /** Barang yang baru datang bersama sebuah kegiatan. Hanya yang teksturnya ikut bergerak, karena barangnya akan dipindahkan pemain. */
+    tambah(o: T.Object3D) { semuaBahan(o, (m) => { if (ikut(m) && !bahan.has(m)) { pasang(m); nyalakan(m, nyala) } }) },
     atur(ya: boolean, tenang: boolean) {
+      nyala = ya
       debu.o.visible = ya && !tenang
       hembus.value = tenang ? 0 : 0.4 * kadar
-      for (const m of bahan) { const { HALUS: _, ...lain } = m.defines ?? {}; m.defines = ya ? { ...lain, HALUS: '' } : lain; m.needsUpdate = true }
+      for (const m of bahan) nyalakan(m, ya)
     },
     gerak(pusat: T.Vector3, sinar: T.Color, tinggiLayar: number, fov: number) {
       if (!debu.o.visible) return

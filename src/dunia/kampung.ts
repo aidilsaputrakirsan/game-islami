@@ -105,12 +105,12 @@ function buatKandang(grup: T.Group, l: (typeof lapang)[number], r: () => number)
   grup.add(pagarKandang(titik, r))
   const warna = ['#7a5a44', '#efe6d6', '#8a6a50', '#d9c7a6', '#e9dfcd']
   const kambing = [-2.75, -1.35, 0, 1.35, 2.75].map((x, i) => {
-    const k = buatKambing(warna[i], i * 5 + 31), anak = i % 4 !== 0, tempat = titik(x, anak ? -0.35 : -0.85)
+    const anak = i % 4 !== 0, k = buatKambing(warna[i], i * 5 + 31, anak), tempat = titik(x, anak ? -0.35 : -0.85)
     k.grup.scale.setScalar(anak ? 0.72 : 1.12)
     k.grup.position.copy(tempat)
     k.grup.rotation.y = putar + (2 - i) * 0.12
     grup.add(k.grup)
-    return { badan: k, grup: k.grup, anak, tempat, x }
+    return { badan: k, grup: k.grup, anak, tempat, hadap: k.grup.rotation.y, x }
   })
   return { titik, kambing }
 }
@@ -126,7 +126,7 @@ export function buatKampung() {
   return {
     grup, kandang,
     /** Kambingnya santai sebelum dan sesudah kegiatan. */
-    setel() { kandang?.kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat) }) },
+    setel() { kandang?.kambing.forEach((k) => { k.badan.sikap = 'santai'; k.grup.position.copy(k.tempat); k.grup.rotation.y = k.hadap }) },
     gerak(jam: number, waktu: number) {
       kandang?.kambing.forEach((k) => k.badan.gerak(jam))
       redupkan(cahaya, waktu)

@@ -38,6 +38,7 @@ export class Barang {
     this.semua.push(b)
     return b
   }
+  /** Mengembalikan true kalau ada barang yang tersentuh. */
   tekan(sinar: T.Ray) {
     let dekat: Butir | null = null, min = Infinity
     for (const b of this.semua) {
@@ -48,11 +49,12 @@ export class Barang {
       if (d < min) { min = d; dekat = b }
     }
     this.pegang = dekat
-    if (!dekat) return
+    if (!dekat) return false
     this.aturan.angkat()
-    if (dekat.keadaan === 'jadi') { this.pegang = null; return this.kembalikan(dekat) }
+    if (dekat.keadaan === 'jadi') { this.pegang = null; this.kembalikan(dekat); return true }
     if (!dekat.tetap) dekat.keadaan = 'bawa'
     this.bidang.constant = -(dekat.rumah.y + 0.7)
+    return true
   }
   geser(sinar: T.Ray) {
     const b = this.pegang

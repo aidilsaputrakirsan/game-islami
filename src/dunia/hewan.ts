@@ -1,10 +1,9 @@
 import * as T from 'three'
 import { campur, halus, jepit } from './acak'
-import { pahat } from './bentang'
 import { gabung, kain } from './benda'
+import { SENDI } from './irisKambing'
+import { buatKulitKambing } from './kulitKambing'
 import { alasPelana, buatKulit } from './kulitUnta'
-
-const mat = (warna: string) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1 })
 
 /** Barang yang dibawa unta: membulat, tidak bersudut seperti batu. */
 const lembut = (warna: string) => new T.MeshStandardMaterial({ color: warna, roughness: 0.92 })
@@ -17,13 +16,6 @@ function ruas(a: number[], b: number[], r1: number, r2: number, m: T.Material) {
   o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), arah.normalize())
   return o
 }
-const gumpal = (r: number, skala: [number, number, number], p: [number, number, number], m: T.Material, benih: number) => {
-  const o = new T.Mesh(pahat(new T.IcosahedronGeometry(r, 1), r * 0.1, benih), m)
-  o.scale.set(...skala)
-  o.position.set(...p)
-  return o
-}
-
 /** Kantong kulit yang menggembung, tanpa sudut tajam. */
 function karung(lebar: number, tinggi: number, panjang: number) {
   const g = new T.SphereGeometry(1, 24, 16), p = g.attributes.position
@@ -287,35 +279,73 @@ export function buatUnta({ skala = 1, warna = '#c89b62', pelana = true }: { skal
   }
 }
 
-/** Kambing kecil yang merumput di lembah. */
-export function buatKambing(warna: string, benih: number) {
-  const grup = new T.Group(), b = mat(warna), g = mat('#4b3a30')
-  grup.add(gumpal(0.42, [0.72, 0.75, 1.15], [0, 0.66, 0], b, benih))
-  const kaki = [-1, 1].flatMap((s) => [-1, 1].map((d) => {
-    const k = new T.Group().add(ruas([0, 0, 0], [0, -0.5, 0], 0.055, 0.04, g))
-    k.position.set(0.15 * s, 0.5, 0.28 * d)
-    grup.add(k)
-    return { k, beda: s * d > 0 ? 0 : Math.PI }
-  }))
-  const leher = new T.Group()
-  leher.position.set(0, 0.78, 0.36)
-  leher.add(ruas([0, -0.05, -0.05], [0, 0.2, 0.24], 0.13, 0.09, b), gumpal(0.15, [0.75, 0.8, 1.3], [0, 0.25, 0.34], b, benih + 1))
-  for (const s of [-1, 1]) leher.add(ruas([0.05 * s, 0.33, 0.28], [0.1 * s, 0.52, 0.14], 0.03, 0.012, g))
-  grup.add(leher)
-  grup.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true })
-  let tunduk = 0.55
+type SikapKambing = 'santai' | 'tunggu' | 'makan' | 'kenyang' | 'manja'
+/** Kepala kambing di tiap sikap: putaran leher, putaran kepala, dan seberapa jauh lehernya terulur. */
+const POSE_KAMBING: Record<SikapKambing | 'rumput', [number, number, number]> = { rumput: [1.98, -0.55, 1.4], santai: [0.25, 0.05, 1], tunggu: [-0.2, 0.1, 1], makan: [1.6, -0.35, 1.16], kenyang: [0.05, 0.12, 1], manja: [0.12, 0.18, 1.04] }
+/** Kambing menghadap ke +z. Kulitnya satu mesh yang digerakkan tulang, dan wajahnya sengaja tidak dirinci. anak = belum bertanduk, dengan kepala yang lebih besar terhadap badannya. */
+export function buatKambing(warna: string, benih: number, anak = false) {
+  const grup = new T.Group(), tulang: T.Bone[] = []
+  const sendi = (induk: T.Object3D, [x, y, z]: readonly number[], s = 1) => {
+    const t = new T.Bone(), asal = induk.getWorldPosition(new T.Vector3())
+    t.position.set(x * s, y, z).sub(asal)
+    induk.add(t)
+    t.updateWorldMatrix(true, false)
+    tulang.push(t)
+    return t
+  }
+  const badan = sendi(grup, [0, 0, 0]), leher = sendi(badan, SENDI.leher), kepala = sendi(leher, SENDI.kepala), ekor = sendi(badan, SENDI.ekor), telinga = sendi(kepala, SENDI.telinga)
+  // Kaki yang bersilangan melangkah bersama.
+  const kaki = ([[-1, 'depan'], [1, 'depan'], [-1, 'belakang'], [1, 'belakang']] as const).map(([s, d]) => {
+    const paha = sendi(badan, SENDI[d].paha, s), betis = sendi(paha, SENDI[d].betis, s)
+    return { paha, betis, belakang: d === 'belakang', beda: (s > 0) === (d === 'depan') ? 0 : Math.PI }
+  })
+  const kulit = buatKulitKambing(warna, benih, tulang, anak), pangkal = kepala.position.clone()
+  kulit.castShadow = kulit.receiveShadow = true
+  grup.add(kulit)
+  if (anak) kepala.scale.set(1.2, 1.2, 1.02)
+  let lalu: number | null = null, fase = benih, ayun = 0, merumput = false, ganti = 0, embik = -9
+  const kini = [...POSE_KAMBING.santai], v = new T.Vector3()
   return {
     grup,
-    /** santai = merumput, tunggu = mendongak menunggu makanan, makan = menunduk ke mangkuk. */
-    sikap: 'santai' as 'santai' | 'tunggu' | 'makan',
+    /** santai = merumput sambil sesekali melihat sekeliling, tunggu = mendongak menunggu makanan, makan = menunduk ke mangkuk, kenyang = berdiri tenang dan tidak merumput, manja = dielus. */
+    sikap: 'santai' as SikapKambing,
     /** Kecepatan jalan dalam meter per detik. */
     laju: 0,
+    /** Mendongak sebentar, dipakai bersama suara embikannya. */
+    mengembik(jam: number) { embik = jam },
+    /** Letak moncongnya di dunia. */
+    moncong: (ke = new T.Vector3()) => kepala.localToWorld(ke.copy(MONCONG_KAMBING)),
     gerak(jam: number) {
-      const ayun = Math.min(1, this.laju / 2) * 0.55
-      for (const { k, beda } of kaki) k.rotation.x = Math.sin(jam * 13 + benih + beda) * ayun
-      const santai = 0.55 + 0.6 * Math.sin(jam * 0.5 + benih * 1.7) + 0.05 * Math.sin(jam * 5 + benih)
-      const mau = this.sikap === 'tunggu' ? -0.12 + 0.12 * Math.sin(jam * 2.2 + benih) : this.sikap === 'makan' ? 1.12 + 0.07 * Math.sin(jam * 6 + benih) : santai
-      leher.rotation.x = tunduk += (mau - tunduk) * 0.12
+      const dt = lalu === null ? 0 : jepit(jam - lalu, 0, 0.1), k = lalu === null ? 1 : 1 - Math.exp(-dt * 5.5)
+      lalu = jam
+      // Merumput beberapa detik, lalu mengangkat kepala. Lamanya berbeda-beda tiap kambing.
+      if (jam > ganti) { merumput = !merumput; ganti = jam + (merumput ? 5 : 2) + ((benih * 1.7 + jam) % 3.1) }
+      const jalan = this.laju > 0.15, pose = POSE_KAMBING[this.sikap === 'santai' && merumput && !jalan ? 'rumput' : this.sikap]
+      for (let i = 0; i < 3; i++) kini[i] += (pose[i] - kini[i]) * k
+      ayun += ((jalan ? jepit(this.laju / 1.6, 0.45, 1) : 0) - ayun) * k
+      fase += (this.laju * dt * 5.2) / grup.scale.x
+      const bersuara = Math.max(0, 1 - Math.abs(jam - embik - 0.4) / 0.55), kunyah = kini[0] > 1.2 ? Math.sin(jam * 8 + benih) * 0.045 : 0, napas = Math.sin(jam * 1.7 + benih)
+      leher.rotation.x = kini[0] + napas * 0.025 + Math.sin(fase * 2) * 0.07 * ayun - bersuara * 0.25
+      leher.rotation.y = Math.sin(jam * 0.5 + benih * 2.3) * 0.3 * (this.sikap === 'santai' && !merumput ? 1 : 0.18)
+      kepala.rotation.x = kini[1] + kunyah - bersuara * 0.3
+      kepala.rotation.z = this.sikap === 'manja' ? Math.sin(jam * 2.6 + benih) * 0.2 : 0
+      kepala.position.copy(pangkal).multiplyScalar(kini[2])
+      // Telinganya tetap menjuntai ke bawah walau kepalanya menunduk.
+      telinga.rotation.x = -(leher.rotation.x + kepala.rotation.x) * 0.85 + napas * 0.03
+      // Ekornya mengibas cepat sesekali, dan terus-menerus saat ia senang.
+      ekor.rotation.z = Math.sin(jam * 17) * 0.5 * (this.sikap === 'makan' || this.sikap === 'manja' || this.sikap === 'kenyang' ? 1 : halus(0.75, 0.95, Math.sin(jam * 0.8 + benih)))
+      badan.position.y = Math.abs(Math.sin(fase)) * 0.025 * ayun
+      for (const { paha, betis, belakang, beda } of kaki) {
+        const a = fase + beda, angkat = Math.max(0, Math.cos(a)) * ayun
+        paha.rotation.x = -Math.sin(a) * 0.46 * ayun + angkat * (belakang ? 0.22 : -0.3)
+        betis.rotation.x = angkat * (belakang ? -0.55 : 1.05)
+      }
     },
+    /** Titik untuk memeriksa apakah moncongnya sampai ke suatu tempat. */
+    get tinggiMoncong() { return this.moncong(v).y },
   }
 }
+export type Kambing = ReturnType<typeof buatKambing>
+/** Jarak dari pusat kambing ke moncongnya saat makan, sebelum diskalakan. Dipakai untuk menentukan tempat ia berhenti di depan mangkuk. */
+export const JANGKAU_KAMBING = 0.8
+const MONCONG_KAMBING = new T.Vector3(0, 1.1, 0.95).sub(new T.Vector3(...SENDI.kepala))

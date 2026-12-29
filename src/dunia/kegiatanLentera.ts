@@ -7,7 +7,7 @@ import type { Ctx, Kegiatan } from './kegiatan'
 import { diJalur, letakPos, meja, PANJANG } from './medan'
 
 const HARI: [string, IdNarasi][] = [['Ahad', 'b1-25-ahad'], ['Senin', 'b1-25-senin'], ['Selasa', 'b1-25-selasa'], ['Rabu', 'b1-25-rabu'], ['Kamis', 'b1-25-kamis'], ['Jumat', 'b1-25-jumat'], ['Sabtu', 'b1-25-sabtu']]
-const SENIN = 1
+const SENIN = 1, SENJA = 0.45
 
 /** Menyalakan tujuh lentera hari, lalu menunjuk hari Senin. */
 export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
@@ -39,7 +39,7 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
       if (!kecil && i !== urut) { lapor.bunyi('keliru'); lapor.ucap('b1-23-lentera-lain'); return null }
       nyala[i] = true
       urut++
-      lapor.bunyi('taruh')
+      lapor.bunyi('api')
       lapor.ucap(HARI[i][1])
       lapori()
       if (urut === 7) jeda = 1.7
@@ -63,6 +63,8 @@ export function lentera({ tingkat, tegak, lapor }: Ctx): Kegiatan {
     grup: barang.grup,
     barang,
     menetap: true,
+    // Senja, supaya cahaya lenteranya terlihat. Langitnya sengaja tidak menjadi terang ketika hari Senin ditemukan.
+    suasana: SENJA,
     parkir: { ...m.letak(-kolom * jarak * 0.5 - 1.7, -1.4), arah: Math.atan2(p.ax, p.az) },
     // Setelah hari Senin ditemukan, pandangan berpindah ke kitab untuk melihat nama beliau ﷺ dituliskan.
     bingkai: () => (lihatKitab ? { pusat: new T.Vector3(kitab.x, kitab.y + 1.45, kitab.z), dari: new T.Vector3(m.dekat.x * 0.65 + p.ax * 0.75, 0.22, m.dekat.z * 0.65 + p.az * 0.75), lebar: 3.6, tinggi: 3.7 } : semuaLentera()),
