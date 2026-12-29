@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { describe, expect, it } from 'vitest'
-import { benda, gabung, isiMangkuk } from '../src/dunia/benda'
+import { benda, butirKurma, gabung, isiMangkuk } from '../src/dunia/benda'
 import { buatKambing, JANGKAU_KAMBING, type Kambing } from '../src/dunia/hewan'
 import { BADAN, KAKI } from '../src/dunia/irisKambing'
 
@@ -75,6 +75,13 @@ describe('gerabah', () => {
     }
     isi(0)
     expect(o.visible).toBe(false)
+  })
+  it('butir kurma dan kelopaknya cukup digambar sekali, dan warnanya tidak ada yang cokelat tua', () => {
+    const isi = gabung(new T.Group().add(...Array.from({ length: 10 }, (_, i) => butirKurma(i, new T.Vector3(i, 0, 0), new T.Vector3(0, 1, 0))))).children as T.Mesh[]
+    expect(isi.length).toBe(1)
+    const w = isi[0].geometry.attributes.color
+    // Merahnya selalu di atas separuh. Cokelat tua ada di sekitar 0,1.
+    for (let i = 0; i < w.count; i++) expect(w.getX(i)).toBeGreaterThan(0.35)
   })
   it('bahan yang teksturnya berbeda tidak tertukar saat benda-bendanya digabung', () => {
     const polos = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial({ color: '#c37b4c', side: T.DoubleSide })), g = gabung(new T.Group().add(benda.kendi(), polos))

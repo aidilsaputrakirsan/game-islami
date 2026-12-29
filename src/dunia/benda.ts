@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, jepit } from './acak'
-import { matBatu, pahat } from './bentang'
+import { matPejal, pahat, tumpulkan } from './bentang'
 
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 0.95, ...lain })
 const bayang = <O extends T.Object3D>(o: O) => { o.traverse((m) => { if (m instanceof T.Mesh) m.castShadow = m.receiveShadow = true }); return o }
@@ -38,7 +38,7 @@ export function gabung(grup: T.Group) {
   grup.updateMatrixWorld(true)
   grup.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
-    const m = o.material as T.MeshStandardMaterial, kunci = m.map || m.emissiveIntensity !== 1 ? m.uuid : `${m.color.getHex()} ${m.side} ${m.flatShading} ${m.userData.tekstur}`
+    const m = o.material as T.MeshStandardMaterial, kunci = m.map || m.emissiveIntensity !== 1 || m.vertexColors ? m.uuid : `${m.color.getHex()} ${m.side} ${m.flatShading} ${m.userData.tekstur}`
     const k = kumpulan.get(kunci) ?? { bahan: m, geo: [] }
     k.geo.push((o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrixWorld))
     kumpulan.set(kunci, k)
@@ -58,6 +58,40 @@ function gerabah(profil: [number, number][], sisi: number, m: T.Material) {
   return new T.Mesh(new T.LatheGeometry(lekuk, sisi), m)
 }
 const MANGKUK: [number, number][] = [[0, 0], [0.24, 0.005], [0.5, 0.22], [0.545, 0.34], [0.47, 0.325], [0.24, 0.09], [0, 0.07]]
+/** Pelepah yang dianyam selang-seling, dengan dua baris merah. Gelap terangnya dipakai juga untuk cekungannya. */
+let anyaman: T.MeshStandardMaterial | undefined
+function bahanAnyaman() {
+  if (anyaman) return anyaman
+  const B = 8, k = document.createElement('canvas'), h = document.createElement('canvas')
+  k.width = h.width = 16 * B
+  k.height = h.height = 8 * B
+  const c = k.getContext('2d')!, d = h.getContext('2d')!
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) {
+    const atas = (x + y) % 2 === 0, merah = y === 3 || y === 4, terang = 1 - ((x * 7 + y * 5) % 4) * 0.045
+    // Yang di atas tampak membulat, dan yang di bawahnya gelap di kedua ujung karena masuk ke balik pelepah lain.
+    for (let i = 0; i < B; i++) {
+      const t = (atas ? 0.78 + 0.22 * Math.sin(((i + 0.5) / B) * Math.PI) : 0.5 + 0.28 * Math.sin(((i + 0.5) / B) * Math.PI)) * terang
+      const [r, g, b] = merah && atas ? [176, 72, 50] : [222, 178, 106]
+      c.fillStyle = `rgb(${r * t},${g * t},${b * t})`
+      d.fillStyle = `rgb(${t * 255},${t * 255},${t * 255})`
+      const kotak: [number, number, number, number] = atas ? [x * B, y * B + i, B, 1] : [x * B + i, y * B, 1, B]
+      c.fillRect(...kotak)
+      d.fillRect(...kotak)
+    }
+  }
+  const peta = [k, h].map((x) => Object.assign(new T.CanvasTexture(x), { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, anisotropy: 4 }))
+  peta[0].colorSpace = T.SRGBColorSpace
+  peta.forEach((p) => p.repeat.set(3, 1))
+  return (anyaman = new T.MeshStandardMaterial({ map: peta[0], bumpMap: peta[1], bumpScale: 2.4, roughness: 0.92, side: T.DoubleSide }))
+}
+/** Keranjang anyaman pelepah kurma yang perutnya sedikit membulat, dengan bibir yang dipilin. */
+function keranjangAnyam(jari: number, tinggi: number) {
+  const m = bahanAnyaman(), sisi = [[0.7, 0], [0.84, 0.16], [0.95, 0.42], [1, 0.72], [0.99, 1]].map(([x, y]) => new T.Vector2(x * jari, y * tinggi))
+  const bibir = new T.TorusGeometry(jari, 0.042, 7, 26).rotateX(Math.PI / 2).translate(0, tinggi, 0), uv = bibir.attributes.uv
+  // Garis bibirnya miring, seperti tali yang dipilin.
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.9 + uv.getY(i) * 0.12, uv.getY(i) * 0.28 + 0.02)
+  return bayang(new T.Group().add(new T.Mesh(new T.LatheGeometry(sisi, 26), m), new T.Mesh(bibir, m), new T.Mesh(new T.CircleGeometry(jari * 0.72, 20).rotateX(Math.PI / 2).translate(0, 0.004, 0), m))).children as T.Mesh[]
+}
 /** Permukaan isi mangkuk yang bisa naik dan turun. k = 0 hampir habis, 1 = penuh. Lebarnya mengikuti dinding dalam mangkuknya. */
 export function isiMangkuk(m: T.Material) {
   const o = new T.Mesh(new T.CircleGeometry(1, 28).rotateX(-Math.PI / 2), m)
@@ -67,10 +101,29 @@ export function isiMangkuk(m: T.Material) {
   return { o, isi }
 }
 
-const KURMA = ['#e0a02e', '#d17f28', '#c4651f', '#e3ad44', '#cc7424'].map((w) => mat(w, { flatShading: false, roughness: 0.4 })), PANGKAL_KURMA = mat('#f0e0b0')
+const KULIT_KURMA = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46 })
+/** Kelopak dan tangkainya memakai bahan yang sama dengan buahnya, supaya sekeranjang kurma cukup digambar sekali. */
+function warnai(geo: T.BufferGeometry, warna: string) {
+  const w = new T.Color(warna), n = geo.attributes.position.count
+  return geo.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3).map((_, i) => [w.r, w.g, w.b][i % 3]), 3))
+}
+const KELOPAK_KURMA = warnai(new T.ConeGeometry(0.036, 0.05, 6, 1, true).translate(0, 0.108, 0), '#f0e0b0')
+/** Warna tiap butir, dari dekat kelopaknya sampai ujungnya. Kurma ruthab matang dari ujung, jadi pangkalnya masih kuning. Ujungnya tetap jingga kemerahan, tidak sampai cokelat tua. */
+const MATANG = [['#edb84a', '#d9822c'], ['#e6a23a', '#bd5a24'], ['#f0c45c', '#e29a35'], ['#e2963a', '#a9481f'], ['#eab044', '#c86a28']].map((w) => w.map((x) => new T.Color(x)))
+/** Bentuknya lonjong, sedikit lebih gemuk ke arah ujung, dengan kerutan halus di kulitnya. */
+const BENTUK_KURMA = MATANG.map(([pangkal, ujung], n) => {
+  const geo = new T.SphereGeometry(0.066, 8, 6), p = geo.attributes.position, warna = new Float32Array(p.count * 3), w = new T.Color()
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i) / 0.066, z = p.getZ(i), kerut = 1 + Math.sin(Math.atan2(z, x) * 5 + n * 1.3) * 0.035 * (1 - y * y), gemuk = (1 - 0.13 * y) * kerut
+    p.setXYZ(i, x * gemuk, y * 0.108, z * gemuk)
+    w.copy(pangkal).lerp(ujung, jepit(0.55 - y * 0.75, 0, 1)).toArray(warna, i * 3)
+  }
+  geo.setAttribute('color', new T.BufferAttribute(warna, 3)).computeVertexNormals()
+  return geo
+})
 /** Satu butir kurma. pangkal = arah kelopaknya. */
 export function butirKurma(n: number, letak: T.Vector3, pangkal: T.Vector3, besar = 1) {
-  const g = new T.Group().add(new T.Mesh(new T.SphereGeometry(0.066, 8, 6).scale(1, 1.6, 1), KURMA[Math.floor(n) % KURMA.length]), new T.Mesh(new T.CylinderGeometry(0.014, 0.032, 0.03, 6).translate(0, 0.108, 0), PANGKAL_KURMA))
+  const g = new T.Group().add(new T.Mesh(BENTUK_KURMA[Math.floor(n) % MATANG.length], KULIT_KURMA), new T.Mesh(KELOPAK_KURMA, KULIT_KURMA))
   g.position.copy(letak)
   g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), pangkal.normalize())
   g.scale.setScalar(besar)
@@ -84,29 +137,22 @@ export const benda = {
     [new T.CylinderGeometry(0.07, 0.13, 0.24, 7), mat('#6d4226'), 0, 0.74, 0],
     [new T.CylinderGeometry(0.09, 0.09, 0.08, 7), mat('#3f86b5'), 0, 0.88, 0],
   ),
-  /** Keranjang kurma segar (ruthab): keemasan dan jingga, dengan tangkai dan daunnya. Warnanya sengaja bukan cokelat tua, supaya jelas makanan. */
+  /** Keranjang kurma segar (ruthab): kuning keemasan sampai jingga kemerahan, sebagian masih bertangkai. Warnanya sengaja bukan cokelat tua, supaya jelas makanan. */
   kurma: () => {
-    const g = rakit(
-      [new T.CylinderGeometry(0.4, 0.29, 0.36, 12), mat('#d2a55c'), 0, 0.18, 0], [new T.TorusGeometry(0.4, 0.045, 5, 14), mat('#a87b3c'), 0, 0.36, 0, Math.PI / 2],
-      [new T.TorusGeometry(0.352, 0.03, 4, 14), mat('#a8402f'), 0, 0.2, 0, Math.PI / 2],
-    )
-    const daun = mat('#7f9f3f'), tangkai = mat('#e2b04a'), atas = new T.Vector3(0, 1, 0)
+    const g = new T.Group().add(...keranjangAnyam(0.4, 0.36)), atas = new T.Vector3(0, 1, 0)
     for (let i = 0; i < 20; i++) {
-      const a = i * 2.4, r = 0.073 * Math.sqrt(i)
-      g.add(butirKurma(i, new T.Vector3(Math.cos(a) * r, 0.47 - r * 0.28, Math.sin(a) * r), new T.Vector3(Math.cos(a * 1.7), 0.45, Math.sin(a * 1.7))))
+      const a = i * 2.4, r = 0.075 * Math.sqrt(i)
+      g.add(butirKurma(i, new T.Vector3(Math.cos(a) * r, 0.46 - r * 0.3, Math.sin(a) * r), new T.Vector3(Math.cos(a * 1.7), 0.35, Math.sin(a * 1.7))))
     }
-    // Tiga tangkai menjulur ke luar keranjang, masing-masing masih berbuah.
+    // Tiga tangkai rebah di atasnya dan menjulur lewat bibir keranjang. Buahnya berselang-seling di kiri dan kanan tangkainya.
     for (const [n, a] of [0.5, 2.7, 4.7].entries()) {
-      const luar = new T.Vector3(Math.cos(a), 0, Math.sin(a)), sisi = new T.Vector3(-luar.z, 0, luar.x), p = luar.clone().multiplyScalar(0.2).setY(0.5), q = luar.clone().multiplyScalar(0.62).setY(0.43)
-      const o = new T.Mesh(new T.CylinderGeometry(0.012, 0.018, p.distanceTo(q), 5), tangkai)
-      o.position.copy(p).lerp(q, 0.5)
-      o.quaternion.setFromUnitVectors(atas, q.clone().sub(p).normalize())
-      g.add(o)
-      for (const [j, s] of [[0.98, 0], [0.78, 1], [0.7, -1]]) g.add(butirKurma(n + j * 10, p.clone().lerp(q, j).addScaledVector(sisi, 0.075 * s).setY(0.4 + 0.02 * (1 - j)), sisi.clone().multiplyScalar(-s).addScaledVector(luar, -0.6).setY(0.5)))
-      const d = new T.Mesh(new T.ConeGeometry(0.06, 0.44, 4).scale(1, 1, 0.25), daun)
-      d.position.copy(luar).multiplyScalar(0.34).addScaledVector(sisi, 0.14).setY(0.53)
-      d.quaternion.setFromUnitVectors(atas, luar.clone().addScaledVector(sisi, 0.35).setY(0.42).normalize())
-      g.add(d)
+      const luar = new T.Vector3(Math.cos(a), 0, Math.sin(a)), sisi = new T.Vector3(-luar.z, 0, luar.x)
+      const lengkung = new T.QuadraticBezierCurve3(luar.clone().multiplyScalar(-0.04).setY(0.58), luar.clone().multiplyScalar(0.32).setY(0.6), luar.clone().multiplyScalar(0.56).setY(0.36))
+      g.add(new T.Mesh(warnai(new T.TubeGeometry(lengkung, 6, 0.013, 5), '#dba63c'), KULIT_KURMA))
+      for (const [j, s] of [[0.42, 1], [0.6, -1], [0.78, 1], [0.97, 0]] as const) {
+        const arah = sisi.clone().multiplyScalar(-s).addScaledVector(luar, -0.75).setY(0.5)
+        g.add(butirKurma(n * 2 + j * 10, lengkung.getPoint(j).addScaledVector(sisi, 0.075 * s).addScaledVector(atas, -0.05), arah, 0.92))
+      }
     }
     return gabung(g)
   },
@@ -135,7 +181,7 @@ export const benda = {
   },
   /** Selimut tergulung. */
   selimut: () => rakit([new T.CylinderGeometry(0.24, 0.24, 0.9, 12).rotateZ(Math.PI / 2), kain('#3f6f86', '#f0e2c0', 4), 0, 0.25, 0]),
-  batu: () => rakit([pahat(new T.IcosahedronGeometry(0.52, 1), 0.24, 44), matBatu('#8a7b70'), 0, 0.38, 0]),
+  batu: () => rakit([tumpulkan(pahat(new T.IcosahedronGeometry(0.52, 2).scale(1.04, 0.86, 0.94), 0.13, 44), 0.8), matPejal('#93857a'), 0, 0.38, 0]),
   /** Ranting berduri yang menghalangi jalan. */
   ranting: () => {
     const kayu = mat('#6b5440'), duri = mat('#8d7355')

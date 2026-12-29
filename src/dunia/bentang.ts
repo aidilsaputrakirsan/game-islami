@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, derau, fbm, halus, hash, jepit, pengacak } from './acak'
 import { banyakPohon, batuan, cabang, diJalur, diLapang, hijau, hitam, lautan, luar, tinggi, tinggiDanJalur, tumbuh } from './medan'
@@ -96,11 +97,17 @@ export function tumpulkan<G extends T.BufferGeometry>(geo: G, kadar = 0.6): G {
   kunci.forEach((k, i) => { v.fromBufferAttribute(n, i).lerp(jumlah.get(k)!, kadar).normalize(); n.setXYZ(i, v.x, v.y, v.z) })
   return geo
 }
-/** Batu yang bisa dipindahkan pemain dibuat polos, karena teksturnya menempel di tempat, tidak ikut bergerak. */
+/** Batu yang bisa dipindahkan pemain memakai `matPejal`, karena tekstur ini menempel di tempat dan tidak ikut bergerak. */
 export const matBatu = (warna = '#957a66', polos = false) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, userData: polos ? {} : { tekstur: 'batu' } })
 
 /** Batu alam yang sudutnya sudah aus. Dipakai bersama `tumpulkan`. */
-const matAus = () => { const m = matBatu('#ffffff'); m.flatShading = false; return m }
+export const matAus = (warna = '#ffffff') => { const m = matBatu(warna); m.flatShading = false; return m }
+/** Batu yang teksturnya ikut bergerak bersama bendanya. Dipakai bersama `tumpulkan`. */
+export const matPejal = (warna: string) => new T.MeshStandardMaterial({ color: warna, roughness: 0.96, userData: { tekstur: 'pejal' } })
+/** Kayu. Seratnya searah sumbu y bentuknya, jadi kayu yang rebah dibuat tegak dulu lalu diputar. */
+export const matKayu = (warna = '#7a5436') => new T.MeshStandardMaterial({ color: warna, roughness: 0.9, userData: { tekstur: 'kayu' } })
+/** Batu pahatan: balok yang sisinya tidak rata dan tepinya sudah aus. rinci = 1 untuk yang jauh, 2 untuk yang dilihat dari dekat. */
+export const balok = (l: number, t: number, d: number, benih: number, rinci = 2, aus = 0.075) => tumpulkan(pahat(new RoundedBoxGeometry(l, t, d, rinci, aus), aus * 0.55, benih), 0.85)
 
 function sebar(geo: T.BufferGeometry, mat: T.Material, jumlah: number, benih: number, taruh: (r: () => number, m: T.Object3D, w: T.Color) => boolean) {
   const mesh = new T.InstancedMesh(geo, mat, jumlah), r = pengacak(benih), o = new T.Object3D(), w = new T.Color()

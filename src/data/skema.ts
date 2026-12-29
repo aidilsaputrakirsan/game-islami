@@ -33,11 +33,12 @@ export const Pos = z.strictObject({
   kisah: narasi,
   /**
    * Yang diperlihatkan kamera di tiap kalimat kisah, untuk umur 5–7 tahun.
-   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, lembah = pemandangan luas.
-   * tengara = bangunan atau tempat yang dikenal di babak ini: Ka'bah, mulut gua, atau masjid yang sedang dibangun. Selalu tanpa orang.
+   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, lembah = pemandangan luas ke arah jalan. padang = padang yang lapang tanpa rumah, untuk kalimat yang rumahnya bisa disangka rumah tokohnya.
+   * jejak = jejak kaki unta yang menjauh di padang, tanpa unta dan tanpa orang. Untuk kalimat tentang unta yang hilang.
+   * tengara = bangunan atau tempat yang dikenal di babak ini: Ka'bah, mulut gua, atau masjid yang sedang dibangun. Selalu tanpa orang. bahan = tempat yang sama sebelum dibangun, dengan pandangan yang sama.
    * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
-  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'kampung', 'gunung', 'warga', 'tengara'])).min(1),
+  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'padang', 'jejak', 'kampung', 'gunung', 'warga', 'bahan', 'tengara'])).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
   kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung']).optional(),
   /**

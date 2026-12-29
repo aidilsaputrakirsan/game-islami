@@ -177,14 +177,24 @@ normal = normalize(normal - (viewMatrix * vec4(belokH, 0.0)).xyz);
   }
 }
 
+type JenisKulit = 'bulu' | 'liat' | 'pejal' | 'kayu'
+/** Gambar yang dipakai tiap jenis kulit, dan seberapa rapat, kuat, lebar, dan dalam guratannya. */
+const KULIT: Record<JenisKulit, { peta: 'pasir' | 'batu' | 'bulu'; ULANG: string; TERANG: string; LEBAR: string; TEBAL: string }> = {
+  bulu: { peta: 'bulu', ULANG: '2.1', TERANG: '0.62', LEBAR: '0.24', TEBAL: '0.05' },
+  // Pasirnya bergaris mendatar. Kalau dirapatkan, garis itu tampak seperti bekas putaran tangan di tanah liat.
+  liat: { peta: 'pasir', ULANG: '2.7', TERANG: '0.5', LEBAR: '0.55', TEBAL: '0.018' },
+  // Batu yang dipahat atau dipindahkan pemain. Retakannya jarang, supaya tidak tampak pecah.
+  pejal: { peta: 'batu', ULANG: '0.62', TERANG: '0.85', LEBAR: '0.5', TEBAL: '0.05' },
+  // Helai bulu yang direnggangkan tampak seperti serat kayu. Seratnya searah sumbu y bendanya.
+  kayu: { peta: 'bulu', ULANG: '0.85', TERANG: '0.8', LEBAR: '0.4', TEBAL: '0.05' },
+}
 /**
- * Tekstur yang ikut bergerak bersama bendanya, untuk bulu hewan dan wadah tanah liat. Tempatnya dihitung dari bentuk aslinya, sebelum digerakkan tulang atau dipindahkan pemain.
+ * Tekstur yang ikut bergerak bersama bendanya, untuk bulu hewan, wadah tanah liat, batu yang dipindahkan, dan kayu. Tempatnya dihitung dari bentuk aslinya, sebelum digerakkan tulang atau dipindahkan pemain.
  * Bendanya membulat, jadi ketiga arahnya dicampur supaya tidak ada sambungan yang kelihatan.
  */
-function pasangKulit(m: T.MeshStandardMaterial, seragam: Seragam, jenis: 'bulu' | 'liat') {
-  const bulu = jenis === 'bulu'
-  // Pasirnya bergaris mendatar. Kalau dirapatkan, garis itu tampak seperti bekas putaran tangan di tanah liat.
-  m.defines = { ...m.defines, ...(bulu ? { BULU: '' } : {}), ULANG: bulu ? '2.1' : '2.7', TERANG: bulu ? '0.62' : '0.5', LEBAR: bulu ? '0.24' : '0.55', TEBAL: bulu ? '0.05' : '0.018' }
+function pasangKulit(m: T.MeshStandardMaterial, seragam: Seragam, jenis: JenisKulit) {
+  const { peta: _, ...ukuran } = KULIT[jenis]
+  m.defines = { ...m.defines, ...(jenis === 'bulu' ? { BULU: '' } : {}), ...ukuran }
   m.customProgramCacheKey = () => 'kulit'
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, seragam)
@@ -279,14 +289,14 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
   const g = gambar, kadar = kadarDebu(), peta = { petaPasir: { value: g.pasir }, petaBatu: { value: g.batu } }, hembus = { value: 0 }, bahan = new Set<T.MeshStandardMaterial>()
   const debu = buatDebu(Math.round((kecil ? 170 : 320) * kadar), langit.jam, langit.siang)
   langit.awan.value = g.awan
-  const seragamKulit = { bulu: { ...langit, petaBulu: { value: g.bulu } }, liat: { ...langit, petaBulu: { value: g.pasir } } }, ikut = (m: T.Material) => m.userData.tekstur === 'bulu' || m.userData.tekstur === 'liat'
+  const petaKulit = { pasir: { value: g.pasir }, batu: { value: g.batu }, bulu: { value: g.bulu } }, ikut = (m: T.Material) => m.userData.tekstur in KULIT
   const semuaBahan = (o: T.Object3D, pakai: (m: T.MeshStandardMaterial) => void) => o.traverse((x) => {
     if (x instanceof T.Mesh) for (const m of [x.material].flat() as T.Material[]) if (m instanceof T.MeshStandardMaterial && m.userData.tekstur) pakai(m)
   })
   const pasang = (m: T.MeshStandardMaterial) => {
     if (bahan.has(m)) return
     bahan.add(m)
-    if (ikut(m)) pasangKulit(m, seragamKulit[m.userData.tekstur as 'bulu'], m.userData.tekstur)
+    if (ikut(m)) { const jenis = m.userData.tekstur as JenisKulit; pasangKulit(m, { ...langit, petaBulu: petaKulit[KULIT[jenis].peta] }, jenis) }
     else pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur)
   }
   const nyalakan = (m: T.MeshStandardMaterial, ya: boolean) => { const { HALUS: _, ...lain } = m.defines ?? {}; m.defines = ya ? { ...lain, HALUS: '' } : lain; m.needsUpdate = true }

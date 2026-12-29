@@ -79,7 +79,7 @@ const LETAK_DAMPING: Partial<Record<JenisKegiatan, { kanan: number; belakang: nu
   kambing: { kanan: 0.29, belakang: 1.7, gaya: 'diam' },
   giring: { kanan: 0.17, belakang: 3.5, gaya: 'diam' },
   timbang: { kanan: 0.13, belakang: 2.1, gaya: 'diam' },
-  dinding: { kanan: -0.62, belakang: 0.4, gaya: 'diam' },
+  dinding: { kanan: -0.41, belakang: -1.05, gaya: 'diam' },
   bekal: { kanan: 0.3, belakang: 2.2, gaya: 'diam' },
   jalan: { kanan: 0.4, belakang: 2.6, gaya: 'diam' },
   perahu: { kanan: 0.47, belakang: 3.9, gaya: 'diam' },

@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { IdLihat } from '../data/lihat'
 import { campur, pengacak } from './acak'
 import { benda, gabung, kain } from './benda'
-import { matBatu, pahat } from './bentang'
+import { balok, matAus, matBatu, matKayu, matPejal, pahat, tumpulkan } from './bentang'
 import { buatKambing } from './hewan'
 import { diJalur, diSamping, lapang, letakRumah, letakSinggah, meja, tinggi } from './medan'
 import type { Lihat } from './tengara'
@@ -68,17 +68,27 @@ export function permukiman(tempat: typeof lapang, cahaya: T.Material, r: () => n
 }
 /** Sumur dengan bibir batu dan kerekan kayu. Hanya hiasan. */
 export function sumur() {
-  const g = new T.Group(), batu = matBatu('#a08a74'), kayu = new T.MeshStandardMaterial({ color: '#6a482d', flatShading: true, roughness: 1 })
+  const g = new T.Group(), batu = ['#a8937d', '#96826e', '#b5a18b'].map(matPejal), kayu = matKayu(), tali = new T.MeshStandardMaterial({ color: '#b79a68', roughness: 1 })
   const tambah = (geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o }
   for (let b = 0; b < 2; b++) for (let i = 0; i < 11; i++) {
     const a = ((i + b * 0.5) / 11) * Math.PI * 2
-    tambah(pahat(new T.BoxGeometry(0.56, 0.4, 0.36, 2, 1, 1), 0.09, i + b * 11), batu, Math.sin(a) * 0.95, 0.16 + b * 0.38, Math.cos(a) * 0.95).rotation.y = a
+    tambah(balok(0.6, 0.4, 0.4, i + b * 11, 1, 0.09), batu[(i * 2 + b) % 3], Math.sin(a) * 0.95, 0.16 + b * 0.38, Math.cos(a) * 0.95).rotation.y = a
   }
-  tambah(new T.CylinderGeometry(0.8, 0.8, 0.1, 14), new T.MeshStandardMaterial({ color: '#2d4a58', roughness: 0.4 }), 0, 0.3, 0)
-  for (const s of [-1, 1]) tambah(new T.CylinderGeometry(0.06, 0.08, 2.3, 6), kayu, s * 1.05, 1.1, 0)
-  tambah(new T.CylinderGeometry(0.07, 0.07, 2.4, 6).rotateZ(Math.PI / 2), kayu, 0, 2.15, 0)
-  tambah(new T.CylinderGeometry(0.015, 0.015, 0.9, 4), kayu, 0.1, 1.7, 0)
-  tambah(new T.CylinderGeometry(0.19, 0.14, 0.3, 9), new T.MeshStandardMaterial({ color: '#8d5a35', flatShading: true, roughness: 1 }), 0.1, 1.15, 0)
+  // Dinding dalamnya gelap dan airnya lebih rendah daripada bibirnya, supaya terlihat dalam.
+  tambah(new T.CylinderGeometry(0.79, 0.79, 0.74, 18, 1, true), new T.MeshStandardMaterial({ color: '#4c4036', roughness: 1, side: T.BackSide }), 0, 0.37, 0)
+  tambah(new T.CircleGeometry(0.79, 20).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#27434f', roughness: 0.25 }), 0, 0.2, 0)
+  for (const s of [-1, 1]) {
+    tambah(new T.CylinderGeometry(0.06, 0.085, 2.35, 9), kayu, s * 1.08, 1.1, 0)
+    tambah(new T.TorusGeometry(0.085, 0.022, 5, 10).rotateX(Math.PI / 2), tali, s * 1.08, 2.1, 0)
+  }
+  tambah(new T.CylinderGeometry(0.065, 0.065, 2.5, 9), kayu, 0, 2.18, 0).rotation.z = Math.PI / 2
+  for (let i = 0; i < 4; i++) tambah(new T.TorusGeometry(0.078, 0.02, 5, 12).rotateY(Math.PI / 2), tali, 0.02 + i * 0.042, 2.18, 0)
+  tambah(new T.CylinderGeometry(0.016, 0.016, 0.8, 5), tali, 0.1, 1.74, 0)
+  // Timba dari kulit, dengan bibir yang ditahan gelang kayu.
+  const kulit = new T.MeshStandardMaterial({ color: '#8d5a35', roughness: 0.85, side: T.DoubleSide })
+  tambah(new T.LatheGeometry([[0, 0], [0.1, 0.01], [0.17, 0.08], [0.195, 0.18], [0.18, 0.29]].map(([x, y]) => new T.Vector2(x, y)), 16), kulit, 0.1, 1, 0)
+  tambah(new T.TorusGeometry(0.182, 0.017, 5, 16).rotateX(Math.PI / 2), kayu, 0.1, 1.29, 0)
+  tambah(new T.TorusGeometry(0.18, 0.012, 4, 12, Math.PI).scale(1, 0.55, 1), tali, 0.1, 1.27, 0)
   return g
 }
 
@@ -86,11 +96,11 @@ export const bahanJendela = () => new T.MeshStandardMaterial({ color: '#4a3524',
 /** Jendela meredup ketika pagi datang. */
 export const redupkan = (cahaya: T.MeshStandardMaterial, waktu: number) => { cahaya.emissiveIntensity = campur(2.4, 0, Math.min(1, Math.max(0, (waktu - 0.5) / 0.3))) }
 
-/** Pagar batu rendah, terbuka ke arah jalur. */
-export function pagarKandang(titik: ReturnType<typeof setempat>['titik'], r: () => number) {
-  const n = 75, pagar = new T.InstancedMesh(pahat(new T.IcosahedronGeometry(0.34, 1), 0.16, 77), matBatu('#a68c74'), n), o = new T.Object3D()
+/** Pagar batu rendah, terbuka ke arah jalur. bukaan = setengah lebar bukaannya, dalam radian. */
+export function pagarKandang(titik: ReturnType<typeof setempat>['titik'], r: () => number, bukaan = 0.96) {
+  const n = Math.round((75 * (Math.PI - bukaan)) / (Math.PI - 0.96)), pagar = new T.InstancedMesh(tumpulkan(pahat(new T.IcosahedronGeometry(0.34, 1), 0.16, 77), 0.7), matAus('#a68c74'), n), o = new T.Object3D()
   for (let i = 0; i < n; i++) {
-    const atas = i % 3 === 2, a = campur(0.96, Math.PI * 2 - 0.96, (i + r() * 0.4) / n), v = titik(Math.sin(a) * 4.7, Math.cos(a) * 3.7 - 0.6, atas ? 0.52 : 0.14)
+    const atas = i % 3 === 2, a = campur(bukaan, Math.PI * 2 - bukaan, (i + r() * 0.4) / n), v = titik(Math.sin(a) * 4.7, Math.cos(a) * 3.7 - 0.6, atas ? 0.52 : 0.14)
     o.position.copy(v)
     o.rotation.set(r() * 3, r() * 6, r() * 3)
     o.scale.setScalar((atas ? 0.8 : 1) + r() * 0.35)

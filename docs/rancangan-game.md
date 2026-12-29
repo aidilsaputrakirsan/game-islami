@@ -65,9 +65,12 @@ Bab ini terbagi menjadi tiga babak:
 Jarak ke tiap kitab sekitar 13 detik. Sebelumnya 2 sampai 8 detik, karena kelima kitabnya ada di satu jalan.
 
 - **Ka'bah baru tampak di kalimat terakhir kisahnya.** Bentuknya memang bentuk setelah dibangun Quraisy, dengan pintu yang tinggi dan Hijr di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546)). Sebelum itu di tempatnya hanya ada tumpukan batu. Cara membangunnya tidak digambarkan, karena hadits yang dipakai hanya menyebut batunya diangkut. Tombol "Lihat dari dekat" tidak ada di bab ini.
+- **Gambar kisahnya berbeda di tiap kalimat.** Kalimat tentang unta yang hilang memperlihatkan jejak unta yang menjauh, tanpa unta dan tanpa orang. Kalimat "Selama Khadijah masih hidup" memperlihatkan padang tanpa rumah, supaya tidak ada rumah yang disangka rumah beliau. Kalimat "Beliau mengangkut batu" memperlihatkan tumpukan batunya dari sudut yang sama dengan Ka'bah di kalimat berikutnya.
 - **Rumputnya kering dan jarang.** Gambar sebelumnya terlalu hijau untuk daerah Makkah.
 
 - **Timbangan tidak selesai sendiri.** Pemain boleh terus menambah kurma walaupun sudah pas, jadi ia bisa kelebihan, bisa kurang, dan harus menilai sendiri sebelum menekan "Sudah pas". Penjual kurmanya menanggapi kalau lebih atau kurang. Untuk 5–7 tahun tombolnya berdenyut saat timbangannya seimbang. Kalau 10 detik tidak disentuh, kegiatannya dilanjutkan, supaya anak yang belum bisa membaca tidak tersangkut.
+- **Anak kambing mengikuti induknya.** Dua dari lima kambingnya anak kambing. Begitu induknya digiring, anaknya berjalan di belakangnya. Setelah semuanya masuk, dua daun pintu kandangnya menutup. Selama terbuka, kedua daun itu menjadi corong yang menunjukkan arah masuknya. Kambing yang disentuh mengembik.
+- **Batunya diambil dari tumpukan.** Lima batu disusun tiga di bawah dan dua di atas, dan tumpukannya berkurang dari atas. Kalau batu yang masih tertindih digeser, batu di atasnya ikut terbawa, jadi tidak ada yang melayang. Batu yang terpasang berbunyi dan mengepulkan sedikit debu. Tukang batunya hanya berdiri di samping dinding dan tidak mengangkut batu, supaya tidak ada yang menyangkanya Rasulullah ﷺ di kisah sesudahnya.
 - **Batu dinding sama dari awal sampai terpasang.** Batu di tanah memakai lebar, pahatan, dan warna yang sama dengan batu yang nanti mengisi celah, untuk semua umur. Batu yang lebarnya tidak cocok ditolak. Untuk 5–7 tahun batu yang benar memantul.
 
 ### Nama beliau ﷺ di atas kitab
@@ -214,7 +217,7 @@ Anak seumur ini sering tidak mau membaca panel penuh teks atau mendengar penjela
 
 Aturan pemandangannya:
 
-- Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, rumah, gunung, serta Ka'bah, gua, dan masjid. Tokoh di dalam kisah tidak pernah digambarkan.
+- Yang disorot hanya hasil kegiatan, kitab, jalan di lembah, padang, jejak unta, rumah, gunung, serta Ka'bah, gua, dan masjid. Tokoh di dalam kisah tidak pernah digambarkan.
 - Semua warga menghilang selama kisah. Pengecualiannya adegan `warga`, yang memperlihatkan orang biasa di dekat rumah. Adegan ini hanya dipakai di kalimat tentang penduduk Makkah atau orang Quraisy secara umum: satu kalimat di kisah menggembala, satu di kisah Bukit Shafa, dan dua di kisah boikot.
 - Unta pemain menepi selama kisah. Di pemandangan lembah dan gunung untanya selalu di luar gambar, supaya tidak disangka unta tokoh di dalam kisah.
 - Nama beliau ﷺ hanya tampil saat kitabnya disorot, dan arah kameranya dipilih supaya nama itu tidak bertumpuk dengan unta.
@@ -332,7 +335,7 @@ Pengaturannya disimpan di perangkat. Nilai yang rusak diganti nilai bawaan satu 
 
 Dicoba dulu di Bab 5 "Di Makkah". Setelah lancar di HP, dipasang di semua babak. Gaya gambarnya tidak berubah, hanya ditambah:
 
-- **Tekstur pasir dan batu** di tanah, gunung, batu lepas, gua, dinding rumah, batu alas Ka'bah, dan pagar Hijr. Unta dan kambing punya tekstur bulu, dan mangkuk, kendi, serta tempayan punya tekstur tanah liat. Kedua tekstur itu ikut bergerak bersama bendanya. Kain dan pintu Ka'bah, Hajar Aswad, dan orang tidak diberi tekstur. Batu yang disusun pemain juga polos, karena tekstur batu menempel di tempat dan tidak ikut bergerak.
+- **Tekstur pasir dan batu** di tanah, gunung, batu lepas, gua, dinding rumah, batu alas Ka'bah, dan pagar Hijr. Unta dan kambing punya tekstur bulu, dan mangkuk, kendi, serta tempayan punya tekstur tanah liat. Batu dinding di Bab 2, batu pemberat, dan batu bibir sumur bertekstur batu, dan timbangan, pintu kandang, serta tiang sumur berserat kayu. Semua tekstur itu ikut bergerak bersama bendanya. Batu pipih yang disusun pemain di Bab 5 tetap polos. Kain dan pintu Ka'bah, Hajar Aswad, dan orang tidak diberi tekstur.
 - **Debu** yang melayang di sekitar pemain, dan pasir halus yang mengalir di atas tanah. Di kebun, padang rumput, dan tepi laut debunya lebih sedikit, dan di tanah yang hijau pasirnya tidak mengalir. Debunya digambar sebelum tulisan nama beliau ﷺ, jadi tidak pernah menutupinya.
 - **Langit** dengan peralihan warna yang lebih halus, awan tipis yang bergerak pelan, dan gunung jauh yang memudar ke warna langit di belakangnya. Awannya ikut berwarna saat subuh, dan hampir tidak terlihat di malam hari.
 
@@ -530,7 +533,7 @@ Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab4.ts`, daftarnya di `src/d
 | `ulama` | Penjelasan ulama beserta teks Arabnya (opsional) |
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
-| `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah`, `kampung`, atau `gunung` |
+| `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah` (jalan), `padang` (tanpa rumah), `jejak` (jejak unta yang menjauh), `kampung`, `warga`, `gunung`, `tengara` (Ka'bah, gua, atau masjid), atau `bahan` (tempat yang sama sebelum dibangun) |
 | `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
 | `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |
 | `catatan` | Bagian kegiatan yang hanya contoh (opsional) |
@@ -561,8 +564,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 576 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
-- 350 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 577 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
+- 353 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.

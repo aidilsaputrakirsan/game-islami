@@ -1,6 +1,6 @@
 import { bangunkan, konteks, saluran } from '../audio'
 
-type Ketukan = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok'
+type Ketukan = 'angkat' | 'taruh' | 'keliru' | 'selesai' | 'gosok' | 'batu' | 'palang'
 export type Bunyi = Ketukan | 'langkah' | 'api' | 'teguk' | 'embik' | 'embik-anak'
 /** Ketukan kayu: [jeda detik, frekuensi, lama, kuat]. Sengaja tidak bernada seperti musik. */
 const KETUK: Record<Ketukan, [number, number, number, number][]> = {
@@ -9,6 +9,10 @@ const KETUK: Record<Ketukan, [number, number, number, number][]> = {
   keliru: [[0, 190, 0.13, 0.7], [0.13, 170, 0.13, 0.5]],
   gosok: [[0, 1500, 0.12, 0.22]],
   selesai: [[0, 520, 0.09, 0.9], [0.12, 520, 0.09, 0.9], [0.24, 640, 0.14, 1]],
+  // Batu berat yang jatuh di atas batu, lalu bergeser sedikit.
+  batu: [[0, 170, 0.2, 1.3], [0.008, 1150, 0.045, 0.55], [0.07, 240, 0.12, 0.6], [0.1, 2100, 0.09, 0.14]],
+  // Dua daun pintu kayu yang beradu, lalu palangnya terkunci.
+  palang: [[0, 260, 0.14, 1.1], [0.09, 310, 0.1, 0.8], [0.3, 560, 0.07, 0.8]],
 }
 
 /** Desis: [frekuensi awal, frekuensi akhir, lama, kuat, lama membesarnya, lebar saringannya]. */

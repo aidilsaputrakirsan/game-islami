@@ -116,6 +116,33 @@ export function pancuran() {
   }
 }
 
+/** Kepulan debu kecil ketika sesuatu yang berat mendarat. Hanya digambar selama masih mengepul. */
+export function kepulan(warna = '#e2c69c') {
+  const N = 26, S = 32, data = new Uint8Array(S * S * 4), letak = new Float32Array(N * 3), arah = Array.from({ length: N }, (_, i) => { const a = i * 2.4, r = 0.35 + ((i * 7) % 10) / 14; return new T.Vector3(Math.cos(a) * r, 0.16 + ((i * 3) % 7) / 12, Math.sin(a) * r * 0.75) })
+  for (let i = 0; i < S * S; i++) { const r = Math.hypot(((i % S) + 0.5) / S - 0.5, (Math.floor(i / S) + 0.5) / S - 0.5) * 2; data.set([255, 255, 255, Math.round(255 * Math.max(0, 1 - r) ** 1.6)], i * 4) }
+  const bulat = Object.assign(new T.DataTexture(data, S, S), { magFilter: T.LinearFilter, minFilter: T.LinearFilter, needsUpdate: true }), geo = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(letak, 3))
+  const bahan = new T.PointsMaterial({ color: warna, map: bulat, size: 0.5, transparent: true, depthWrite: false, opacity: 0 }), o = new T.Points(geo, bahan)
+  let t = 1, lebar = 1
+  o.visible = false
+  o.frustumCulled = false
+  o.renderOrder = -0.5
+  return {
+    o,
+    /** p = tengah alas benda yang mendarat, l = lebarnya. */
+    tiup(p: T.Vector3, l = 1) { o.position.copy(p); lebar = l; t = 0; o.visible = true },
+    gerak(dt: number) {
+      if (!o.visible) return
+      t += dt / 0.75
+      if (t >= 1) { o.visible = false; return }
+      const k = 1 - (1 - t) ** 2.4
+      arah.forEach((a, i) => { letak[i * 3] = a.x * (lebar * 0.5 + k * 0.55); letak[i * 3 + 1] = 0.05 + a.y * k; letak[i * 3 + 2] = a.z * (0.45 + k * 0.6) })
+      geo.attributes.position.needsUpdate = true
+      bahan.size = 0.22 + k * 0.5
+      bahan.opacity = 0.5 * (1 - t) ** 1.5
+    },
+  }
+}
+
 /** Lingkaran di tanah yang menunjukkan tempat tujuan. */
 export function lingkaran(r: number) {
   const o = new T.Mesh(new T.RingGeometry(r * 0.88, r, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffc27d', transparent: true, opacity: 0.9, depthWrite: false }))

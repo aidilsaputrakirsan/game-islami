@@ -210,7 +210,7 @@ for (const bab of DAFTAR_BAB) for (const arah of ['tegak', 'rebah']) test(`Bab $
       const ket = `${p.id}, kalimat ${i + 1} (${jenis})`
       if (jenis === 'kitab') { expect(hasil.kitab, `kitab terlihat: ${ket}`).toBe(true); expect(hasil.nama, `nama terlihat utuh: ${ket}`).toBe(hasil.seharusnya ? true : hasil.nama && true) }
       else expect(hasil.nama, `nama hanya di pandangan kitab: ${ket}`).toBeNull()
-      if (jenis === 'lembah' || jenis === 'gunung' || jenis === 'tengara') expect(hasil.unta, `unta di luar gambar: ${ket}`).toBe(false)
+      if (['lembah', 'padang', 'jejak', 'gunung', 'bahan', 'tengara'].includes(jenis)) expect(hasil.unta, `unta di luar gambar: ${ket}`).toBe(false)
     }
   }
   expect(masalah).toEqual([])

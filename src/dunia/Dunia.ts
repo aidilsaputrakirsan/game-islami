@@ -150,6 +150,8 @@ export class Dunia {
   private sudutKitab: number | null = null
   /** Sama untuk Ka'bah, gua, dan masjid: seberapa jauh arah kameranya digeser supaya unta pemain tidak ikut tersorot. */
   private geserTengara: number | null = null
+  /** Pandangan ke jejak unta yang menjauh di padang. Jejaknya dibuat sekali, lalu dihapus setelah kisahnya selesai. */
+  private jejakJauh: { dari: T.Vector3; lihat: T.Vector3 } | null = null
   /** Pandangan ke hasil kegiatan terakhir. */
   private karya: Bingkai | null = null
 
@@ -1068,7 +1070,8 @@ export class Dunia {
   sorot(jenis: Adegan | null, ke = 0) {
     if (!jenis) {
       if (!this.pandang) return
-      this.pandang = this.tepi = this.sudutKitab = this.geserTengara = null
+      if (this.jejakJauh) this.jejak.hapus()
+      this.pandang = this.tepi = this.sudutKitab = this.geserTengara = this.jejakJauh = null
       this.arahKamera(1, true)
       return this.potong(this.lihatDari)
     }
@@ -1168,11 +1171,44 @@ export class Dunia {
     const b = t.bingkai()
     this.bingkaikan({ ...b, dari: b.dari.clone().applyAxisAngle(ATAS, putar) }, dari, lihat, rapat)
   }
+  /** Pandangan dari dekat kitab ke bagian padang yang paling lapang: tanpa rumah, tanpa bangunan, dan tanpa unta pemain. */
+  private pandangPadang(p: { x: number; z: number }, naik: number) {
+    const titik = (a: number, maju: number, sisi = 0) => new T.Vector3(p.x + Math.sin(a) * maju + Math.cos(a) * sisi, 0, p.z + Math.cos(a) * maju - Math.sin(a) * sisi)
+    const pandangan = (a: number) => { const dari = titik(a, 4), lihat = titik(a, 17); dari.y = tinggi(dari.x, dari.z) + naik; lihat.y = tinggi(lihat.x, lihat.z) + 0.6; return { dari, lihat } }
+    const rumah = letakRumah(), nilai = (a: number) => {
+      let n = 0
+      for (let m = 5; m <= 45; m += 2.5, n++) { const q = titik(a, m); if (luar(q.x, q.z) > 34 || lapang.some((l) => Math.hypot(l.x - q.x, l.z - q.z) < l.jari + 1)) break }
+      const { dari, lihat } = pandangan(a)
+      return n - (this.untaMasuk(dari, lihat) ? 40 : 0) - 20 * rumah.filter((l) => { const x = l.x - dari.x, z = l.z - dari.z; return (x * Math.sin(a) + z * Math.cos(a)) / Math.hypot(x, z) > 0.72 }).length
+    }
+    const a = Array.from({ length: 36 }, (_, i) => (i / 36) * Math.PI * 2).reduce((x, y) => (nilai(y) > nilai(x) ? y : x))
+    return { ...pandangan(a), a, titik }
+  }
+  /** Mencetak jejak seekor unta yang menjauh ke padang, dan mengarahkan kamera ke sana. Untanya sendiri tidak ada. */
+  private buatJejakJauh(p: { x: number; z: number }) {
+    const { dari, lihat, a, titik } = this.pandangPadang(p, 2.3), belok = (m: number) => Math.sin(m * 0.13) * 0.06 * m
+    this.jejak.hapus()
+    // Yang jauh dicetak lebih dulu, karena jejak yang lama lebih pudar.
+    for (let m = 46, i = 0; m > 4.6; m -= 0.5, i++) { const q = titik(a, m, belok(m) + (i % 2 ? 0.26 : -0.26)); this.jejak.pijak(q.x, q.z, a + Math.atan(belok(m + 0.5) - belok(m - 0.5)), i % 4) }
+    return { dari, lihat }
+  }
   private hitungPandang() {
     const { jenis, ke, dari, lihat } = this.pandang!, p = letakPos[Math.min(this.selesai, letakPos.length - 1)], rapat = 1 - 0.06 * ke
     const tanah = (jeda: number) => { dari.y = Math.max(dari.y, tinggi(dari.x, dari.z) + jeda) }
     if (jenis === 'karya' && this.karya) return this.bingkaikan(this.karya, dari, lihat, rapat)
-    if (jenis === 'tengara' && this.tengara) {
+    if (jenis === 'jejak') {
+      this.jejakJauh ??= this.buatJejakJauh(p)
+      dari.copy(this.jejakJauh.dari)
+      lihat.copy(this.jejakJauh.lihat)
+      return tanah(1.6)
+    }
+    if (jenis === 'padang') {
+      const q = this.pandangPadang(p, 5.5)
+      dari.copy(q.dari)
+      lihat.copy(q.lihat)
+      return tanah(3)
+    }
+    if ((jenis === 'tengara' || jenis === 'bahan') && this.tengara) {
       const { tengara } = this, putar = (g: number) => this.bingkaiTengara(tengara, g, dari, lihat, rapat)
       this.geserTengara ??= SUDUT_TENGARA.find((g) => { putar(g); return !this.untaMasuk(dari, lihat) }) ?? 0
       return putar(this.geserTengara)
