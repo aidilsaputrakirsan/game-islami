@@ -11,7 +11,7 @@ export const bab3: Bab = {
     { judul: 'Mendaki ke Gua Hira', dari: 0, gambar: 'bukit' },
     { judul: 'Kembali ke lembah', dari: 4, gambar: 'kota', ucap: '45-babak-lembah' },
   ],
-  ilustrasi: 'Bentuk gunung, gua, lembah, dan orang di kaki gunung adalah ilustrasi, bukan peta. Di dalam gua tidak ada siapa-siapa selain pemain dan untanya. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
+  ilustrasi: 'Bentuk gunung, gua, lembah, dan orang di kaki gunung adalah ilustrasi, bukan peta. Batu di kaki gunung adalah batu biasa, bukan batu yang disebut di dalam hadits. Di dalam gua tidak ada siapa-siapa selain pemain dan untanya. Langit menjadi terang mengikuti kemajuanmu, bukan keterangan waktu kejadian.',
   penutup: {
     ringkasan: 'Kamu sudah mengikuti awal turunnya wahyu, dari mimpi yang benar sampai perintah untuk memberi peringatan. Semua haditsnya tersimpan di catatan.',
     takDimuat: {
@@ -107,11 +107,31 @@ export const bab3: Bab = {
         teks: "Rasulullah -ṣallallāhu 'alaihi wa sallam- diangkat sebagai nabi ketika berusia 40 tahun, lalu beliau tinggal di Mekah menerima wahyu selama 13 tahun. Kemudian beliau diperintahkan berhijrah, maka beliau pun berhijrah dan menetap (di Madinah) selama 10 tahun sampai beliau meninggal di usia 63 tahun.",
         sumber: 'hadeethenc-10975',
       },
+      terkait: [{
+        teks: 'Ajakan zikir di jalan yang naik dan turun berasal dari cerita Jabir. Ketika mendaki para sahabat bertakbir, dan ketika turun mereka bertasbih.',
+        arab: 'كُنَّا إِذَا صَعِدْنَا كَبَّرْنَا وَإِذَا نَزَلْنَا سَبَّحْنَا',
+        rujukan: { label: 'Shahih al-Bukhari 2993', sumber: 'bukhari-2993' },
+      }, {
+        teks: 'Zikirnya diucapkan pelan. Ketika para sahabat bertakbir dengan suara keras, Nabi ﷺ menyuruh mereka menenangkan diri, karena Allah Maha Mendengar lagi Mahadekat.',
+        arab: 'ارْبَعُوا عَلَى أَنْفُسِكُمْ فَإِنَّكُمْ لَا تَدْعُونَ أَصَمَّ وَلَا غَائِبًا إِنَّهُ مَعَكُمْ إِنَّهُ سَمِيعٌ قَرِيبٌ',
+        rujukan: { label: 'Shahih al-Bukhari 2992', sumber: 'bukhari-2992' },
+      }],
+      ulama: [{
+        nama: 'Ibnu Hajar',
+        teks: 'Ada yang menjelaskan bahwa tasbih cocok dibaca di tempat yang rendah karena maknanya menyucikan Allah, sebagaimana takbir cocok dibaca di tempat yang tinggi.',
+        arab: 'مُنَاسَبَةُ التَّسْبِيحِ فِي الْأَمَاكِنِ الْمُنْخَفِضَةِ مِنْ جِهَةِ أَنَّ التَّسْبِيحَ هُوَ التَّنْزِيهُ، فَنَاسَبَ تَنْزِيهَ اللَّهِ عَنْ صِفَاتِ الِانْخِفَاضِ كَمَا نَاسَبَ تَكْبِيرَهُ عِنْدَ الْأَمَاكِنِ الْمُرْتَفِعَةِ',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-6-136' },
+      }, {
+        nama: 'Ibnu Hajar',
+        teks: 'Ath-Thabari berpendapat bahwa mengeraskan doa dan zikir tidak disukai. Menurut Ibnu Hajar, susunan bab al-Bukhari menunjukkan bahwa itu khusus untuk takbir ketika berperang.',
+        arab: 'قَالَ الطَّبَرِيُّ: فِيهِ كَرَاهِيَةُ رَفْعِ الصَّوْتِ بِالدُّعَاءِ وَالذِّكْرِ، وَبِهِ قَالَ عَامَّةُ السَّلَفِ مِنَ الصَّحَابَةِ وَالتَّابِعِينَ انْتَهَى. وَتَصَرُّفُ الْبُخَارِيِّ يَقْتَضِي أَنَّ ذَلِكَ خَاصٌّ بِالتَّكْبِيرِ عِنْدَ الْقِتَالِ',
+        rujukan: { label: 'Fathul Bari', sumber: 'fath-6-135' },
+      }],
       status: 'shahih',
       kisah: '30-usia-kisah',
       adegan: ['karya'],
       kegiatan: 'usia',
-      catatan: 'Angka 40, 13, dan 10 berasal dari hadits ini. Batu pijakannya hanya alat bantu menghitung.',
+      catatan: 'Angka 40, 13, dan 10 berasal dari hadits ini. Batu pijakannya hanya alat bantu menghitung. Ajakan bertakbir dan bertasbih di perjalanan berlaku untuk jalan yang naik dan turun secara umum, bukan amalan khusus di Jabal Nur.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Menurut Ibnu Abbas, berapa lama beliau ﷺ menerima wahyu di Makkah sebelum hijrah?',
@@ -141,7 +161,7 @@ export const bab3: Bab = {
       }],
       status: 'shahih',
       kisah: '41-iqra-kisah',
-      adegan: ['kitab', 'kitab', 'kitab'],
+      adegan: ['gunung', 'kitab', 'lembaran'],
       kegiatan: 'hening',
       tantangan: {
         jenis: 'urut',
@@ -196,11 +216,6 @@ export const bab3: Bab = {
         sumber: 'hadeethenc-66303',
       },
       jugaDi: ['Shahih Muslim 160'],
-      terkait: [{
-        teks: 'Kegiatan membersihkan jalan berangkat dari hadits lain. Beliau ﷺ menyebut menyingkirkan gangguan dari jalan sebagai bagian dari iman.',
-        arab: 'وَأَدْنَاهَا إِمَاطَةُ الأَذَى عَنِ الطَّرِيقِ',
-        rujukan: { label: 'Shahih Muslim 35', sumber: 'muslim-35' },
-      }],
       ulama: [{
         nama: 'Ibnu Hajar',
         teks: 'Yang dimaksud an-Namus di sini adalah Jibril.',
@@ -209,10 +224,25 @@ export const bab3: Bab = {
       }],
       status: 'shahih',
       kisah: '60-waraqah-kisah',
-      adegan: ['karya', 'kitab', 'kitab'],
+      adegan: ['karya', 'kitab', 'lembaran'],
       kegiatan: 'jalan',
+      pesan: {
+        judul: 'Membersihkan jalan',
+        ucap: '64-jalan-iman',
+        kutipan: { arab: 'وَأَدْنَاهَا إِمَاطَةُ الأَذَى عَنِ الطَّرِيقِ', rujukan: { label: 'Shahih Muslim 35', sumber: 'muslim-35' } },
+        terjemah: {
+          teks: '"Iman memiliki lebih dari tujuh puluhan -atau enam puluhan- cabang. Cabang yang paling utama ialah ucapan lā ilāha illallāh, sedangkan yang paling rendah ialah menyingkirkan gangguan dari jalan, dan malu juga salah satu cabang iman."',
+          sumber: 'hadeethenc-6468',
+        },
+        ulama: [{
+          nama: 'an-Nawawi',
+          teks: 'Yang dimaksud gangguan adalah semua yang menyakiti, seperti batu, tanah keras, dan duri.',
+          arab: 'وَالْمُرَادُ بِالْأَذَى كُلُّ مَا يُؤْذِي مِنْ حَجَرٍ أَوْ مَدَرٍ أَوْ شَوْكٍ أَوْ غَيْرِهِ',
+          rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-2-6' },
+        }],
+      },
       kuisBesar: true,
-      catatan: 'Shahih al-Bukhari 3 menyebut Waraqah sudah tua dan buta. Jalan dan barang di dalam game hanya tempat berlatih, bukan gambaran rumah atau perjalanan menemui Waraqah.',
+      catatan: 'Shahih al-Bukhari 3 menyebut Waraqah sudah tua dan buta. Jalan, barang, dan kambing yang lewat hanya tempat berlatih, bukan gambaran rumah atau perjalanan menemui Waraqah.',
       tantangan: {
         jenis: 'pilih',
         tanya: 'Waraqah menyebut an-Namus pernah diturunkan kepada nabi siapa?',
@@ -253,7 +283,7 @@ export const bab3: Bab = {
       }],
       status: 'shahih',
       kisah: '70-bangkit-kisah',
-      adegan: ['lembah', 'kitab', 'kitab'],
+      adegan: ['lembah', 'lembaran', 'kitab'],
       kegiatan: 'cuci',
       kuisBesar: true,
       catatan: 'Mencuci pakaian di dalam game adalah latihan untuk pemain. Ayatnya ditujukan kepada Rasulullah ﷺ, dan menurut sebagian ulama maknanya lebih luas daripada mencuci.',

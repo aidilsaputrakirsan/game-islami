@@ -3,10 +3,11 @@ import { aturKeras, bangunkan } from './audio'
 import { LIHAT } from './data/lihat'
 import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
+import { DASAR_UCAPAN } from './data/perjalanan'
 import { SINGGAH } from './data/singgah'
 import type { Adegan, JenisKegiatan } from './data/skema'
 import { PENDAMPING, SUARA_WARGA } from './data/warga'
-import { Dunia } from './dunia/Dunia'
+import { Dunia, type Ruang } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { aturGetar, bisaKunciRebah, getar, layarPenuh, layarSentuh, useTegak } from './layar'
 import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
@@ -104,7 +105,8 @@ export function App() {
     const s = useToko.getState()
     useToko.setState({ teks: id, sebagian })
     setTeksKecil(false)
-    ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil'); lalu?.() }, sebagian)
+    // Tulisan zikirnya dibiarkan sebentar, supaya anak sempat menirukan.
+    ucapkan(id, paksa || s.suara, (terdengar) => { setTeksKecil(terdengar && s.suara && s.tingkat === 'kecil' && !DASAR_UCAPAN[id]?.arab); lalu?.() }, sebagian)
   }, [])
   const ajakan = useRef<IdNarasi | null>(null)
   const diberiTahu = useRef(false)
@@ -156,6 +158,12 @@ export function App() {
         },
         onSapa: (i) => sapa(i),
         onDekatLihat: (dekatLihat) => useToko.setState({ dekatLihat }),
+        onDiJalan: (t) => {
+          const sela = () => { const s = useToko.getState(); return !s.kegiatan && !s.panel && !s.obrolan && !s.melihat && !s.pesan && !s.bersiap && !s.pindah }
+          if (!sela() || sedangBicara()) return false
+          ucap(t.ucap, () => { if (sela()) ucap(t.lalu) })
+          return true
+        },
         tuntun: (dekat, geser) => {
           const a = tengah('analog')
           if (!a) return null
@@ -182,7 +190,7 @@ export function App() {
             d.akhiriKegiatan(true)
             // Setelah dimuat, barangnya diantar dulu. Setelah sampai, yang dibuka pesannya. Kisahnya menunggu di kitab.
             if (alur?.lanjut) useToko.setState({ kegiatan: null, maju: null, antar: true })
-            else useToko.setState((s) => ({ kegiatan: null, maju: null, antar: false, dikerjakan: s.selesai, ...(alur ? { pesan: true, teks: null } : { panel: 'baca' as const }) }))
+            else useToko.setState((s) => ({ kegiatan: null, maju: null, antar: false, dikerjakan: s.selesai, ...(alur || babKini().pos[s.selesai]?.pesan ? { pesan: true, teks: null } : { panel: 'baca' as const }) }))
           }
           tunggu = window.setTimeout(bukaHadits, kegiatan === 'hening' ? 0 : 1900)
         },
@@ -364,9 +372,14 @@ export function App() {
   const tutup = useCallback(() => buka(null), [buka])
   const bukaTirai = useCallback(() => { useToko.setState({ pindah: null, teks: null }); if (useToko.getState().selesai === 0) pembukaKini.current() }, [])
   const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), []), usaiMelihat = useCallback(() => useToko.setState({ melihat: null }), [])
-  const usaiPesan = useCallback(() => { useToko.setState({ pesan: false }); const lalu = babKini().pos[useToko.getState().selesai]?.singgah?.lalu; if (lalu) ucap(lalu) }, [ucap])
+  const usaiPesan = useCallback(() => {
+    const lalu = babKini().pos[useToko.getState().selesai]?.singgah?.lalu
+    // Tanpa tempat singgah, untanya sudah di depan kitab, jadi kisahnya langsung dibuka.
+    useToko.setState({ pesan: false, ...(lalu ? {} : { panel: 'baca' as const }) })
+    if (lalu) ucap(lalu)
+  }, [ucap])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
-  const sorot = useCallback((a: Adegan | null, ke?: number) => dunia.current?.sorot(a, ke), [])
+  const sorot = useCallback((a: Adegan | null, ke?: number, ruang?: Ruang) => dunia.current?.sorot(a, ke, ruang), [])
   const letakUnta = useCallback(() => dunia.current?.letakUnta ?? null, [])
   const keJudul = useCallback(() => {
     diam()
@@ -376,6 +389,7 @@ export function App() {
   const cerita = bercerita({ panel, tingkat, tanpa3d }) && !!pos
   // Pada tingkat lanjut, kebaikan yang harus dicari ditampilkan sebagai teks yang menetap.
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
+  const isiPesan = pos?.singgah?.pesan ?? pos?.pesan, dasar = teks ? DASAR_UCAPAN[teks] : undefined
   const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, bisaLihat = berjalan && !bisaMulai && !bisaSapa && dekatLihat !== null, alur = pos?.kegiatan && SINGGAH[pos.kegiatan], menemani = kegiatan ?? (antar ? alur?.lanjut : null), pendamping = menemani && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[menemani] : undefined
   const kontrol = analog && berjalan, namaAksi = !pos?.kegiatan || tanpa3d || dikerjakan === selesai ? 'Baca' : pos.singgah ? 'Bantu' : 'Mulai kegiatan'
   // Selama singgah, judulnya tentang singgahannya. Kisah di kitabnya belum dimulai.
@@ -388,7 +402,7 @@ export function App() {
       {!mulai && <Judul siap={siap} mulai={mulaiMain} />}
       {mulai && obrolan && !panel && <Obrolan key={`obrolan-${obrolan.i}`} {...obrolan} tutup={usaiObrolan} />}
       {mulai && melihat && !panel && <Lihat key={melihat} isi={LIHAT[melihat]} tutup={usaiMelihat} />}
-      {mulai && pesan && pos?.singgah && !panel && <Lihat isi={pos.singgah.pesan} tutup={usaiPesan} sampaiHabis />}
+      {mulai && pesan && isiPesan && !panel && <Lihat isi={isiPesan} tutup={usaiPesan} sampaiHabis tombol={pos?.singgah ? undefined : 'Lanjut'} />}
       {mulai && !cerita && !obrolan && !melihat && !pesan && !pindah && (
         <div className={`pointer-events-none absolute inset-0 flex flex-col justify-between select-none ${TEPI_MAIN}`}>
           <div className="flex items-start justify-between gap-3">
@@ -449,7 +463,9 @@ export function App() {
                 <p aria-live="polite" className={teksKecil ? 'sr-only' : 'text-[1.0625rem] leading-snug text-pretty md:text-xl pendek:text-lg pendek:leading-tight'}>
                   {pendamping && <strong className="block text-base text-fajar pendek:text-sm">{pendamping.peran}</strong>}
                   {cari && <strong className="block text-fajar">{cari}</strong>}
+                  {dasar?.arab && <span lang="ar" dir="rtl" className="block font-arab text-[1.9rem] leading-[1.9] pendek:text-2xl">{dasar.arab}</span>}
                   {cari ? NARASI[teks ?? '56-kebaikan-cari'] : teks && teksNarasi(teks, sebagian)}
+                  {dasar && <span className="block text-sm text-samar">{dasar.label}</span>}
                 </p>
               </div>
             )}

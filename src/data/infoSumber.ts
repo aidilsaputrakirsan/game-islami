@@ -118,4 +118,10 @@ export const INFO_SUMBER: Record<string, { /** Kosong untuk kitab satu jilid. */
   'bukhari-5453': { juz: 7, halaman: 81, url: 'https://shamela.ws/book/1681/8155', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'bukhari-2372': { juz: 3, halaman: 113, url: 'https://shamela.ws/book/1681/3763', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
   'muslim-1722': { juz: 3, halaman: 1349, url: 'https://shamela.ws/book/1727/4442', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
+  'bukhari-2992': { juz: 4, halaman: 57, url: 'https://shamela.ws/book/1681/4739', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'bukhari-2993': { juz: 4, halaman: 57, url: 'https://shamela.ws/book/1681/4741', edisi: "Shahih al-Bukhari, cetakan Sulthaniyyah (Bulaq, 1311 H)" },
+  'fath-6-135': { juz: 6, halaman: 135, url: 'https://shamela.ws/book/1673/3329', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'fath-6-136': { juz: 6, halaman: 136, url: 'https://shamela.ws/book/1673/3330', edisi: "Fathul Bari, Ibnu Hajar, cetakan Salafiyyah" },
+  'nawawi-2-6': { juz: 2, halaman: 6, url: 'https://shamela.ws/book/1711/250', edisi: "Al-Minhaj Syarh Shahih Muslim, an-Nawawi, cetakan Dar Ihya' at-Turats al-'Arabi (1392 H)" },
+  'muslim-2417': { juz: 4, halaman: 1880, url: 'https://shamela.ws/book/1727/6182', edisi: "Shahih Muslim, tahqiq Muhammad Fuad 'Abdul Baqi" },
 }

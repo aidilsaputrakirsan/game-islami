@@ -96,11 +96,11 @@ Jarak ke tiap kitab sekitar 13 detik. Sebelumnya 2 sampai 8 detik, karena kelima
 |---|---|---|
 | Mimpi yang benar | Menggeser langit dari malam ke subuh sampai lembah terlihat | Mimpi beliau ﷺ "seperti cahaya subuh" |
 | Menyendiri di Hira | Mengisi tas unta dengan bekal | Beliau ﷺ membawa bekal ke Hira |
-| Usia empat puluh | 5–7 tahun menghitung empat batu pijakan, masing-masing sepuluh tahun. Yang lebih besar menyusun garis waktu 40, 13, dan 10 tahun | Beliau ﷺ diutus pada usia 40, lalu 13 tahun di Makkah dan 10 tahun di Madinah |
+| Usia empat puluh | 5–7 tahun menyusun empat batu menjadi anak tangga yang menanjak, masing-masing sepuluh tahun, lalu untanya naik ke atasnya. Yang lebih besar menyusun garis waktu 40, 13, dan 10 tahun | Beliau ﷺ diutus pada usia 40, lalu 13 tahun di Makkah dan 10 tahun di Madinah |
 | Bacalah | Tidak dimainkan. Dunia hening sebelum ayat ditampilkan | Turunnya wahyu |
 | Khadijah meneguhkan | Berlatih lima kebaikan di perkemahan | Lima akhlak yang disebut Khadijah |
-| Jawaban Waraqah | Menyingkirkan batu dan ranting berduri dari jalan | Waraqah sudah tua dan buta. Menyingkirkan gangguan dari jalan termasuk iman ([Shahih Muslim 35](https://shamela.ws/book/1727/120)) |
-| Al-Muddatstsir | Menggosok noda pakaian, lalu menjemurnya | "Bersihkanlah pakaianmu" (74:4). Dua pemahaman ulama tentang ayat ini ada di [Fathul Bari 8/679](https://shamela.ws/book/1673/5026) |
+| Jawaban Waraqah | Menyingkirkan batu dan ranting berduri dari jalan. Sesudahnya kawanan kambing lewat, dan pesannya dibacakan sebelum kisahnya | Waraqah sudah tua dan buta. Menyingkirkan gangguan dari jalan termasuk iman ([Shahih Muslim 35](https://shamela.ws/book/1727/120)) |
+| Al-Muddatstsir | Menggosok noda pakaian, membilas sabunnya di baskom, lalu menjemurnya | "Bersihkanlah pakaianmu" (74:4). Dua pemahaman ulama tentang ayat ini ada di [Fathul Bari 8/679](https://shamela.ws/book/1673/5026) |
 
 Barang, tenda, dan jumlah bekal hanya contoh. Game menyebutkannya di panel bacaan.
 
@@ -111,7 +111,23 @@ Bab ini terbagi menjadi dua babak:
 | Mendaki ke Gua Hira | Mimpi yang benar, menyendiri di Hira, usia empat puluh, bacalah | Lembah di kaki Jabal Nur, lalu jalan yang melingkari gunung sampai mulut gua. Langitnya dari malam ke subuh |
 | Kembali ke lembah | Khadijah meneguhkan, jawaban Waraqah, Al-Muddatstsir | Lembah dengan perkemahan. Langitnya dari pagi ke siang |
 
-Semula ketujuh kitabnya ada di satu jalan. Setelah kisah di gua, pemain harus menuruni seluruh gunung, lalu tiga kitab terakhirnya berdekatan di lembah. Sekarang jarak ke tiap kitab 12 sampai 14 detik, dan pendakian terakhir ke gua sekitar 18 detik. Pendakian itu sengaja lebih panjang, karena guanya memang di dekat puncak. Kedua babaknya tetap satu jalan tanpa pelataran: jalan gunungnya sempit, dan tidak ada bangunan yang perlu dikelilingi.
+Semula ketujuh kitabnya ada di satu jalan. Setelah kisah di gua, pemain harus menuruni seluruh gunung, lalu tiga kitab terakhirnya berdekatan di lembah. Sekarang jarak ke tiap kitab 12 sampai 14 detik, dan pendakian terakhir ke gua sekitar 18 detik. Pendakian itu sengaja lebih panjang, karena guanya memang di dekat puncak. Kedua babaknya tetap satu jalan tanpa pelataran: jalan gunungnya sempit, dan tidak ada bangunan yang perlu dikelilingi. Awal babak lembah benar-benar menurun, supaya sesuai dengan kalimat "turun dari gunung".
+
+#### Naik bertakbir, turun bertasbih
+
+Di perjalanan Bab 3 narator tiga kali mengajak berzikir: dua kali di tanjakan (takbir) dan sekali di awal lembah yang menurun (tasbih). Dasarnya cerita Jabir di [Shahih al-Bukhari 2993](https://shamela.ws/book/1681/4741) dan adab melembutkan suara di [Shahih al-Bukhari 2992](https://shamela.ws/book/1681/4739). Letaknya diatur di `src/data/perjalanan.ts`.
+
+- Ini hanya ajakan. Tidak ada tombol, nilai, atau hadiah, karena zikir adalah ibadah dan tidak dimainkan.
+- Kalimatnya muncul hanya selama untanya berjalan, sekali di tiap tempat, dan tidak memotong narator yang sedang bicara. Tulisan Arab zikir dan label haditsnya ikut tampil.
+- Ustaz membolehkan narator mengucapkan zikir di dalam game dan mengajak pemain menirukannya (30 Desember 2026).
+
+#### Pesan setelah membersihkan jalan
+
+Kegiatannya melatih akhlak dari [Shahih Muslim 35](https://shamela.ws/book/1727/120), bukan isi kisah Waraqah. Jadi haditsnya dibacakan sendiri dulu (`pesan` di `src/data/bab3.ts`), lalu kisah Waraqah dibuka. Yang lewat di jalan yang sudah bersih kawanan kambing tanpa penggembala. Orang tua, orang buta, atau satu laki-laki sendirian bisa disangka tokoh di kisahnya. Karena alasan yang sama, tidak ada pejalan di bawah Gunung Hira, dan pejalan di lembahnya selalu berdua.
+
+#### Gambar kisah
+
+Tiap kalimat di Bab 3 punya gambar yang berbeda. Gua Hira diperlihatkan dari luar, dan kalimat tentang ayat yang turun atau penjelasan sebuah kata memakai kitab dari dekat (`lembaran`). Halaman kitabnya kosong dengan bingkai emas, karena tulisannya sengaja tidak ditiru. Kalau kartu kisahnya tinggi, seperti kisah Khadijah di HP tegak, gambarnya dinaikkan supaya kitabnya tidak tertutup.
 
 ### Kegiatan di Bab 4
 
@@ -190,7 +206,7 @@ Delapan babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di 
 - **Tanahnya dibuat kasar,** berupa pasir dan batu seperti jalan biasa, bukan lantai yang rata.
 - **Berkeliling di sini bukan thawaf.** Game tidak menghitung putaran, tidak memberi hadiah, dan catatannya menjelaskan hal itu.
 
-Di dekat sepuluh hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu rumput idzkhir dan pemandangan ciptaan Allah di Bab 1, serta pohon siwak dan unta musafir di Bab 2. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya. Pohon siwak baru bisa dilihat setelah kisah menggembala, karena haditsnya ([Bukhari 5453](https://shamela.ws/book/1681/8155)) menyebut beliau ﷺ pernah menggembala. Unta musafir terlihat dari samping sampai ke telapak kakinya, karena haditsnya ([Bukhari 2372](https://shamela.ws/book/1681/3763)) menyebutnya sebagai sepatu unta.
+Di dekat dua belas hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu rumput idzkhir dan pemandangan ciptaan Allah di Bab 1, pohon siwak dan unta musafir di Bab 2, serta batu di kaki gunung dan Gunung Hira di Bab 3. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya. Pohon siwak baru bisa dilihat setelah kisah menggembala, karena haditsnya ([Bukhari 5453](https://shamela.ws/book/1681/8155)) menyebut beliau ﷺ pernah menggembala. Unta musafir terlihat dari samping sampai ke telapak kakinya, karena haditsnya ([Bukhari 2372](https://shamela.ws/book/1681/3763)) menyebutnya sebagai sepatu unta. Batu di kaki gunung ([Muslim 2277](https://shamela.ws/book/1727/5873)) adalah batu biasa tanpa tanda apa pun, dan naratornya menyebutkan itu, supaya tidak disangka batu yang memberi salam. Gunung Hira ([Muslim 2417](https://shamela.ws/book/1727/6182)) dilihat dari lembah, tanpa orang di atasnya.
 
 #### Tumbuhan
 
@@ -248,7 +264,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) dan [tambahannya](naskah-narator-bab-2-tambahan.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 196 berkas: 136 suara narator dan 60 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) dan [tambahannya](naskah-narator-bab-3-tambahan.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) dan [tambahannya](naskah-narator-bab-2-tambahan.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 204 berkas: 144 suara narator dan 60 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -545,7 +561,7 @@ Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab5.ts`, daftarnya di `src/d
 | `ulama` | Penjelasan ulama beserta teks Arabnya (opsional) |
 | `status` | Hanya `shahih` atau `pendapat-ulama` |
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
-| `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah` (jalan), `padang` (tanpa rumah), `jejak` (jejak unta yang menjauh), `kampung`, `warga`, `gunung`, `tengara` (Ka'bah, gua, atau masjid), atau `bahan` (tempat yang sama sebelum dibangun) |
+| `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembaran` (kitab dari dekat), `lembah` (jalan), `padang` (tanpa rumah), `jejak` (jejak unta yang menjauh), `kampung`, `warga`, `gunung`, `tengara` (Ka'bah, gua, atau masjid), atau `bahan` (tempat yang sama sebelum dibangun) |
 | `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
 | `singgah` | Judul, tujuan, dan pesan berhadits untuk kegiatan yang dikerjakan di jalan sebelum kitabnya (opsional). Urutannya di `src/data/singgah.ts` |
 | `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |

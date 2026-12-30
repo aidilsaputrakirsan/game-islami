@@ -130,6 +130,13 @@ const SHAMELA = [
   ['fath-5-79', 1673, 2861, 'مالك'],
   ['bukhari-5453', 1681, 8155, '٥٤٥٣ - '],
   ['bukhari-2372', 1681, 3763, '٢٣٧٢ - '],
+  // Naik bertakbir dan turun bertasbih di Bab 3, menyingkirkan gangguan dari jalan, dan Gunung Hira yang bisa dilihat dari lembah.
+  ['bukhari-2992', 1681, 4739, '٢٩٩٢ - '],
+  ['bukhari-2993', 1681, 4741, '٢٩٩٣ - '],
+  ['fath-6-135', 1673, 3329, 'كراهية رفع الصوت بالدعاء والذكر'],
+  ['fath-6-136', 1673, 3330, 'المهلب'],
+  ['nawawi-2-6', 1711, 250, 'إماطة الأذى'],
+  ['muslim-2417', 1727, 6182, '(٢٤١٧)'],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],
@@ -148,7 +155,7 @@ const SHAMELA = [
   ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
   ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182, 6048]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182, 6048, 6206, 6207, 6468]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],

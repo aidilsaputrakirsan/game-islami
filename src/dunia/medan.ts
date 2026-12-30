@@ -106,7 +106,8 @@ const jabalNur: Bentang = {
     const isi = halus(JARI + 8, JARI - 26, r)
     const rr = r + 10 * fbm(x * 0.028 + 3, z * 0.028) * halus(6, 26, r)
     const tebing = (Math.pow(1 - Math.abs(derau(x * 0.075, z * 0.075)), 2) * 7.5 + (1 - Math.abs(derau(x * 0.21 + 9, z * 0.21))) * 2.4) * isi * halus(3, 16, r)
-    const tepi = 9 * Math.pow(halus(JARI + 50, JARI + 90, r), 2) * (1 + fbm(x * 0.03, z * 0.03))
+    // Lembahnya dikelilingi bukit rendah yang membulat. Tingginya ditahan supaya matahari terbit di pos pertama tidak tertutup.
+    const tepi = 13 * halus(JARI + 48, JARI + 84, r) * (1 + 0.8 * fbm(x * 0.03, z * 0.03))
     return profil(rr) + tebing - 2.5 * isi + 0.7 * fbm(x * 0.05, z * 0.05) + tepi
   },
   lereng: (u) => campur(7.5, 4.6, halus(0.93, 0.986, u)),
@@ -117,12 +118,16 @@ const jabalNur: Bentang = {
     return { x: Math.cos(a) * j, z: Math.sin(a) * j }
   },
   pos: [[0.22, -4.5], [0.44, 4.2], [0.67, 2], [1, 0]],
-  lapang: [],
+  // Batu gunung biasa yang bisa dilihat dari dekat.
+  lapang: [{ nama: 'batu', u: 0.385, sisi: -7.6, jari: 1.5 }],
   judul: { dari: [-60, 9, 134], ke: [4, 21, 0] },
   matahari: 2.6,
   // Pos pertama membawa langit dari malam ke subuh. Pos berikutnya membawanya ke pagi.
   waktu: (selesai) => [0, 0.6, 0.67, 0.73, 0.8][selesai] ?? 0.8,
 }
+
+/** Tinggi Jabal Nur di jarak x, z dari puncaknya. Dipakai untuk menggambar gunungnya dari kejauhan. */
+export const bentukJabalNur = (x: number, z: number) => jabalNur.alam(x, z)
 
 // Bab 1 punya tiga babak di lembah Makkah, lembah tandus yang diapit gunung batu. Semuanya ilustrasi, bukan peta Makkah.
 // Ka'bah tidak digambarkan di sini. Model yang ada di game ini berbentuk seperti setelah dibangun kembali oleh Quraisy, dan pembangunan itu baru diceritakan di Bab 2.
@@ -321,10 +326,13 @@ const madinah: Bentang = {
 }
 
 // Bab 3, babak 2: lembah di kaki gunung. Jalannya melebar di dekat perkemahan, tempat kegiatan lima kebaikan.
+/** Awal babaknya masih di kaki gunung, jadi jalannya menurun dulu sebelum sampai di lembah. */
+const turunKeLembah = (z: number) => 7.5 * halus(88, 130, z)
+const jalanLembah = kurva([[-6, 128], [8, 113], [20, 97], [19, 77], [5, 63], [-12, 53], [-23, 37], [-21, 17], [-7, 4], [10, -5], [22, -20], [22, -40], [9, -55], [-8, -65], [-18, -81], [-15, -100], [-2, -113]])
 const lembahKemah: Bentang = {
-  jalur: kurva([[-6, 128], [8, 113], [20, 97], [19, 77], [5, 63], [-12, 53], [-23, 37], [-21, 17], [-7, 4], [10, -5], [22, -20], [22, -40], [9, -55], [-8, -65], [-18, -81], [-15, -100], [-2, -113]]),
+  jalur(k) { const p = jalanLembah(k); return { ...p, y: p.y + turunKeLembah(p.z) } },
   lebar: (u) => 6.5 + 4.5 * halus(0.09, 0.03, Math.abs(u - 0.31)),
-  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 21, 87),
+  alam: (x, z) => dataran(x, z) + bukitDi(x, z, 21, 87) + turunKeLembah(z),
   lereng: () => 9,
   batuan: batuanDi(21),
   mendaki: () => 0,
@@ -332,7 +340,7 @@ const lembahKemah: Bentang = {
   tumbuh: tumbuhDi([-70, 70], [-132, 146]),
   pos: [[0.31, 0.6], [0.61, 5], [0.92, -4.2]],
   lapang: [{ nama: 'kemah', u: 0.31, sisi: 7.6, jari: 5.6 }],
-  judul: { dari: [-2, 13, 146], ke: [2, 1, 70] },
+  judul: { dari: [-2, 19, 146], ke: [2, 1, 70] },
   matahari: 1.2,
   waktu: (selesai) => [0.8, 0.87, 0.93, 1][selesai] ?? 1,
 }

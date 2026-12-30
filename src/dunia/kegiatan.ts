@@ -4,7 +4,7 @@ import type { JenisKegiatan } from '../data/skema'
 import type { Tingkat } from '../toko'
 import { jepit } from './acak'
 import { Barang, lingkaran } from './barang'
-import { benda } from './benda'
+import { benda, hamparan } from './benda'
 import type { Unta } from './hewan'
 import type { Kampung } from './kampung'
 import type { Hijrah } from './hijrah'
@@ -72,6 +72,8 @@ export interface Kegiatan {
   readonly segera?: boolean
   /** Dipanggil terus selama kisahnya diceritakan. ke = nomor kalimat yang sedang memandang hasil kegiatan ini, -1 = kalimatnya memandang yang lain. */
   kisahkan?(ke: number, dt: number): void
+  /** Tinggi benda yang boleh dipijak unta di titik ini, dihitung dari tanah. */
+  tumpuan?(x: number, z: number): number
   /** Barangnya dibiarkan di dunia setelah kegiatan selesai. */
   menetap?: boolean
   /** Membereskan benda yang dipasang di luar `grup`. Dipanggil saat kegiatan ditutup, selesai atau tidak. */
@@ -143,9 +145,9 @@ function bekal({ tingkat, tegak, unta, lapor }: Ctx): Kegiatan {
     const x = t.x + p.ax * g, z = t.z + p.az * g
     barang.tambah(benda[j as 'air'](), j, new T.Vector3(x, tinggi(x, z) + 0.09, z), 0.72).o.rotation.y = arah + i
   })
-  const tikar = benda.tikar(kolom * jarak + 0.5, banyak * lajur + 0.3, '#3f6f86', '#f0e2c0'), tt = diSamping(u, -1.9 - ((banyak - 1) * lajur) / 2)
-  tikar.position.set(tt.x, tinggi(tt.x, tt.z) + 0.03, tt.z)
-  tikar.rotation.y = arah - Math.PI / 2
+  // Di sini tanahnya sudah mulai menanjak, jadi tikarnya mengikuti miringnya supaya tidak ada sisi yang tertanam.
+  const ditengah = -1.9 - ((banyak - 1) * lajur) / 2
+  const tikar = hamparan(kolom * jarak + 0.35, banyak * lajur + 0.15, (x, z, naik) => { const t = diSamping(u, ditengah + z), a = t.x + p.ax * x, b = t.z + p.az * x; return [a, tinggi(a, b) + naik, b] }, '#3f6f86', '#f0e2c0')
   barang.grup.add(tikar)
   const berikut = () => barang.semua.find((b) => { const k = kelompok(b.jenis); return b.keadaan === 'diam' && k >= 0 && rincian[k].isi < rincian[k].butuh })
   lapori()
@@ -218,7 +220,7 @@ function kebaikan({ tingkat, kemah: ada, lapor }: Ctx): Kegiatan {
   barang.grup.add(cincin)
   const berikut = () => (jeda > 0 || tahap > 4 ? undefined : barang.semua.find((b) => +b.jenis === tahap && (b.tetap ? isi < 3 : b.keadaan === 'diam')))
   lapori()
-  const tunggu = titik(-7.4, 2.6), luas = titik(0, 0, 0.9), arah = titik(0, 6).sub(titik(0, 0)).setY(0).normalize().setY(0.78)
+  const tunggu = titik(-7.4, 2.6), luas = titik(0, 0, 0.9), depan = titik(0, 6).sub(titik(0, 0)).setY(0).normalize(), kanan = new T.Vector3(depan.z, 0, -depan.x), arah = depan.clone().setY(0.78)
   return {
     grup: barang.grup,
     barang,
@@ -226,10 +228,11 @@ function kebaikan({ tingkat, kemah: ada, lapor }: Ctx): Kegiatan {
     parkir: { x: tunggu.x, z: tunggu.z, arah: Math.atan2(kemah.grup.position.x - tunggu.x, kemah.grup.position.z - tunggu.z) },
     bingkai: () => {
       if (!kecil || tahap > 4) return { pusat: luas, dari: arah, lebar: 11, tinggi: 10.4 }
-      // Untuk anak kecil, kamera mendekat ke barang dan tujuannya saja.
-      const milik = barang.semua.filter((b) => +b.jenis === tahap), pusat = pusatTahap[tahap].clone()
-      for (const b of milik) pusat.addScaledVector(b.rumah, 1 / milik.length)
-      return { pusat: pusat.multiplyScalar(0.5).setY(pusat.y + 0.4), dari: arah, lebar: 6, tinggi: 7 }
+      // Untuk anak kecil, kamera mendekat ke barang dan tujuannya saja. Keduanya harus muat, juga di layar tegak yang sempit.
+      const semua = [pusatTahap[tahap], ...barang.semua.filter((b) => +b.jenis === tahap).map((b) => b.rumah)].map((t) => ({ x: t.dot(kanan), y: t.y, z: t.dot(depan) }))
+      const [x, y, z] = (['x', 'y', 'z'] as const).map((s) => { const n = semua.map((t) => t[s]); return [Math.min(...n), Math.max(...n)] })
+      const pusat = kanan.clone().multiplyScalar((x[0] + x[1]) / 2).addScaledVector(depan, (z[0] + z[1]) / 2).setY((y[0] + y[1]) / 2 + 0.4)
+      return { pusat, dari: arah, lebar: Math.max(4.4, x[1] - x[0] + (tahap === 4 ? 4.2 : 2.9)), tinggi: 7 }
     },
     get bantu() { return tahap < 5 ? KEBAIKAN[tahap].id : null },
     perbarui(dt, jam) {

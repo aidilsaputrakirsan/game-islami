@@ -5,6 +5,7 @@ import { ayatMenurutKunci } from '../src/data/ayat'
 import { INFO_SUMBER } from '../src/data/infoSumber'
 import { JEDA } from '../src/data/jeda'
 import { kalimat, NARASI } from '../src/data/narasi'
+import { DASAR_UCAPAN, DI_JALAN } from '../src/data/perjalanan'
 import { Bab } from '../src/data/skema'
 
 const berkas = (n: string) => new URL(`../data/sumber/${n}.json`, import.meta.url)
@@ -53,6 +54,15 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
           expect(tanpaHarakat(baca(k.rujukan.sumber).teks)).toContain(tanpaHarakat(k.arab))
         })
       }
+      const pesan = p.singgah?.pesan ?? p.pesan
+      if (pesan) it(`pesan "${pesan.judul}": haditsnya dari Bukhari atau Muslim, dan semua kutipannya ada di sumbernya`, () => {
+        expect(p.singgah && p.pesan, 'pesannya hanya satu').toBeFalsy()
+        expect(pesan.kutipan.rujukan.sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+        expect(rapi(baca(pesan.kutipan.rujukan.sumber).teks)).toContain(rapi(pesan.kutipan.arab))
+        expect(rapi(baca(pesan.terjemah.sumber).teks)).toContain(rapi(pesan.terjemah.teks))
+        for (const k of pesan.ulama) expect(tanpaHarakat(baca(k.rujukan.sumber).teks), k.rujukan.label).toContain(tanpaHarakat(k.arab))
+        for (const { rujukan: r } of [pesan.kutipan, ...pesan.ulama]) { const s = baca(r.sumber); expect(INFO_SUMBER[r.sumber]).toEqual({ juz: s.juz, halaman: s.halaman, url: s.url, edisi: s.edisi }) }
+      })
       it('nomor pada label cocok dengan berkas sumber dan halamannya tercatat', () => {
         for (const r of [p.kutipan.rujukan, ...[...(p.terkait ?? []), ...(p.ulama ?? [])].map((k) => k.rujukan)]) {
           expect(existsSync(berkas(r.sumber))).toBe(true)
@@ -90,4 +100,19 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
       })
     })
   }
+})
+describe('kalimat narator di tengah perjalanan', () => {
+  for (const [nomor, daftar] of Object.entries(DI_JALAN)) for (const t of daftar) it(`Bab ${nomor}, babak ${t.babak + 1}, setelah bacaan ${t.selesai}: ada rekamannya, ada dasarnya, dan berada di babaknya`, () => {
+    const bab = BAB[+nomor as keyof typeof BAB], awal = bab.babak?.[t.babak]?.dari ?? 0, akhir = bab.babak?.[t.babak + 1]?.dari ?? bab.pos.length
+    expect(t.selesai).toBeGreaterThanOrEqual(awal)
+    expect(t.selesai).toBeLessThan(akhir)
+    const semua = bab.pos.flatMap((p) => p.terkait ?? [])
+    for (const id of [t.ucap, t.lalu]) {
+      expect(existsSync(new URL(`../src/narasi/${id}.mp3`, import.meta.url)), id).toBe(true)
+      expect(semua.map((k) => k.rujukan.label), 'haditsnya bisa dibaca lengkap di "Untuk pendamping"').toContain(DASAR_UCAPAN[id]!.label)
+    }
+    // Zikirnya ditulis Arab juga. Ajakannya sendiri bukan zikir.
+    expect(DASAR_UCAPAN[t.ucap]!.arab).toBeUndefined()
+    expect(DASAR_UCAPAN[t.lalu]!.arab).toMatch(/^(اللهُ أَكْبَرُ|سُبْحَانَ اللهِ)$/)
+  })
 })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { kalimat, NARASI } from '../data/narasi'
 import type { Adegan, Pos } from '../data/skema'
+import type { Ruang } from '../dunia/Dunia'
 import { ceritakan, diam } from '../narator'
 import { useBab, useToko } from '../toko'
 import { Dialog, Tombol } from './Dialog'
@@ -15,7 +16,7 @@ const urutan = (a: Adegan[], n: number) => { let k = 0; while (n - k > 0 && a[n 
  * Tampilan bacaan untuk umur 5–7 tahun: satu kalimat, satu pemandangan.
  * Dunia 3D tetap terlihat. Tombol lanjut baru menyala setelah kisahnya didengar sampai habis. Hadits lengkapnya ada di tombol pendamping.
  */
-export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (a: Adegan | null, ke?: number) => void }) {
+export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (a: Adegan | null, ke?: number, ruang?: Ruang) => void }) {
   const tuntas = useToko((s) => s.tuntas), selesai = useToko((s) => s.selesai), akhir = selesai + 1 === useBab().pos.length
   const semua = kalimat(p.kisah)
   const [ke, setKe] = useState(0)
@@ -25,7 +26,8 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
   /** Kisahnya pernah didengar sampai habis. Setelah itu anak bebas mengulang atau melanjutkan. */
   const [lengkapDidengar, setLengkapDidengar] = useState(false)
   const [lengkap, setLengkap] = useState(false)
-  const kotak = useRef<HTMLElement>(null)
+  const kotak = useRef<HTMLElement>(null), judul = useRef<HTMLHeadingElement>(null), kartu = useRef<HTMLDivElement>(null)
+  const [layar, setLayar] = useState(0)
 
   const mulai = (n: number, paksa = false) => {
     setHabis(false)
@@ -36,7 +38,9 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
     mulai(0)
     return () => diam()
   }, [])
-  useEffect(() => sorot(p.adegan[ke], urutan(p.adegan, ke)), [p, ke, sorot])
+  // Ruang di antara judul dan kartunya ikut dihitung kamera, supaya kitabnya tidak tertutup kisah yang kalimatnya panjang. Dihitung lagi kalau layarnya diputar.
+  useEffect(() => sorot(p.adegan[ke], urutan(p.adegan, ke), { atas: judul.current!.offsetTop + judul.current!.offsetHeight, bawah: kartu.current!.offsetTop }), [p, ke, sorot, layar])
+  useEffect(() => { const h = () => setLayar((n) => n + 1); addEventListener('resize', h); return () => removeEventListener('resize', h) }, [])
   useEffect(() => () => sorot(null), [sorot])
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !lengkap) tutup() }
@@ -48,10 +52,10 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
     <>
       <section ref={kotak} role="dialog" aria-label={p.judul} tabIndex={-1} className={`pointer-events-none absolute inset-0 flex flex-col justify-between gap-3 outline-none select-none ${TEPI_MAIN}`}>
         <div className="flex items-start justify-between gap-3">
-          <h2 className="grid min-h-11 content-center rounded-3xl bg-lembar px-4 py-1.5 font-judul text-xl leading-tight pendek:min-h-9 pendek:px-3 pendek:text-base">{p.judul}</h2>
+          <h2 ref={judul} className="grid min-h-11 content-center rounded-3xl bg-lembar px-4 py-1.5 font-judul text-xl leading-tight pendek:min-h-9 pendek:px-3 pendek:text-base">{p.judul}</h2>
           <button type="button" onClick={tutup} aria-label="Tutup" className="pointer-events-auto relative grid size-11 shrink-0 place-items-center rounded-full bg-lembar before:absolute before:-inset-2 hover:bg-lapis"><Ikon g="tutup" /></button>
         </div>
-        <div className="muncul-naik pointer-events-auto mx-auto w-full max-w-2xl rounded-3xl bg-lembar p-4 md:p-5 pendek:p-2.5">
+        <div ref={kartu} className="muncul-naik pointer-events-auto mx-auto w-full max-w-2xl rounded-3xl bg-lembar p-4 md:p-5 pendek:p-2.5">
           <div className="flex items-start gap-2">
             <button type="button" onClick={() => mulai(0, true)} aria-label="Dengarkan lagi" className="-mt-1 grid size-12 shrink-0 place-items-center rounded-full text-fajar hover:bg-lapis"><Ikon g="pengeras" /></button>
             {/* Semua kalimat ditumpuk di tempat yang sama, jadi tombol di bawahnya tidak bergeser saat kalimatnya berganti. */}

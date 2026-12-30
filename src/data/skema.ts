@@ -12,6 +12,8 @@ export const Rujukan = z.strictObject({
 const Kutipan = z.strictObject({ arab: z.string().min(5), rujukan: Rujukan })
 const Terjemah = z.strictObject({ teks: z.string().min(10), sumber: nama })
 const Ulama = z.array(z.strictObject({ nama: z.string(), teks: z.string().min(10), ...Kutipan.shape })).min(1)
+/** Hadits di balik kebaikan yang baru dilatih pemain, dibacakan sebelum kisah utamanya. */
+const Pesan = z.strictObject({ judul: z.string().min(3), ucap: narasi, kutipan: Kutipan, terjemah: Terjemah, jugaDi: z.array(z.string()).optional(), ulama: Ulama })
 const Dasar = { tanya: z.string().min(10), penjelasan: z.string().min(10) }
 export const Tantangan = z.discriminatedUnion('jenis', [
   z.strictObject({ jenis: z.literal('pilih'), ...Dasar, opsi: z.array(z.string()).min(3), benar: z.array(z.int().min(0)).min(1) }),
@@ -33,12 +35,13 @@ export const Pos = z.strictObject({
   kisah: narasi,
   /**
    * Yang diperlihatkan kamera di tiap kalimat kisah, untuk umur 5–7 tahun.
-   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, lembah = pemandangan luas ke arah jalan. padang = padang yang lapang tanpa rumah, untuk kalimat yang rumahnya bisa disangka rumah tokohnya.
+   * karya = hasil kegiatan pemain, kitab = kitab pos ini, kampung = rumah-rumah tanpa orang, gunung = Jabal Nur, atau Gua Hira dari luar kalau kitabnya ada di dalam gua, lembah = pemandangan luas ke arah jalan. padang = padang yang lapang tanpa rumah, untuk kalimat yang rumahnya bisa disangka rumah tokohnya.
+   * lembaran = kitab yang sama dari dekat dan agak dari atas, untuk kalimat tentang ayat yang turun atau penjelasan sebuah kata.
    * jejak = jejak kaki unta yang menjauh di padang, tanpa unta dan tanpa orang. Untuk kalimat tentang unta yang hilang.
    * tengara = bangunan atau tempat yang dikenal di babak ini: Ka'bah, mulut gua, atau masjid yang sedang dibangun. Selalu tanpa orang. bahan = tempat yang sama sebelum dibangun, dengan pandangan yang sama.
    * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
-  adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'padang', 'jejak', 'kampung', 'gunung', 'warga', 'bahan', 'tengara'])).min(1),
+  adegan: z.array(z.enum(['karya', 'kitab', 'lembaran', 'lembah', 'padang', 'jejak', 'kampung', 'gunung', 'warga', 'bahan', 'tengara'])).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
   kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung', 'pungut']).optional(),
   /**
@@ -49,10 +52,12 @@ export const Pos = z.strictObject({
     /** Judul selama menuju tempatnya, dan selama mengantar barangnya. */
     judul: z.string().min(3),
     antar: z.string().min(3),
-    pesan: z.strictObject({ judul: z.string().min(3), ucap: narasi, kutipan: Kutipan, terjemah: Terjemah, jugaDi: z.array(z.string()).optional(), ulama: Ulama }),
+    pesan: Pesan,
     /** Kalimat narator setelah pesannya ditutup, yang mengajak ke kitabnya. */
     lalu: narasi,
   }).optional(),
+  /** Untuk kegiatan di depan kitabnya sendiri yang melatih akhlak dari hadits lain. Pesannya dibacakan dulu, lalu kisahnya langsung dibuka. */
+  pesan: Pesan.optional(),
   /** Kegiatannya melatih akhlak, bukan isi hadits utamanya, jadi remaja tetap mendapat kuis. */
   kuisBesar: z.literal(true).optional(),
   /** Penjelasan bagian mana dari kegiatan yang hanya contoh. */

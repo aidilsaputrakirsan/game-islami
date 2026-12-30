@@ -83,13 +83,22 @@ export async function antarkan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   await expect(lagi).toHaveCount(0)
   await jalan(page, j)
 }
+/** Pesan setelah kegiatan yang tidak bersinggah: didengar sampai selesai, lalu kisahnya langsung terbuka. Di pos lain tidak ada pesannya. */
+async function dengarPesan(page: Page) {
+  const { pesan, selesai } = await page.evaluate(() => { const { pesan, selesai } = (window as any).__toko.getState(); return { pesan: pesan as boolean, selesai: selesai as number } })
+  if (!pesan || (await babnya(page)).pos[selesai].singgah) return
+  const terus = page.getByRole('dialog').getByRole('button', { name: 'Lanjut', exact: true })
+  await expect(terus, 'naratornya ditunggu sampai selesai').toBeEnabled({ timeout: 45_000 })
+  await terus.click()
+  await expect.poll(() => page.evaluate(() => (window as any).__toko.getState().panel)).toBe('baca')
+}
 /** Menuntaskan kegiatan dengan mengetuk atau menggeser di tempat yang ditunjuk gambar tangan. */
 export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   const dialog = page.getByRole('dialog')
   let lama: Titik | null = null
   // Lima kebaikan butuh sekitar 25 detik di laptop yang sibuk, jadi batasnya dibuat longgar.
   for (const batas = Date.now() + 45_000; Date.now() < batas; ) {
-    if (await dialog.isVisible()) return
+    if (await dialog.isVisible()) return dengarPesan(page)
     // Di tempat tujuannya, barangnya masih harus dicocokkan dengan pemiliknya.
     if (await page.evaluate(() => { const s = (window as any).__toko.getState(); return (s.antar && s.kegiatan !== 'kembali') as boolean })) return antarkan(page, j, cara)
     const p = (await keadaan(page)).petunjuk

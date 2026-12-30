@@ -61,10 +61,11 @@ export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong =
   5: [{ babak: 2, u: 0.6, sisi: -6.4, hiasan: 'ikan' }, { babak: 3, u: 0.755, sisi: 5.8, hiasan: 'kurma' }],
 }
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
-const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana }[]> = {
+const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana; teman?: NamaBusana }[]> = {
   1: [{ dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisNila' }, { babak: 1, dari: 0.86, ke: 0.96, sisi: -8.8, busana: 'gembala' }],
   2: [{ dari: 0.14, ke: 0.26, sisi: -8.8, busana: 'ridaHijau' }, { babak: 1, dari: 0.74, ke: 0.9, sisi: 8.8, busana: 'gamisPutih' }, { babak: 2, dari: 0.5, ke: 0.62, sisi: 9, busana: 'gembala' }],
-  3: [{ babak: 1, dari: 0.12, ke: 0.22, sisi: -8.8, busana: 'gamisZaitun' }, { babak: 1, dari: 0.7, ke: 0.8, sisi: 8.8, busana: 'gembala' }],
+  // Di bawah Gunung Hira tidak ada pejalan, dan di lembahnya selalu berdua. Satu laki-laki yang berjalan sendirian di sana bisa disangka beliau ﷺ.
+  3: [{ babak: 1, dari: 0.7, ke: 0.8, sisi: 8.8, busana: 'gembala', teman: 'gamisZaitun' }],
   4: [
     { dari: 0.14, ke: 0.24, sisi: -8.6, busana: 'ridaMerah' }, { dari: 0.55, ke: 0.65, sisi: 8.8, busana: 'gembala' },
     { babak: 1, dari: 0.08, ke: 0.18, sisi: -8.8, busana: 'gamisCokelat' }, { babak: 1, dari: 0.7, ke: 0.82, sisi: 8.8, busana: 'gamisNila' },
@@ -145,8 +146,10 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung, pa
 
   for (const p of PEJALAN[bab]) {
     if ((p.babak ?? 0) !== babak) continue
-    const n = Math.max(2, Math.round(((p.ke - p.dari) * PANJANG) / 5)), rute = Array.from({ length: n + 1 }, (_, i) => { const q = diSamping(p.dari + ((p.ke - p.dari) * i) / n, p.sisi); return new T.Vector3(q.x, tinggi(q.x, q.z), q.z) })
-    tambah(p.busana, rute[0], menghadap(rute[0], rute[1]), { rute, tongkat: false })
+    const n = Math.max(2, Math.round(((p.ke - p.dari) * PANJANG) / 5)), rute = (sisi: number) => Array.from({ length: n + 1 }, (_, i) => { const q = diSamping(p.dari + ((p.ke - p.dari) * i) / n, sisi); return new T.Vector3(q.x, tinggi(q.x, q.z), q.z) })
+    const berangkat = (busana: NamaBusana, r: T.Vector3[]) => tambah(busana, r[0], menghadap(r[0], r[1]), { rute: r, tongkat: false })
+    berangkat(p.busana, rute(p.sisi))
+    if (p.teman) berangkat(p.teman, rute(p.sisi + Math.sign(p.sisi) * 1.2))
   }
 
   LETAK_SAPA[bab].forEach((l, i) => {

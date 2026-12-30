@@ -40,7 +40,14 @@ export const NARASI = {
   '40-iqra-hening': 'Kita sudah sampai di Gua Hira. Sekarang, mari tenang sebentar.',
   '41-iqra-kisah': 'Di Gua Hira, Malaikat Jibril datang membawa wahyu dari Allah, dan berkata, "Bacalah." Rasulullah ﷺ menjawab bahwa beliau tidak bisa membaca. Lalu turunlah ayat-ayat pertama surat Al-\'Alaq.',
 
+  // Di perjalanan, bukan di dalam kegiatan. Letaknya di jalan ada di perjalanan.ts.
+  '42-naik-ajak': 'Jalannya mulai naik. Jabir, sahabat Rasulullah ﷺ, bercerita, kalau jalannya naik, mereka bertakbir. Ayo kita ucapkan juga.',
+  '43-takbir': 'Allahu Akbar. Allah Mahabesar.',
+  '44-naik-pelan': 'Jalannya naik lagi. Ucapkan pelan saja, karena Allah Maha Mendengar dan Mahadekat.',
   '45-babak-lembah': 'Sekarang kita turun dari gunung, dan kembali ke lembah. Kisahnya belum selesai.',
+  '46-turun-ajak': 'Tadi waktu naik, kita bertakbir. Kalau jalannya turun, para sahabat bertasbih. Ayo kita ucapkan juga.',
+  '47-tasbih': 'Subhanallah. Mahasuci Allah.',
+
   '50-kebaikan-ajak': 'Rasulullah ﷺ pulang dengan hati berdebar. Khadijah meneguhkan beliau, dan menyebut kebaikan-kebaikan beliau. Ayo kita berlatih melakukan kebaikan juga.',
   '51-silaturahmi': 'Menyambung silaturahmi. Antarkan kurma ke tenda keluarga.',
   '52-yang-lemah': 'Menolong yang lemah. Unta ini kelelahan. Turunkan bebannya.',
@@ -55,6 +62,7 @@ export const NARASI = {
   '61-jalan-ajak': 'Waraqah bin Naufal sudah tua dan tidak bisa melihat. Ayo berlatih membersihkan jalan, supaya semua orang aman.',
   '62-jalan-bantu': 'Ketuk batu dan ranting berduri di jalan, atau geser ke pinggir.',
   '63-jalan-biarkan': 'Yang itu tidak menghalangi jalan. Biarkan saja.',
+  '64-jalan-iman': 'Jalannya sudah aman untuk semua. Rasulullah ﷺ mengajarkan, menyingkirkan gangguan dari jalan adalah bagian dari iman.',
 
   '70-bangkit-kisah': 'Setelah itu, wahyu sempat terhenti. Lalu turunlah surat Al-Muddatstsir. Di dalamnya, Allah memerintahkan Rasulullah ﷺ untuk bangun dan memberi peringatan.',
   '71-cuci-ajak': 'Di surat Al-Muddatstsir ada perintah: bersihkanlah pakaianmu. Ayo kita cuci pakaian kita.',
@@ -62,6 +70,9 @@ export const NARASI = {
   '73-cuci-jemur': 'Sudah bersih! Sekarang, jemur pakaiannya di tali.',
 
   '80-tamat': 'Alhamdulillah, perjalanan kita di Bab Gua Hira sudah selesai. Semoga kita bisa meneladani Rasulullah ﷺ.',
+
+  '90-batu': 'Ini batu biasa di kaki gunung. Rasulullah ﷺ pernah bercerita, di Makkah ada sebuah batu yang memberi salam kepada beliau, sebelum beliau diutus menjadi nabi. Beliau masih mengenali batu itu.',
+  '91-hira': 'Lihat, itu Gunung Hira yang tadi kita daki. Pada suatu hari, Rasulullah ﷺ berada di atasnya bersama beberapa sahabat, lalu gunungnya bergerak. Beliau bersabda, tenanglah, Hira.',
 
   'b1-01-mulai': 'Assalamu\'alaikum. Ayo menyusuri lembah Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika masih kecil. Ketuk jalannya, dan untamu akan berjalan ke sana.',
 

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { campur, jepit } from './acak'
+import { campur, derau, halus, jepit } from './acak'
 import { matPejal, pahat, tumpulkan } from './bentang'
 
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 0.95, ...lain })
@@ -130,13 +130,48 @@ export function butirKurma(n: number, letak: T.Vector3, pangkal: T.Vector3, besa
   return g
 }
 
+/** Kulit kambing yang sudah disamak, dan tali pengikatnya. */
+const kulit = () => mat('#8f5b38', { flatShading: false, roughness: 0.78 }), taliKantung = () => mat('#dcc393', { flatShading: false })
+/** Bentuk putar yang lekuknya halus. ubah = menggeser tiap titiknya: a = arah kelilingnya, k = tinggi titik itu di profilnya, 0 sampai 1. */
+function putaran(profil: [number, number][], sisi: number, ruas: number, ubah: (p: T.Vector3, a: number, k: number) => void) {
+  const lekuk = new T.SplineCurve(profil.map(([x, y]) => new T.Vector2(x, y))).getPoints(ruas).map((p) => p.set(Math.max(0, p.x), Math.max(0, p.y)))
+  const geo = new T.LatheGeometry(lekuk, sisi), letak = geo.attributes.position as T.BufferAttribute, v = new T.Vector3(), atas = profil[profil.length - 1][1]
+  for (let i = 0; i < letak.count; i++) { v.fromBufferAttribute(letak, i); ubah(v, Math.atan2(v.z, v.x), v.y / atas); letak.setXYZ(i, v.x, v.y, v.z) }
+  geo.computeVertexNormals()
+  return geo
+}
+/** Dahan yang melengkung dan makin kecil ke ujungnya. */
+function dahan(titik: [number, number, number][], pangkal: number, ujung: number, ruas = 7) {
+  const garis = new T.CatmullRomCurve3(titik.map((t) => new T.Vector3(...t))), geo = new T.TubeGeometry(garis, ruas, pangkal, 6), p = geo.attributes.position, v = new T.Vector3(), c = new T.Vector3()
+  for (let i = 0; i < p.count; i++) { const t = Math.floor(i / 7) / ruas; garis.getPointAt(t, c); v.fromBufferAttribute(p, i).sub(c).multiplyScalar(campur(1, ujung / pangkal, t)).add(c); p.setXYZ(i, v.x, v.y, v.z) }
+  geo.computeVertexNormals()
+  return { geo, di: (t: number) => garis.getPointAt(t), arah: (t: number) => garis.getTangentAt(t) }
+}
+const KULIT_ROTI = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }), warnaRoti = ['#ecc583', '#cf9450', '#9c6230'].map((w) => new T.Color(w))
+/** Satu lembar roti pipih. Pinggirnya tebal dan membulat, dan mukanya berbintik cokelat bekas dipanggang. */
+function lembarRoti(n: number) {
+  const w: number[] = [], c = new T.Color()
+  const geo = putaran([[0.001, 0.005], [0.33, 0.005], [0.405, 0.05], [0.34, 0.095], [0.23, 0.083], [0.12, 0.092], [0.001, 0.086]], 26, 17, (p, a) => {
+    const r = Math.hypot(p.x, p.z), k = 1 + 0.03 * Math.sin(a * 3 + n * 2) + 0.016 * Math.sin(a * 7 + n), bintik = derau(p.x * 11 + n * 9, p.z * 11)
+    c.copy(warnaRoti[0]).lerp(warnaRoti[1], halus(0.24, 0.4, r) * 0.75 + 0.12 * n).lerp(warnaRoti[2], halus(0.12, 0.55, bintik) * 0.75).toArray(w, w.length)
+    p.set(p.x * k, p.y + (p.y > 0.06 ? 0.014 * bintik : 0), p.z * k)
+  })
+  return geo.setAttribute('color', new T.Float32BufferAttribute(w, 3))
+}
+
 export const benda = {
-  /** Kantong air dari kulit. */
-  air: () => rakit(
-    [pahat(new T.IcosahedronGeometry(0.34, 1).scale(1, 1.05, 0.8), 0.05, 41), mat('#8d5a35'), 0, 0.34, 0],
-    [new T.CylinderGeometry(0.07, 0.13, 0.24, 7), mat('#6d4226'), 0, 0.74, 0],
-    [new T.CylinderGeometry(0.09, 0.09, 0.08, 7), mat('#3f86b5'), 0, 0.88, 0],
-  ),
+  /** Kantung air kecil dari kulit. Perutnya menggantung karena berisi, lehernya diikat, dan talinya untuk disandang. Mulutnya di y = 0.92. */
+  air: () => {
+    const badan = putaran([[0.02, 0], [0.22, 0.01], [0.335, 0.14], [0.35, 0.3], [0.265, 0.5], [0.115, 0.66], [0.062, 0.74], [0.066, 0.83], [0.1, 0.92]], 26, 20, (p, a, k) => {
+      const kerut = 1 + 0.09 * Math.exp(-(((k - 0.76) / 0.17) ** 2)) * Math.sin(a * 8) + 0.03 * Math.sin(a * 2 + 1 + k * 4)
+      p.set(p.x * kerut, p.y, p.z * kerut * campur(0.78, 1, halus(0.55, 0.8, k)))
+    })
+    const tali = taliKantung(), ikat = (y: number) => new T.Mesh(new T.TorusGeometry(0.072, 0.021, 6, 16).rotateX(Math.PI / 2).translate(0, y, 0), tali)
+    const sandang = new T.CatmullRomCurve3([[0.05, 0.74, 0.04], [0.24, 0.8, 0.09], [0.42, 0.56, 0.14], [0.42, 0.2, 0.16], [0.3, 0.05, 0.13]].map((t) => new T.Vector3(...t)))
+    return gabung(new T.Group().add(new T.Mesh(badan, Object.assign(kulit(), { side: T.DoubleSide })), ikat(0.73), ikat(0.765), new T.Mesh(new T.TubeGeometry(sandang, 14, 0.018, 5), tali),
+      // Jahitan di kedua sisinya.
+      new T.Mesh(new T.TorusGeometry(0.3, 0.014, 5, 22, Math.PI).rotateZ(Math.PI).scale(1.17, 1, 1).translate(0, 0.31, 0), tali)))
+  },
   /** Keranjang kurma segar (ruthab): kuning keemasan sampai jingga kemerahan, sebagian masih bertangkai. Warnanya sengaja bukan cokelat tua, supaya jelas makanan. */
   kurma: () => {
     const g = new T.Group().add(...keranjangAnyam(0.4, 0.36)), atas = new T.Vector3(0, 1, 0)
@@ -156,8 +191,12 @@ export const benda = {
     }
     return gabung(g)
   },
-  /** Tumpukan roti pipih. */
-  roti: () => rakit(...[0, 1, 2].map((i) => [pahat(new T.CylinderGeometry(0.38, 0.4, 0.1, 11), 0.035, 60 + i), mat(['#d9a862', '#e2b56f', '#d3a05a'][i]), 0.03 * (i - 1), 0.06 + i * 0.105, 0.02 * i] as [T.BufferGeometry, T.Material, number, number, number])),
+  /** Tumpukan roti pipih. Tiap lembarnya satu mesh, karena rotinya bisa bertambah satu per satu di mangkuk. */
+  roti: () => {
+    const g = new T.Group()
+    for (let i = 0; i < 3; i++) { const o = new T.Mesh(lembarRoti(i), KULIT_ROTI); o.position.set(0.035 * (i - 1), 0.01 + i * 0.088, 0.03 * ((i * 2) % 3) - 0.02); o.rotation.y = i * 1.9; g.add(o) }
+    return bayang(g)
+  },
   /** Keju kering (aqith) berbentuk bulatan-bulatan putih, di atas piring anyaman. */
   keju: () => {
     const g = rakit([new T.CylinderGeometry(0.42, 0.34, 0.09, 13), mat('#d2a55c'), 0, 0.045, 0], [new T.TorusGeometry(0.4, 0.035, 5, 14), mat('#a87b3c'), 0, 0.09, 0, Math.PI / 2]), putih = [mat('#fbf5e6'), mat('#f1e8d2')]
@@ -182,24 +221,47 @@ export const benda = {
   /** Selimut tergulung. */
   selimut: () => rakit([new T.CylinderGeometry(0.24, 0.24, 0.9, 12).rotateZ(Math.PI / 2), kain('#3f6f86', '#f0e2c0', 4), 0, 0.25, 0]),
   batu: () => rakit([tumpulkan(pahat(new T.IcosahedronGeometry(0.52, 2).scale(1.04, 0.86, 0.94), 0.13, 44), 0.8), matPejal('#93857a'), 0, 0.38, 0]),
-  /** Ranting berduri yang menghalangi jalan. */
+  /** Ranting pohon berduri yang menghalangi jalan. */
   ranting: () => {
-    const kayu = mat('#6b5440'), duri = mat('#8d7355')
-    const g = rakit([new T.CylinderGeometry(0.035, 0.06, 1.25, 5), kayu, 0, 0.16, 0, 0.1, 0, Math.PI / 2], [new T.CylinderGeometry(0.02, 0.04, 0.6, 5), kayu, 0.2, 0.2, 0.2, 1.1, 0, 0.9], [new T.CylinderGeometry(0.02, 0.035, 0.5, 5), kayu, -0.22, 0.22, -0.16, -1, 0, 0.7])
-    for (let i = 0; i < 9; i++) {
-      const o = new T.Mesh(new T.ConeGeometry(0.028, 0.2, 4), duri)
-      o.position.set(-0.5 + i * 0.125, 0.24, i % 2 ? 0.07 : -0.07)
-      o.rotation.set(i % 2 ? 0.8 : -0.8, 0, (i % 3) * 0.4 - 0.4)
-      g.add(o)
-    }
-    return bayang(g)
+    const g = new T.Group(), kayu = mat('#7a5f47', { flatShading: false }), duri = mat('#d8c39a', { flatShading: false }), tegak = new T.Vector3(0, 1, 0)
+    const cabang = [
+      dahan([[-0.68, 0.07, 0.04], [-0.25, 0.17, -0.07], [0.2, 0.12, 0.05], [0.72, 0.26, -0.05]], 0.058, 0.02, 10),
+      dahan([[-0.28, 0.16, -0.06], [-0.12, 0.3, -0.26], [0.1, 0.32, -0.46]], 0.034, 0.012),
+      dahan([[0.08, 0.13, 0.03], [0.26, 0.25, 0.22], [0.36, 0.42, 0.42]], 0.036, 0.012),
+      dahan([[0.36, 0.16, 0.03], [0.5, 0.3, -0.12], [0.55, 0.45, -0.3]], 0.026, 0.01),
+      dahan([[-0.46, 0.13, -0.03], [-0.5, 0.27, 0.13], [-0.44, 0.38, 0.32]], 0.028, 0.01),
+    ]
+    cabang.forEach((d, n) => {
+      g.add(new T.Mesh(d.geo, kayu))
+      for (let i = 0, banyak = n ? 4 : 8; i < banyak; i++) {
+        const t = 0.14 + (i / banyak) * 0.84, a = i * 2.3 + n, arah = new T.Vector3(Math.cos(a), 0.75, Math.sin(a)).addScaledVector(d.arah(t), 0.4).normalize(), o = new T.Mesh(new T.ConeGeometry(0.018, 0.17, 5).translate(0, 0.085, 0), duri)
+        o.position.copy(d.di(t))
+        o.quaternion.setFromUnitVectors(tegak, arah)
+        g.add(o)
+      }
+    })
+    return gabung(g)
   },
   /** Tiang kayu dengan kain, penunjuk arah di pinggir jalan. */
   tiang: () => rakit([new T.CylinderGeometry(0.05, 0.07, 1.3, 6), mat('#6a482d'), 0, 0.65, 0], [new T.BoxGeometry(0.5, 0.3, 0.03), mat('#3f6f86'), 0.27, 1.08, 0, 0, 0.15]),
   /** Tempayan besar yang tidak cocok untuk mendaki. */
   tempayan: (sisi = 14) => bayang(new T.Group().add(gerabah([[0.02, 0], [0.27, 0], [0.49, 0.4], [0.51, 0.72], [0.35, 1.02], [0.24, 1.12], [0.325, 1.23], [0.27, 1.23], [0.18, 1.1]], sisi, liat('#b8693f')))),
-  /** Buntalan barang di punggung unta. */
-  buntalan: (warna: string) => rakit([pahat(new T.IcosahedronGeometry(0.4, 1).scale(1, 0.85, 1), 0.08, 46), mat(warna), 0, 0.34, 0], [new T.TorusGeometry(0.33, 0.03, 5, 12), mat('#3d2a1c'), 0, 0.36, 0, 0, 0.7], [pahat(new T.IcosahedronGeometry(0.12, 0), 0.05, 47), mat(warna), 0, 0.72, 0]),
+  /** Buntalan barang di punggung unta: selembar kain yang keempat ujungnya disatukan lalu disimpul. */
+  buntalan: (warna: string) => {
+    const bahan = mat(warna, { flatShading: false })
+    const badan = putaran([[0.02, 0.01], [0.27, 0.01], [0.41, 0.17], [0.415, 0.34], [0.29, 0.53], [0.12, 0.64], [0.06, 0.69]], 32, 15, (p, a, k) => {
+      const lipat = 1 + 0.085 * halus(0.35, 0.95, k) * Math.sin(a * 8 + 0.6) + 0.035 * Math.sin(a * 3 + k * 3)
+      p.set(p.x * lipat, p.y, p.z * lipat)
+    })
+    const g = new T.Group().add(new T.Mesh(badan, bahan), new T.Mesh(new T.SphereGeometry(0.085, 10, 8).scale(1, 0.8, 1).translate(0, 0.7, 0), bahan))
+    for (let i = 0; i < 4; i++) {
+      const o = new T.Mesh(new T.SphereGeometry(1, 9, 6).scale(0.13, 0.026, 0.066).translate(0.13, 0, 0), bahan)
+      o.position.y = 0.71
+      o.rotation.set(0, i * 1.57 + 0.5, 0.42 - (i % 2) * 0.3)
+      g.add(o)
+    }
+    return gabung(g)
+  },
   mangkuk: () => bayang(new T.Group().add(gerabah(MANGKUK, 30, liat('#a5643c')))),
   /** Nampan berisi hidangan. */
   nampan: () => {
@@ -304,6 +366,15 @@ export const benda = {
     o.receiveShadow = true
     return o
   },
+}
+/** Tikar yang mengikuti lekuk tanah, untuk tempat yang miring. Sisi panjangnya sejajar dengan x. titik = letak di dunia dari titik setempat. */
+export function hamparan(p: number, l: number, titik: (x: number, z: number, naik: number) => [number, number, number], dasar: string, garis: string) {
+  const geo = new T.PlaneGeometry(p, l, 12, 8).rotateX(-Math.PI / 2), letak = geo.attributes.position
+  for (let i = 0; i < letak.count; i++) { const x = letak.getX(i), z = letak.getZ(i); letak.setXYZ(i, ...titik(x, z, 0.055 + 0.012 * Math.sin(x * 3 + z * 4))) }
+  geo.computeVertexNormals()
+  const o = new T.Mesh(geo, kain(dasar, garis, 6))
+  o.receiveShadow = true
+  return o
 }
 
 /** Tenda dengan sisi depan (+z) terbuka. */

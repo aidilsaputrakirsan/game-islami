@@ -9,11 +9,13 @@ const batuTua = new T.Color('#5c4b43'), batuMuda = new T.Color('#a3856c'), batuK
 const batuHitam = new T.Color('#4a4344')
 const pasir = new T.Color('#c9a67c'), tapak = new T.Color('#e0c49c'), padang = new T.Color('#a3a45c')
 
+/** Jarak dari tengah dunia ke pinggir tanahnya. */
+const TEPI_TANAH = 165
 /**
  * luas = panjang sisinya, dalam meter. Peta Bab 3 difoto dengan tanah yang lebih luas, supaya tepinya tidak kelihatan.
  * Titiknya dipakai bersama oleh segitiga di sekitarnya, jadi warna dan lekuknya mengalir, dan HP menghitung jauh lebih sedikit titik.
  */
-export function buatTanah(ruas: number, luas = 330) {
+export function buatTanah(ruas: number, luas = TEPI_TANAH * 2) {
   const geo = new T.PlaneGeometry(luas, luas, ruas, ruas).rotateX(-Math.PI / 2), p = geo.attributes.position as T.BufferAttribute, n = p.count, sela = ruas + 1
   /** Seberapa berbatu dan seberapa hijau tanahnya, untuk memilih teksturnya. */
   const lapis = new Float32Array(n * 2), tapaknya = new Float32Array(n), w = new Float32Array(n * 3), c = new T.Color()
@@ -62,7 +64,9 @@ export function buatCakrawala() {
     const y = [-5, 4, 11, 19, 27, 38, 47, 55, 58, 40, -10][j] * (0.5 + 0.95 * (0.5 + 0.5 * fbm(x * 0.017, z * 0.017))) + (j ? 11 * derau(x * 0.045, z * 0.045) + 5 * derau(x * 0.13, z * 0.13) : 0)
     // Di arah laut tidak ada gunung, jadi cakrawalanya terbuka. Gunungnya melandai ke laut, tidak terpotong tegak.
     const laut = [-48, -24, 0, 24, 48].reduce((n, d) => n + lautan(x + d, z), 0) / 5
-    pos.push(x, campur(y, -22, laut), z)
+    // Titiknya jarang. Kalau satu titik menyembul dari tanah, bentuknya seperti limas, jadi yang masih di atas tanah disembunyikan di bawahnya.
+    const terpendam = Math.max(Math.abs(x), Math.abs(z)) < TEPI_TANAH + 4 ? tinggi(jepit(x, -TEPI_TANAH, TEPI_TANAH), jepit(z, -TEPI_TANAH, TEPI_TANAH)) - 3 : Infinity
+    pos.push(x, Math.min(campur(y, -22, laut), terpendam), z)
     c.copy(batuMuda).lerp(batuTua, 0.35 + 0.5 * hash(i, j + 40)).toArray(w, w.length)
   }
   for (let j = 0; j < baris.length - 1; j++) for (let i = 0; i < n; i++) {
@@ -424,6 +428,28 @@ export function buatGua() {
   return grup
 }
 
+/** Halaman kitab: kosong, dengan bingkai tipis berwarna emas. Tulisannya sengaja tidak ditiru. */
+let halaman: T.CanvasTexture | undefined
+function gambarHalaman() {
+  if (halaman) return halaman
+  const k = document.createElement('canvas'), c = k.getContext('2d')!
+  k.width = 256
+  k.height = 144
+  c.fillStyle = '#f3e8ce'
+  c.fillRect(0, 0, 256, 144)
+  c.strokeStyle = '#c0914a'
+  c.lineWidth = 4
+  c.strokeRect(15, 14, 226, 116)
+  c.lineWidth = 1.5
+  c.strokeRect(22, 21, 212, 102)
+  c.fillStyle = '#c0914a'
+  for (const x of [15, 241]) for (const y of [14, 130]) { c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill() }
+  halaman = new T.CanvasTexture(k)
+  halaman.colorSpace = T.SRGBColorSpace
+  halaman.anisotropy = 4
+  return halaman
+}
+
 /** Penanda pos: rehal (penyangga kitab) di atas batu datar, dengan lingkaran di tanah untuk pos yang aktif. */
 export function buatPenanda(x: number, z: number, hadap: number) {
   const grup = new T.Group()
@@ -431,7 +457,7 @@ export function buatPenanda(x: number, z: number, hadap: number) {
   // Kitab terbuka ke kiri dan kanan pembaca yang datang dari jalur.
   grup.rotation.y = hadap + Math.PI / 2
   const kayu = new T.MeshStandardMaterial({ color: '#6b4428', flatShading: true, roughness: 0.8 })
-  const kertas = new T.MeshStandardMaterial({ color: '#f1e6cc', emissive: '#f1c98a', emissiveIntensity: 0.25, flatShading: true, roughness: 0.9 })
+  const kertas = new T.MeshStandardMaterial({ map: gambarHalaman(), emissive: '#f1c98a', emissiveIntensity: 0.25, flatShading: true, roughness: 0.9 })
   const tambah = (geo: T.BufferGeometry, mat: T.Material, y: number, zz: number, rx: number) => {
     const m = new T.Mesh(geo, mat)
     m.position.set(0, y, zz)

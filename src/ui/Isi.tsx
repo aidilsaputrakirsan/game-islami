@@ -70,9 +70,9 @@ function Ulama({ semua }: { semua: NonNullable<Pos['ulama']> }) {
     </section>
   )
 }
-/** Hadits di balik kebaikan yang dikerjakan sebelum sampai di kitabnya. */
+/** Hadits di balik kebaikan yang dikerjakan di perjalanan, sebelum kisah di kitabnya dibuka. */
 export function PesanSinggah({ p, ringkas }: { p: Pos; /** Hanya haditsnya, tanpa penjelasan ulama. */ ringkas?: boolean }) {
-  const s = p.singgah?.pesan
+  const s = p.singgah?.pesan ?? p.pesan
   if (!s) return null
   return (
     <section className="mt-7 rounded-xl bg-lapis px-5 py-5">

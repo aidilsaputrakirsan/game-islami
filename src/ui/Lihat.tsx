@@ -14,7 +14,7 @@ type Isi = { judul: string; ucap: IdNarasi; kutipan?: Pos['kutipan']; ayat?: str
  * Melihat sesuatu dari dekat, misalnya Hijr atau sumur Zamzam, atau pesan setelah menolong seseorang. Naratornya menjelaskan sebentar, dan dasarnya selalu tampil.
  * sampaiHabis = pesannya bagian dari perjalanan, jadi baru bisa ditutup setelah naratornya selesai.
  */
-export function Lihat({ isi, tutup, sampaiHabis }: { isi: Isi; tutup: () => void; sampaiHabis?: boolean }) {
+export function Lihat({ isi, tutup, sampaiHabis, tombol = 'Jalan lagi' }: { isi: Isi; tutup: () => void; sampaiHabis?: boolean; tombol?: string }) {
   const kecil = useToko((s) => s.tingkat) === 'kecil', kotak = useRef<HTMLElement>(null), ayat = isi.ayat ? AYAT[isi.ayat] : null
   const [habis, setHabis] = useState(false)
   const [lengkap, setLengkap] = useState(!sampaiHabis)
@@ -50,7 +50,7 @@ export function Lihat({ isi, tutup, sampaiHabis }: { isi: Isi; tutup: () => void
             {isi.ayat && (kecil ? <>Surat <span className="whitespace-nowrap">{NAMA_SURAH[isi.ayat]}</span></> : <a href={ayat!.url} target="_blank" rel="noreferrer" className="underline decoration-garis decoration-2 underline-offset-4 hover:decoration-fajar">Surat {NAMA_SURAH[isi.ayat]}</a>)}
             {isi.kutipan && (kecil ? isi.kutipan.rujukan.label : <Rujukan r={isi.kutipan.rujukan} />)}
           </p>
-          <Tombol onClick={tutup} disabled={!lengkap}>Jalan lagi</Tombol>
+          <Tombol onClick={tutup} disabled={!lengkap}>{tombol}</Tombol>
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { awalBabak, BAB, type NomorBab } from '../data/bab'
 import type { IdLihat } from '../data/lihat'
 import type { IdNarasi } from '../data/narasi'
+import { DI_JALAN, type DiJalan } from '../data/perjalanan'
 import { SINGGAH } from '../data/singgah'
 import type { Adegan, JenisKegiatan } from '../data/skema'
 import { getar } from '../layar'
@@ -11,6 +12,7 @@ import { campur, halus, jepit } from './acak'
 import { lingkaran } from './barang'
 import { buatBatu, buatCakrawala, buatGua, buatPenanda, buatRumput, buatTanah, buatTepiJalur, buatTumbuhan } from './bentang'
 import { buatUnta } from './hewan'
+import { buatPandanganHira } from './hira'
 import { type Bingkai, buatKegiatan, type Kegiatan, type Maju } from './kegiatan'
 import { buatKampung, type Kampung } from './kampung'
 import { buatKemah, type Kemah } from './kemah'
@@ -32,6 +34,8 @@ import { buatWarga, type Warga } from './warga'
 
 type Titik = { x: number; y: number }
 /** Letak unta. arah = ke mana ia menghadap; kosong = ke kitab. */
+/** Bagian layar yang tidak tertutup judul dan kartu kisah, dalam piksel dari atas. */
+export type Ruang = { atas: number; bawah: number }
 type Letak = { x: number; z: number; arah?: number }
 export type Pandu = { sudut: number; jarak: number }
 type Opsi = {
@@ -41,6 +45,8 @@ type Opsi = {
   onTangan: (t: { x: number; y: number; tekan: boolean } | null) => void
   /** lalu = kalimat yang menyusul setelah kalimat pertamanya terdengar sampai habis. */ onUcap: (id: IdNarasi, lalu?: IdNarasi) => void
   /** Petunjuk berjalan kalau pemain memakai analog: letaknya di layar, dan kalimat naratornya. geser = arah analog yang benar. null = petunjuknya jalan di depan unta. */
+  /** Untanya sampai di titik jalan yang punya kalimat narator. Mengembalikan false kalau belum bisa diucapkan sekarang. */
+  onDiJalan: (t: DiJalan) => boolean
   tuntun: (dekat: boolean, geser: Titik) => { dari: Titik; ke?: Titik; ucap: IdNarasi | null } | null
   /** Titik tengah tombol "Sudah pas", untuk petunjuk tangan. */
   tombolPeriksa: () => Titik | null
@@ -102,6 +108,10 @@ export class Dunia {
   private tertulis = { mau: 0, kini: 0 }
   /** Isi khusus tiap bab: perkampungan di Bab 1, padang gembala di Bab 2, perkemahan di Bab 3, bukit-bukit di Bab 4. */
   private kemah?: Kemah
+  private hira?: ReturnType<typeof buatPandanganHira>
+  /** Kalimat narator yang terdengar di tengah jalan, dan yang sudah terdengar. */
+  private diJalan: DiJalan[] = []
+  private terucap = new Set<DiJalan>()
   /** Benar di babak pendakian ke Gua Hira. Di sana satu sisi jalannya lereng. */
   private gunung = false
   private padang?: Padang
@@ -111,7 +121,7 @@ export class Dunia {
   /** Ka'bah, gua, atau masjid di babak ini. */
   private get tengara(): Tengara | undefined { return this.hijrah?.tengara ?? this.makkah?.tengara ?? this.padang?.tengara }
   /** Yang bisa dilihat dari dekat di babak ini. */
-  private get lihatan(): Partial<Record<IdLihat, Lihat>> { return this.tengara?.lihat ?? this.kampung?.lihat ?? this.padang?.lihat ?? {} }
+  private get lihatan(): Partial<Record<IdLihat, Lihat>> { return this.hira?.lihat ?? this.tengara?.lihat ?? this.kampung?.lihat ?? this.padang?.lihat ?? {} }
   /** Benar untuk pos yang kegiatannya dikerjakan di tempat lain, sebelum sampai di kitabnya. */
   private berSinggah: boolean[]
   /** Untanya sedang membawa barang yang harus diantar. pelan = muatannya berat, jadi jalannya pelan dan tidak bisa berlari. */
@@ -150,6 +160,15 @@ export class Dunia {
   private tepi: { x: number; z: number; arah: number } | null = null
   /** Arah kamera ke kitab. Dipilih sekali di awal kisah supaya tidak berpindah-pindah. */
   private sudutKitab: number | null = null
+  private ruang: Ruang | null = null
+  /** Di layar tegak yang kartunya tinggi: seberapa jauh kitabnya dimundurkan dan dinaikkan, supaya nama beliau ﷺ dan kitabnya muat di ruang yang tersisa. */
+  private muatKitab() {
+    const { l, t } = this.ukuran, r = this.ruang
+    if (!r || this.kamera.aspect >= 0.8 || r.bawah > t * 0.625) return null
+    // Dari kaki rehal sampai ujung atas nama tingginya 2,2 meter. Tengahnya 0,35 meter di atas titik yang dipandang kamera.
+    const atas = r.atas + 8, bawah = r.bawah - 8, meter = l / 4.2, mundur = Math.max(1, (2.2 * meter) / Math.max(60, bawah - atas))
+    return { mundur, naik: 0.5 - ((atas + bawah) / 2 + (0.35 * meter) / mundur) / t }
+  }
   /** Sama untuk Ka'bah, gua, dan masjid: seberapa jauh arah kameranya digeser supaya unta pemain tidak ikut tersorot. */
   private geserTengara: number | null = null
   /** Pandangan ke jejak unta yang menjauh di padang. Jejaknya dibuat sekali, lalu dihapus setelah kisahnya selesai. */
@@ -277,6 +296,8 @@ export class Dunia {
       if (kaki < 2 && !this.pandang) this.angin.ketuk('langkah')
     }
     this.adegan.add(tanah, this.jejak.mesh, buatCakrawala(), buatTumbuhan(), buatTepiJalur(), this.unta.grup)
+    this.diJalan = (DI_JALAN[bab] ?? []).filter((t) => t.babak === babak)
+    if (bab === 3) this.adegan.add((this.hira = buatPandanganHira(babak, () => this.selesai)).grup)
     if (bab === 3 && babak === 0) {
       this.gunung = true
       // Pelataran gua dibiarkan kosong dari batu.
@@ -537,6 +558,7 @@ export class Dunia {
     const selesai = Math.max(0, selesaiBab - this.awal)
     this.mulai = true
     this.pergi = this.mengantar = false
+    this.terucap.clear()
     this.beres = this.tunggang.lekat = 0
     this.pandang = this.karya = null
     this.buangKegiatan(true)
@@ -867,6 +889,12 @@ export class Dunia {
     this.aturDekatWarga(this.dekat || orang === this.disapa ? null : orang)
     this.cariLihat()
   }
+  /** Kalimat narator yang menunggu di titik jalan ini, misalnya ajakan bertakbir di tanjakan. Hanya selama untanya berjalan, dan tidak lagi setelah tempatnya jauh terlewat. */
+  private ucapDiJalan() {
+    if (!this.main || this.dekat || this.laju < 0.8) return
+    const t = this.diJalan.find((t) => !this.terucap.has(t) && t.selesai === this.awal + this.selesai && this.u >= t.u && this.u < t.u + 0.13)
+    if (t && this.opsi.onDiJalan(t)) this.terucap.add(t)
+  }
   /** Mencari sesuatu di dekat unta yang bisa dilihat dari dekat. Yang baru dilihat tidak ditawarkan lagi sebelum pemain pergi dari situ. */
   private cariLihat() {
     let min = Infinity, id: IdLihat | null = null
@@ -1071,7 +1099,8 @@ export class Dunia {
    * Mengarahkan kamera ke sebuah pemandangan selama kisah diceritakan. null = kembali mengikuti unta.
    * ke = berapa kali pemandangan yang sama sudah berturut-turut, supaya kameranya mendekat sedikit demi sedikit.
    */
-  sorot(jenis: Adegan | null, ke = 0) {
+  sorot(jenis: Adegan | null, ke = 0, ruang: Ruang | null = null) {
+    this.ruang = ruang
     if (!jenis) {
       if (!this.pandang) return
       if (this.jejakJauh) this.jejak.hapus()
@@ -1109,8 +1138,12 @@ export class Dunia {
     if (nilai({ x: this.pos.x, z: this.pos.z, arah: this.hadap }) === 0) return
     // Pelataran gua sempit, jadi untanya selalu menunggu di mulut gua, di tempat yang sama dengan saat dunia hening.
     const keliling = this.peta && Array.from({ length: 48 }, (_, i) => { const a = i * 1.257, r = 5.2 + i * 0.24; return { x: p.x + Math.sin(a) * r, z: p.z + Math.cos(a) * r } }).filter((t) => luar(t.x, t.z) < -0.7 && !lapang.some((l) => (l.kotak ? keluarKotak(l, t) : Math.hypot(l.x - t.x, l.z - t.z) < l.jari)))
-    const t = keliling?.length ? keliling.reduce((a, b) => (nilai(b) < nilai(a) ? b : a)) : p.u === 1 ? depanGua() : [4.9, 7, 9.5, 12].flatMap((n) => [-n, n]).map((n) => diSamping(p.u + n / PANJANG, 0)).reduce((a, b) => (nilai(b) < nilai(a) ? b : a))
-    this.tepi = { ...t, arah: Math.atan2(p.x - t.x, p.z - t.z) }
+    const ke = (t: { x: number; z: number }) => ({ ...t, arah: Math.atan2(p.x - t.x, p.z - t.z) })
+    if (keliling?.length || p.u === 1) { this.tepi = ke(keliling?.length ? keliling.reduce((a, b) => (nilai(b) < nilai(a) ? b : a)) : depanGua()); return }
+    const urut = [4.9, 7, 9.5, 12, 15].flatMap((n) => [-n, n]).map((n) => ke(diSamping(p.u + n / PANJANG, 0))).map((t) => ({ t, n: nilai(t) })).sort((a, b) => a.n - b.n).map(({ t }) => t)
+    // Sudut yang bebas dari unta belum tentu bebas dari tenda. Jadi tempatnya dicoba bersama sudut kitab yang nanti benar-benar dipakai.
+    const cocok = (t: ReturnType<typeof ke>) => { this.tepi = t; this.bingkaikan(this.bingkaiKitab(p, this.pilihSudut(p)), a, b); return this.sudutUnta(a, p, t) > luarGambar }
+    this.tepi = (this.kemah && urut.slice(0, 6).find(cocok)) || urut[0]
   }
   /** Benar kalau unta pemain masuk ke gambar. Unta itu milik pemain, jadi tidak ikut tersorot saat kisahnya menyebut perjalanan atau unta orang lain. */
   private untaMasuk(dari: T.Vector3, lihat: T.Vector3, u: { x: number; z: number } = this.tepi ?? this.pos) {
@@ -1229,6 +1262,15 @@ export class Dunia {
       const b = this.warga.bingkaiRumah(p)
       if (b) { this.bingkaikan(b, dari, lihat, rapat); return tanah(1.2) }
     }
+    if (jenis === 'gunung' && p.u === 1) {
+      // Kitabnya ada di dalam gua, jadi yang diperlihatkan mulut guanya dari luar. Arahnya digeser kalau untanya ikut terlihat.
+      const a = Math.atan2(p.x, p.z), pusat = new T.Vector3(p.x - Math.sin(a) * 4, p.y + (this.kamera.aspect > 1.2 ? 2.2 : 2.9), p.z - Math.cos(a) * 4)
+      for (const g of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+        this.bingkaikan({ pusat, dari: new T.Vector3(Math.sin(a + g), 0.1, Math.cos(a + g)), lebar: 9, tinggi: 11.5 }, dari, lihat, rapat)
+        if (!this.untaMasuk(dari, lihat)) return
+      }
+      return
+    }
     if (jenis === 'gunung') {
       const g = letakPos.find((t) => t.u === 1) ?? p, r = Math.hypot(p.x, p.z) || 1
       lihat.set(g.x * 0.6, g.y * 0.62, g.z * 0.6)
@@ -1253,13 +1295,13 @@ export class Dunia {
     }
     // Kitab dilihat dari sisi jalan. Di dalam gua, kitabnya hanya terlihat utuh dari arah mulut gua.
     const a = (this.sudutKitab ??= p.u < 1 ? this.pilihSudut(p) : this.karya ? Math.atan2(this.karya.dari.x, this.karya.dari.z) : Math.atan2(p.x, p.z))
-    this.bingkaikan(this.bingkaiKitab(p, a), dari, lihat, rapat)
+    this.bingkaikan(jenis === 'lembaran' ? { pusat: new T.Vector3(p.x, p.y + 1.12, p.z), dari: new T.Vector3(Math.sin(a), 0.8, Math.cos(a)), lebar: 1.9, tinggi: 2.1 } : this.bingkaiKitab(p, a), dari, lihat, jenis === 'kitab' ? rapat * (this.muatKitab()?.mundur ?? 1) : rapat)
   }
 
   /** Selama kegiatan, gambar digeser ke atas supaya barangnya tidak tertutup teks di bawah layar. */
   private angkatGambar(dt: number) {
     const lebar = this.kamera.aspect > 1.2
-    const mau = this.amatan ? (this.pendek() ? 0 : !this.untaIkut ? 0.12 : lebar ? 0.04 : 0.24) : this.obrolan ? (this.pendek() ? 0 : this.menunggang ? 0.1 : 0.19) : this.menunggang ? 0 : this.pandang ? (this.pendek() ? 0.16 : 0.13) : !this.kegiatan ? 0 : this.pendek() ? 0.03 : 0.09, lensa = this.lensaKini(), k = 1 - Math.exp(-dt * 3)
+    const mau = this.amatan ? (this.pendek() ? 0 : !this.untaIkut ? 0.12 : lebar ? 0.04 : 0.24) : this.obrolan ? (this.pendek() ? 0 : this.menunggang ? 0.1 : 0.19) : this.menunggang ? 0 : this.pandang ? (this.pendek() ? 0.16 : (this.pandang.jenis === 'kitab' && this.muatKitab()?.naik) || 0.13 + 0.6 * Math.max(0, 0.625 - (this.ruang?.bawah ?? Infinity) / this.ukuran.t)) : !this.kegiatan ? 0 : this.pendek() ? 0.03 : 0.09, lensa = this.lensaKini(), k = 1 - Math.exp(-dt * 3)
     // Kalau kartunya ada di kanan, yang dilihat digeser ke kiri. Begitu di HP rebah, dan saat unta pemain ikut dilihat di layar lebar.
     const sisi = !this.jeda ? 0 : this.pendek() ? 0.23 : this.untaIkut && lebar ? 0.17 : 0
     if (Math.abs(mau - this.angkat) < 0.001 && Math.abs(sisi - this.kesisi) < 0.001 && Math.abs(lensa - this.kamera.fov) < 0.05) return
@@ -1406,9 +1448,9 @@ export class Dunia {
       this.parkir(dt)
     } else if (this.pandang) this.parkir(dt)
     else if (this.jeda) this.laju = campur(this.laju, 0, 1 - Math.exp(-dt * 6))
-    else if (this.main || this.pergi) this.jalan(dt)
+    else if (this.main || this.pergi) { this.jalan(dt); if (this.hitung % 6 === 0) this.ucapDiJalan() }
     else this.laju = 0
-    this.pos.y = campur(this.pos.y, tinggi(this.pos.x, this.pos.z), 1 - Math.exp(-dt * 12))
+    this.pos.y = campur(this.pos.y, tinggi(this.pos.x, this.pos.z) + ((this.kegiatan ?? this.hasil)?.tumpuan?.(this.pos.x, this.pos.z) ?? 0), 1 - Math.exp(-dt * 12))
     this.unta.grup.position.copy(this.pos)
     this.unta.grup.visible = !this.amatan || this.untaIkut || !this.untaMasuk(this.lihatDari, this.lihatKe, this.pos)
     this.unta.grup.rotation.y = this.hadap
