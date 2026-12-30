@@ -12,7 +12,7 @@ export const bab2: Bab = {
     { judul: "Di dekat Ka'bah", dari: 2, gambar: 'kota', ucap: 'b2-26-babak-kabah' },
     { judul: 'Padang yang luas', dari: 3, gambar: 'kota', ucap: 'b2-37-babak-padang' },
   ],
-  ilustrasi: 'Bentuk padang, kandang, sumur, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah. Arafah tidak digambarkan. Ka\'bah baru tampak di akhir kisah pembangunannya, tanpa orang di dekatnya dan tanpa berhala yang dulu ada di sekitarnya. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
+  ilustrasi: 'Bentuk padang, kandang, sumur, rumah, dan warganya adalah ilustrasi, bukan peta Makkah. Tidak ada rumah di sini yang menggambarkan rumah siapa pun di dalam kisah, dan musafir di padang bukan tokoh mana pun. Arafah tidak digambarkan. Ka\'bah baru tampak di akhir kisah pembangunannya, tanpa orang di dekatnya dan tanpa berhala yang dulu ada di sekitarnya. Urutan bacaan di bab ini juga bukan urutan waktu yang pasti, karena haditsnya tidak menyebut tahun.',
   penutup: {
     ringkasan: 'Kamu sudah mengenal masa muda Rasulullah ﷺ: menggembala kambing, dikenal jujur, ikut mengangkut batu untuk Ka\'bah, wukuf di Arafah, dan menikah dengan Khadijah. Semua haditsnya tersimpan di catatan.',
     takDimuat: {
@@ -157,7 +157,38 @@ export const bab2: Bab = {
       status: 'shahih',
       kisah: 'b2-40-arafah-kisah',
       adegan: ['lembah', 'jejak', 'kitab'],
-      catatan: 'Yang bercerita adalah Jubair bin Muth\'im. Wukuf adalah ibadah, jadi kisah ini hanya dibacakan, tanpa gambar dan permainan. Haditsnya tidak menyebut tahun kejadiannya.',
+      kegiatan: 'pungut',
+      kuisBesar: true,
+      singgah: {
+        judul: 'Kantung yang terjatuh',
+        antar: 'Mencari pemiliknya',
+        pesan: {
+          judul: 'Mengembalikan barang temuan',
+          ucap: 'b2-70-kantung-kisah',
+          kutipan: {
+            arab: 'اعْرِفْ وِكَاءَهَا وَعِفَاصَهَا. ثُمَّ عَرِّفْهَا سَنَةً. فَإِنْ لَمْ تَعْرِفْ فَاسْتَنْفِقْهَا. وَلْتَكُنْ وَدِيعَةً عِنْدَكَ. فَإِنْ جَاءَ طَالِبُهَا يَوْمًا مِنَ الدَّهْرِ فَأَدِّهَا إِلَيْهِ',
+            rujukan: { label: 'Shahih Muslim 1722', sumber: 'muslim-1722' },
+          },
+          terjemah: {
+            teks: '"Kenali talinya dan wadahnya, lalu umumkan selama satu tahun. Jika tidak diketahui pemiliknya maka belanjakanlah, dan barang itu menjadi harta titipan padamu. Bila suatu masa orang yang mencarinya datang, serahkanlah titipan itu padanya!"',
+            sumber: 'hadeethenc-6048',
+          },
+          jugaDi: ['Shahih al-Bukhari 2427'],
+          ulama: [{
+            nama: 'an-Nawawi',
+            teks: 'Wadahnya dikenali supaya penemunya tahu siapa yang benar ketika menyebutkan ciri barangnya, dan supaya barang itu tidak tercampur dengan hartanya sendiri.',
+            arab: 'مَعْنَاهُ تَعْرِفُ لِتَعْلَمَ صِدْقَ وَاصِفِهَا مِنْ كَذِبِهِ وَلِئَلَّا يَخْتَلِطُ بِمَالِهِ وَيَشْتَبِهُ',
+            rujukan: { label: 'Syarh Shahih Muslim', sumber: 'nawawi-12-21' },
+          }, {
+            nama: 'Ibnu Hajar',
+            teks: 'Malik dan Ahmad berpendapat barangnya diserahkan kepada orang yang bisa menyebutkan cirinya. Menurut Abu Hanifah dan asy-Syafi\'i, penemunya boleh menyerahkannya kalau ia percaya, tetapi tidak bisa dipaksa tanpa bukti.',
+            arab: 'وَقَدْ أَخَذَ بِظَاهِرِهَا مَالِكٌ، وَأَحْمَدُ، وَقَالَ أَبُو حَنِيفَةَ، وَالشَّافِعِيُّ: إِنْ وَقَعَ فِي نَفْسِهِ صِدْقُهُ جَازَ أَنْ يَدْفَعَ إِلَيْهِ، وَلَا يُجْبَرُ عَلَى ذَلِكَ إِلَّا بِبَيِّنَةٍ',
+            rujukan: { label: 'Fathul Bari', sumber: 'fath-5-79' },
+          }],
+        },
+        lalu: 'b2-71-arafah-ajak',
+      },
+      catatan: 'Yang bercerita adalah Jubair bin Muth\'im. Wukuf adalah ibadah, jadi kisah ini hanya dibacakan, tanpa gambar dan permainan. Haditsnya tidak menyebut tahun kejadiannya. Musafir dan ketiga kantungnya hanya ada di dalam game, bukan siapa pun di dalam kisah. Mengembalikan kantung adalah latihan berbuat jujur, dan pesannya dari hadits yang lain. Di game pemiliknya langsung ditemukan. Kalau belum ditemukan, barangnya diumumkan selama setahun.',
       tantangan: {
         jenis: 'pilih',
         tanya: "Mengapa Jubair heran melihat Rasulullah ﷺ di Arafah?",

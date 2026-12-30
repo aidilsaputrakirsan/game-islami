@@ -147,7 +147,25 @@ export const NARASI = {
 
   'b2-50-khadijah-kisah': 'Rasulullah ﷺ menikah dengan Khadijah. Selama Khadijah masih hidup, beliau tidak menikah dengan wanita lain. Setelah beliau menjadi nabi, Malaikat Jibril membawa kabar gembira, bahwa ada rumah di surga untuk Khadijah.',
 
+  // Mengembalikan kantung yang terjatuh. `63`–`66`, `68`, dan `69` diucapkan musafir, yang lain narator.
+  'b2-60-kantung-temu': 'Lihat, ada tiga kantung terjatuh di jalan. Ayo kita kembalikan kepada pemiliknya.',
+  'b2-61-kantung-ciri': 'Perhatikan kainnya, dan perhatikan juga warna talinya.',
+  'b2-62-kantung-antar': 'Di depan ada orang-orang yang sedang beristirahat. Mungkin ini milik mereka. Ayo kita tanyakan.',
+  'b2-63-kantung-ajak': 'Kantung kami terjatuh di jalan. Apakah kamu menemukannya?',
+  'b2-64-kantung-satu': 'Kantungku dari kain putih, dan talinya merah.',
+  'b2-65-kantung-dua': 'Kantung temanku juga putih, tetapi talinya biru.',
+  'b2-66-kantung-tiga': 'Yang terakhir kainnya bergaris, dan talinya merah.',
+  'b2-67-kantung-bantu': 'Ketuk kantungnya, atau geser ke pemiliknya.',
+  'b2-68-kantung-lain': 'Bukan yang itu. Coba lihat lagi kain dan talinya.',
+  'b2-69-kantung-terima-kasih': 'Alhamdulillah, semuanya kembali. Terima kasih, kamu sudah jujur.',
+  'b2-70-kantung-kisah': 'Rasulullah ﷺ mengajarkan, kalau menemukan barang yang hilang, kenali wadah dan talinya, lalu umumkan selama setahun. Kalau pemiliknya datang, kembalikan kepadanya.',
+  'b2-71-arafah-ajak': 'Tadi kita mengembalikan barang yang hilang. Sekarang, mari dengarkan kisah tentang seseorang yang mencari untanya yang hilang.',
+
   'b2-80-tamat': 'Alhamdulillah, perjalanan kita di Bab Masa Muda sudah selesai. Semoga kita bisa meneladani kejujuran dan kesabaran Rasulullah ﷺ.',
+
+  // Dilihat dari dekat. Tidak wajib dan tanpa pertanyaan.
+  'b2-90-siwak': 'Ini pohon siwak, dan ini buahnya. Rasulullah ﷺ berpesan, pilihlah yang hitam, karena itu yang paling enak. Para sahabat bertanya, apakah beliau pernah menggembala kambing. Beliau menjawab, ya.',
+  'b2-91-unta': 'Unta kuat berjalan jauh dan tahan haus. Kata Rasulullah ﷺ, unta sudah membawa sepatu dan persediaan airnya sendiri. Sepatunya adalah telapak kakinya.',
   'b4-01-mulai': 'Assalamu\'alaikum. Ayo berjalan di antara bukit-bukit Makkah bersama untamu. Kita akan mendengar kisah Rasulullah ﷺ ketika mengajak orang-orang kepada Allah. Ketuk jalannya, dan untamu akan berjalan ke sana.',
 
   'b4-02-baik': 'Setiap kebaikan itu sedekah. Kebaikan apa yang kamu lakukan hari ini?',

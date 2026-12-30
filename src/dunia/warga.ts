@@ -9,6 +9,7 @@ import type { Bingkai } from './kegiatan'
 import type { Kemah } from './kemah'
 import type { Makkah } from './makkah'
 import { diJalur, diSamping, letakRumah, letakSinggah, PANJANG, terdekat, tinggi } from './medan'
+import type { Padang } from './padang'
 import { bahanOrang, buatOrang, BUSANA, type Gaya, type NamaBusana, type Orang } from './orang'
 
 type Titik = { x: number; z: number }
@@ -27,6 +28,8 @@ type Anggota = {
   /** Orang di sekitar rumah. Hanya mereka yang tampak saat kisahnya menyebut penduduk Makkah. */
   rumah?: boolean
   kerudung?: boolean
+  /** Musafir yang kantungnya terjatuh di Bab 2. senang = sisa detik melambai setelah kantungnya kembali. */
+  musafir?: { senang: number; duduk?: true }
   /** Sisa waktu melambai, dan apakah pemain sudah pernah dilihatnya di dekat situ. */
   lambai: number
   kenal: boolean
@@ -102,7 +105,7 @@ const menghadap = (a: Titik, b: Titik) => Math.atan2(b.x - a.x, b.z - a.z)
  * Warga biasa di sekitar jalan dan rumah. Mereka menghilang selama kisah diceritakan dan selama hari gelap,
  * supaya tidak ada yang disangka tokoh di dalam kisah.
  */
-export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung }: { babak?: number; kemah?: Kemah; makkah?: Makkah; kampung?: Kampung } = {}) {
+export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung, padang }: { babak?: number; kemah?: Kemah; makkah?: Makkah; kampung?: Kampung; padang?: Padang } = {}) {
   const grup = new T.Group(), bahan = bahanOrang(), semua: Anggota[] = [], hiasan = new T.Group(), r = pengacak(bab * 13 + 5)
   let benih = bab * 100
   const tambah = (busana: NamaBusana, p: Titik, arah: number, lain: Partial<Anggota> & { duduk?: boolean; tongkat?: boolean } = {}) => {
@@ -124,8 +127,8 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung }: 
   const taruh = (o: T.Object3D, p: Titik, naik = 0, putar = r() * 6) => { o.position.set(p.x, tinggi(p.x, p.z) + naik, p.z); o.rotation.y = putar; hiasan.add(o) }
 
   // Kehidupan di sekitar rumah: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat.
-  // Di babak yang jalannya sepi, hanya ada ibu pembawa air.
-  if (!letakSinggah.length) letakRumah().forEach((l, i) => {
+  // Di jalan yang sepi di Bab 1, hanya ada ibu pembawa air.
+  if (!kampung?.singgah) letakRumah().forEach((l, i) => {
     const { titik, putar } = setempat(l), rumah = true, lain = i % 2 === 1
     if (lain) {
       const tikar = benda.tikar(2.1, 1.3, ['#3f6f86', '#8d5a43'][(i >> 1) % 2], '#e8dcc0')
@@ -180,6 +183,7 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung }: 
   }
   if (hiasan.children.length) grup.add(gabung(hiasan))
   const letakIbu = kampung?.singgah?.ibu, ibu = letakIbu && tambah(PENDAMPING.kantung!.busana, letakIbu.tunggu, letakIbu.tunggu.arah, { gaya: 'simak' })
+  for (const m of padang?.rehat?.musafir ?? []) tambah(m.busana, m, m.arah, { duduk: m.duduk, musafir: m })
   let tugas: TugasIbu = 'tunggu', pulang = false
 
   let kini = 0, saring: 'semua' | 'rumah' = 'semua'
@@ -232,6 +236,15 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung }: 
       if (a.lambai > 0 || !a.teman) pandang = s.pemain
       if (a.sapa !== undefined) arah = putarDekat(arah, menghadap(p, s.unta), 0.6)
     } else if (jarak > 13) a.kenal = false
+    if (a.musafir) {
+      // Yang berdiri berbicara mewakili temannya. Yang baru menerima kantungnya melambai.
+      const m = a.musafir, dekat = s.main && jarak < 12
+      m.senang = Math.max(0, m.senang - dt)
+      if (m.senang) gaya = 'sapa'
+      else if (dekat && s.bicara && !m.duduk) gaya = Math.floor(jam / 3.2) % 2 ? 'bicara' : 'tunjuk'
+      if (dekat) pandang = s.bicara && !m.duduk ? s.kamera : s.pemain
+      arah = a.arah
+    }
     o.gaya = gaya
     o.laju = laju
     o.lihat = pandang

@@ -39,7 +39,7 @@ export const DENAH: Record<NomorBab, Bagian[]> = {
   2: [
     { nama: 'Padang gembala', tempat: [{ nama: 'Kandang', ikon: 'kandang', dari: 'kandang', di: [16, 0, 0], sisi: 'bawah' }, { nama: 'Sumur', ikon: 'sumur', dari: 'sumur', di: [0, 0, 3], sisi: 'atas' }] },
     { nama: "Dekat Ka'bah", jadi: 3, tempat: [{ nama: 'Tumpukan batu', ikon: 'batu', di: [-28, 3, 0], sisi: 'atas', sebelum: 3 }, { ...KABAH, sejak: 3 }, ZAMZAM] },
-    { nama: 'Padang luas', tempat: [] },
+    { nama: 'Padang luas', tempat: [{ nama: 'Tempat istirahat', ikon: 'tenda', dari: 'rehat', di: [0, -3, 3], sisi: 'atas' }] },
   ],
   3: [
     { nama: 'Gua Hira', tempat: [{ nama: 'Gua', ikon: 'gua', di: [-23, -8, 6], sisi: 'serong' }] },

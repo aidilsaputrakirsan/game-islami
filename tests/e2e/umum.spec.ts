@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { awasi, dekati, isiSimpanan, jari, kerjakan, lanjut, lompat } from './bantu'
+import { awasi, dekati, isiSimpanan, jari, kerjakan, lanjut, lompat, sudahSinggah } from './bantu'
 
 test('kemajuan tersimpan setelah halaman dimuat ulang, dan bisa diulang dari awal', async ({ page }) => {
   await isiSimpanan(page, 3)
@@ -71,6 +71,7 @@ test('hanya versi umur 5–7 tahun yang tampil, dan pemain yang dulu memilih umu
   await expect(page.getByText('Umur pemain')).toHaveCount(0)
   await page.keyboard.press('Escape')
   // Bacaannya dibuka dengan tampilan anak: tanpa kuis, dan hadits lengkapnya di tombol pendamping.
+  await sudahSinggah(page, 3)
   await dekati(page, 3)
   const kisah = page.getByRole('dialog')
   await kisah.getByRole('button', { name: 'Pendamping' }).click()

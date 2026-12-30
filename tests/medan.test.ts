@@ -41,8 +41,8 @@ for (const { nomor, babak, awal, nama } of DUNIA) describe(`medan ${nama}`, () =
       expect(antar.u).toBeLessThan(kitab.u)
       expect((antar.u - ambil.u) * PANJANG, 'mengantarnya terasa, tetapi tidak lama').toBeGreaterThan(15)
       expect((antar.u - ambil.u) * PANJANG).toBeLessThan(35)
-      // Rumah yang dituju memang ada di dekat tempat mengantarnya.
-      expect(Math.min(...lapang.filter((l) => l.rumah).map((l) => Math.hypot(l.x - antar.x, l.z - antar.z)))).toBeLessThan(18)
+      // Rumah atau tempat istirahat yang dituju memang ada di dekat tempat mengantarnya.
+      expect(Math.min(...lapang.filter((l) => l.rumah || l.nama === 'rehat').map((l) => Math.hypot(l.x - antar.x, l.z - antar.z)))).toBeLessThan(18)
     }
   })
   it('pemain tidak bisa keluar jalur, sejauh apa pun didorong', () => {

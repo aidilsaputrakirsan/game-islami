@@ -58,7 +58,14 @@ describe('ucapan warga', () => {
     for (const p of [PENDAMPING.kantung!, PENDAMPING.antar!]) { expect(p.peran).toBe('Ibu pembawa air'); expect(perempuan(p.busana)).toBe(true) }
     for (const { id, teks } of ibu) { expect(NARASI[id], id).toBe(teks); expect(ucapanWarga(teks), id).toBe(true); expect(teks, id).not.toMatch(/ketuk|geser|Nabi|Aminah|ibunda/i) }
     for (const b of tambahan) expect(SUARA_WARGA.has(b.id), b.id).toBe(b.peran === 'Perempuan')
-    for (const id of SUARA_WARGA) expect([...baris, ...ibu].map((b) => b.id)).toContain(id)
+    // Begitu juga naskah tambahan Bab 2, dengan narator dan musafir.
+    const tambahan2 = susun(baca('bab-2-tambahan')), musafir = tambahan2.filter((b) => b.peran === 'Laki-laki')
+    expect(tambahan2.map((b) => b.no), 'melanjutkan nomor terakhir Bab 1').toEqual(tambahan2.map((_, i) => 213 + i))
+    expect(PENDAMPING.kembali!.peran).toBe('Musafir')
+    expect(perempuan(PENDAMPING.kembali!.busana)).toBe(false)
+    for (const { id, teks } of musafir) { expect(NARASI[id], id).toBe(teks); expect(ucapanWarga(teks), id).toBe(true); expect(teks, id).not.toMatch(/ketuk|geser|Nabi|Jubair|Arafah|unta|haji/i) }
+    for (const b of tambahan2) expect(SUARA_WARGA.has(b.id), b.id).toBe(b.peran === 'Laki-laki')
+    for (const id of SUARA_WARGA) expect([...baris, ...ibu, ...musafir].map((b) => b.id)).toContain(id)
   })
   it('orang hanya disorot saat kisahnya tentang penduduk Makkah atau orang Quraisy secara umum', () => {
     // Daftarnya ditulis tangan, supaya kalimat baru harus dibaca dulu sebelum boleh memperlihatkan orang.
@@ -73,7 +80,7 @@ describe('yang bisa dilihat dari dekat', () => {
     // Dibacakan sambil berdiri di depannya, jadi kalimatnya pendek.
     expect(NARASI[l.ucap].split(/\s+/).length, id).toBeLessThanOrEqual(28)
     for (const k of kalimat(l.ucap)) expect(k.split(/\s+/).length, k).toBeLessThanOrEqual(16)
-    expect(baca('bab-5') + baca('bab-1-tambahan'), id).toContain(`\`${l.ucap}.mp3\``)
+    expect(baca('bab-5') + baca('bab-1-tambahan') + baca('bab-2-tambahan'), id).toContain(`\`${l.ucap}.mp3\``)
     expect(!!l.kutipan !== !!l.ayat, 'dasarnya satu: hadits atau ayat').toBe(true)
   })
   for (const [id, l] of Object.entries(LIHAT)) if (l.ayat) it(`${l.judul}: ayatnya sama persis dengan sumbernya`, () => {

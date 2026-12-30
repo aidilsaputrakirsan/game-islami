@@ -123,6 +123,13 @@ const SHAMELA = [
   ['nawawi-16-102', 1711, 3593, 'كثرة تعبها عليه'],
   ['bukhari-344', 1681, 588, '٣٤٤ - '],
   ['fath-1-452', 1673, 938, 'قربة كبيرة'],
+  // Mengembalikan barang temuan di Bab 2, serta pohon siwak dan unta yang bisa dilihat dari dekat.
+  ['bukhari-2427', 1681, 3849, '٢٤٢٧ - '],
+  ['muslim-1722', 1727, 4442, 'ولتكن وديعة عندك'],
+  ['nawawi-12-21', 1711, 2589, 'عفاص'],
+  ['fath-5-79', 1673, 2861, 'مالك'],
+  ['bukhari-5453', 1681, 8155, '٥٤٥٣ - '],
+  ['bukhari-2372', 1681, 3763, '٢٣٧٢ - '],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],
@@ -141,7 +148,7 @@ const SHAMELA = [
   ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
   ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182, 6048]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],

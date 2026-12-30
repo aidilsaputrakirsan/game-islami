@@ -210,12 +210,15 @@ function rantingDaun() {
       c.beginPath(); c.ellipse(campur(64, x, t) + s * 5.5 * Math.sin(-a), campur(124, y, t) + s * 5.5 * Math.cos(a), 7, 2.9, a + s * 0.8, 0, 7); c.fill()
     }
   }
+  // Tambalan polos untuk gumpal di tengah tajuk. Ranting tidak memakai bagian ini, lihat tepiRanting.
   c.fillStyle = '#fff'
-  c.fillRect(0, 118, 10, 10)
+  c.fillRect(0, 124, 4, 4)
   petaDaun = new T.CanvasTexture(k)
   petaDaun.colorSpace = T.SRGBColorSpace
   return petaDaun
 }
+/** Letak mendatar di gambar ranting, m = -1 di kiri dan 1 di kanan. Pojoknya dilewati, karena tambalan polosnya akan tampak seperti kotak kecil. */
+const tepiRanting = (m: number) => 0.5 + m * 0.46
 /**
  * Dedaunan dari ranting-ranting di sekeliling gumpal yang gelap, jadi tepinya tampak berdaun dan bukan seperti batu.
  * jari = separuh lebar, tinggi, dan panjangnya. Alasnya hampir rata. pangkal = tempat ranting-rantingnya mulai, 0 = di tengah dan 1 = di permukaan.
@@ -228,7 +231,7 @@ function dedaunan(banyak: number, [jx, jy, jz]: [number, number, number], besar:
     pos.push(n.x * jx * pangkal, n.y * jy * pangkal, n.z * jz * pangkal)
     n.set(n.x / jx, n.y / jy, n.z / jz).normalize()
     nor.push(n.x, n.y, n.z)
-    uv.push(0.03, 0.03)
+    uv.push(0.016, 0.016)
     const t = 0.5 + Math.max(0, n.y) * 0.2
     warna.push(t, t, t)
   }
@@ -242,7 +245,7 @@ function dedaunan(banyak: number, [jx, jy, jz]: [number, number, number], besar:
     for (const [m, k] of [[-1, 0], [1, 0], [1, 2], [-1, 0], [1, 2], [-1, 2]]) {
       pos.push(p.x + (b.x * m + a.x * k) * u, p.y + (b.y * m + a.y * k) * u, p.z + (b.z * m + a.z * k) * u)
       nor.push(n.x, n.y, n.z)
-      uv.push((m + 1) / 2, k / 2)
+      uv.push(tepiRanting(m), k / 2)
       warna.push(t, t, t * 0.95)
     }
   }
@@ -261,6 +264,61 @@ const HIJAU_GERSANG = '#8a8a52'
 export function pohonBerduri() {
   const g = new T.Group(), hijau = matDaun(HIJAU_GERSANG)
   g.add(new T.Mesh(batangDuri(), matBatu('#5d4634')), new T.Mesh(tajukDuri().translate(0.2, 3.05, 0), hijau), new T.Mesh(tajukDuri().scale(0.6, 0.6, 0.6).translate(1.3, 2.6, 0), hijau))
+  g.children.forEach((m) => { m.castShadow = m.receiveShadow = true })
+  return g
+}
+/**
+ * Pohon siwak (Salvadora persica): pendek dan lebar, batangnya bengkok dan bercabang dari bawah, dan dahannya menjuntai hampir sampai tanah.
+ * Buahnya bulat kecil dalam tandan. Yang muda kehijauan, lalu merah muda, dan yang matang hitam. Di game ukurannya dibesarkan supaya terlihat di layar HP.
+ * Sisi yang dilihat pemain adalah +z.
+ */
+export function pohonSiwak() {
+  const g = new T.Group(), r = pengacak(545), v = (x: number, y: number, z: number) => new T.Vector3(x, y, z), kayu: T.BufferGeometry[] = []
+  const dahan = (a: T.Vector3, b: T.Vector3, c: T.Vector3, jari: number) => {
+    const geo = new T.TubeGeometry(new T.QuadraticBezierCurve3(a, b, c), 7, jari, 6), p = geo.getAttribute('position'), n = 7
+    // Makin ke ujung makin kecil. Tiap cincinnya 7 titik.
+    for (let i = 0; i < p.count; i++) { const k = Math.floor(i / n) / 7, q = new T.QuadraticBezierCurve3(a, b, c).getPoint(k), s = 1 - 0.6 * k; p.setXYZ(i, q.x + (p.getX(i) - q.x) * s, q.y + (p.getY(i) - q.y) * s, q.z + (p.getZ(i) - q.z) * s) }
+    kayu.push(pahat(geo.toNonIndexed(), 0.03, 31))
+  }
+  dahan(v(0, -0.25, 0), v(-0.42, 0.7, 0.1), v(-0.75, 1.95, 0), 0.19)
+  dahan(v(0.12, -0.25, -0.05), v(0.55, 0.6, -0.1), v(0.85, 1.9, 0.1), 0.17)
+  dahan(v(0.02, -0.2, -0.15), v(0.05, 0.8, -0.45), v(-0.1, 2.1, -0.75), 0.15)
+  dahan(v(-0.3, 0.75, 0.1), v(-0.9, 1.15, 0.45), v(-1.35, 1.75, 0.55), 0.09)
+  dahan(v(0.42, 0.7, 0), v(0.75, 1.2, 0.6), v(0.55, 1.95, 1.05), 0.09)
+  const batang = mergeGeometries(kayu)
+  batang.deleteAttribute('uv')
+  g.add(new T.Mesh(batang, matKayu('#8a7560')))
+  const hijau = matDaun('#8c9a58'), tajuk = [[0, 2.2, -0.05, 1], [-1, 1.95, 0.3, 0.62], [1.02, 1.95, 0.25, 0.66]].map(([x, y, z, k], i) => dedaunan(i ? 34 : 60, [1.75, 0.72, 1.45], i ? 0.62 : 0.5, 71 + i, 1, 0.72).scale(k, k, k).translate(x, y, z))
+  // Juntaian: ranting yang pangkalnya di tepi tajuk dan ujungnya mengarah ke bawah.
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], warna: number[] = []
+  for (let i = 0; i < 62; i++) {
+    const a = i * 2.4 + r() * 0.3, jauh = 0.86 + r() * 0.24, x = Math.cos(a) * 1.9 * jauh, z = Math.sin(a) * 1.55 * jauh, atas = 2.15 - (jauh - 0.86) * 1.6 + r() * 0.2, panjang = 0.85 + r() * 0.7, l = 0.34 + r() * 0.12, ax = -Math.sin(a), az = Math.cos(a), keluar = 0.1 + r() * 0.16, t = 0.74 + r() * 0.24
+    for (const [m, k] of [[-1, 0], [1, 1], [1, 0], [-1, 0], [-1, 1], [1, 1]]) {
+      pos.push(x + ax * m * l + Math.cos(a) * keluar * k, atas - panjang * k, z + az * m * l + Math.sin(a) * keluar * k)
+      nor.push(Math.cos(a) * 0.85, 0.52, Math.sin(a) * 0.85)
+      uv.push(tepiRanting(m), k)
+      warna.push(t, t, t * 0.95)
+    }
+  }
+  const juntai = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('normal', new T.Float32BufferAttribute(nor, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setAttribute('color', new T.Float32BufferAttribute(warna, 3))
+  g.add(new T.Mesh(mergeGeometries([...tajuk, juntai]), hijau))
+  // Tandan buahnya di sisi depan, setinggi mata.
+  const butir = new T.IcosahedronGeometry(1, 1), w = new T.Color(), buah: T.BufferGeometry[] = [], tambah = (x: number, y: number, z: number, jari: number, c: string) => {
+    const o = butir.clone().scale(jari, jari, jari), n = o.getAttribute('position').count
+    o.setAttribute('normal', new T.BufferAttribute(new Float32Array((butir.getAttribute('position') as T.BufferAttribute).array), 3))
+    w.set(c)
+    buah.push(o.translate(x, y, z).setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3).map((_, i) => [w.r, w.g, w.b][i % 3]), 3)))
+  }
+  for (const [n, [x, y, z]] of ([[-1.15, 1.62, 1.35], [-0.62, 1.32, 1.68], [-0.1, 1.72, 1.72], [0.42, 1.36, 1.72], [0.95, 1.66, 1.5], [1.42, 1.3, 1.12], [-1.62, 1.25, 0.95]] as const).entries()) {
+    for (let i = 0; i < 13; i++) {
+      const k = i / 12, a = i * 2.4 + n, d = 0.105 * (1 - k * 0.55), matang = (i * 5 + n * 3) % 13
+      tambah(x + Math.cos(a) * d, y - k * 0.42, z + Math.sin(a) * d, 0.05 + 0.012 * (matang > 5 ? 1 : 0), matang > 5 ? ['#241a2b', '#33203a'][i % 2] : matang > 2 ? ['#d8697f', '#c04a68'][i % 2] : '#dfe0b4')
+    }
+    const tangkai = new T.CylinderGeometry(0.012, 0.016, 0.6, 5).translate(x, y - 0.14, z).toNonIndexed(), m = tangkai.getAttribute('position').count
+    w.set('#93905a')
+    buah.push(tangkai.setAttribute('color', new T.BufferAttribute(new Float32Array(m * 3).map((_, i) => [w.r, w.g, w.b][i % 3]), 3)))
+  }
+  g.add(new T.Mesh(mergeGeometries(buah), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.35 })))
   g.children.forEach((m) => { m.castShadow = m.receiveShadow = true })
   return g
 }

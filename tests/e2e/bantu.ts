@@ -72,9 +72,10 @@ export async function jalan(page: Page, j: Jari, detik = 25) {
   }
   throw new Error('Pos berikutnya tidak tercapai: ' + JSON.stringify(await page.evaluate(() => (window as any).__dunia.pos.toArray())))
 }
-/** Mengantar barang yang sudah di unta ke tujuannya, mendengar pesannya sampai selesai, lalu berjalan ke kitabnya. */
-export async function antarkan(page: Page, j: Jari) {
+/** Mengantar barang yang sudah di unta ke tujuannya, menyerahkannya kalau perlu, mendengar pesannya sampai selesai, lalu berjalan ke kitabnya. */
+export async function antarkan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   await jalan(page, j)
+  if ((await keadaan(page)).kegiatan === 'kembali') await kerjakan(page, j, cara)
   const lagi = page.getByRole('dialog').getByRole('button', { name: 'Jalan lagi' })
   await expect(lagi, 'pesannya terbuka setelah barangnya diturunkan').toBeVisible({ timeout: 20_000 })
   await expect(lagi, 'naratornya ditunggu sampai selesai').toBeEnabled({ timeout: 45_000 })
@@ -89,7 +90,8 @@ export async function kerjakan(page: Page, j: Jari, cara: 'ketuk' | 'geser') {
   // Lima kebaikan butuh sekitar 25 detik di laptop yang sibuk, jadi batasnya dibuat longgar.
   for (const batas = Date.now() + 45_000; Date.now() < batas; ) {
     if (await dialog.isVisible()) return
-    if (await page.evaluate(() => (window as any).__toko.getState().antar as boolean)) return antarkan(page, j)
+    // Di tempat tujuannya, barangnya masih harus dicocokkan dengan pemiliknya.
+    if (await page.evaluate(() => { const s = (window as any).__toko.getState(); return (s.antar && s.kegiatan !== 'kembali') as boolean })) return antarkan(page, j, cara)
     const p = (await keadaan(page)).petunjuk
     // Kamera ditunggu sampai diam, seperti pemain yang melihat dulu sebelum menyentuh.
     const diam = p && lama && Math.hypot(p.dari.x - lama.x, p.dari.y - lama.y) < 6

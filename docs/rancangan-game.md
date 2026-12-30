@@ -1,6 +1,6 @@
 # Rancangan game sirah 3D, tahap 1
 
-Status per 29 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam semua. Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
+Status per 30 Desember 2026: Bab 1 (Kelahiran dan masa kecil), Bab 2 (Masa muda), Bab 3 (Gua Hira), Bab 4 (Dakwah di Makkah), dan Bab 5 (Hijrah) bisa dimainkan sampai tamat. Kalimat narator dan ucapan warganya sudah direkam semua. Kelimanya menunggu uji coba ke anak dan tinjauan ustaz. Isi cerita mengikuti [riset-sirah-tahap-1.md](riset-sirah-tahap-1.md).
 
 ## Konsep
 
@@ -18,7 +18,7 @@ Layar judul menampilkan kesembilan bab. Bab yang belum dibuat diberi tanda "Sege
 | Hati yang dibersihkan | Tidak dimainkan, hanya dibacakan | Malaikat Jibril mendatangi beliau ﷺ |
 | Ziarah ke makam ibunda | Ziarahnya tidak dimainkan, hanya dibacakan. Makam tidak digambarkan. Sebelum sampai ke kitabnya, pemain membantu seorang ibu membawa air | Beliau ﷺ menangis di makam ibunya. Pesan sesudah membantu: ibu adalah orang yang paling berhak diperlakukan dengan baik |
 
-Membantu ibu pembawa air adalah satu-satunya kegiatan yang dikerjakan di jalan, bukan di depan kitab (`singgah` di `src/data/bab1.ts`):
+Membantu ibu pembawa air dikerjakan di jalan, bukan di depan kitab (`singgah` di `src/data/bab1.ts`). Di Bab 2 ada satu lagi yang seperti ini, yaitu mengembalikan kantung. Urutan bagiannya diatur di `src/data/singgah.ts`.
 
 1. Pemain menggantungkan empat kantung air di kanan dan kiri unta. Kalau hanya satu sisi yang terisi, untanya miring. Sisi yang sudah penuh menolak kantung berikutnya, dan ibunya menyarankan sisi yang lain. Tidak ada yang bisa rusak atau tumpah.
 2. Pemain mengantar airnya ke rumah ibu itu. Untanya berjalan pelan karena membawa beban, dan ibunya berjalan di depan sebagai penunjuk jalan.
@@ -49,10 +49,22 @@ Semula kelima kitabnya ada di satu jalan, dan jaraknya hanya 2 sampai 7 detik. S
 | Menggembala kambing | Menggiring lima kambing ke kandang. Untuk 8 tahun ke atas, ada kambing yang keluar lagi: satu kali, atau dua kali untuk remaja dan dewasa | Ibnu Hajar: kambing dipilih karena lemah dan mudah terpencar, jadi menggembala melatih kesabaran |
 | Dikenal jujur | Menimbang kurma sampai pas dengan pemberatnya, lalu menekan "Sudah pas". 5–7 tahun menghitung sampai tiga, yang lebih besar menjumlahkan dua pemberat | Hanya latihan jujur. Haditsnya tentang beliau ﷺ yang tidak pernah dituduh berdusta |
 | Mengangkut batu untuk Ka'bah | Menyusun lima batu ke celah yang pas di dinding halaman | Beliau ﷺ ikut mengangkut batu bersama kaumnya. Yang disusun pemain bukan Ka'bah |
-| Terlihat di Arafah | Tidak dimainkan, hanya dibacakan. Arafah tidak digambarkan | Wukuf adalah ibadah |
+| Terlihat di Arafah | Wukufnya tidak dimainkan, hanya dibacakan. Arafah tidak digambarkan. Sebelum sampai ke kitabnya, pemain mengembalikan tiga kantung yang terjatuh | Wukuf adalah ibadah. Pesan sesudah mengembalikan: barang temuan dikenali cirinya, diumumkan, lalu dikembalikan |
 | Menikah dengan Khadijah | Tidak dimainkan, hanya dibacakan | Keluarga Nabi ﷺ tidak diperankan |
 
-Remaja dan dewasa tetap mendapat kuis setelah tiga kegiatan itu.
+Remaja dan dewasa tetap mendapat kuis setelah kegiatan-kegiatan itu.
+
+Mengembalikan kantung dikerjakan di jalan, seperti membantu ibu pembawa air di Bab 1:
+
+1. Pemain memungut tiga kantung di jalan. Tiap kantung diperlihatkan berputar dari dekat dulu, supaya kain dan warna talinya sempat diperhatikan.
+2. Pemain mencari pemiliknya di tempat musafir beristirahat.
+3. Musafir menyebutkan ciri kantungnya satu per satu, dan pemain memilih kantung yang cocok. Kantung yang salah kembali ke tempatnya, lalu cirinya disebutkan lagi. Gambar tangan baru membantu setelah pemain diam cukup lama, karena yang ditunjuknya langsung jawabannya.
+4. Narator membacakan makna [Shahih Muslim 1722](https://shamela.ws/book/1727/4442), lalu mengajak mendengar kisah di Arafah.
+
+- Kegiatan ini melanjutkan kisah "Dikenal jujur" di babak pertama dengan perbuatan, bukan pertanyaan.
+- Kantungnya ditemukan di luar Makkah dan pemiliknya bukan jamaah haji, karena keduanya punya aturan sendiri ([Shahih al-Bukhari 2434](https://shamela.ws/book/1681/3861) dan [Shahih Muslim 1724](https://shamela.ws/book/1727/4449)).
+- Musafirnya kehilangan kantung, bukan unta, supaya tidak disangka Jubair bin Muth'im yang mencari untanya. Selama kisah diceritakan, musafir dan untanya tidak terlihat.
+- Di game pemiliknya langsung ditemukan. Aturan mengumumkan selama setahun tetap disampaikan narator dan tertulis di kartunya.
 
 Bab ini terbagi menjadi tiga babak:
 
@@ -60,11 +72,11 @@ Bab ini terbagi menjadi tiga babak:
 |---|---|---|
 | Padang gembala | Menggembala kambing, dikenal jujur | Padang kering di luar Makkah. Kandangnya di tanah lapang yang bisa dikelilingi |
 | Di dekat Ka'bah | Mengangkut batu untuk Ka'bah | Bentang yang sama seperti babak Makkah di Bab 5. Tempat Ka'bah berisi tumpukan batu |
-| Padang yang luas | Terlihat di Arafah, menikah dengan Khadijah | Padang terbuka dengan bukit di kejauhan. Arafah tidak digambarkan |
+| Padang yang luas | Terlihat di Arafah, menikah dengan Khadijah | Padang terbuka dengan bukit di kejauhan, dan tempat musafir beristirahat di awal jalannya. Arafah tidak digambarkan |
 
 Jarak ke tiap kitab sekitar 13 detik. Sebelumnya 2 sampai 8 detik, karena kelima kitabnya ada di satu jalan.
 
-- **Ka'bah baru tampak di kalimat terakhir kisahnya.** Bentuknya memang bentuk setelah dibangun Quraisy, dengan pintu yang tinggi dan Hijr di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546)). Sebelum itu di tempatnya hanya ada tumpukan batu. Cara membangunnya tidak digambarkan, karena hadits yang dipakai hanya menyebut batunya diangkut. Tombol "Lihat dari dekat" tidak ada di bab ini.
+- **Ka'bah baru tampak di kalimat terakhir kisahnya.** Bentuknya memang bentuk setelah dibangun Quraisy, dengan pintu yang tinggi dan Hijr di luar bangunannya ([Bukhari 1584](https://shamela.ws/book/1681/2546)). Sebelum itu di tempatnya hanya ada tumpukan batu. Cara membangunnya tidak digambarkan, karena hadits yang dipakai hanya menyebut batunya diangkut. Ka'bahnya juga tidak bisa dilihat dari dekat di bab ini.
 - **Gambar kisahnya berbeda di tiap kalimat.** Kalimat tentang unta yang hilang memperlihatkan jejak unta yang menjauh, tanpa unta dan tanpa orang. Kalimat "Selama Khadijah masih hidup" memperlihatkan padang tanpa rumah, supaya tidak ada rumah yang disangka rumah beliau. Kalimat "Beliau mengangkut batu" memperlihatkan tumpukan batunya dari sudut yang sama dengan Ka'bah di kalimat berikutnya.
 - **Rumputnya kering dan jarang.** Gambar sebelumnya terlalu hijau untuk daerah Makkah.
 
@@ -178,11 +190,11 @@ Delapan babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di 
 - **Tanahnya dibuat kasar,** berupa pasir dan batu seperti jalan biasa, bukan lantai yang rata.
 - **Berkeliling di sini bukan thawaf.** Game tidak menghitung putaran, tidak memberi hadiah, dan catatannya menjelaskan hal itu.
 
-Di dekat delapan hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu dua di Bab 1, yaitu rumput idzkhir dan pemandangan ciptaan Allah. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya.
+Di dekat sepuluh hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu rumput idzkhir dan pemandangan ciptaan Allah di Bab 1, serta pohon siwak dan unta musafir di Bab 2. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya. Pohon siwak baru bisa dilihat setelah kisah menggembala, karena haditsnya ([Bukhari 5453](https://shamela.ws/book/1681/8155)) menyebut beliau ﷺ pernah menggembala. Unta musafir terlihat dari samping sampai ke telapak kakinya, karena haditsnya ([Bukhari 2372](https://shamela.ws/book/1681/3763)) menyebutnya sebagai sepatu unta.
 
 #### Tumbuhan
 
-Daerah Makkah dibuat gersang di semua bab. Pohonnya kecil, berduri, dan jarang. Sisanya semak berduri dan rumput idzkhir. Dasarnya [Bukhari 1834](https://shamela.ws/book/1681/2933), yang menyebut tumbuhan berduri dan idzkhir di tanah haram, dan [Bukhari 1889](https://shamela.ws/book/1681/3017), yang menyebut idzkhir dan jalil dalam syair Bilal. Pohon kurma hanya ada di Madinah dan di kebun luar Makkah di Bab 4.
+Daerah Makkah dibuat gersang di semua bab. Pohonnya kecil, berduri, dan jarang. Sisanya semak berduri dan rumput idzkhir. Dasarnya [Bukhari 1834](https://shamela.ws/book/1681/2933), yang menyebut tumbuhan berduri dan idzkhir di tanah haram, dan [Bukhari 1889](https://shamela.ws/book/1681/3017), yang menyebut idzkhir dan jalil dalam syair Bilal. Pohon kurma hanya ada di Madinah dan di kebun luar Makkah di Bab 4. Pohon siwak hanya ada satu, di padang gembala di Bab 2. Dasarnya Bukhari 5453, dan tempatnya di Marr azh-Zhahran, di luar Makkah ([Syarah an-Nawawi 14/6](https://shamela.ws/book/1711/3043)). Buahnya dibesarkan supaya terlihat di layar HP.
 
 Kaktus tidak dipakai. [Asalnya dari benua Amerika](https://gd.eppo.int/reporting/article-5554), jadi belum ada di Makkah pada masa itu.
 
@@ -236,7 +248,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 182 berkas: 128 suara narator dan 54 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) dan [tambahannya](naskah-narator-bab-2-tambahan.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 196 berkas: 136 suara narator dan 60 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -306,7 +318,7 @@ Tulisan nama beliau ﷺ disembunyikan kalau segaris dengan kepala unta atau tida
 
 Jalan dan rumah di Bab 1, 2, 4, dan 5 ditempati warga biasa: ada yang mengobrol, mengambil air, duduk di tikar, dan lewat. Di Bab 3 orangnya hanya ada di kaki gunung dan di lembah. Di lereng, di Gua Hira, dan saat hari gelap tidak ada siapa-siapa.
 
-- **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1, penjual kurma di Bab 4, dan pemetik kurma di Bab 5 perempuan. Di Bab 2 dan 3 semuanya laki-laki, supaya tidak ada yang disangka Khadijah.
+- **Menyapa.** Tiap bab punya dua orang yang bisa disapa. Pemain memberi salam lebih dulu karena ia berkendara ([Shahih al-Bukhari 6232](https://shamela.ws/book/1681/9331)), orangnya menjawab, lalu menyampaikan satu adab. Hadits yang menjadi dasarnya selalu tampil di kartu. Menyapa tidak wajib untuk menamatkan bab. Penimba air di Bab 1, penjual kurma di Bab 4, dan pemetik kurma di Bab 5 perempuan. Di Bab 2 dan 3 semuanya laki-laki, termasuk musafir di padang, supaya tidak ada yang disangka Khadijah.
 - **Menemani kegiatan.** Beberapa kegiatan ditemani seseorang, misalnya pemilik kambing atau tukang batu. Permintaan tolong dan tanggapannya diucapkan orang itu, dengan gambar kecilnya di sebelah teks. Petunjuk menyentuh layar, kisah, nasab, dan lima kebaikan tetap dibacakan narator tanpa gambar orang. Gambarnya hanya tampil untuk kalimat yang sudah direkam dengan suara warga (`SUARA_WARGA` di `src/data/warga.ts`), supaya suara dan orangnya selalu sama. Naskahnya ada di [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md). Lentera, fajar, usia, dan hening tidak ditemani.
 - **Ucapan.** Ucapan warga adalah kalimat game untuk pemain, bukan kutipan orang di masa itu. Kalimat yang menyebut Rasulullah ﷺ, keluarga beliau, sahabat, atau tokoh lain di dalam kisah selalu milik narator (`ucapanWarga` di `src/data/warga.ts`).
 - **Letak.** Orang yang bisa disapa selalu lebih dari 7 meter dari kitab, supaya tulisan nama beliau ﷺ tidak pernah tampak seperti nama orang itu. Kalau dari kamera keduanya tetap segaris, tulisannya disembunyikan.
@@ -523,7 +535,7 @@ Tahap 1 tidak butuh Laravel, MySQL, atau queue. Di VPS cukup folder `dist` yang 
 
 ## Bentuk data
 
-Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab4.ts`, daftarnya di `src/data/bab.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
+Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab5.ts`, daftarnya di `src/data/bab.ts`, dan aturannya di `src/data/skema.ts`. Tiap pos memuat:
 
 | Bagian | Isi |
 |---|---|
@@ -535,6 +547,7 @@ Isi bab ada di `src/data/bab1.ts` sampai `src/data/bab4.ts`, daftarnya di `src/d
 | `kisah` | Kalimat narator, kunci di `src/data/narasi.ts` |
 | `adegan` | Pemandangan untuk tiap kalimat kisah di tampilan 5–7 tahun: `karya` (hasil kegiatan), `kitab`, `lembah` (jalan), `padang` (tanpa rumah), `jejak` (jejak unta yang menjauh), `kampung`, `warga`, `gunung`, `tengara` (Ka'bah, gua, atau masjid), atau `bahan` (tempat yang sama sebelum dibangun) |
 | `kegiatan` | Kegiatan 3D di pos itu (opsional), dibuat di `src/dunia/kegiatan*.ts` |
+| `singgah` | Judul, tujuan, dan pesan berhadits untuk kegiatan yang dikerjakan di jalan sebelum kitabnya (opsional). Urutannya di `src/data/singgah.ts` |
 | `kuisBesar` | Remaja dan dewasa tetap mendapat kuis setelah kegiatannya (opsional) |
 | `catatan` | Bagian kegiatan yang hanya contoh (opsional) |
 | `tantangan` | Soal memilih atau mengurutkan, dengan penjelasan jawabannya |
@@ -564,8 +577,8 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 577 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
-- 353 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 581 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
+- 359 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
 - Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.

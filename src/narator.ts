@@ -24,12 +24,12 @@ function unduh(url: string) {
   }
   return d
 }
-/** Mengunduh lebih awal kalimat umum dan kalimat pos ke-n sebuah bab, supaya tidak terlambat di jaringan lambat. */
-export function siapkanNarasi(bab: number, n: number) {
+/** Mengunduh lebih awal kalimat umum dan kalimat pos ke-n sebuah bab, supaya tidak terlambat di jaringan lambat. singgah = pos itu punya kegiatan di tempat singgah, yang kalimatnya selalu bernomor 60 sampai 79. */
+export function siapkanNarasi(bab: number, n: number, singgah = false) {
   for (const [id, url] of Object.entries(rekaman)) {
     // Contoh id: 02-ayo-jalan (umum), 12-fajar-kisah (Bab 3, pos 1), b1-12-nasab-bantu (Bab 1, pos 1).
     const [, b, pos] = id.match(/^(?:b(\d+)-)?(\d)/) ?? [], milik = b ? +b === bab : bab === 3 || pos === '0'
-    if (milik && [0, n + 1, n + 2].includes(Number(pos))) void unduh(url).catch(() => {})
+    if (milik && [0, n + 1, n + 2, ...(singgah ? [6, 7] : [])].includes(Number(pos))) void unduh(url).catch(() => {})
   }
 }
 

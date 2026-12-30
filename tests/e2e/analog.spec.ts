@@ -3,7 +3,7 @@ import { awalBabak, BAB, babakKe, DAFTAR_BAB, type NomorBab } from '../../src/da
 import { NARASI } from '../../src/data/narasi'
 import { letakPos, pakaiMedan, PANJANG } from '../../src/dunia/medan'
 import type { Setelan } from '../../src/toko'
-import { awasi, isiSimpanan, lompat } from './bantu'
+import { awasi, isiSimpanan, lompat, sudahSinggah, tungguBabak } from './bantu'
 
 // Chrome Android memakai sentuhan sungguhan. WebKit tidak bisa meniru jari yang menahan, jadi di sana dipakai tetikus.
 async function analog(page: Page) {
@@ -33,6 +33,9 @@ async function masuk(page: Page, selesai: number, tingkat: string, bab: NomorBab
   await page.goto('/')
   await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).tap()
   await expect(page.locator('#analog')).toBeVisible()
+  // Yang diuji di sini cara berjalannya, jadi kegiatan di jalan sebelum kitabnya dianggap sudah selesai.
+  await tungguBabak(page, selesai)
+  await sudahSinggah(page, selesai)
 }
 
 for (const arah of ['tegak', 'rebah']) test(`layar ${arah}: berjalan dengan analog, berhenti di kitab, lalu memulai dengan tombol aksi`, async ({ page }) => {
@@ -255,7 +258,7 @@ for (const [bab, pos] of [[4, 2], [5, 4], [2, 3]] as const) test(`Bab ${bab}: ki
   await a.lepas()
   await page.waitForTimeout(1_500)
   expect(beda((await dunia(page)).kamera, tiba.kamera)).toBeLessThan(0.4)
-  await expect(page.getByRole('button', { name: BAB[bab].pos[pos].kegiatan ? 'Mulai kegiatan' : 'Baca', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: BAB[bab].pos[pos].kegiatan && !BAB[bab].pos[pos].singgah ? 'Mulai kegiatan' : 'Baca', exact: true })).toBeEnabled()
 })
 test('tombol aksi bisa ditekan jempol kanan selagi jempol kiri menahan analog', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Dua jari hanya bisa ditiru di Chrome.')

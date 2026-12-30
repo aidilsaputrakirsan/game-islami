@@ -356,7 +356,7 @@ const padangGembala: Bentang = {
   pos: [[0.39, 4.2], [0.79, 4.2]],
   // Tempat kandangnya dilebihkan, supaya unta tidak menembus kambing yang merumput di depan pagarnya.
   lapang: [
-    { nama: 'kandang', x: -2, z: 28, ke: [-14, 41], jari: 6.8 }, { nama: 'timbangan', u: 0.816, sisi: -5.6, jari: 1.7 }, { nama: 'sumur', u: 0.6, sisi: 9.5, jari: 1.7 },
+    { nama: 'kandang', x: -2, z: 28, ke: [-14, 41], jari: 6.8 }, { nama: 'timbangan', u: 0.816, sisi: -5.6, jari: 1.7 }, { nama: 'sumur', u: 0.6, sisi: 9.5, jari: 1.7 }, { nama: 'siwak', u: 0.5, sisi: -9.6, jari: 2.3 },
     { x: -42, z: 60, ke: [-18, 45], jari: 9, rumah: true }, { x: 38, z: -2, ke: [12, -14], jari: 9, rumah: true },
   ],
   judul: { dari: [12, 13, 104], ke: [-6, 1, 30] },
@@ -384,7 +384,9 @@ const padangTerbuka: Bentang = {
   pohon: 5,
   tumbuh: tumbuhDi([-72, 76], [-98, 118]),
   pos: [[0.385, 4.2], [0.775, -4.2]],
-  lapang: [{ x: 47, z: 12, ke: [22, 9], jari: 9, rumah: true }],
+  // Kantungnya terjatuh di jalan, dan pemiliknya beristirahat di sisi luar tikungan. Kitabnya di sisi yang lain, jadi tenda dan unta mereka tidak ada di belakangnya.
+  singgah: [[0.1, -2], [0.225, -4.2]],
+  lapang: [{ nama: 'rehat', u: 0.225, sisi: -13.6, jari: 5.1 }, { x: 47, z: 12, ke: [22, 9], jari: 9, rumah: true }],
   judul: { dari: [26, 12, 116], ke: [-6, 1, 44] },
   matahari: 1.2,
   waktu: (selesai) => [0.95, 0.98, 1][selesai] ?? 1,

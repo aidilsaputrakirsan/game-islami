@@ -1,23 +1,23 @@
 import { expect, type Page, test } from '@playwright/test'
 import { bab2 } from '../../src/data/bab2'
-import { letakRumah, pakaiMedan } from '../../src/dunia/medan'
-import { awasi, dekati, dorongLurus, isiSimpanan, jalan, jari, jawab, kelilingi, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
+import { LIHAT } from '../../src/data/lihat'
+import { NARASI, teksNarasi } from '../../src/data/narasi'
+import { lapang, letakRumah, pakaiMedan } from '../../src/dunia/medan'
+import { awasi, dekati, dorongLurus, isiSimpanan, jalan, jari, jawab, kelilingi, kerjakan, lanjut, letakBarang, lompat, sudahSinggah, tungguBabak } from './bantu'
 
 const maju = (page: Page) => page.evaluate(() => (window as any).__toko.getState().maju?.isi as number)
 
-test('umur 5–7: menggiring, menimbang, dan menyusun batu cukup dengan menggeser, sampai bab tamat', async ({ page }) => {
-  test.setTimeout(90_000)
+test('umur 5–7: menggiring, menimbang, menyusun batu, dan mengembalikan kantung cukup dengan menggeser, sampai bab tamat', async ({ page }) => {
+  test.setTimeout(150_000)
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 0, 'kecil', 2)
   await page.goto('/')
   await expect(page.getByRole('radio', { name: /Bab 2/ })).toBeChecked()
   await page.getByRole('button', { name: 'Mulai perjalanan' }).click()
-  for (const no of [0, 1, 2]) { await jalan(page, j); await kerjakan(page, j, 'geser'); await lanjut(page, no) }
-  for (const no of [3, 4]) {
-    await jalan(page, j)
-    expect(await page.evaluate(() => (window as any).__toko.getState().kegiatan), 'langsung bacaan, tanpa permainan').toBeNull()
-    await lanjut(page, no)
-  }
+  for (const no of [0, 1, 2, 3]) { await jalan(page, j); await kerjakan(page, j, 'geser'); await lanjut(page, no) }
+  await jalan(page, j)
+  expect(await page.evaluate(() => (window as any).__toko.getState().kegiatan), 'langsung bacaan, tanpa permainan').toBeNull()
+  await lanjut(page, 4)
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Bab Masa muda selesai' })).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('link', { name: "Ma Sya'a wa Lam Yatsbut, hlm. 18" })).toBeAttached()
   expect(masalah).toEqual([])
@@ -168,6 +168,7 @@ for (const tingkat of ['kecil', 'sedang', 'besar']) test(`dinding, ${tingkat}: b
   await expect(page.getByText('Batu itu belum pas')).toHaveCount(0)
 })
 test('remaja: batu yang tidak pas ditolak, dan dua bacaan terakhir tetap punya kuis', async ({ page }) => {
+  test.setTimeout(90_000)
   const masalah = awasi(page), j = await jari(page, false)
   await isiSimpanan(page, 2, 'besar', 2)
   await page.goto('/')
@@ -181,7 +182,11 @@ test('remaja: batu yang tidak pas ditolak, dan dua bacaan terakhir tetap punya k
   await expect(page.getByRole('dialog').getByText('Terjemahan: hadithprophet.com')).toBeVisible()
   expect(await page.evaluate(() => (window as any).__dunia.padang.dinding.isi.filter((o: any) => o.visible).length), 'dinding tetap utuh di belakang panel').toBe(5)
   await jawab(page, 2)
-  for (const no of [3, 4]) { await dekati(page, no); await jawab(page, no) }
+  await dekati(page, 3)
+  await kerjakan(page, j, 'ketuk')
+  await jawab(page, 3)
+  await dekati(page, 4)
+  await jawab(page, 4)
   await expect(page.getByRole('heading', { name: 'Bab Masa muda selesai' })).toBeVisible()
   expect(masalah).toEqual([])
 })
@@ -225,7 +230,7 @@ test("Ka'bah baru tampak di kalimat terakhir kisah pembangunannya. Sebelumnya ha
   await expect.poll(kabah).toEqual({ kabah: false, batu: true })
   expect(masalah).toEqual([])
 })
-test('jejak unta yang hilang hanya ada selama kisahnya, dan rumah tidak ikut terlihat di kisah Khadijah', async ({ page }) => {
+test('jejak unta yang hilang hanya ada selama kisahnya, dan rumah serta tenda musafir tidak ikut terlihat di kisah Khadijah', async ({ page }) => {
   const masalah = awasi(page), jejak = () => page.evaluate(() => (window as any).__dunia.jejak.mesh.count as number)
   await isiSimpanan(page, 3, 'kecil', 2)
   await page.goto('/')
@@ -237,14 +242,156 @@ test('jejak unta yang hilang hanya ada selama kisahnya, dan rumah tidak ikut ter
   await page.evaluate(() => (window as any).__dunia.sorot(null))
   expect(await jejak()).toBeLessThanOrEqual(sebelum)
   pakaiMedan(2, 2)
-  const rumah = letakRumah().map(({ x, z }) => ({ x, z }))
-  expect(rumah.length).toBeGreaterThan(0)
+  const rehat = lapang.find((l) => l.nama === 'rehat')!, rumah = [...letakRumah(), rehat].map(({ x, z }) => ({ x, z }))
+  expect(rumah.length).toBeGreaterThan(1)
   await lompat(page, 4)
   await page.evaluate(() => (window as any).__dunia.sorot('padang', 1))
   expect(await page.evaluate((rumah) => {
     const { dari, lihat } = (window as any).__dunia.pandang, a = Math.atan2(lihat.x - dari.x, lihat.z - dari.z)
     return rumah.filter((r) => Math.cos(Math.atan2(r.x - dari.x, r.z - dari.z) - a) > 0.72)
   }, rumah)).toEqual([])
+  expect(masalah).toEqual([])
+})
+/** Keadaan misi mengembalikan kantung di dunia dan di layar. */
+const misi = (page: Page) => page.evaluate(() => {
+  const d = (window as any).__dunia, s = (window as any).__toko.getState(), k = d.padang.rehat.kantung, di = (n: string) => k.filter((o: any) => o.parent !== d.unta.beban && o.position.distanceTo(o.userData[n]) < 0.05).length as number
+  return { kegiatan: s.kegiatan as string | null, antar: s.antar as boolean, teks: s.teks as string | null, maju: (s.maju?.isi ?? null) as number | null, diUnta: k.filter((o: any) => o.parent === d.unta.beban).length as number, diJalan: di('jalan'), diTikar: di('tikar'), pulang: di('pulang'), orang: d.warga.semua.filter((a: any) => a.o.grup.visible).length as number }
+})
+test('mengembalikan kantung: dipungut, dicari pemiliknya, lalu dicocokkan menurut kain dan warna talinya', async ({ page }) => {
+  test.setTimeout(120_000)
+  const masalah = awasi(page), j = await jari(page, false), judul = page.getByRole('button', { name: 'Buka peta' }), nanti = page.getByRole('button', { name: 'Nanti dulu' }), bantu = page.getByRole('button', { name: 'Bantu', exact: true }), p = bab2.pos[3], isi = p.singgah!
+  await isiSimpanan(page, 3, 'kecil', 2)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await expect(judul).toContainText(isi.judul)
+  await dekati(page, 3)
+  await expect(nanti).toBeVisible()
+  await expect(page.getByText(NARASI['b2-60-kantung-temu'])).toBeVisible()
+  // Ditunda setelah satu kantung: semuanya kembali ke jalan.
+  await j.ketuk(await letakBarang(page, 'kantung', 'diam'))
+  await expect.poll(async () => (await misi(page)).diUnta).toBe(1)
+  await nanti.click()
+  await expect.poll(() => misi(page)).toMatchObject({ kegiatan: null, antar: false, diUnta: 0, diJalan: 3 })
+  await bantu.click()
+  await expect(nanti).toBeVisible()
+  for (let i = 1; i <= 3; i++) { await j.ketuk(await letakBarang(page, 'kantung', 'diam')); await expect.poll(async () => (await misi(page)).diUnta).toBe(i) }
+  await expect(judul).toContainText(isi.antar, { timeout: 12_000 })
+  expect(await misi(page)).toMatchObject({ antar: true, diUnta: 3 })
+  const sampai = async () => { await page.keyboard.down('ArrowUp'); await expect.poll(async () => (await misi(page)).kegiatan, { timeout: 25_000, intervals: [120] }).toBe('kembali'); await page.keyboard.up('ArrowUp') }
+  await sampai()
+  await expect(page.getByText(NARASI['b2-63-kantung-ajak'])).toBeVisible()
+  await expect(page.getByText('Musafir', { exact: true }), 'ucapannya bergambar orangnya').toBeVisible()
+  await expect.poll(async () => (await misi(page)).diTikar, { timeout: 12_000 }).toBe(3)
+  // Ditunda di depan pemiliknya: kantungnya tetap di unta, jadi tidak perlu dipungut lagi.
+  await nanti.click()
+  await expect.poll(() => misi(page)).toMatchObject({ kegiatan: null, antar: true, diUnta: 3 })
+  await bantu.click()
+  await expect.poll(async () => (await misi(page)).diTikar, { timeout: 12_000 }).toBe(3)
+  await expect(page.getByText(NARASI['b2-64-kantung-satu'])).toBeVisible({ timeout: 12_000 })
+  // Kantung yang salah ditolak dengan ramah dan kembali ke tempatnya, lalu cirinya disebutkan lagi.
+  await j.ketuk(await letakBarang(page, 'garis'))
+  await expect(page.getByText(NARASI['b2-68-kantung-lain'])).toBeVisible()
+  await expect.poll(() => misi(page)).toMatchObject({ maju: 0, diTikar: 3, pulang: 0 })
+  await expect(page.getByText(NARASI['b2-64-kantung-satu'])).toBeVisible({ timeout: 12_000 })
+  for (const [n, jenis, lalu] of [[1, 'merah', 'b2-65-kantung-dua'], [2, 'biru', 'b2-66-kantung-tiga'], [3, 'garis', 'b2-69-kantung-terima-kasih']] as const) {
+    await j.ketuk(await letakBarang(page, jenis))
+    await expect.poll(async () => (await misi(page)).pulang).toBe(n)
+    await expect(page.getByText(NARASI[lalu])).toBeVisible()
+  }
+  // Pesannya berupa hadits, dan selama dibacakan tidak ada orang di gambar.
+  const kartu = page.getByRole('dialog', { name: isi.pesan.judul })
+  await expect(kartu.getByText(teksNarasi('b2-70-kantung-kisah'))).toBeVisible({ timeout: 12_000 })
+  await expect(kartu.getByText('Shahih Muslim 1722')).toBeVisible()
+  await expect.poll(async () => (await misi(page)).orang).toBe(0)
+  await kartu.getByRole('button', { name: 'Jalan lagi' }).click({ timeout: 20_000 })
+  await expect(page.getByText(teksNarasi('b2-71-arafah-ajak'))).toBeVisible()
+  await expect(judul).toContainText(p.judul)
+  expect(await misi(page)).toMatchObject({ antar: false, pulang: 3 })
+  await jalan(page, j)
+  await expect(page.getByRole('dialog').getByRole('heading', { name: p.judul, exact: true })).toBeVisible()
+  await expect.poll(async () => (await misi(page)).orang, { message: 'selama kisahnya tidak ada orang di gambar' }).toBe(0)
+  expect(masalah).toEqual([])
+})
+test('halaman yang dimuat ulang saat mencari pemilik kantung mulai lagi dari jalan, tanpa kehilangan kemajuan', async ({ page }) => {
+  await isiSimpanan(page, 3, 'kecil', 2)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await dekati(page, 3)
+  await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+  for (let i = 1; i <= 3; i++) { await page.evaluate(() => (window as any).__dunia.kegiatan.langkah()); await expect.poll(async () => (await misi(page)).diUnta).toBe(i) }
+  await expect.poll(async () => (await misi(page)).antar, { timeout: 12_000 }).toBe(true)
+  await page.reload()
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await expect(page.getByRole('button', { name: 'Buka peta' })).toContainText(bab2.pos[3].singgah!.judul)
+  expect(await misi(page)).toMatchObject({ antar: false, diUnta: 0, diJalan: 3 })
+})
+test('gambar tangan tidak langsung menunjuk kantung yang benar, supaya anak memilih sendiri dulu', async ({ page }) => {
+  test.setTimeout(60_000)
+  await isiSimpanan(page, 3, 'kecil', 2)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await dekati(page, 3)
+  await expect(page.getByRole('button', { name: 'Nanti dulu' })).toBeVisible()
+  const tangan = () => page.evaluate(() => { const d = (window as any).__dunia; return (d.__tangan ?? null) as unknown })
+  await page.evaluate(() => { const d = (window as any).__dunia, lama = d.opsi.onTangan; d.opsi.onTangan = (p: unknown) => { d.__tangan = p; lama(p) } })
+  await expect.poll(tangan, { timeout: 9_000, message: 'saat memungut, tangannya langsung membantu' }).not.toBeNull()
+  for (let i = 1; i <= 3; i++) { await page.evaluate(() => (window as any).__dunia.kegiatan.langkah()); await expect.poll(async () => (await misi(page)).diUnta).toBe(i) }
+  await expect.poll(async () => (await misi(page)).antar, { timeout: 12_000 }).toBe(true)
+  await page.keyboard.down('ArrowUp')
+  await expect.poll(async () => (await misi(page)).kegiatan, { timeout: 25_000, intervals: [120] }).toBe('kembali')
+  await page.keyboard.up('ArrowUp')
+  await expect.poll(async () => (await misi(page)).diTikar, { timeout: 12_000 }).toBe(3)
+  await page.evaluate(() => (window as any).__dunia.disentuh())
+  await page.waitForTimeout(8_000)
+  expect(await tangan()).toBeNull()
+  await expect.poll(tangan, { timeout: 12_000, message: 'kalau anak diam lama, tangannya tetap membantu' }).not.toBeNull()
+})
+test('unta musafir tidak tampak selama kisah, supaya tidak disangka unta yang dicari', async ({ page }) => {
+  await isiSimpanan(page, 3, 'kecil', 2)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' }).click()
+  await tungguBabak(page, 3)
+  const unta = () => page.evaluate(() => (window as any).__dunia.padang.rehat.unta.grup.visible as boolean), tenda = lapang.find((l) => l.nama === 'rehat')!
+  expect(await unta()).toBe(true)
+  for (const [no, jenis] of [[3, 'lembah'], [3, 'jejak'], [3, 'kitab'], [4, 'kitab'], [4, 'padang']] as const) {
+    await lompat(page, no, { dikerjakan: no })
+    await dekati(page, no)
+    const { dari, lihat, lebar } = await page.evaluate((jenis) => { const d = (window as any).__dunia; d.sorot(null); d.sorot(jenis, 1); const { dari, lihat } = d.pandang; return { dari: { x: dari.x as number, z: dari.z as number }, lihat: { x: lihat.x as number, z: lihat.z as number }, lebar: d.setengahLebar() as number } }, jenis)
+    await expect.poll(unta, { message: `${jenis} di kisah ${no + 1}` }).toBe(false)
+    // Di pandangan kitab, tendanya paling jauh hanya tampak kecil di tepi. Yang harus kosong adalah pandangan ke padang.
+    if (jenis === 'kitab') continue
+    const a = Math.atan2(lihat.x - dari.x, lihat.z - dari.z), b = Math.atan2(tenda.x - dari.x, tenda.z - dari.z)
+    expect(Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))), `tendanya di luar gambar ${jenis} di kisah ${no + 1}`).toBeGreaterThan(lebar)
+  }
+  await page.evaluate(() => (window as any).__dunia.sorot(null))
+  await expect.poll(unta).toBe(true)
+})
+for (const [id, selesai, u] of [['siwak', 1, 0.5], ['unta', 3, 0.23]] as const) test(`melihat dari dekat: ${LIHAT[id].judul}`, async ({ page }) => {
+  const masalah = awasi(page), kartu = page.getByRole('dialog', { name: LIHAT[id].judul }), lihat = page.getByRole('button', { name: 'Lihat dari dekat' }), ke = (u: number) => page.evaluate((u) => (window as any).__dunia.pindahKe(u), u)
+  await isiSimpanan(page, id === 'siwak' ? 0 : 3, 'kecil', 2)
+  await page.goto('/')
+  await page.locator('main').getByRole('button', { name: /Mulai perjalanan|Lanjutkan dari/ }).click()
+  await tungguBabak(page, id === 'siwak' ? 0 : 3)
+  await ke(u)
+  await page.waitForTimeout(600)
+  await expect(lihat, id === 'siwak' ? 'baru ditawarkan setelah kisah menggembala' : 'baru ditawarkan setelah kantungnya kembali').toHaveCount(0)
+  if (id === 'siwak') await lompat(page, 1)
+  else await sudahSinggah(page, 3)
+  await ke(u)
+  await lihat.click()
+  await expect(kartu.getByText(teksNarasi(LIHAT[id].ucap))).toBeVisible()
+  await expect(kartu.getByText(LIHAT[id].kutipan!.rujukan.label)).toBeVisible()
+  await page.waitForTimeout(1500)
+  if (id === 'unta') {
+    // Kalimatnya tentang telapak kakinya, jadi kakinya tidak boleh tertutup kartu.
+    const k = (await kartu.locator('> div').boundingBox())!, kaki = await page.evaluate(() => { const d = (window as any).__dunia, g = d.padang.rehat.unta.grup, V = d.pos.constructor; return [0.75, -0.65].map((z) => d.keLayar(g.localToWorld(new V(0, 0.05, z))) as { x: number; y: number; tampak: boolean }) })
+    for (const t of kaki) expect(t.tampak && !(t.x > k.x && t.x < k.x + k.width && t.y > k.y && t.y < k.y + k.height), JSON.stringify({ t, k })).toBe(true)
+    expect(await page.evaluate(() => (window as any).__dunia.warga.semua.some((a: any) => a.o.grup.visible))).toBe(false)
+  }
+  await kartu.getByRole('button', { name: 'Jalan lagi' }).click()
+  await expect(kartu).toHaveCount(0)
+  await expect(lihat, 'yang baru dilihat tidak ditawarkan lagi').toHaveCount(0)
+  expect(await page.evaluate(() => (window as any).__toko.getState().selesai)).toBe(selesai)
   expect(masalah).toEqual([])
 })
 for (const tunggang of [false, true]) test(`semua kitab bisa dicapai dari awal babaknya hanya dengan menahan panah atas, dilihat dari ${tunggang ? 'punggung unta' : 'belakang'}`, async ({ page }) => {

@@ -1,6 +1,6 @@
 # Naskah narator: tambahan Bab 2
 
-Naskah ini untuk pengisi suara. Ada 14 kalimat, nomor 213 sampai 226: delapan untuk narator dan enam untuk suara laki-laki. Isinya sudah disetujui pada 29 Desember 2026. Kegiatannya dibuat setelah rekamannya ada.
+Naskah ini untuk pengisi suara. Ada 14 kalimat, nomor 213 sampai 226: delapan untuk narator dan enam untuk suara laki-laki. Semuanya sudah direkam dan dipasang.
 
 Isinya satu kegiatan baru, yaitu mengembalikan kantung yang terjatuh, dan dua hal di jalan yang bisa dilihat dari dekat.
 
@@ -55,7 +55,7 @@ Pohonnya disebut "pohon siwak", bukan "pohon arak", karena kata "arak" di bahasa
 
 | Bagian | Dalil | Penjelasan ulama |
 |---|---|---|
-| Kenali wadah dan talinya, umumkan, lalu kembalikan (214, 223) | [Shahih al-Bukhari 2427](https://shamela.ws/book/1681/3849) dan [Shahih Muslim 1722](https://shamela.ws/book/1727/4438). Terjemahan dari [HadeethEnc 6048](https://hadeethenc.com/id/browse/hadith/6048) | An-Nawawi: ciri barangnya dikenali supaya diketahui siapa yang benar ketika menyebutkannya, [Syarah 12/21](https://shamela.ws/book/1711/2589) |
+| Kenali wadah dan talinya, umumkan, lalu kembalikan (214, 223) | [Shahih Muslim 1722](https://shamela.ws/book/1727/4442), juga [Shahih al-Bukhari 2427](https://shamela.ws/book/1681/3849). Yang tampil di kartu lafal Muslim, karena lafal itulah yang diterjemahkan di [HadeethEnc 6048](https://hadeethenc.com/id/browse/hadith/6048) | An-Nawawi: ciri barangnya dikenali supaya diketahui siapa yang benar ketika menyebutkannya, [Syarah 12/21](https://shamela.ws/book/1711/2589) |
 | Diserahkan kepada yang bisa menyebutkan cirinya (217–219) | [Shahih Muslim 1723](https://shamela.ws/book/1727/4448): kalau ada yang datang menyebutkan jumlah, wadah, dan talinya, berikanlah kepadanya | Abu Dawud menilai tambahan kalimat ini tidak terjaga. Ibnu Hajar menjawab bahwa tambahannya shahih, karena diriwayatkan juga oleh perawi lain, [Fathul Bari 5/78](https://shamela.ws/book/1673/2860) |
 | Buah siwak dan menggembala kambing (225) | [Shahih al-Bukhari 5453](https://shamela.ws/book/1681/8155), juga [3406](https://shamela.ws/book/1681/5285), dan [Shahih Muslim 2050](https://shamela.ws/book/1727/5283) | Ibnu Hajar: para sahabat bertanya begitu karena yang bisa membedakan buahnya biasanya penggembala kambing, [Fathul Bari 6/439](https://shamela.ws/book/1673/3633). Tempatnya, Marr azh-Zhahran, tidak sampai sehari perjalanan dari Makkah, [Syarah an-Nawawi 14/6](https://shamela.ws/book/1711/3043) |
 | Kayu siwak berasal dari pohon yang sama (225) | Bukan dari hadits di atas | An-Nawawi: dianjurkan bersiwak dengan kayu pohon *arak*, [Syarah 3/143](https://shamela.ws/book/1711/622) |
@@ -71,7 +71,7 @@ Jadi yang dilakukan pemain, yaitu menyerahkan setelah cirinya cocok, boleh menur
 Yang bukan dari hadits:
 
 - Musafir, ucapannya, dan ketiga kantungnya adalah ilustrasi untuk kegiatan.
-- Shahih al-Bukhari 2427 bukan bagian dari kisah masa muda beliau. Game menampilkannya sebagai pesan beliau di akhir kegiatan, terpisah dari kisah di Arafah.
+- Hadits barang temuan bukan bagian dari kisah masa muda beliau. Game menampilkannya sebagai pesan beliau di akhir kegiatan, terpisah dari kisah di Arafah.
 - Di dalam kegiatan, pemiliknya langsung ditemukan. Aturan mengumumkan selama setahun disampaikan di kalimat 223 dan di kartunya.
 
 Yang sengaja dihindari:

@@ -1,11 +1,13 @@
 import * as T from 'three'
 import { campur, pengacak } from './acak'
 import { benda, gabung, papanNama } from './benda'
-import { balok, matKayu, matPejal } from './bentang'
+import { balok, matKayu, matPejal, pohonSiwak } from './bentang'
 import { buatKambing } from './hewan'
 import { bahanJendela, pagarKandang, permukiman, redupkan, setempat, sumur } from './kampung'
-import { lapang, letakRumah } from './medan'
-import { buatKabah, type Tengara } from './tengara'
+import type { IdLihat } from '../data/lihat'
+import { lapang, letakRumah, letakSinggah } from './medan'
+import { buatRehat } from './musafir'
+import { buatKabah, type Lihat, type Tengara } from './tengara'
 
 export type Padang = ReturnType<typeof buatPadang>
 type Lapang = (typeof lapang)[number]
@@ -228,19 +230,35 @@ function kabahDibangun(l: Lapang, r: () => number): Tengara {
   return { grup, bingkai: kabah.bingkai, jadi: 1, sekaligus: true, bangun(k) { kabah.grup.visible = k > 0; batu.visible = !k } }
 }
 
-/** Isi ketiga babak di Bab 2: padang gembala dengan kandang dan timbangan, sekitar Ka'bah dengan dinding halaman yang rusak, dan padang yang luas. Semuanya ilustrasi. */
+/** Pohon siwak di tepi jalan, dan pandangan dekat ke tandan buahnya. */
+function tempatSiwak(l: Lapang, { grup }: Wadah): Lihat {
+  const t = setempat(l), pohon = pohonSiwak(), dekat = new T.Vector3(Math.sin(t.putar), 0.12, Math.cos(t.putar))
+  pohon.position.copy(t.titik(0, 0))
+  pohon.rotation.y = t.putar
+  grup.add(pohon)
+  return { tempat: { x: l.x, z: l.z }, jangkau: 16, bingkai: { pusat: t.titik(0, 0.6, 1.35), dari: dekat, lebar: 3.8, tinggi: 3.7 } }
+}
+
+/** Isi ketiga babak di Bab 2: padang gembala dengan kandang dan timbangan, sekitar Ka'bah dengan dinding halaman yang rusak, dan padang yang luas dengan tempat musafir beristirahat. Semuanya ilustrasi. */
 export function buatPadang() {
   const grup = new T.Group(), diam = new T.Group(), cahaya = bahanJendela(), r = pengacak(57), wadah = { grup, diam, r }
   const ada = <H>(nama: string, buat: (l: Lapang, w: Wadah) => H) => { const l = lapang.find((x) => x.nama === nama); return l && buat(l, wadah) }
   grup.add(permukiman(letakRumah(), cahaya, r))
   const gembala = ada('kandang', tempatKandang), timbangan = ada('timbangan', tempatTimbangan), dinding = ada('dinding', tempatDinding), tengara = ada('tengara', (l) => kabahDibangun(l, r))
   ada('sumur', (l) => { const s = sumur(); s.position.copy(setempat(l).titik(0, 0)); diam.add(s) })
+  const rehat = letakSinggah.length ? buatRehat(grup, diam) : undefined, lihat: Partial<Record<IdLihat, Lihat>> = {}, siwak = ada('siwak', tempatSiwak)
+  let tuntas = 0
+  // Kalimatnya menyebut beliau ﷺ menggembala kambing, jadi pohonnya baru bisa dilihat dari dekat setelah kisahnya didengar.
+  if (siwak) lihat.siwak = { ...siwak, ada: () => tuntas > 0 }
+  if (rehat) lihat.unta = rehat.lihatUnta
+  rehat?.setel(false)
   if (diam.children.length) grup.add(gabung(diam))
   if (tengara) grup.add(tengara.grup)
   return {
-    grup, gembala, timbangan, dinding, tengara,
+    grup, gembala, timbangan, dinding, tengara, rehat, lihat,
     /** Menyesuaikan padang dengan jumlah bacaan yang sudah selesai di babak ini. */
     setel(selesai: number) {
+      tuntas = selesai
       gembala?.setel(selesai > 0)
       timbangan?.setel(selesai > 1)
       dinding?.setel(selesai > 0)
@@ -249,6 +267,7 @@ export function buatPadang() {
       gembala?.kambing.forEach((k) => k.badan.gerak(jam))
       gembala?.gerbang.gerak(dt)
       timbangan?.neraca.gerak(dt)
+      rehat?.gerak(dt, jam)
       redupkan(cahaya, waktu)
     },
   }

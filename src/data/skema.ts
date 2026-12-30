@@ -40,7 +40,7 @@ export const Pos = z.strictObject({
    */
   adegan: z.array(z.enum(['karya', 'kitab', 'lembah', 'padang', 'jejak', 'kampung', 'gunung', 'warga', 'bahan', 'tengara'])).min(1),
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung', 'pungut']).optional(),
   /**
    * Kegiatannya dikerjakan di tempat lain, sebelum sampai di kitabnya. Selama itu yang tampil judul dan arah singgahannya, bukan judul bacaannya.
    * Kebaikan yang dilatih di sana punya hadits sendiri, dan pesannya selesai dulu sebelum kisah di kitabnya dimulai.
@@ -89,5 +89,5 @@ export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>
 export type Adegan = Pos['adegan'][number]
 export type Singgah = NonNullable<Pos['singgah']>
-/** 'antar' tidak bisa dipilih di data. Kegiatan itu selalu lanjutan dari 'kantung', setelah untanya sampai di rumah yang dituju. */
-export type JenisKegiatan = NonNullable<Pos['kegiatan']> | 'antar'
+/** 'antar' dan 'kembali' tidak bisa dipilih di data. Keduanya selalu lanjutan dari 'kantung' dan 'pungut', setelah untanya sampai di tempat yang dituju. Alurnya ada di singgah.ts. */
+export type JenisKegiatan = NonNullable<Pos['kegiatan']> | 'antar' | 'kembali'

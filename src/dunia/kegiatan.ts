@@ -23,6 +23,7 @@ import { lentera } from './kegiatanLentera'
 import { nasab } from './kegiatanNasab'
 import { penanda } from './kegiatanPenanda'
 import { perahu } from './kegiatanPerahu'
+import { kembali, pungut } from './kegiatanPungut'
 import { tanam } from './kegiatanTanam'
 import { teduh } from './kegiatanTeduh'
 import { timbang } from './kegiatanTimbang'
@@ -34,7 +35,7 @@ import type { Padang } from './padang'
 import type { Bunyi } from './suara'
 
 export type Maju = { isi: number; total: number; rincian?: { nama: string; isi: number; butuh: number }[]; label?: string; /** Tombol "Sudah pas" tampil. 'ajak' = berdenyut, karena jawabannya memang sudah pas. */ periksa?: 'biasa' | 'ajak' }
-export type Lapor = { maju(m: Maju): void; ucap(id: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; /** Menuliskan nama beliau ﷺ di atas kitab pos ini. */ nama(): void; selesai(): void }
+export type Lapor = { maju(m: Maju): void; /** lalu = kalimat yang menyusul setelah kalimat pertamanya terdengar sampai habis. */ ucap(id: IdNarasi, lalu?: IdNarasi): void; bunyi(b: Bunyi): void; waktu(t: number): void; /** Menuliskan nama beliau ﷺ di atas kitab pos ini. */ nama(): void; selesai(): void }
 export type Ctx = { tingkat: Tingkat; /** Layar tegak seperti HP. */ tegak: boolean; unta: Unta; /** Hanya ada di Bab 3. */ kemah?: Kemah; /** Hanya ada di Bab 1. */ kampung?: Kampung; /** Hanya ada di Bab 2. */ padang?: Padang; /** Hanya ada di Bab 4. */ makkah?: Makkah; /** Hanya ada di Bab 5. */ hijrah?: Hijrah; lapor: Lapor }
 /** Letak petunjuk tangan. Kalau `ke` diisi, tangan bergerak dari `dari` ke `ke`. 'periksa' = tombol "Sudah pas". */
 export type Isyarat = { dari: T.Vector3; ke?: T.Vector3 } | 'geser-atas' | 'periksa' | null
@@ -51,6 +52,10 @@ export interface Kegiatan {
   /** Pandangan ke hasil kegiatan saat kisahnya diceritakan, kalau berbeda dari bingkai terakhirnya. */
   kenang?(): Bingkai
   bantu: IdNarasi | null
+  /** Permintaan yang diulang setelah kalimat bantuannya, kalau pemain perlu mengingatnya untuk menjawab. */
+  ulangi?(): IdNarasi | undefined
+  /** Lamanya menunggu sebelum tangan petunjuk muncul, dalam detik. Diisi kalau tangannya menunjukkan jawabannya. */
+  sabar?: number
   perbarui(dt: number, jam: number): void
   tekan(sinar: T.Ray): void
   /** naik = gerak jari ke atas sejak kejadian sebelumnya, dalam bagian tinggi layar. */
@@ -270,4 +275,4 @@ function hening({ lapor }: Ctx): Kegiatan {
   }
 }
 
-export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam, ikat, penanda, teduh, bata, bagi, kantung, antar }
+export const buatKegiatan: Record<JenisKegiatan, (c: Ctx) => Kegiatan> = { fajar, bekal, usia, hening, kebaikan, jalan, cuci, nasab, lentera, kambing, giring, timbang, dinding, bukit, perahu, air, tanam, ikat, penanda, teduh, bata, bagi, kantung, antar, pungut, kembali }

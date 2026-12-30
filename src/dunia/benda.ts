@@ -260,6 +260,29 @@ export const benda = {
     const gantungan = new T.Mesh(new T.TorusGeometry(0.17, 0.016, 5, 14, Math.PI).rotateY(Math.PI / 2).translate(0, 0.69, -0.06), tali)
     return gabung(g.add(leher, gantungan))
   },
+  /**
+   * Kantung dari kain yang lehernya diikat tali. Kain dan warna talinya adalah ciri yang dikenali pemain, jadi talinya tebal dan pitanya selalu di sisi depan (+z).
+   * garis = warna garis kainnya. Kosong = polos.
+   */
+  kantungKain: (tali: string, garis?: string) => {
+    const putih = '#f4ecd9', isi = garis ? kain(putih, garis, 7) : mat(putih, { flatShading: false, side: T.DoubleSide }), simpul = mat(tali, { flatShading: false, roughness: 0.6 }), LEHER = 0.5
+    const profil = new T.SplineCurve([[0.02, 0], [0.17, 0.005], [0.27, 0.12], [0.28, 0.25], [0.2, 0.4], [0.092, LEHER], [0.13, 0.57], [0.2, 0.66]].map(([x, y]) => new T.Vector2(x, y))).getPoints(17).map((p) => p.set(Math.max(0, p.x), Math.max(0, p.y)))
+    const badan = new T.LatheGeometry(profil, 36), p = badan.getAttribute('position') as T.BufferAttribute
+    // Kainnya berkerut di sekitar ikatannya, dan perutnya sedikit tidak rata karena ada isinya.
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), dekat = Math.exp(-(((y - LEHER) / 0.17) ** 2)), k = 1 + 0.17 * dekat * Math.sin(a * 9) + 0.045 * (1 - dekat) * Math.sin(a * 2 + 1 + y * 5)
+      p.setXYZ(i, x * k, y + (y > 0.6 ? 0.022 * Math.sin(a * 9 + 0.6) : 0), z * k)
+    }
+    badan.computeVertexNormals()
+    const g = new T.Group().add(new T.Mesh(badan, isi)), taruh = (geo: T.BufferGeometry) => g.add(new T.Mesh(geo, simpul))
+    for (const y of [-0.03, 0.02]) taruh(new T.TorusGeometry(0.108, 0.03, 7, 20).rotateX(Math.PI / 2).translate(0, LEHER + y, 0))
+    taruh(new T.SphereGeometry(0.048, 10, 8).translate(0, LEHER, 0.15))
+    for (const s of [-1, 1]) {
+      taruh(new T.TorusGeometry(0.075, 0.021, 6, 16).scale(1.25, 0.78, 1).rotateZ(s * 0.35).translate(s * 0.115, LEHER + 0.035, 0.155))
+      taruh(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(0, LEHER, 0.15), new T.Vector3(s * 0.08, LEHER - 0.08, 0.23), new T.Vector3(s * 0.1, LEHER - 0.24, 0.29)), 6, 0.021, 6))
+    }
+    return gabung(g)
+  },
   /** Serumpun rumput idzkhir: batangnya tipis dan tegak (Fathul Bari 4/49). ikat = sudah dipotong dan diikat. */
   idzkhir: (ikat = false, benih = 0) => {
     const g = new T.Group(), warna = [mat('#b5ad62'), mat('#99a052'), mat('#cbbb78')]
