@@ -1,20 +1,25 @@
 import * as T from 'three'
 import { campur, jepit } from './acak'
 import { lingkaran } from './barang'
+import { gabung } from './benda'
+import { matKayu } from './bentang'
 import type { Ctx, Kegiatan } from './kegiatan'
 import { PELAMPUNG, rute, terhalang } from './pelayaran'
 
 const AKHIR = PELAMPUNG.length - 1
+/** Pelampung kayu yang dililit tali, dengan secarik kain di atasnya supaya terlihat dari jauh. */
 function pelampung() {
-  const g = new T.Group(), mat = (color: string) => new T.MeshStandardMaterial({ color, roughness: 0.6 })
-  const bola = new T.Mesh(new T.SphereGeometry(0.28, 18, 12), mat('#d9693a')), sabuk = new T.Mesh(new T.CylinderGeometry(0.262, 0.285, 0.1, 20), mat('#f6ecd6'))
-  const tiang = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.55, 6), mat('#5f3f26')), panji = new T.Mesh(new T.ConeGeometry(0.1, 0.28, 3).rotateZ(-Math.PI / 2).scale(1, 1, 0.25), mat('#fff6e2'))
-  sabuk.position.y = 0.08
-  tiang.position.y = 0.48
-  panji.position.set(0.14, 0.66, 0)
-  g.add(bola, sabuk, tiang, panji)
-  g.traverse((o) => { o.castShadow = true })
-  return g
+  const g = new T.Group(), kayu = matKayu('#a8703f'), tali = new T.MeshStandardMaterial({ color: '#ecdcb8', roughness: 1 }), kain = new T.MeshStandardMaterial({ color: '#d9693a', roughness: 1, side: T.DoubleSide })
+  const profil = new T.SplineCurve([[0.001, -0.24], [0.15, -0.22], [0.215, 0.02], [0.205, 0.22], [0.15, 0.32], [0.001, 0.335]].map(([x, y]) => new T.Vector2(x, y))).getPoints(14).map((p) => p.set(Math.max(0.001, p.x), p.y))
+  g.add(new T.Mesh(new T.LatheGeometry(profil, 20), kayu), new T.Mesh(new T.CylinderGeometry(0.017, 0.022, 0.62, 7).translate(0, 0.56, 0), kayu))
+  for (const [y, r] of [[0.075, 0.218], [0.235, 0.202], [0.34, 0.035]]) g.add(new T.Mesh(new T.TorusGeometry(r, 0.021, 6, 26).rotateX(Math.PI / 2).translate(0, y, 0), tali))
+  // Secarik kain yang tertiup angin, meruncing ke ujungnya.
+  const panji = new T.PlaneGeometry(0.34, 0.2, 7, 1).translate(0.17, 0, 0), p = panji.attributes.position
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.34; p.setXYZ(i, p.getX(i), 0.76 + p.getY(i) * (1 - u * 0.62) - u * 0.05, Math.sin(u * 7) * 0.035 * u) }
+  panji.computeVertexNormals()
+  g.add(new T.Mesh(panji, kain))
+  g.scale.setScalar(1.2)
+  return gabung(g)
 }
 
 /** Melayarkan perahu mainan ke seberang kolam. Bukan gambaran perahu di dalam hadits. */

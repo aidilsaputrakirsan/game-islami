@@ -87,7 +87,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-20-dibela-kisah',
-      adegan: ['kitab', 'kitab', 'kitab'],
+      adegan: ['lembah', 'lembaran', 'kitab'],
       catatan: 'Kisah ini hanya dibacakan, tanpa gambar kejadiannya dan tanpa permainan. Ka\'bah di dekat jalan digambar kosong, dan tempat kejadiannya tidak ditunjukkan. Abu Bakar menolong dengan mendorong orang itu menjauh, sambil membacakan ayat yang sekarang ada di surat Ghafir ayat 28.',
       tantangan: {
         jenis: 'pilih',
@@ -165,7 +165,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-44-air-kisah',
-      adegan: ['warga', 'warga', 'kitab'],
+      adegan: ['warga', 'kampung', 'kitab'],
       kegiatan: 'air',
       kuisBesar: true,
       catatan: 'Terjemahan di atas melewatkan Bani Hasyim, yang disebut di teks Arabnya. Lama boikot dan kisah lembaran yang dimakan rayap tidak diceritakan, karena tidak ada di hadits shahih ini. Membagi air hanya latihan berbagi dengan adil, bukan bagian dari hadits.',
@@ -207,7 +207,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-50-wafat-kisah',
-      adegan: ['kitab', 'kitab', 'kitab', 'lembah'],
+      adegan: ['kitab', 'lembaran', 'kitab', 'padang'],
       catatan: 'Kisah ini hanya dibacakan. Sesudah peristiwa ini turun surat al-Qashash ayat 56: hidayah ada di tangan Allah, bukan di tangan orang yang mengajak.',
       tantangan: {
         jenis: 'pilih',
@@ -243,7 +243,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-65-tanam-kisah',
-      adegan: ['lembah', 'kitab', 'kitab', 'karya'],
+      adegan: ['padang', 'lembah', 'kitab', 'karya'],
       kegiatan: 'tanam',
       kuisBesar: true,
       catatan: 'Hadits ini menyebut "hari Aqabah" dan nama Ibnu Abdi Yalil. Ibnu Hajar menyebutnya peristiwa Thaif bersama kaum Tsaqif, jadi ini bukan Bai\'at Aqabah. Menanam kurma hanya latihan bersabar dan berharap, bukan bagian dari hadits.',
@@ -286,7 +286,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-70-isra-kisah',
-      adegan: ['lembah', 'kitab', 'kitab', 'kitab'],
+      adegan: ['lembah', 'kitab', 'lembaran', 'kitab'],
       catatan: 'Kisah ini hanya dibacakan. Perjalanannya tidak digambarkan, dan bintang di langit hanya langit malam biasa. Tanggal kejadiannya diperselisihkan ulama, jadi tidak disebut.',
       tantangan: {
         jenis: 'pilih',
@@ -322,7 +322,7 @@ export const bab4: Bab = {
       }],
       status: 'shahih',
       kisah: 'b4-80-aqabah-kisah',
-      adegan: ['lembah', 'kitab', 'kampung', 'lembah'],
+      adegan: ['lembah', 'lembaran', 'kampung', 'kitab'],
       catatan: "Yang bercerita adalah Ka'ab bin Malik, seorang sahabat Anshar dari Madinah. Kisah ini hanya dibacakan, dan tempatnya tidak digambarkan.",
       tantangan: {
         jenis: 'pilih',

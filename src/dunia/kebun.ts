@@ -1,30 +1,67 @@
 import * as T from 'three'
-import { campur, hash, pengacak } from './acak'
+import { campur, halus, hash, pengacak } from './acak'
 import { butirKurma, gabung } from './benda'
 import { diLapang, hijau, lapang, letakPos, luar, terdekat, tinggi } from './medan'
 
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, ...lain })
 
+/** Anak daun yang berjajar di kiri dan kanan tulang pelepahnya. Sela-selanya tembus, jadi pelepahnya cukup beberapa segitiga. */
+let gambarPelepah: T.CanvasTexture | undefined
+function pelepah() {
+  if (gambarPelepah) return gambarPelepah
+  const L = 256, T0 = 128, k = document.createElement('canvas'), c = k.getContext('2d')!, r = pengacak(88)
+  k.width = L
+  k.height = T0
+  c.lineCap = 'round'
+  // Dasarnya hijau tembus pandang, supaya pinggir daunnya tidak berbingkai hitam.
+  c.fillStyle = 'rgba(190, 205, 140, 0.004)'
+  c.fillRect(0, 0, L, T0)
+  for (let i = 0; i < 58; i++) {
+    const x = 8 + (i / 58) * (L - 26), sisi = i % 2 ? 1 : -1, panjang = (T0 / 2 - 3) * (0.86 + r() * 0.14), maju = 24 + r() * 12, t = 0.72 + r() * 0.28
+    c.strokeStyle = `rgb(${205 * t}, ${222 * t}, ${150 * t})`
+    // Pangkalnya lebih lebar daripada ujungnya.
+    for (const [w, sampai] of [[2.6, 1], [4.6, 0.8], [5.8, 0.5]]) { c.lineWidth = w; c.beginPath(); c.moveTo(x, T0 / 2); c.quadraticCurveTo(x + maju * 0.3 * sampai, T0 / 2 + sisi * panjang * 0.55 * sampai, Math.min(L - 3, x + maju * sampai), T0 / 2 + sisi * panjang * sampai); c.stroke() }
+  }
+  c.strokeStyle = 'rgb(232, 226, 168)'
+  c.lineWidth = 5
+  c.beginPath()
+  c.moveTo(0, T0 / 2)
+  c.lineTo(L - 6, T0 / 2)
+  c.stroke()
+  return (gambarPelepah = Object.assign(new T.CanvasTexture(k), { colorSpace: T.SRGBColorSpace, anisotropy: 4 }))
+}
+const matDaun = (warna: string) => new T.MeshStandardMaterial({ color: warna, map: pelepah(), alphaTest: 0.36, side: T.DoubleSide, roughness: 0.9 })
+/** Ruas sebuah pelepah, dan segitiga yang menghubungkan ruas-ruasnya. Tiap ruas punya tiga titik: tepi kiri, tulang di tengah, dan tepi kanan. */
+const RUAS_DAUN = 6, SISI_DAUN = Array.from({ length: RUAS_DAUN }, (_, k) => [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4].map((n) => k * 3 + n)).flat()
+const UV_DAUN = Array.from({ length: RUAS_DAUN + 1 }, (_, k) => [0, 0.5, 1].flatMap((v) => [k / RUAS_DAUN, v])).flat()
+
+/** Batang kurma: bekas pangkal pelepah yang bersusun, jadi tiap ruasnya melebar ke atas. di = titik tengah batangnya, k dari 0 sampai 1. */
+function batangKurma(di: (k: number) => T.Vector3, ruas: number, jari: number, bahan: T.Material) {
+  const pos: number[] = [], idx: number[] = [], S = 8
+  for (let i = 0; i <= ruas * 2; i++) {
+    const u = Math.min(1, Math.ceil(i / 2) / ruas), p = di(u), r = jari * campur(1.12, 0.78, u) * (i % 2 ? 1.07 : 0.93)
+    for (let s = 0; s < S; s++) { const a = ((s + (Math.floor(i / 2) % 2) * 0.5) / S) * Math.PI * 2, w = r * (s % 2 ? 1 : 0.93); pos.push(p.x + Math.cos(a) * w, p.y + (i % 2 && s % 2 ? 0.02 : 0), p.z + Math.sin(a) * w) }
+    if (i) for (let s = 0; s < S; s++) { const a = (i - 1) * S + s, b = (i - 1) * S + ((s + 1) % S); idx.push(a, a + S, b, b, a + S, b + S) }
+  }
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(idx)
+  geo.computeVertexNormals()
+  return new T.Mesh(geo, bahan)
+}
+
 /** Pohon kurma. Alasnya di titik nol, dan tingginya sekitar `t` meter. */
 export function pohonKurma(t: number, benih: number, berbuah = true) {
-  const g = new T.Group(), r = pengacak(benih), batang = mat('#8a6a4a'), daun = mat('#6f8f3d', { side: T.DoubleSide }), muda = mat('#86a64a', { side: T.DoubleSide }), tangkai = mat('#e2b04a')
-  const condong = (r() - 0.5) * 0.5, RUAS = 7, di = (k: number) => new T.Vector3(condong * k * k * t * 0.32, k * t, 0)
-  for (let i = 0; i < RUAS; i++) {
-    const a = di(i / RUAS), b = di((i + 1) / RUAS), o = new T.Mesh(new T.CylinderGeometry(0.15 * campur(1.1, 0.8, i / RUAS), 0.12 * campur(1.1, 0.8, i / RUAS), a.distanceTo(b) * 1.04, 7), batang)
-    o.position.copy(a).lerp(b, 0.5)
-    o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize())
-    g.add(o)
-  }
-  const puncak = di(1), banyak = 13
+  const g = new T.Group(), r = pengacak(benih), daun = matDaun('#7d9c45'), muda = matDaun('#a3c05c'), tangkai = mat('#e2b04a')
+  const condong = (r() - 0.5) * 0.5, di = (k: number) => new T.Vector3(condong * k * k * t * 0.32, k * t, 0)
+  g.add(batangKurma(di, Math.round(t * 1.9), 0.15, mat('#93714e')))
+  const puncak = di(1), banyak = 14
   for (let i = 0; i < banyak; i++) {
     // Pelepah: bilah yang melengkung turun, dengan lipatan di tengahnya supaya tampak seperti atap.
-    const atas = i % 3 === 0, p = (atas ? 1.35 : 1.75) * (0.9 + r() * 0.25), naik = atas ? 0.95 : 0.42, pos: number[] = [], idx: number[] = [], N = 6
-    for (let k = 0; k <= N; k++) {
-      const u = k / N, x = p * u, y = p * (naik * u - (atas ? 0.85 : 0.95) * u * u), l = 0.24 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.12))
-      pos.push(x, y - l * 0.45, -l, x, y, 0, x, y - l * 0.45, l)
-      if (k < N) { const q = k * 3; idx.push(q, q + 1, q + 3, q + 1, q + 4, q + 3, q + 1, q + 2, q + 4, q + 2, q + 5, q + 4) }
+    const atas = i % 3 === 0, p = (atas ? 1.5 : 1.95) * (0.9 + r() * 0.25), naik = atas ? 0.95 : 0.46, pos: number[] = []
+    for (let k = 0; k <= RUAS_DAUN; k++) {
+      const u = k / RUAS_DAUN, x = p * u, y = p * (naik * u - (atas ? 0.85 : 0.98) * u * u), l = 0.36 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.13))
+      pos.push(x, y - l * 0.42, -l, x, y, 0, x, y - l * 0.42, l)
     }
-    const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(idx)
+    const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(UV_DAUN, 2)).setIndex(SISI_DAUN)
     geo.computeVertexNormals()
     const o = new T.Mesh(geo, atas ? muda : daun)
     o.position.copy(puncak)
@@ -44,6 +81,44 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
     }
   }
   return gabung(g)
+}
+
+/** Kurma yang baru ditanam. Mula-mula hanya satu tunas yang tegak, lalu pelepahnya terbuka satu per satu dari dalam. */
+export function kurmaMuda(benih: number) {
+  const r = pengacak(benih), N = 9, grup = new T.Group(), T1 = (RUAS_DAUN + 1) * 3, letak = new T.BufferAttribute(new Float32Array(N * T1 * 3), 3), uv = Array.from({ length: N }, () => UV_DAUN).flat()
+  const pelepah = Array.from({ length: N }, (_, i) => ({ arah: i * 2.4 + r() * 0.4, panjang: campur(1.35, 1.1, i / N) * (0.92 + r() * 0.16), buka: campur(0.62, 1.32, i / N), mulai: i * 0.075 }))
+  const geo = new T.BufferGeometry().setAttribute('position', letak).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setIndex(Array.from({ length: N }, (_, i) => SISI_DAUN.map((n) => n + i * T1)).flat())
+  const daun = new T.Mesh(geo, matDaun('#93b252')), batang = batangKurma((k) => new T.Vector3(0, k * 0.34, 0), 3, 0.11, mat('#93714e'))
+  daun.castShadow = daun.receiveShadow = batang.castShadow = batang.receiveShadow = true
+  daun.frustumCulled = false
+  grup.add(daun, batang)
+  return {
+    grup,
+    /** Sudah sejauh mana tumbuhnya. */
+    kini: 0,
+    /** k = 0 baru muncul dari tanah, 1 = semua pelepahnya terbuka. */
+    tumbuh(k: number) {
+      this.kini = k
+      grup.visible = k > 0
+      batang.scale.set(campur(0.35, 1, k), campur(0.12, 1, k), campur(0.35, 1, k))
+      const pangkal = 0.34 * campur(0.12, 1, k) - 0.05
+      pelepah.forEach(({ arah, panjang, buka, mulai }, i) => {
+        const g = halus(mulai, mulai + 0.38, k), rebah = buka * halus(mulai + 0.08, mulai + 0.4, k), cx = Math.cos(arah), cz = Math.sin(arah)
+        let x = 0.03, y = pangkal
+        for (let n = 0; n <= RUAS_DAUN; n++) {
+          // Miringnya bertambah ke arah ujung, jadi pelepahnya melengkung.
+          const u = n / RUAS_DAUN, m = rebah * (0.35 + u * 1.05), l = 0.21 * g * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.13)) * campur(0.35, 1, halus(0, 0.7, rebah))
+          if (n) { x += (Math.sin(m) * panjang * g) / RUAS_DAUN; y += (Math.cos(m) * panjang * g) / RUAS_DAUN }
+          const turun = l * 0.35 * Math.sin(m), a = (i * T1 + n * 3)
+          letak.setXYZ(a, cx * x + cz * l, y - turun, cz * x - cx * l)
+          letak.setXYZ(a + 1, cx * x, y, cz * x)
+          letak.setXYZ(a + 2, cx * x - cz * l, y - turun, cz * x + cx * l)
+        }
+      })
+      letak.needsUpdate = true
+      geo.computeVertexNormals()
+    },
+  }
 }
 
 /** Benar kalau titik ini menutupi pandangan ke pintu sebuah rumah. */

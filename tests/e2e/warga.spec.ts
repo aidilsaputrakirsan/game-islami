@@ -105,12 +105,19 @@ test('laki-laki dan perempuan menjawab salam dengan rekaman suaranya sendiri', a
 test('orang-orang menghilang selama kisah, dan hanya yang diam di rumah yang tampak di kalimat tentang orang Quraisy', async ({ page }) => {
   await masuk(page, 4, 3, 'kecil')
   await expect.poll(async () => (await tampak(page)).semua).toBeGreaterThan(5)
-  await page.evaluate(() => (window as any).__toko.setState((s: any) => ({ dikerjakan: s.selesai, panel: 'baca' })))
-  // Kalimat pertama dan kedua tentang orang Quraisy, sedangkan kalimat ketiga kembali ke kitabnya.
+  // Kecepatan baca yang sebenarnya, supaya kalimat pertamanya tidak lewat sebelum orangnya sempat muncul.
+  await page.evaluate(() => { (window as any).__lajuBaca = 1; (window as any).__toko.setState((s: any) => ({ dikerjakan: s.selesai, panel: 'baca' })) })
+  // Hanya kalimat pertama yang memperlihatkan orang Quraisy. Kalimat kedua memperlihatkan perkampungannya saja, dan yang ketiga kembali ke kitabnya.
   await expect.poll(() => tampak(page), { timeout: 6_000 }).toMatchObject({ lewat: 0, jalan: 0 })
   await expect.poll(async () => (await tampak(page)).semua).toBeGreaterThan(0)
-  await page.getByRole('button', { name: 'Kalimat 3' }).click()
-  await expect.poll(async () => (await tampak(page)).semua, { timeout: 6_000 }).toBe(0)
+  // Kalimat yang belum didengar belum bisa diketuk, jadi sisanya dibacakan cepat dulu.
+  await page.evaluate(() => { (window as any).__lajuBaca = 12 })
+  await expect(page.getByRole('button', { name: 'Kalimat 3' })).toBeEnabled({ timeout: 12_000 })
+  await page.evaluate(() => { (window as any).__lajuBaca = 1 })
+  for (const [n, gambar] of [[2, 'kampung'], [3, 'kitab']] as const) {
+    await page.getByRole('button', { name: `Kalimat ${n}` }).click()
+    await expect.poll(async () => ({ gambar: await page.evaluate(() => (window as any).__dunia.pandang?.jenis), semua: (await tampak(page)).semua }), { timeout: 6_000 }).toEqual({ gambar, semua: 0 })
+  }
   await page.keyboard.press('Escape')
   await expect.poll(async () => (await tampak(page)).semua, { timeout: 6_000 }).toBeGreaterThan(5)
 })

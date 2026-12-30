@@ -61,15 +61,16 @@ export const LETAK_SAPA: Record<NomorBab, { /** Babak tempat ia berada. Kosong =
   5: [{ babak: 2, u: 0.6, sisi: -6.4, hiasan: 'ikan' }, { babak: 3, u: 0.755, sisi: 5.8, hiasan: 'kurma' }],
 }
 /** Orang yang berjalan di tepi jalan: dari u, ke u, dan seberapa jauh dari tengah jalan. Selalu di sisi yang berseberangan dengan kitab. */
-const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana; teman?: NamaBusana }[]> = {
+export const PEJALAN: Record<NomorBab, { babak?: number; dari: number; ke: number; sisi: number; busana: NamaBusana; teman?: NamaBusana }[]> = {
   1: [{ dari: 0.14, ke: 0.28, sisi: 8.8, busana: 'gamisNila' }, { babak: 1, dari: 0.86, ke: 0.96, sisi: -8.8, busana: 'gembala' }],
   2: [{ dari: 0.14, ke: 0.26, sisi: -8.8, busana: 'ridaHijau' }, { babak: 1, dari: 0.74, ke: 0.9, sisi: 8.8, busana: 'gamisPutih' }, { babak: 2, dari: 0.5, ke: 0.62, sisi: 9, busana: 'gembala' }],
   // Di bawah Gunung Hira tidak ada pejalan, dan di lembahnya selalu berdua. Satu laki-laki yang berjalan sendirian di sana bisa disangka beliau ﷺ.
   3: [{ babak: 1, dari: 0.7, ke: 0.8, sisi: 8.8, busana: 'gembala', teman: 'gamisZaitun' }],
   4: [
-    { dari: 0.14, ke: 0.24, sisi: -8.6, busana: 'ridaMerah' }, { dari: 0.55, ke: 0.65, sisi: 8.8, busana: 'gembala' },
-    { babak: 1, dari: 0.08, ke: 0.18, sisi: -8.8, busana: 'gamisCokelat' }, { babak: 1, dari: 0.7, ke: 0.82, sisi: 8.8, busana: 'gamisNila' },
-    { babak: 2, dari: 0.62, ke: 0.74, sisi: -8.8, busana: 'gembala' },
+    // Di Makkah pejalannya juga selalu berdua, dengan alasan yang sama seperti di Bab 3.
+    { dari: 0.14, ke: 0.24, sisi: -8.6, busana: 'ridaMerah', teman: 'gamisZaitun' }, { dari: 0.55, ke: 0.65, sisi: 8.8, busana: 'gembala', teman: 'ridaHijau' },
+    { babak: 1, dari: 0.08, ke: 0.18, sisi: -8.8, busana: 'gamisCokelat', teman: 'ridaMerah' }, { babak: 1, dari: 0.7, ke: 0.82, sisi: 8.8, busana: 'gamisNila', teman: 'gembala' },
+    { babak: 2, dari: 0.62, ke: 0.74, sisi: -8.8, busana: 'gembala', teman: 'gamisCokelat' },
   ],
   5: [
     { dari: 0.22, ke: 0.36, sisi: 8.6, busana: 'gamisNila' }, { dari: 0.42, ke: 0.54, sisi: 8.8, busana: 'gembala' },
@@ -181,8 +182,10 @@ export function buatWarga(bab: NomorBab, { babak = 0, kemah, makkah, kampung, pa
     tambah('gamisZaitun', b, menghadap(b, titik(0, 2)), { duduk: true })
   }
   if (makkah?.kebun) {
-    const { titik } = makkah.kebun.tempat, c = titik(-5, -4.4)
+    // Suami istri yang merawat kebunnya. Satu atau dua laki-laki di kebun ini bisa disangka Rasulullah ﷺ, karena kisahnya tentang Thaif.
+    const { titik } = makkah.kebun.tempat, c = titik(-5, -4.4), e = titik(-6.3, -3.4)
     tambah('gamisCokelat', c, menghadap(c, titik(-3.7, -2.6)), { gaya: 'kerja' })
+    tambah('jilbabBata', e, menghadap(e, titik(-4.2, -3)), { gaya: 'kerja' })
   }
   if (hiasan.children.length) grup.add(gabung(hiasan))
   const letakIbu = kampung?.singgah?.ibu, ibu = letakIbu && tambah(PENDAMPING.kantung!.busana, letakIbu.tunggu, letakIbu.tunggu.arah, { gaya: 'simak' })

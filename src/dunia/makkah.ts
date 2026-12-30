@@ -1,17 +1,19 @@
 import * as T from 'three'
-import { pengacak } from './acak'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { campur, derau, halus, pengacak } from './acak'
 import { benda, gabung, isiMangkuk, kain, tenda } from './benda'
-import { matBatu, pahat, pohonBerduri } from './bentang'
+import { matAus, matBatu, matKayu, pahat, pohonBerduri, tumpulkan } from './bentang'
 import { buatKambing } from './hewan'
 import { bahanJendela, permukiman, redupkan, setempat, sumur } from './kampung'
-import { buatKebun, pohonKurma } from './kebun'
+import { buatKebun, kurmaMuda, pohonKurma } from './kebun'
 import { lapang, letakRumah } from './medan'
 import { KARANG, PELAMPUNG } from './pelayaran'
 import { buatKabah } from './tengara'
 
 export type Makkah = ReturnType<typeof buatMakkah>
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, ...lain })
-const AIR = { color: '#3d8ba0', roughness: 0.5, metalness: 0 }
+/** Air di kolam dan mangkuk. riak = rapatnya riak: makin kecil wadahnya, makin rapat riaknya. */
+const matAir = (riak: string, lain: T.MeshStandardMaterialParameters = {}) => { const m = new T.MeshStandardMaterial({ color: '#4b97a6', roughness: 0.32, userData: { tekstur: 'air' }, ...lain }); m.defines = { ...m.defines, RIAK: riak }; return m }
 /** Jari-jari permukaan kolam. */
 const KOLAM = 4.45
 /** Letak empat mangkuk di halaman, dan banyaknya takaran yang membuat mangkuk penuh. */
@@ -46,31 +48,53 @@ export function buatPerahu() {
   return o
 }
 
+/** Batu kali yang sudah membulat karena air. rinci = 1 untuk yang kecil, 2 untuk yang besar. */
+function batuKali(jari: number, rinci: number, benih: number) {
+  const g = new T.IcosahedronGeometry(1, rinci), p = g.attributes.position
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = (Math.abs(x) ** 2.7 + Math.abs(y) ** 2.7 + Math.abs(z) ** 2.7) ** (1 / 2.7), k = (jari / n) * (0.9 + 0.24 * derau(x * 1.7 + benih, y * 1.7 + z * 1.3 + benih))
+    p.setXYZ(i, x * k, y * k, z * k)
+  }
+  g.computeVertexNormals()
+  return tumpulkan(g, 0.92)
+}
 /** Kolam berbibir batu, dengan batu karang dan dermaga kecil di seberang. */
 function buatKolam(titik: ReturnType<typeof setempat>['titik'], muka: number, r: () => number) {
-  const grup = new T.Group(), diam = new T.Group(), n = 62, bibir = new T.InstancedMesh(pahat(new T.IcosahedronGeometry(0.42, 1), 0.2, 83), matBatu('#a68c74'), n), o = new T.Object3D()
+  // Batu tepinya batu kali: bulat, pipih, dan besarnya beragam. Yang besar berjajar rapat, dan yang kecil mengisi sela di luarnya.
+  const grup = new T.Group(), diam = new T.Group(), BESAR = 46, n = BESAR + 30, bibir = new T.InstancedMesh(batuKali(0.44, 1, 83), matAus('#ffffff'), n), o = new T.Object3D(), warna = new T.Color()
   for (let i = 0; i < n; i++) {
-    const a = ((i + r() * 0.4) / n) * Math.PI * 2, j = KOLAM + 0.12 + r() * 0.3, v = titik(Math.sin(a) * j, Math.cos(a) * j)
-    o.position.set(v.x, Math.min(muka + 0.02, v.y + 0.3), v.z)
-    o.rotation.set(r() * 3, r() * 6, r() * 3)
-    o.scale.set(1 + r() * 0.4, 0.8 + r() * 0.4, 1 + r() * 0.4)
+    const kecil = i >= BESAR, a = ((kecil ? (i - BESAR + r()) / (n - BESAR) : (i + r() * 0.35) / BESAR)) * Math.PI * 2, j = KOLAM + (kecil ? 0.62 + r() * 0.5 : 0.1 + r() * 0.2), v = titik(Math.sin(a) * j, Math.cos(a) * j), s = kecil ? 0.34 + r() * 0.3 : 0.92 + r() * 0.42
+    o.position.set(v.x, kecil ? v.y + 0.04 : Math.min(muka - 0.02, v.y + 0.2), v.z)
+    o.rotation.set((r() - 0.5) * 0.4, a + (r() - 0.5) * 0.9, (r() - 0.5) * 0.4)
+    o.scale.set(s * 1.12, s * (0.62 + r() * 0.3), s * (0.82 + r() * 0.25))
     o.updateMatrix()
     bibir.setMatrixAt(i, o.matrix)
+    bibir.setColorAt(i, warna.set(['#a98f77', '#98806b', '#b89d82', '#8f7a69'][Math.floor(r() * 4)]))
   }
   bibir.castShadow = bibir.receiveShadow = true
-  const air = new T.Mesh(new T.CircleGeometry(KOLAM + 0.25, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial(AIR))
+  // Di tepi dan di sekitar batunya dangkal, jadi warnanya lebih muda.
+  const cakram = new T.RingGeometry(0.01, KOLAM + 0.25, 44, 11).rotateX(-Math.PI / 2), pc = cakram.attributes.position, wc = new Float32Array(pc.count * 3), putar = titik(1, 0).sub(titik(0, 0)), arah = Math.atan2(-putar.z, putar.x)
+  cakram.rotateY(arah)
+  const batu = KARANG.map((k) => ({ p: titik(k.x, k.z).sub(titik(0, 0)), r: k.r }))
+  for (let i = 0; i < pc.count; i++) {
+    const x = pc.getX(i), z = pc.getZ(i), dalam = Math.min(halus(KOLAM, KOLAM - 2.3, Math.hypot(x, z)), ...batu.map((b) => halus(b.r * 0.8, b.r + 1, Math.hypot(x - b.p.x, z - b.p.z)))) * (0.88 + 0.12 * derau(x * 0.9 + 5, z * 0.9))
+    warna.set('#a3cdb9').lerp(new T.Color('#2f7d93'), dalam).toArray(wc, i * 3)
+  }
+  cakram.setAttribute('color', new T.BufferAttribute(wc, 3))
+  const air = new T.Mesh(cakram, matAir('2.1', { color: '#ffffff', vertexColors: true }))
   air.position.copy(titik(0, 0)).setY(muka)
   air.receiveShadow = true
   KARANG.forEach((k, i) => {
-    const b = new T.Mesh(pahat(new T.IcosahedronGeometry(1, 1), 0.36, 91 + i), matBatu('#8d7a6c'))
-    b.position.copy(titik(k.x, k.z)).setY(muka + 0.06)
-    b.scale.set(k.r, k.r * 0.85, k.r)
+    const b = new T.Mesh(batuKali(1, 2, 91 + i), matAus('#94806f'))
+    b.position.copy(titik(k.x, k.z)).setY(muka + 0.02)
+    b.scale.set(k.r * 1.04, k.r * 0.84, k.r * 0.98)
     b.rotation.y = i * 1.7
     diam.add(b)
   })
-  const ujung = PELAMPUNG[PELAMPUNG.length - 1], jauh = Math.hypot(ujung.x, ujung.z), kayu = mat('#7a5534'), dermaga = new T.Group()
-  for (let i = 0; i < 6; i++) { const p = new T.Mesh(new T.BoxGeometry(0.95, 0.07, 0.23), kayu); p.position.set(0, 0.2, i * 0.26); dermaga.add(p) }
-  for (const [x, z] of [[-0.42, 0], [0.42, 0], [-0.42, 1.3], [0.42, 1.3]]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.06, 0.75, 6), kayu); p.position.set(x, 0.05, z); dermaga.add(p) }
+  const ujung = PELAMPUNG[PELAMPUNG.length - 1], jauh = Math.hypot(ujung.x, ujung.z), kayu = matKayu('#8a6240'), dermaga = new T.Group()
+  // Papannya tidak sama panjang, dan sedikit miring.
+  for (let i = 0; i < 6; i++) { const p = new T.Mesh(new T.CapsuleGeometry(0.105, 0.78 + r() * 0.12, 2, 8).scale(1, 1, 0.42).rotateZ(Math.PI / 2), kayu); p.position.set((r() - 0.5) * 0.05, 0.2, i * 0.26); p.rotation.y = (r() - 0.5) * 0.08; dermaga.add(p) }
+  for (const [x, z] of [[-0.42, 0], [0.42, 0], [-0.42, 1.3], [0.42, 1.3]]) { const p = new T.Mesh(new T.CylinderGeometry(0.05, 0.065, 0.75, 9), kayu); p.position.set(x, 0.05, z); dermaga.add(p) }
   const bendera = benda.tiang()
   bendera.position.set(0.42, 0.2, 1.2)
   dermaga.add(bendera)
@@ -84,11 +108,11 @@ function buatKolam(titik: ReturnType<typeof setempat>['titik'], muka: number, r:
 
 /** Mangkuk yang isinya bisa naik sedikit demi sedikit. */
 function mangkukAir() {
-  const g = benda.mangkuk(), { o, isi } = isiMangkuk(new T.MeshStandardMaterial(AIR))
+  const g = benda.mangkuk(), { o, isi, muka } = isiMangkuk(matAir('9.0'))
   g.add(o)
   g.scale.setScalar(1.05)
   /** k = 0 kosong, 1 penuh. */
-  return { grup: g, isi }
+  return { grup: g, isi, muka: () => muka() * g.scale.y }
 }
 
 /** Bidang di sebuah tempat lapang yang bernama. */
@@ -171,6 +195,30 @@ function tempatHalaman({ grup, diam }: Wadah) {
   }
 }
 
+/** Lubang yang baru digali: cekungan tanah lembap, dengan tanah gembur menumpuk di sekelilingnya dan beberapa gumpal yang tercecer. */
+function lubangTanam(benih: number) {
+  const S = 34, R: [number, number, string][] = [[0, 0.05, '#4b3322'], [0.2, 0.05, '#4b3322'], [0.34, 0.08, '#5b402b'], [0.42, 0.17, '#77563a'], [0.5, 0.24, '#8c6846'], [0.6, 0.2, '#96714c'], [0.74, 0.07, '#a07b54'], [0.86, -0.08, '#a8845c']]
+  const pos: number[] = [], warna: number[] = [], idx: number[] = [], w = new T.Color()
+  R.forEach(([jari, naik, c], k) => {
+    for (let s = 0; s <= S; s++) {
+      const a = (s / S) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), d = derau(x * 2.2 + benih * 9 + 4, z * 2.2 + 4) - 0.5, j = jari * (1 + d * 0.16 * halus(1, 5, k)), y = naik + (k > 2 && k < 7 ? d * 0.09 + (derau(x * 4 + benih, z * 4) - 0.5) * 0.035 : 0)
+      pos.push(x * j, y, z * j)
+      w.set(c).multiplyScalar(0.92 + derau(x * 9 + k, z * 9 + benih) * 0.16).toArray(warna, warna.length)
+      if (k && s < S) { const q = (k - 1) * (S + 1) + s; idx.push(q, q + 1, q + S + 1, q + 1, q + S + 2, q + S + 1) }
+    }
+  })
+  const geo = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(warna, 3)).setIndex(idx)
+  geo.computeVertexNormals()
+  const semua = [geo.toNonIndexed()], r = pengacak(benih + 60)
+  for (let i = 0; i < 9; i++) {
+    const a = r() * Math.PI * 2, j = campur(0.55, 0.98, r()), b = 0.03 + r() * 0.045, o = tumpulkan(pahat(new T.IcosahedronGeometry(b, 1), b * 0.5, i + 7), 0.7).translate(Math.cos(a) * j, campur(0.2, 0, halus(0.55, 0.95, j)), Math.sin(a) * j)
+    w.set('#8f6b48').multiplyScalar(0.85 + r() * 0.3)
+    o.deleteAttribute('uv').setAttribute('color', new T.Float32BufferAttribute(Array.from({ length: o.attributes.position.count }, () => [w.r, w.g, w.b]).flat(), 3))
+    semua.push(o)
+  }
+  return mergeGeometries(semua)
+}
+
 /** Kebun kurma. Dua pohon mudanya ditanam sendiri oleh pemain. */
 function tempatKebun({ grup, diam }: Wadah) {
   const tempat = bidang('kebun')
@@ -178,19 +226,16 @@ function tempatKebun({ grup, diam }: Wadah) {
   const lubang = LUBANG.map((x) => tempat.titik(x, 0))
   // Alas barang dibuat rata di atas tanah yang paling tinggi, supaya tikarnya tidak tertembus.
   const alas = Math.max(...[-3, -1.5, 0, 1.5, 3].flatMap((x) => [1.2, 2, 2.9].map((z) => tempat.titik(x, z).y))) + 0.14
-  for (const v of lubang) {
-    const tepi = new T.Mesh(pahat(new T.TorusGeometry(0.44, 0.15, 6, 14).rotateX(Math.PI / 2), 0.07, 97), mat('#8f6a45')), dalam = new T.Mesh(new T.CircleGeometry(0.4, 14).rotateX(-Math.PI / 2), mat('#4a3322'))
-    tepi.position.copy(v).y += 0.05
-    dalam.position.copy(v).y += 0.07
-    diam.add(tepi, dalam)
-  }
+  const gali = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, userData: { tekstur: 'batu' } })
+  lubang.forEach((v, i) => { const o = new T.Mesh(lubangTanam(i), gali); o.position.copy(v); diam.add(o) })
   const tanaman = lubang.map((v, i) => {
-    const o = pohonKurma(1.9, 21 + i, false)
-    o.position.copy(v).y += 0.08
-    grup.add(o)
+    const o = kurmaMuda(21 + i)
+    o.grup.position.copy(v).y += 0.08
+    o.grup.rotation.y = i * 1.9
+    grup.add(o.grup)
     return o
   })
-  return { tempat, lubang, alas, tanaman, setel(jadi: boolean) { tanaman.forEach((o) => { o.visible = jadi; o.scale.setScalar(1) }) } }
+  return { tempat, lubang, alas, tanaman, setel(jadi: boolean) { tanaman.forEach((o) => o.tumbuh(jadi ? 1 : 0)) } }
 }
 
 /**

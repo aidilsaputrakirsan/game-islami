@@ -1143,7 +1143,7 @@ export class Dunia {
     const urut = [4.9, 7, 9.5, 12, 15].flatMap((n) => [-n, n]).map((n) => ke(diSamping(p.u + n / PANJANG, 0))).map((t) => ({ t, n: nilai(t) })).sort((a, b) => a.n - b.n).map(({ t }) => t)
     // Sudut yang bebas dari unta belum tentu bebas dari tenda. Jadi tempatnya dicoba bersama sudut kitab yang nanti benar-benar dipakai.
     const cocok = (t: ReturnType<typeof ke>) => { this.tepi = t; this.bingkaikan(this.bingkaiKitab(p, this.pilihSudut(p)), a, b); return this.sudutUnta(a, p, t) > luarGambar }
-    this.tepi = (this.kemah && urut.slice(0, 6).find(cocok)) || urut[0]
+    this.tepi = ((this.kemah || this.makkah) && urut.slice(0, 6).find(cocok)) || urut[0]
   }
   /** Benar kalau unta pemain masuk ke gambar. Unta itu milik pemain, jadi tidak ikut tersorot saat kisahnya menyebut perjalanan atau unta orang lain. */
   private untaMasuk(dari: T.Vector3, lihat: T.Vector3, u: { x: number; z: number } = this.tepi ?? this.pos) {
@@ -1176,6 +1176,7 @@ export class Dunia {
     const luarGambar = Math.max(0.75, this.setengahLebar()), unta = this.tepi ?? { x: this.pos.x, z: this.pos.z, arah: this.hadap }
     /** Titik-titik di sepanjang tali jemuran. Talinya terlalu tipis untuk garis pandang di bawah, jadi diperiksa menurut letaknya. */
     const tali = this.bekas.flatMap((g) => (g.userData.tali ?? []) as { x: number; z: number }[])
+    const rumah = letakRumah()
     const nilai = (geser: number) => {
       this.bingkaikan(this.bingkaiKitab(p, depan + geser), dari, lihat)
       const kx = p.x - dari.x, kz = p.z - dari.z, jauh = Math.hypot(kx, kz)
@@ -1191,9 +1192,11 @@ export class Dunia {
       this.sinar.far = Infinity
       // Unta di perkemahan dan batu penanda jalan boleh terlihat, asalkan tidak bertumpuk dengan nama di atas kitab. Kalau bertumpuk, namanya disembunyikan.
       return Math.min(this.sudutUnta(dari, p, unta), luarGambar, lain ? beda(lain) + 0.25 : 9) - Math.abs(geser) * 0.12 - (halang ? 2 : 0) - (jemuran ? 1 : 0) - (kemah && this.segarisUnta(kx, kz, kemah, kemah.hadap, dari) ? 1.5 : 0) - (ramai && beda(ramai, ramai.jari) < Math.atan(1.7 / jauh) ? 1 : 0)
+        // Rumah tidak boleh persis di belakang kitab dan nama beliau ﷺ. Makin dekat rumahnya, makin dihindari.
+        - Math.max(0, ...rumah.map((l) => (beda(l, 4.4) < Math.atan(1.8 / jauh) ? 0.95 * jepit(1.35 - Math.hypot(l.x - dari.x, l.z - dari.z) / 90, 0, 1) : 0)))
     }
     // Kitab di depan perkemahan dilihat dari samping, karena dari jalan tendanya selalu ada di belakang nama.
-    const sudut = kemah && Math.hypot(ramai!.x - p.x, ramai!.z - p.z) < 12 ? [...SUDUT_KITAB, 1.5, -1.5, 1.8, -1.8] : SUDUT_KITAB
+    const sudut = kemah && Math.hypot(ramai!.x - p.x, ramai!.z - p.z) < 12 ? [...SUDUT_KITAB, 1.5, -1.5, 1.8, -1.8] : this.makkah ? [...SUDUT_KITAB, 1.5, -1.5] : SUDUT_KITAB
     return depan + sudut.map((g) => [g, nilai(g)]).reduce((a, b) => (b[1] > a[1] + 0.01 ? b : a))[0]
   }
   /** Perpindahan yang jauh langsung dipotong, seperti di film. Kamera yang melesat jauh membuat pusing dan bisa menembus bukit. */

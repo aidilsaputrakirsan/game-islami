@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { campur, halus } from './acak'
-import { lingkaran, pancuran } from './barang'
+import { lingkaran, pancuran, riak } from './barang'
 import type { Ctx, Kegiatan } from './kegiatan'
 import { PENUH } from './makkah'
 import { papanAngka } from './padang'
@@ -19,7 +19,10 @@ export function air({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   letakKendi()
   const kanan = titik(1, 0).sub(titik(0, 0)).setY(0).normalize(), letak = mangkuk.map((m) => m.grup.position)
   const pancur = pancuran(), cincin = lingkaran(0.66)
-  grup.add(pancur.o, cincin)
+  // Riaknya mengikuti mangkuk yang sedang dituangi, lalu tenang lagi.
+  const alun = riak(0.4)
+  let beriak = 0
+  grup.add(pancur.o, cincin, alun.grup)
   if (!kecil) perlu.forEach((n, i) => { const p = papanAngka(n, 0, 0), a = new T.Group(); p.position.set(0, 0.2, 0.72); a.position.copy(letak[i]); a.rotation.y = putar; a.add(p); grup.add(a) })
   const lapori = () => lapor.maju({ isi: isi.filter((n, i) => n === perlu[i]).length, total: perlu.length })
   /** Mangkuk yang isinya paling tertinggal dari takarannya. */
@@ -71,8 +74,11 @@ export function air({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
       if (mengalir) {
         kendi.updateMatrixWorld()
         mulut.set(0.1, 0.78, 0).applyMatrix4(kendi.matrixWorld)
-        pancur.alir(mulut, letak[tuang].y + 0.14)
+        pancur.alir(mulut, letak[tuang].y + mangkuk[tuang].muka() + 0.01)
+        beriak = tuang
       }
+      alun.grup.position.copy(letak[beriak]).y += mangkuk[beriak].muka() + 0.012
+      alun.gerak(dt, mengalir ? 1 : 0)
       mangkuk.forEach((m, i) => {
         const mau = isi[i] + (i === tuang ? halus(0.42, 0.95, t) : 0)
         tinggi[i] = Math.max(tinggi[i], mau)

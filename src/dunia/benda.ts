@@ -98,7 +98,7 @@ export function isiMangkuk(m: T.Material) {
   o.receiveShadow = true
   const isi = (k: number) => { o.visible = k > 0.01; o.position.y = campur(0.09, 0.27, k); o.scale.setScalar(campur(0.2, 0.455, Math.sqrt(jepit(k, 0, 1)))) }
   isi(1)
-  return { o, isi }
+  return { o, isi, /** Tinggi permukaannya dari alas mangkuk. */ muka: () => o.position.y }
 }
 
 const KULIT_KURMA = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.46 })

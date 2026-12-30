@@ -411,8 +411,8 @@ const dekatKabah: Bentang = {
   alam(x, z) {
     const y = dataran(x, z) + bukitDi(x, z, 17, 13), r = kePusat('lembah', x, z)
     if (r > 30) return y
-    // Punggung bukit yang melingkari lembah kecilnya.
-    return campur(y, dataran(x, z) + 0.3 * fbm(x * 0.06, z * 0.06), halus(18, 10, r)) + 6.6 * Math.exp(-(((r - 14) / 3.3) ** 2)) * (1 + 0.3 * fbm(x * 0.12, z * 0.12))
+    // Punggung bukit yang melingkari lembah kecilnya. Puncaknya membulat dan landai, bukan bergerigi.
+    return campur(y, dataran(x, z) + 0.3 * fbm(x * 0.06, z * 0.06), halus(18, 10, r)) + 6.4 * Math.exp(-(Math.abs((r - 14) / 3.45) ** 2.7)) * (1 + 0.34 * fbm(x * 0.075, z * 0.075))
   },
   dasar: (x, z) => dataran(x, z),
   lereng: () => 8,

@@ -7,7 +7,7 @@ import { LIHAT } from '../src/data/lihat'
 import { kalimat, NARASI } from '../src/data/narasi'
 import { jawabSalam, PENDAMPING, perempuan, SALAM_DULU, SAPAAN, SUARA_WARGA, ucapanWarga } from '../src/data/warga'
 import { diJalur, diSamping, letakPos, pakaiMedan, PANJANG, terdekat } from '../src/dunia/medan'
-import { JARAK_SAPA, LETAK_SAPA } from '../src/dunia/warga'
+import { JARAK_SAPA, LETAK_SAPA, PEJALAN } from '../src/dunia/warga'
 
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(]\d+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
 const baca = (nama: string) => readFileSync(new URL(`../docs/naskah-narator-${nama}.md`, import.meta.url), 'utf8')
@@ -67,9 +67,12 @@ describe('ucapan warga', () => {
     for (const b of tambahan2) expect(SUARA_WARGA.has(b.id), b.id).toBe(b.peran === 'Laki-laki')
     for (const id of SUARA_WARGA) expect([...baris, ...ibu, ...musafir].map((b) => b.id)).toContain(id)
   })
+  it('di Bab 3 dan Bab 4 tidak ada laki-laki yang berjalan sendirian, supaya tidak ada yang bisa disangka Rasulullah ﷺ', () => {
+    for (const bab of [3, 4] as const) for (const p of PEJALAN[bab]) expect(p.teman, `Bab ${bab}, babak ${(p.babak ?? 0) + 1}`).toBeTruthy()
+  })
   it('orang hanya disorot saat kisahnya tentang penduduk Makkah atau orang Quraisy secara umum', () => {
     // Daftarnya ditulis tangan, supaya kalimat baru harus dibaca dulu sebelum boleh memperlihatkan orang.
-    const boleh = ['b2-14-giring-kisah 3', 'b4-14-bukit-kisah 3', 'b4-44-air-kisah 1', 'b4-44-air-kisah 2']
+    const boleh = ['b2-14-giring-kisah 3', 'b4-14-bukit-kisah 3', 'b4-44-air-kisah 1']
     const ada = DAFTAR_BAB.flatMap((n) => BAB[n].pos.flatMap((p) => p.adegan.flatMap((a, i) => (a === 'warga' ? [`${p.kisah} ${i + 1}`] : []))))
     expect(ada).toEqual(boleh)
     for (const b of boleh) { const [id, n] = b.split(' '); expect(kalimat(id as keyof typeof NARASI)[+n - 1], b).not.toMatch(/Khadijah|Abu Bakar|sahabat/) }

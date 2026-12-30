@@ -238,6 +238,44 @@ outgoingLight += pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0)
   }
 }
 
+/** Air yang tenang: riaknya dihitung di GPU, dan makin mendatar arah pandangnya, makin jelas langit yang terpantul di permukaannya. RIAK = rapatnya riak. */
+function pasangAir(m: T.MeshStandardMaterial, seragam: Seragam) {
+  m.customProgramCacheKey = () => 'air'
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, seragam)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+#ifdef HALUS
+varying vec3 vDunia;
+#endif`).replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef HALUS
+vDunia = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif`)
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+#ifdef HALUS
+varying vec3 vDunia; uniform float jam;
+${GLSL_LANGIT}
+#endif`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+#ifdef HALUS
+vec2 letakA = vDunia.xz * RIAK, riakA = vec2(0.0);
+riakA += vec2(0.8, 0.6) * cos(dot(letakA, vec2(0.8, 0.6)) + jam * 1.3);
+riakA += vec2(-0.5, 0.87) * cos(dot(letakA, vec2(-0.5, 0.87)) * 1.7 + jam * 1.7 + 1.3) * 0.8;
+riakA += vec2(0.3, -0.95) * cos(dot(letakA, vec2(0.3, -0.95)) * 2.9 + jam * 2.3 + sin(letakA.x * 0.7)) * 0.6;
+riakA += vec2(-0.97, -0.24) * cos(dot(letakA, vec2(-0.97, -0.24)) * 4.3 - jam * 2.9) * 0.4;
+normal = normalize(normal + (viewMatrix * vec4(riakA.x, 0.0, riakA.y, 0.0)).xyz * 0.055);
+#endif`)
+      .replace('#include <opaque_fragment>', `#ifdef HALUS
+vec3 pandangA = normalize(vDunia - cameraPosition), mukaA = inverseTransformDirection(normal, viewMatrix), pantulA = reflect(pandangA, mukaA);
+pantulA.y = abs(pantulA.y);
+float tepiA = 0.05 + 0.95 * pow(1.0 - saturate(dot(-pandangA, mukaA)), 4.0);
+outgoingLight = mix(outgoingLight, warnaLangit(pantulA), tepiA * 0.75) + sinar * pow(max(dot(pantulA, arah), 0.0), 260.0) * 1.6;
+#endif
+#include <opaque_fragment>`)
+      .replace('#include <fog_fragment>', KABUT)
+  }
+}
+
 /** Debu yang melayang terbawa angin di sekitar pemain. Seluruh gerakannya dihitung di GPU. */
 function buatDebu(banyak: number, jam: { value: unknown }, siang: { value: unknown }) {
   const r = pengacak(404), kabut = 12, letak = new Float32Array((banyak + kabut) * 3), ukuran = new Float32Array(banyak + kabut)
@@ -297,6 +335,7 @@ export function buatHalus(adegan: T.Scene, langit: Seragam, kecil: boolean) {
     if (bahan.has(m)) return
     bahan.add(m)
     if (ikut(m)) { const jenis = m.userData.tekstur as JenisKulit; pasangKulit(m, { ...langit, petaBulu: petaKulit[KULIT[jenis].peta] }, jenis) }
+    else if (m.userData.tekstur === 'air') pasangAir(m, langit)
     else pasangTekstur(m, { ...langit, ...peta, hembus }, m.userData.tekstur)
   }
   const nyalakan = (m: T.MeshStandardMaterial, ya: boolean) => { const { HALUS: _, ...lain } = m.defines ?? {}; m.defines = ya ? { ...lain, HALUS: '' } : lain; m.needsUpdate = true }

@@ -35,8 +35,10 @@ export function bukit({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   // Kamera berangkat dari kaki bukit, melewati punggungnya, lalu memandang ke lembah di bawah.
   const kaki = titik(0, 14.5).setY(titik(0, 24).y + 3.4), dasar = titik(0, -1.9, 0.5), arah = titik(0, 9).sub(titik(0, 0)).setY(0).normalize(), tunggu = titik(-6, 27)
   const pandang = (k: number) => {
-    const e = halus(0, 1, k)
-    return { pusat: new T.Vector3().lerpVectors(kaki, dasar, e), dari: arah.clone().setY(campur(0.1, tegak ? 1.1 : 0.9, e)), lebar: tegak ? campur(11, 10, e) : campur(12, 12.5, e), tinggi: campur(12, tegak ? 13 : 11, e) }
+    // Di tengah jalan kameranya naik lebih tinggi, supaya punggung bukitnya terlihat utuh di bawah dan tidak memenuhi layar.
+    const e = halus(0, 1, k), pusat = new T.Vector3().lerpVectors(kaki, dasar, e)
+    pusat.y += Math.sin(Math.PI * e) * (tegak ? 3 : 8.5)
+    return { pusat, dari: arah.clone().setY(campur(0.1, tegak ? 1.1 : 0.9, e)), lebar: tegak ? campur(11, 10, e) : campur(12, 12.5, e), tinggi: campur(12, tegak ? 13 : 11, e) }
   }
   lapori()
   return {
@@ -44,6 +46,8 @@ export function bukit({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
     barang,
     parkir: { x: tunggu.x, z: tunggu.z, arah: putar + 2.4 },
     bingkai: () => pandang(kini),
+    // Selama kisahnya, lembahnya dilihat dari sedikit lebih jauh, supaya isinya tidak tertutup kartu.
+    kenang() { const b = pandang(1); return tegak ? b : { ...b, lebar: b.lebar * 1.2, tinggi: b.tinggi * 1.2 } },
     get bantu() { return atas ? ('b4-13-bukit-cari' as const) : ('b4-12-bukit-bantu' as const) },
     perbarui(dt, jam) {
       kini += (mau - kini) * (1 - Math.exp(-dt * 2.6))

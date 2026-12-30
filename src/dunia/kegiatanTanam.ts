@@ -1,32 +1,38 @@
 import * as T from 'three'
 import { sedangBicara } from '../narator'
-import { halus } from './acak'
+import { campur, derau, halus, jepit } from './acak'
 import { Barang, type Butir, lingkaran, pancuran } from './barang'
 import { benda } from './benda'
-import { pahat } from './bentang'
+import { pahat, tumpulkan } from './bentang'
 import type { Ctx, Kegiatan } from './kegiatan'
 
 type Jenis = 'biji' | 'tanah' | 'air'
 const mat = (color: string) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: 1 })
 const bayang = (g: T.Group) => { g.traverse((o) => { if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = true }); return g }
-/** Biji kurma yang mulai bertunas, dibuat jauh lebih besar dari aslinya supaya mudah disentuh. Warnanya krem dan kedua ujungnya runcing, supaya jelas bahwa ini biji. */
+/** Biji kurma yang mulai bertunas, dibuat jauh lebih besar dari aslinya supaya mudah disentuh. Ramping, berwarna madu muda, dengan alur memanjang dan satu tunas runcing seperti kecambah kurma sungguhan. */
 const biji = () => {
-  const kulit = new T.SphereGeometry(0.17, 12, 8), p = kulit.attributes.position, g = new T.Group(), daun = mat('#7fa83c')
-  for (let i = 0; i < p.count; i++) { const t = p.getX(i) / 0.17, l = 1 - 0.45 * Math.abs(t) ** 1.6; p.setXYZ(i, p.getX(i) * 2, p.getY(i) * l, p.getZ(i) * l) }
-  kulit.computeVertexNormals()
-  const batang = new T.Mesh(new T.CylinderGeometry(0.018, 0.026, 0.2, 5).translate(0, 0.1, 0), daun)
-  g.add(new T.Mesh(kulit.translate(0, 0.16, 0), mat('#ecd3a0')), new T.Mesh(new T.SphereGeometry(0.1, 8, 5).scale(2.3, 0.18, 0.16).translate(0, 0.316, 0.035), mat('#c49a5e')))
-  batang.position.set(0.04, 0.3, -0.03)
-  g.add(batang)
-  for (const s of [-1, 1]) {
-    const d = new T.Mesh(new T.ConeGeometry(0.06, 0.24, 4).scale(1, 1, 0.3).translate(0, 0.12, 0), daun)
-    d.position.set(0.04, 0.48, -0.03)
-    d.rotation.z = -0.75 * s
-    g.add(d)
+  const P = 0.36, kulit = new T.SphereGeometry(1, 26, 18).rotateZ(Math.PI / 2), p = kulit.attributes.position, warna = new Float32Array(p.count * 3), w = new T.Color(), g = new T.Group()
+  for (let i = 0; i < p.count; i++) {
+    const t = p.getX(i), badan = (1 - 0.3 * Math.abs(t) ** 2.6) * 0.135, z = p.getZ(i), y = p.getY(i), sela = y > 0 ? Math.exp(-((z / 0.2) ** 2)) * (1 - Math.abs(t) ** 6) : 0
+    p.setXYZ(i, t * P, y * badan * (1 - 0.5 * sela), z * badan * 1.06)
+    w.set('#cf9f5f').lerp(new T.Color('#8a5c33'), Math.min(1, sela * 0.95 + 0.25 * Math.abs(t) ** 5)).multiplyScalar(0.92 + derau(t * 9 + 3, z * 6) * 0.16).toArray(warna, i * 3)
   }
+  kulit.setAttribute('color', new T.BufferAttribute(warna, 3))
+  kulit.computeVertexNormals()
+  g.add(new T.Mesh(kulit.translate(0, 0.14, 0), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 })))
+  // Tunasnya satu helai yang menggulung, dan akarnya kecil di ujung yang lain.
+  const helai = (titik: [number, number, number][], jari: number, warna: string) => {
+    const c = new T.CatmullRomCurve3(titik.map((q) => new T.Vector3(...q))), o = new T.TubeGeometry(c, 14, jari, 8), q = o.attributes.position, tengah = new T.Vector3()
+    for (let i = 0; i < q.count; i++) { const u = Math.floor(i / 9) / 14; c.getPointAt(u, tengah); const s = Math.sin(Math.PI * Math.min(1, 0.3 + u * 0.7)) ** 0.7; q.setXYZ(i, campur(tengah.x, q.getX(i), s), campur(tengah.y, q.getY(i), s), campur(tengah.z, q.getZ(i), s)) }
+    o.computeVertexNormals()
+    g.add(new T.Mesh(o, new T.MeshStandardMaterial({ color: warna, roughness: 0.7 })))
+  }
+  helai([[0.12, 0.24, 0], [0.16, 0.36, 0.01], [0.15, 0.5, 0.02], [0.2, 0.7, 0.02]], 0.03, '#8fb548')
+  helai([[-0.32, 0.13, 0], [-0.42, 0.1, 0.03], [-0.47, 0.03, 0.05]], 0.018, '#f1e3c4')
   return bayang(g)
 }
-const gundukan = (r: number, benih: number) => new T.Mesh(pahat(new T.SphereGeometry(r, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1), 0.06, benih), mat('#7d5836'))
+/** Tanah gembur yang ditumpuk. Permukaannya bergumpal, tetapi tidak bersudut tajam. */
+const gundukan = (r: number, benih: number) => new T.Mesh(tumpulkan(pahat(new T.SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1), 0.055, benih), 0.65), new T.MeshStandardMaterial({ color: '#7d5836', roughness: 1 }))
 const tanah = () => { const isi = gundukan(0.35, 31); isi.position.y = 0.3; return bayang(new T.Group().add(new T.Mesh(new T.CylinderGeometry(0.4, 0.29, 0.34, 11).translate(0, 0.17, 0), mat('#c79a55')), isi)) }
 const BUAT: Record<Jenis, () => T.Group> = { biji, tanah, air: benda.air }
 
@@ -38,7 +44,7 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
   const { tempat: { titik, putar }, lubang, alas: alasKebun, tanaman } = ada!.kebun!, kecil = tingkat === 'kecil'
   const URUT: Jenis[] = kecil ? ['biji', 'air'] : ['biji', 'tanah', 'air'], daftar: Jenis[] = kecil ? ['biji', 'air', 'biji', 'air'] : ['air', 'biji', 'tanah', 'biji', 'air', 'tanah']
   let ke = 0, sampai = 0, tumbuh = -1, usai = false
-  tanaman.forEach((o) => { o.visible = false })
+  tanaman.forEach((o) => o.tumbuh(0))
   const grup = new T.Group(), basah = lubang.map((v, i) => { const o = gundukan(0.46, 60 + i); o.position.copy(v).y += 0.04; o.visible = false; o.receiveShadow = true; grup.add(o); return o })
   const lapori = () => lapor.maju({ isi: sampai, total: daftar.length, rincian: kecil ? undefined : URUT.map((j) => ({ nama: { biji: 'Biji', tanah: 'Tanah', air: 'Air' }[j], isi: barang.semua.filter((b) => b.jenis === j && b.keadaan === 'jadi').length, butuh: 2 })) })
   /** Lubang yang sedang dikerjakan. Satu lubang dituntaskan dulu, baru pindah ke lubang berikutnya. */
@@ -116,7 +122,8 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
       }
       if (tumbuh >= 0 && !usai) {
         tumbuh += dt
-        tanaman.forEach((o, i) => { const k = halus(0.6 + i * 0.5, 5 + i * 0.4, tumbuh); o.visible = k > 0; o.scale.setScalar(Math.max(0.02, k)) })
+        // Setelah terbuka semua, pelepahnya tidak perlu dihitung lagi.
+        if (tumbuh < 6.5) tanaman.forEach((o, i) => o.tumbuh(jepit((tumbuh - 0.6 - i * 0.4) / 4.6, 0, 1)))
         // Kalimat naratornya didengarkan sampai selesai, supaya menunggunya terasa.
         if (tumbuh > 5.8 && (!sedangBicara() || tumbuh > 12)) { usai = true; lapor.selesai() }
       }

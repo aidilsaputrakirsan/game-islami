@@ -129,6 +129,8 @@ Kegiatannya melatih akhlak dari [Shahih Muslim 35](https://shamela.ws/book/1727/
 
 Tiap kalimat di Bab 3 punya gambar yang berbeda. Gua Hira diperlihatkan dari luar, dan kalimat tentang ayat yang turun atau penjelasan sebuah kata memakai kitab dari dekat (`lembaran`). Halaman kitabnya kosong dengan bingkai emas, karena tulisannya sengaja tidak ditiru. Kalau kartu kisahnya tinggi, seperti kisah Khadijah di HP tegak, gambarnya dinaikkan supaya kitabnya tidak tertutup.
 
+Di semua bab, sudut kamera kisah dipilih supaya tidak ada rumah persis di belakang kitab dan nama beliau ﷺ. Tanpa aturan ini, rumahnya bisa disangka rumah beliau.
+
 ### Kegiatan di Bab 4
 
 | Pos | Yang dikerjakan pemain | Kaitan dengan hadits |
@@ -154,6 +156,12 @@ Bab ini terbagi menjadi empat babak dengan pola yang sama seperti Bab 5, dan tia
 | Malam di lembah | Isra dan Mi'raj, Bai'at Aqabah | Malam, lalu fajar di akhir bab | Lembah dan rumah yang menyala lampunya |
 
 Jarak ke tiap kitab sekitar 12 sampai 13 detik. Malam mendapat babak sendiri karena kedua haditsnya menyebut malam, dan kisah Thaif sebelumnya tidak ikut gelap. Kebunnya hanya tempat latihan menanam, bukan gambaran kota Thaif. Ka'bah tidak dijadikan gambar kisah di bab ini, jadi hanya terlihat di jalan.
+
+#### Gambar dan orang di Bab 4
+
+- **Mendaki bukit.** Kameranya ikut naik melewati punggung bukit, lalu menghadap ke lembah. Dulu kameranya menempel di batu, terutama di laptop.
+- **Gambar kisah** dibedakan di hampir semua kalimat. Kisah yang tempatnya sengaja tidak ditunjukkan memakai kitab dari dekat, lembah, atau perkampungan.
+- **Tidak ada laki-laki sendirian tanpa keterangan.** Pejalan di Bab 3 dan Bab 4 selalu berdua, dan orang yang bisa disapa punya label pekerjaannya. Kebunnya dirawat suami istri, karena kisah di dekatnya tentang Thaif, dan satu atau dua laki-laki di kebun itu bisa disangka Rasulullah ﷺ. Di misi menanam, orang yang duduk di dekat lubang diberi label "Petani kurma".
 
 ### Kegiatan di Bab 5
 
@@ -416,6 +424,8 @@ Kulitnya dihitung sekali oleh `scripts/pahat-unta.mjs` dan disimpan di `src/duni
 - **Tanah dan gunung** tidak lagi bersudut segitiga. Lekukannya halus, celahnya lebih gelap, dan retakan batunya mengikuti lereng.
 - **Batu** di dekat jalan lebih bulat, sedangkan batu yang jauh di gunung dibuat lebih sederhana.
 - **Pohon berduri dan semak** berdaun dari ranting-ranting kecil, bukan gumpalan polos.
+- **Pohon kurma** punya pelepah dengan anak daun, batang beruas bekas pelepah, dan tandan buah. Pohon yang ditanam pemain tumbuh dengan pelepah yang terbuka satu per satu. Pohon di Madinah memakai bentuk yang sama.
+- **Air** di kolam dan mangkuk Bab 4 beriak, memantulkan warna langit, dan berkilau terkena matahari. Riaknya dihitung di kartu grafis, jadi hampir tidak menambah beban. Kolamnya bertepi batu, dangkal di pinggir, dan punya dermaga kayu kecil.
 - **Mangkuk, kendi, tempayan, nampan, dan lentera** dibulatkan. Isi mangkuk bisa berkurang mengikuti lekuk dindingnya.
 - **Bunyi** langkah unta, embikan, tegukan, dan api lentera dihitung di perangkat seperti bunyi ketukan, tanpa berkas dan tanpa nada musik. Langkah unta tidak berbunyi selama kisah diceritakan.
 
@@ -593,11 +603,11 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 581 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
-- 359 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 595 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
+- 367 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 435 ribu segitiga di ukuran HP. Bab 4 sampai 375 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
+- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 445 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
 - Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan, dan di HP tegak juga hanya dengan mengetuk tempat yang ditunjuk gambar tangan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.

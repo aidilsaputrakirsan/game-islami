@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
+import { awalBabak, babakKe } from '../../src/data/bab'
 import { bab4 } from '../../src/data/bab4'
+import { letakRumah, pakaiMedan, tinggi } from '../../src/dunia/medan'
 import { PELAMPUNG, terhalang } from '../../src/dunia/pelayaran'
 import { awasi, dekati, dorongLurus, isiSimpanan, jalan, jari, jawab, jedaGambar, kelilingi, kerjakan, lanjut, letakBarang, lompat, tungguBabak } from './bantu'
 
@@ -133,7 +135,7 @@ test('remaja: air tidak bisa dituang sebelum bijinya ditanam, dan pohonnya tumbu
   expect(await maju(page)).toBe(0)
   const selesai = kerjakan(page, j, 'geser')
   await expect(page.getByText('Pohon tidak langsung tinggi')).toBeVisible({ timeout: 30_000 })
-  const besar = () => page.evaluate(() => (window as any).__dunia.makkah.kebun.tanaman[0].scale.x as number)
+  const besar = () => page.evaluate(() => (window as any).__dunia.makkah.kebun.tanaman[0].kini as number)
   expect(await besar()).toBeLessThan(0.6)
   await selesai
   expect(await besar()).toBe(1)
@@ -146,7 +148,7 @@ test('dunia Bab 4 mengikuti kemajuan di tiap babak, dan kegiatan yang dibatalkan
   await mulai(page, 1, 'kecil')
   const isi = () => page.evaluate(() => {
     const { lembah, halaman, kebun } = (window as any).__dunia.makkah
-    return { bendera: lembah?.temuan.filter((t: any) => t.bendera.visible).length, mangkuk: halaman?.mangkuk.filter((x: any) => x.grup.children[1].visible).length, pohon: kebun?.tanaman.filter((o: any) => o.visible).length }
+    return { bendera: lembah?.temuan.filter((t: any) => t.bendera.visible).length, mangkuk: halaman?.mangkuk.filter((x: any) => x.grup.children[1].visible).length, pohon: kebun?.tanaman.filter((o: any) => o.grup.visible).length }
   })
   const perahu = (n: number) => page.evaluate((p) => { const { kolam } = (window as any).__dunia.makkah; return kolam.perahu.position.distanceTo(kolam.diAir(p)) < 0.1 }, PELAMPUNG[n])
   await expect.poll(isi).toEqual({ bendera: 5 })
@@ -162,6 +164,34 @@ test('dunia Bab 4 mengikuti kemajuan di tiap babak, dan kegiatan yang dibatalkan
   await page.getByRole('button', { name: 'Nanti dulu' }).click()
   expect(await perahu(0)).toBe(true)
   expect(await isi()).toEqual({ mangkuk: 0 })
+})
+test('kamera melewati punggung bukit dari atas, tidak menempel di batunya', async ({ page }) => {
+  await mulai(page, 0, 'kecil')
+  const jejak = await page.evaluate(async () => {
+    const d = (window as any).__dunia, o: number[][] = []
+    d.mulaiKegiatan('bukit', 'kecil')
+    for (let i = 0; i < 400 && d.kegiatan.bantu !== 'b4-13-bukit-cari'; i++) { if (i > 60 && i % 25 === 0) d.kegiatan.langkah(); await new Promise((r) => requestAnimationFrame(r)); if (i > 60) o.push(d.kamera.position.toArray()) }
+    return { o, sampai: d.kegiatan.bantu === 'b4-13-bukit-cari' }
+  })
+  pakaiMedan(4, 0)
+  expect(jejak.sampai).toBe(true)
+  expect(Math.min(...jejak.o.map(([x, y, z]) => y - tinggi(x, z))), 'jarak terdekat kamera ke tanah').toBeGreaterThan(2.5)
+})
+test('selama kisah, tidak ada rumah persis di belakang kitab dan nama beliau ﷺ', async ({ page }) => {
+  await mulai(page, 0, 'kecil')
+  for (let no = 0; no < bab4.pos.length; no++) {
+    const b = babakKe(4, no)
+    if (no) await lompat(page, no)
+    const { dari, kitab } = await page.evaluate((n) => { const d = (window as any).__dunia; d.sorot('kitab'); const p = d.penanda[n].grup.position, q = d.pandang.dari; d.sorot(null); return { dari: { x: q.x, z: q.z }, kitab: { x: p.x, z: p.z } } }, no - awalBabak(4, b))
+    pakaiMedan(4, b)
+    const kx = kitab.x - dari.x, kz = kitab.z - dari.z, jauh = Math.hypot(kx, kz)
+    for (const l of letakRumah()) {
+      const x = l.x - dari.x, z = l.z - dari.z, d = Math.hypot(x, z)
+      if (d > 60) continue
+      // Tengah rumahnya setidaknya sejauh separuh lebar rumah dan separuh lebar namanya.
+      expect(Math.abs(Math.atan2(x * kz - z * kx, x * kx + z * kz)), `kitab ${no + 1}, rumah sejauh ${Math.round(d)} m`).toBeGreaterThan(Math.atan(3.4 / d) + Math.atan(1 / jauh))
+    }
+  }
 })
 for (const [jenis, selesai] of [['tanam', 5], ['air', 3]] as const) test(`airnya jatuh ke tempat yang benar, bukan ke arah orangnya: ${jenis}`, async ({ page }) => {
   await isiSimpanan(page, selesai, 'kecil', 4)

@@ -116,6 +116,27 @@ export function pancuran() {
   }
 }
 
+/** Riak yang melebar di permukaan air. Terlihat hanya selama `kuat` lebih dari nol. */
+export function riak(jari: number, banyak = 3) {
+  const grup = new T.Group(), cincin = Array.from({ length: banyak }, (_, i) => {
+    const o = new T.Mesh(new T.RingGeometry(0.92, 1, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#eaf8fb', transparent: true, opacity: 0, depthWrite: false }))
+    grup.add(o)
+    return { o, t: i / banyak }
+  })
+  let kini = 0
+  grup.visible = false
+  return {
+    grup,
+    /** kuat = 0 diam, 1 airnya sedang dituang. */
+    gerak(dt: number, kuat: number, laju = 1.1) {
+      kini += (kuat - kini) * (1 - Math.exp(-dt * (kuat > kini ? 14 : 2.4)))
+      grup.visible = kini > 0.02
+      if (!grup.visible) return
+      for (const c of cincin) { c.t = (c.t + dt * laju) % 1; c.o.scale.setScalar(jari * (0.12 + 0.88 * c.t)); c.o.material.opacity = 0.75 * kini * Math.sin(Math.PI * Math.min(1, c.t + 0.12)) }
+    },
+  }
+}
+
 /** Kepulan debu kecil ketika sesuatu yang berat mendarat. Hanya digambar selama masih mengepul. */
 export function kepulan(warna = '#e2c69c') {
   const N = 26, S = 32, data = new Uint8Array(S * S * 4), letak = new Float32Array(N * 3), arah = Array.from({ length: N }, (_, i) => { const a = i * 2.4, r = 0.35 + ((i * 7) % 10) / 14; return new T.Vector3(Math.cos(a) * r, 0.16 + ((i * 3) % 7) / 12, Math.sin(a) * r * 0.75) })
