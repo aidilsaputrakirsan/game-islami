@@ -3,12 +3,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, derau, halus, pengacak } from './acak'
 import { benda, gabung, isiMangkuk, kain, tenda } from './benda'
 import { matAus, matBatu, matKayu, pahat, pohonBerduri, tumpulkan } from './bentang'
+import { buatBurung } from './burung'
 import { buatKambing } from './hewan'
+import { tempatWaktu } from './jamMatahari'
 import { bahanJendela, permukiman, redupkan, setempat, sumur } from './kampung'
 import { buatKebun, kurmaMuda, pohonKurma } from './kebun'
-import { lapang, letakRumah } from './medan'
+import { diJalur, lapang, letakRumah } from './medan'
 import { KARANG, PELAMPUNG } from './pelayaran'
-import { buatKabah } from './tengara'
+import type { IdLihat } from '../data/lihat'
+import { buatKabah, type Lihat } from './tengara'
+import { tempatTenda } from './tendaMalam'
 
 export type Makkah = ReturnType<typeof buatMakkah>
 const mat = (warna: string, lain: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color: warna, flatShading: true, roughness: 1, ...lain })
@@ -219,10 +223,14 @@ function lubangTanam(benih: number) {
   return mergeGeometries(semua)
 }
 
-/** Kebun kurma. Dua pohon mudanya ditanam sendiri oleh pemain. */
-function tempatKebun({ grup, diam }: Wadah) {
-  const tempat = bidang('kebun')
-  for (const [x, z, h, b] of [[-3.7, -2.6, 4.6, 11], [3.5, -3, 5.2, 12], [0.2, -4.2, 4.1, 13], [-1.9, -5.2, 5, 14]]) { const o = pohonKurma(h, b); o.position.copy(tempat.titik(x, z)); diam.add(o) }
+/**
+ * Kebun kurma. Dua pohon mudanya ditanam sendiri oleh pemain. umur = sudah berapa hari sejak ia pertama kali menanam.
+ * Pohon dari hari itu tetap ada di sisi lubang yang baru, dan makin tinggi setiap hari.
+ */
+function tempatKebun({ grup, diam }: Wadah, umur: number) {
+  const tempat = bidang('kebun'), hinggap: T.Vector3[] = []
+  for (const [x, z, h, b] of [[-3.7, -2.6, 4.6, 11], [3.5, -3, 5.2, 12], [0.2, -4.2, 4.1, 13], [-1.9, -5.2, 5, 14]]) { const o = pohonKurma(h, b); o.position.copy(tempat.titik(x, z)); diam.add(o); hinggap.push(...(o.userData.hinggap as T.Vector3[]).map((v) => v.clone().add(o.position))) }
+  const lama = umur > 0 ? [[-5.1, -0.6, 41], [5, -0.9, 42]].map(([x, z, b]) => { const t = Math.min(4.6, 1.5 + umur * 0.4), k = Math.min(1, 0.52 + t * 0.105), o = pohonKurma(t / k, b, t > 3.4); o.scale.setScalar(k); o.position.copy(tempat.titik(x, z)); diam.add(o); return { tinggi: t } }) : []
   const lubang = LUBANG.map((x) => tempat.titik(x, 0))
   // Alas barang dibuat rata di atas tanah yang paling tinggi, supaya tikarnya tidak tertembus.
   const alas = Math.max(...[-3, -1.5, 0, 1.5, 3].flatMap((x) => [1.2, 2, 2.9].map((z) => tempat.titik(x, z).y))) + 0.14
@@ -235,33 +243,65 @@ function tempatKebun({ grup, diam }: Wadah) {
     grup.add(o.grup)
     return o
   })
-  return { tempat, lubang, alas, tanaman, setel(jadi: boolean) { tanaman.forEach((o) => o.tumbuh(jadi ? 1 : 0)) } }
+  // Burungnya hinggap di sisi pohon yang menghadap pemain, dua di tiap pohon yang paling dekat.
+  const depan = tempat.titik(0, 1).sub(tempat.titik(0, 0)).setY(0).normalize(), burung = buatBurung([0, 1, 2].flatMap((i) => hinggap.slice(i * 5, i * 5 + 5).sort((a, b) => b.dot(depan) - a.dot(depan)).slice(0, 2)), depan)
+  grup.add(burung.grup)
+  /** Baru saja ditanam, jadi burungnya terlihat datang. */
+  let baru = false
+  return {
+    tempat, lubang, alas, tanaman, burung, lama,
+    mulaiMenanam() { baru = true; burung.pergi(); tanaman.forEach((o) => o.tumbuh(0)) },
+    setel(jadi: boolean) {
+      tanaman.forEach((o) => o.tumbuh(jadi ? 1 : 0))
+      if (jadi) burung.datang(!baru)
+      else burung.pergi()
+      baru = false
+    },
+  }
+}
+
+/** Pohon kurma di tepi jalan, dan bintang di langit malam, yang bisa dilihat dari dekat. */
+function lihatKurma({ diam }: Wadah): Lihat {
+  const { titik } = bidang('kurma'), T0 = 5, p = titik(0, 0), pohon = pohonKurma(T0, 51), q = diJalur(0.31)
+  pohon.position.copy(p)
+  diam.add(pohon)
+  return { tempat: p, jangkau: 10.5, bingkai: { pusat: p.clone().setY(p.y + T0 * 0.72), dari: new T.Vector3(q.x - p.x, 0, q.z - p.z).normalize().setY(-0.12), lebar: 5, tinggi: 5.6 } }
+}
+function lihatBintang(): Lihat {
+  const { x, z } = diJalur(0.12)
+  // Kameranya di dekat tanah dan mendongak, jadi untanya di bawah dan bintangnya di atas.
+  return { tempat: { x, z }, jangkau: 9, unta: true, bingkai: (u, tegak) => ({ pusat: new T.Vector3(u.x, u.y + 5.4, u.z), dari: new T.Vector3(-0.7, -0.55, 0.7), lebar: tegak ? 6 : 9, tinggi: 9.4 }) }
 }
 
 /**
- * Isi keempat babak dakwah di Makkah: sekitar Ka'bah, perkampungan, kebun di luar Makkah, dan lembah di malam hari. Semuanya ilustrasi.
+ * Isi kelima babak dakwah di Makkah: sekitar Ka'bah, perkampungan, kebun di luar Makkah, lembah di malam hari, dan tenda pemain. Semuanya ilustrasi.
  * Ka'bah digambarkan tanpa orang. Bukit Shafa dan Aqabah tidak digambarkan.
  */
-export function buatMakkah(babak: number) {
+export function buatMakkah(babak: number, umurPohon = 0) {
   const grup = new T.Group(), diam = new T.Group(), r = pengacak(71 + babak), wadah = { grup, diam, r }, cahaya = bahanJendela()
   const lembah = babak === 0 ? tempatLembah(wadah) : undefined, tengara = babak === 0 ? buatKabah(bidang('tengara')) : undefined
-  const kolam = babak === 1 ? tempatKolam(wadah) : undefined, halaman = babak === 1 ? tempatHalaman(wadah) : undefined, kebun = babak === 2 ? tempatKebun(wadah) : undefined
+  const kolam = babak === 1 ? tempatKolam(wadah) : undefined, halaman = babak === 1 ? tempatHalaman(wadah) : undefined, kebun = babak === 2 ? tempatKebun(wadah, umurPohon) : undefined
+  const jam = babak === 3 ? tempatWaktu(bidang('waktu'), diam) : undefined, tenda = babak === 4 ? tempatTenda(bidang('tenda'), grup, diam) : undefined
+  const lihat: Partial<Record<IdLihat, Lihat>> = babak === 2 ? { kurma: lihatKurma(wadah) } : babak === 3 ? { bintang: lihatBintang() } : {}
   grup.add(permukiman(letakRumah(), cahaya, r))
   if (kebun) grup.add(buatKebun(r))
   if (tengara) grup.add(tengara.grup)
   if (diam.children.length) grup.add(gabung(diam))
   return {
-    grup, lembah, tengara, kolam, halaman, kebun,
+    grup, lembah, tengara, kolam, halaman, kebun, jam, tenda, lihat,
     /** Menyesuaikan dunia dengan jumlah bacaan yang sudah selesai di babak ini. */
     setel(selesai: number) {
       lembah?.setel(selesai > 0)
       kolam?.setel(selesai > 0)
       halaman?.setel(selesai > 1)
       kebun?.setel(selesai > 0)
+      tenda?.setel(selesai > 0)
     },
-    gerak(jam: number, waktu: number) {
-      lembah?.gerak(jam)
-      kolam?.gerak(jam)
+    gerak(t: number, waktu: number) {
+      lembah?.gerak(t)
+      kolam?.gerak(t)
+      kebun?.burung.gerak(t)
+      tenda?.gerak(t)
       redupkan(cahaya, waktu)
     },
   }

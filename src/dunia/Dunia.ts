@@ -4,7 +4,7 @@ import type { IdLihat } from '../data/lihat'
 import type { IdNarasi } from '../data/narasi'
 import { DI_JALAN, type DiJalan } from '../data/perjalanan'
 import { SINGGAH } from '../data/singgah'
-import type { Adegan, JenisKegiatan } from '../data/skema'
+import type { Adegan, GambarHalaman, JenisKegiatan } from '../data/skema'
 import { getar } from '../layar'
 import { sedangBicara } from '../narator'
 import type { Tingkat } from '../toko'
@@ -52,6 +52,8 @@ type Opsi = {
   tombolPeriksa: () => Titik | null
   onMaju: (m: Maju) => void
   onKegiatanSelesai: () => void
+  /** Sudah berapa hari sejak pemain menanam kurma di Bab 4. 0 = belum pernah, atau baru hari ini. */
+  umurPohon: number
   /** Dipanggil saat unta diminta duduk, berdiri, atau berlari, supaya tombolnya ikut berganti. */
   onSikap: (s: Sikap) => void
   /** Dipanggil saat pemain menekan tombol V untuk berganti pandangan. */
@@ -121,7 +123,7 @@ export class Dunia {
   /** Ka'bah, gua, atau masjid di babak ini. */
   private get tengara(): Tengara | undefined { return this.hijrah?.tengara ?? this.makkah?.tengara ?? this.padang?.tengara }
   /** Yang bisa dilihat dari dekat di babak ini. */
-  private get lihatan(): Partial<Record<IdLihat, Lihat>> { return this.hira?.lihat ?? this.tengara?.lihat ?? this.kampung?.lihat ?? this.padang?.lihat ?? {} }
+  private get lihatan(): Partial<Record<IdLihat, Lihat>> { return this.hira?.lihat ?? this.tengara?.lihat ?? this.kampung?.lihat ?? this.padang?.lihat ?? this.makkah?.lihat ?? {} }
   /** Benar untuk pos yang kegiatannya dikerjakan di tempat lain, sebelum sampai di kitabnya. */
   private berSinggah: boolean[]
   /** Untanya sedang membawa barang yang harus diantar. pelan = muatannya berat, jadi jalannya pelan dan tidak bisa berlari. */
@@ -251,6 +253,8 @@ export class Dunia {
   private jam = 0
   private lalu = 0
   private irama = buatIrama()
+  /** Arah matahari selama pemain menggesernya di jam matahari. */
+  private mentari: T.Vector3 | null = null
   /** Mengetuk atau menahan jari di tanah menjalankan unta. Dimatikan selama analog dipakai, supaya untanya tidak pergi karena sentuhan yang tidak disengaja. */
   private ketukJalan = true
   private hitung = 0
@@ -309,7 +313,7 @@ export class Dunia {
       this.padang = buatPadang()
       this.adegan.add(buatBatu(kecil ? 100 : 190), buatRumput(kecil ? 200 : 380, '#ab9a55'), this.padang.grup)
     } else if (bab === 4) {
-      this.makkah = buatMakkah(babak)
+      this.makkah = buatMakkah(babak, opsi.umurPohon)
       this.adegan.add(buatBatu(kecil ? 120 : 230), buatRumput(kecil ? 110 : 200), this.makkah.grup)
     } else if (bab === 5) {
       this.hijrah = buatHijrah(babak)
@@ -387,10 +391,10 @@ export class Dunia {
     if (t && Math.abs(t.u - this.u) * PANJANG > 4) this.arah = Math.sign(t.u - this.u)
     this.hadapKamera.ya = false
   }
-  /** Waktu langit yang dituju. Selama kisahnya diceritakan langit hanya boleh makin terang: malam baru turun setelah kisahnya selesai. */
+  /** Waktu langit yang dituju. Selama kisahnya diceritakan langit hanya boleh makin terang: malam baru turun setelah kisahnya selesai. Di pos yang bersinggah, kisahnya baru dimulai di kitab, jadi waktunya belum maju. */
   private waktuKini() {
     const kini = waktuLangit(this.selesai)
-    return this.beres > this.selesai ? Math.max(kini, waktuLangit(this.beres)) : kini
+    return this.beres > this.selesai && !this.berSinggah[this.selesai] ? Math.max(kini, waktuLangit(this.beres)) : kini
   }
   /** Arah dari analog di layar. null = dilepas, dan untanya berhenti. */
   geserTuas(a: Titik | null) {
@@ -613,6 +617,7 @@ export class Dunia {
         maju: opsi.onMaju, ucap: opsi.onUcap,
         bunyi: (b) => { this.angin.ketuk(b); if (b !== 'gosok' && b !== 'teguk') getar(b === 'keliru' ? [18, 50, 18] : b === 'selesai' ? 45 : 14) },
         waktu: (t) => { this.waktu = t * 0.6 },
+        mentari: (t, arah) => { this.waktu = t; this.mentari = arah },
         nama: () => { this.tertulis.mau = 1 },
         selesai: () => opsi.onKegiatanSelesai(),
       },
@@ -653,7 +658,7 @@ export class Dunia {
   private buangKegiatan(bersih: boolean) {
     const g = this.kegiatan?.grup
     this.kegiatan?.buang?.()
-    this.kegiatan = null
+    this.kegiatan = this.mentari = null
     this.warga.pulangkan()
     if (!g) return
     if (bersih) g.removeFromParent()
@@ -1097,10 +1102,11 @@ export class Dunia {
 
   /**
    * Mengarahkan kamera ke sebuah pemandangan selama kisah diceritakan. null = kembali mengikuti unta.
-   * ke = berapa kali pemandangan yang sama sudah berturut-turut, supaya kameranya mendekat sedikit demi sedikit.
+   * ke = berapa kali pemandangan yang sama sudah berturut-turut, supaya kameranya mendekat sedikit demi sedikit. halaman = gambar yang tampil di halaman kitabnya.
    */
-  sorot(jenis: Adegan | null, ke = 0, ruang: Ruang | null = null) {
+  sorot(jenis: Adegan | null, ke = 0, ruang: Ruang | null = null, halaman: GambarHalaman | null = null) {
     this.ruang = ruang
+    this.penanda[this.selesai]?.gambar(halaman)
     if (!jenis) {
       if (!this.pandang) return
       if (this.jejakJauh) this.jejak.hapus()
@@ -1435,9 +1441,9 @@ export class Dunia {
     this.jam += dt
     // Setelah layar diputar, sebagian HP terlambat memberi ukuran yang benar. Karena itu ukurannya juga dicek berkala.
     if (this.hitung % 20 === 0 && (this.kanvas.clientWidth !== this.ukuran.l || this.kanvas.clientHeight !== this.ukuran.t)) this.ukur()
-    // Selama kegiatan fajar, langitnya diatur oleh jari pemain.
+    // Selama kegiatan fajar dan jam matahari, langitnya diatur oleh jari pemain.
     const langit = this.kegiatan?.suasana ?? (this.pandang ? this.hasil?.suasana : undefined) ?? this.target
-    if (!(this.kegiatan && this.jenis === 'fajar')) this.waktu += (langit - this.waktu) * (1 - Math.exp(-dt * 0.7))
+    if (!(this.kegiatan && (this.jenis === 'fajar' || this.jenis === 'waktu'))) this.waktu += (langit - this.waktu) * (1 - Math.exp(-dt * 0.7))
     this.hasil?.kisahkan?.(this.pandang?.jenis === 'karya' ? this.pandang.ke : -1, dt)
     if (this.tunggu) {
       // Berhenti sejenak selama menu terbuka. Batas waktunya hanya untuk berjaga-jaga.
@@ -1472,7 +1478,7 @@ export class Dunia {
     this.hijrah?.gerak(dt, this.jam, this.waktu)
     this.warga.gerak(dt, this.jam, {
       // Selama kisah, dan selama malam, tidak ada siapa-siapa. Kecuali kalimatnya memang tentang penduduk Makkah.
-      tampak: this.amatan ? 'kosong' : this.pandang ? (this.pandang.jenis === 'warga' ? 'rumah' : 'kosong') : this.waktu < 0.4 ? 'kosong' : 'semua',
+      tampak: this.amatan || (this.kegiatan && this.jenis === 'waktu') ? 'kosong' : this.pandang ? (this.pandang.jenis === 'warga' ? 'rumah' : 'kosong') : this.waktu < 0.4 ? 'kosong' : 'semua',
       kamera: this.kamera.position, unta: this.pos, pemain: this.menunggang ? this.kamera.position : this.unta.letakKepala(this.wajah),
       main: this.main && this.mulai, bicara: this.hitung % 8 ? this.bicara : (this.bicara = sedangBicara()), obrolan: this.obrolan,
     })
@@ -1500,7 +1506,7 @@ export class Dunia {
       this.tangan(dt)
       if (this.hitung % 5 === 0) this.pandu()
     }
-    this.langit.atur(jepit(this.waktu, 0, 1), this.mulai ? this.pos : this.kamera.position, this.kamera.position)
+    this.langit.atur(jepit(this.waktu, 0, 1), this.mulai ? this.pos : this.kamera.position, this.kamera.position, this.mentari)
     if (this.halusNyala) {
       if (!this.tenang.matches) this.langit.gerak(this.jam)
       this.halus.gerak(this.mulai ? this.pos : this.kamera.position, this.langit.seragam.sinar.value, this.ukuran.t * this.rasio, this.kamera.fov)

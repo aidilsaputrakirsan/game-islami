@@ -84,13 +84,12 @@ describe('yang bisa dilihat dari dekat', () => {
     expect(NARASI[l.ucap].split(/\s+/).length, id).toBeLessThanOrEqual(32)
     // Yang terpanjang kalimat tentang batu yang memberi salam. Isinya tidak bisa dipotong tanpa menghilangkan waktunya, yaitu sebelum beliau ﷺ diutus.
     for (const k of kalimat(l.ucap)) expect(k.split(/\s+/).length, k).toBeLessThanOrEqual(20)
-    expect(baca('bab-5') + baca('bab-1-tambahan') + baca('bab-2-tambahan') + baca('bab-3-tambahan'), id).toContain(`\`${l.ucap}.mp3\``)
+    expect(baca('bab-5') + baca('bab-1-tambahan') + baca('bab-2-tambahan') + baca('bab-3-tambahan') + baca('bab-4-tambahan'), id).toContain(`\`${l.ucap}.mp3\``)
     expect(!!l.kutipan !== !!l.ayat, 'dasarnya satu: hadits atau ayat').toBe(true)
   })
   for (const [id, l] of Object.entries(LIHAT)) if (l.ayat) it(`${l.judul}: ayatnya sama persis dengan sumbernya`, () => {
     const a = AYAT[l.ayat!], s = JSON.parse(readFileSync(new URL(`../data/sumber/${l.ayat}.json`, import.meta.url), 'utf8'))
-    expect(NAMA_SURAH[l.ayat!], id).toMatch(/^al-Ghasyiyah 17.20$/)
-    expect(a.ayat).toHaveLength(4)
+    expect([NAMA_SURAH[l.ayat!], a.ayat.length], id).toEqual(id === 'bintang' ? ["al-An'am 97", 1] : [expect.stringMatching(/^al-Ghasyiyah 17.20$/), 4])
     for (const b of a.ayat) expect(JSON.stringify(s), b.arab).toContain(b.arab)
   })
   for (const [id, l] of Object.entries(LIHAT)) if (l.kutipan) it(`${l.judul}: haditsnya dari Bukhari atau Muslim dan sama persis dengan edisi cetak`, () => {

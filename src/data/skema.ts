@@ -42,19 +42,21 @@ export const Pos = z.strictObject({
    * warga = orang-orang di dekat rumah. Hanya untuk kalimat tentang penduduk Makkah atau orang Quraisy secara umum, tidak untuk sahabat dan keluarga beliau ﷺ.
    */
   adegan: z.array(z.enum(['karya', 'kitab', 'lembaran', 'lembah', 'padang', 'jejak', 'kampung', 'gunung', 'warga', 'bahan', 'tengara'])).min(1),
+  /** Gambar di halaman kitab untuk tiap kalimat yang adegannya 'lembaran'. null = halamannya kosong. Semuanya ilustrasi tempat atau langit, tanpa makhluk bernyawa. */
+  halaman: z.array(z.enum(['kabah', 'pintu', 'bintang']).nullable()).optional(),
   /** Kegiatan di dunia 3D, pengganti kuis. */
-  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung', 'pungut']).optional(),
+  kegiatan: z.enum(['fajar', 'bekal', 'usia', 'hening', 'kebaikan', 'jalan', 'cuci', 'nasab', 'lentera', 'kambing', 'giring', 'timbang', 'dinding', 'bukit', 'perahu', 'air', 'tanam', 'ikat', 'penanda', 'teduh', 'bata', 'bagi', 'kantung', 'pungut', 'waktu', 'malam']).optional(),
   /**
    * Kegiatannya dikerjakan di tempat lain, sebelum sampai di kitabnya. Selama itu yang tampil judul dan arah singgahannya, bukan judul bacaannya.
    * Kebaikan yang dilatih di sana punya hadits sendiri, dan pesannya selesai dulu sebelum kisah di kitabnya dimulai.
    */
   singgah: z.strictObject({
-    /** Judul selama menuju tempatnya, dan selama mengantar barangnya. */
+    /** Judul selama menuju tempatnya, dan selama mengantar barangnya. Tanpa `antar`, semuanya dikerjakan di satu tempat. */
     judul: z.string().min(3),
-    antar: z.string().min(3),
+    antar: z.string().min(3).optional(),
     pesan: Pesan,
     /** Kalimat narator setelah pesannya ditutup, yang mengajak ke kitabnya. */
-    lalu: narasi,
+    lalu: narasi.optional(),
   }).optional(),
   /** Untuk kegiatan di depan kitabnya sendiri yang melatih akhlak dari hadits lain. Pesannya dibacakan dulu, lalu kisahnya langsung dibuka. */
   pesan: Pesan.optional(),
@@ -93,6 +95,7 @@ export type Bab = z.infer<typeof Bab>
 export type Pos = z.infer<typeof Pos>
 export type Tantangan = z.infer<typeof Tantangan>
 export type Adegan = Pos['adegan'][number]
+export type GambarHalaman = NonNullable<NonNullable<Pos['halaman']>[number]>
 export type Singgah = NonNullable<Pos['singgah']>
 /** 'antar' dan 'kembali' tidak bisa dipilih di data. Keduanya selalu lanjutan dari 'kantung' dan 'pungut', setelah untanya sampai di tempat yang dituju. Alurnya ada di singgah.ts. */
 export type JenisKegiatan = NonNullable<Pos['kegiatan']> | 'antar' | 'kembali'

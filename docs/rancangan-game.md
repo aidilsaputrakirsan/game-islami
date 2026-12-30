@@ -127,7 +127,7 @@ Kegiatannya melatih akhlak dari [Shahih Muslim 35](https://shamela.ws/book/1727/
 
 #### Gambar kisah
 
-Tiap kalimat di Bab 3 punya gambar yang berbeda. Gua Hira diperlihatkan dari luar, dan kalimat tentang ayat yang turun atau penjelasan sebuah kata memakai kitab dari dekat (`lembaran`). Halaman kitabnya kosong dengan bingkai emas, karena tulisannya sengaja tidak ditiru. Kalau kartu kisahnya tinggi, seperti kisah Khadijah di HP tegak, gambarnya dinaikkan supaya kitabnya tidak tertutup.
+Tiap kalimat di Bab 3 punya gambar yang berbeda. Gua Hira diperlihatkan dari luar, dan kalimat tentang ayat yang turun atau penjelasan sebuah kata memakai kitab dari dekat (`lembaran`). Halaman kitabnya kosong dengan bingkai emas, karena tulisannya sengaja tidak ditiru. Mulai Bab 4 halaman itu bisa memuat gambar (`halaman` di datanya). Kalau kartu kisahnya tinggi, seperti kisah Khadijah di HP tegak, gambarnya dinaikkan supaya kitabnya tidak tertutup.
 
 Di semua bab, sudut kamera kisah dipilih supaya tidak ada rumah persis di belakang kitab dan nama beliau ﷺ. Tanpa aturan ini, rumahnya bisa disangka rumah beliau.
 
@@ -141,21 +141,40 @@ Di semua bab, sudut kamera kisah dipilih supaya tidak ada rumah persis di belaka
 | Boikot kaum Quraisy | Membagi air yang sedikit ke empat mangkuk sampai sama rata. Untuk 8 tahun ke atas, takarannya mengikuti jumlah orang di papan tiap mangkuk, jadi adil tidak selalu berarti sama banyak | Hanya latihan berbagi dengan adil. Haditsnya tentang keluarga beliau ﷺ yang tidak diajak berjual beli |
 | Abu Thalib dan Khadijah | Tidak dimainkan, hanya dibacakan | Kisah wafat |
 | Ditolak, tetapi tetap berharap | Menanam dua biji kurma, menyiraminya, lalu menunggu pohonnya tumbuh. Untuk 8 tahun ke atas, bijinya ditutup tanah dulu dan urutannya harus benar | Beliau ﷺ berharap keturunan mereka kelak menyembah Allah |
-| Isra dan Mi'raj | Tidak dimainkan, hanya dibacakan. Perjalanannya tidak digambarkan | Perkara gaib dan kewajiban shalat |
-| Bai'at Aqabah | Tidak dimainkan, hanya dibacakan | Janji setia para sahabat |
+| Isra | Tidak dimainkan, hanya dibacakan | Perjalanan malam dari Masjidil Haram ke Masjidil Aqsa |
+| Mi'raj | Tidak dimainkan, hanya dibacakan | Perkara gaib |
+| Shalat lima waktu | Menggeser matahari dari sebelum fajar sampai malam, sambil melihat langit dan bayangan sebuah tongkat berubah. Mataharinya berhenti di lima waktu shalat | Awal tiap waktu shalat menurut [Shahih Muslim 612](https://shamela.ws/book/1727/1329) dan [613](https://shamela.ws/book/1727/1332). Kewajiban shalatnya sendiri hanya dibacakan |
+| Bai'at Aqabah | Kisahnya hanya dibacakan. Sebelum sampai di kitabnya, pemain membereskan tendanya sendiri: mengikat kantung air, menutup bejana dengan ranting, menutup pintu, lalu memadamkan pelita | Adab malam hari di [Shahih Muslim 2012](https://shamela.ws/book/1727/5182) dan [Shahih al-Bukhari 3280](https://shamela.ws/book/1681/5130). Tidak ada hubungannya dengan malam Bai'at Aqabah |
 
 Bukit yang dinaiki bukan Bukit Shafa, dan game menyebutkannya. Gangguan, boikot, dan penolakan tidak pernah dijadikan permainan. Yang dimainkan adalah sikap baiknya: memperhatikan, berbagi, dan bersabar.
 
-Bab ini terbagi menjadi empat babak dengan pola yang sama seperti Bab 5, dan tiap babak punya dunia 3D sendiri:
+Bab ini terbagi menjadi lima babak dengan pola yang sama seperti Bab 5, dan tiap babak punya dunia 3D sendiri:
 
 | Babak | Pos | Waktu | Yang dilihat di jalan |
 |---|---|---|---|
 | Di dekat Ka'bah | Seruan di Bukit Shafa, Dibela Abu Bakar | Siang | Bukit dengan lembah kecil di baliknya, dan Ka'bah yang bisa dikelilingi |
 | Hari-hari yang berat | Hijrah ke Habasyah, boikot, Abu Thalib dan Khadijah | Siang | Perkampungan, dan kolam di tanah lapang yang bisa dikelilingi |
 | Di luar Makkah | Ditolak, tetapi tetap berharap | Sore | Kebun kurma yang bisa dikelilingi |
-| Malam di lembah | Isra dan Mi'raj, Bai'at Aqabah | Malam, lalu fajar di akhir bab | Lembah dan rumah yang menyala lampunya |
+| Malam di lembah | Isra, Mi'raj, shalat lima waktu | Malam | Lembah, rumah yang menyala lampunya, dan jam matahari |
+| Di malam yang lain | Bai'at Aqabah | Malam, lalu fajar di akhir bab | Tenda pemain |
 
-Jarak ke tiap kitab sekitar 12 sampai 13 detik. Malam mendapat babak sendiri karena kedua haditsnya menyebut malam, dan kisah Thaif sebelumnya tidak ikut gelap. Kebunnya hanya tempat latihan menanam, bukan gambaran kota Thaif. Ka'bah tidak dijadikan gambar kisah di bab ini, jadi hanya terlihat di jalan.
+Jarak ke tiap kitab sekitar 12 sampai 13 detik. Malam mendapat babak sendiri karena haditsnya menyebut malam, dan kisah Thaif sebelumnya tidak ikut gelap. Malam Mi'raj dan malam Bai'at Aqabah dipisah menjadi dua babak, supaya tidak disangka terjadi di malam yang sama. Kebunnya hanya tempat latihan menanam, bukan gambaran kota Thaif. Bangunan Ka'bah di jalan tidak disorot selama kisah. Yang dipakai hanya gambar kecil Ka'bah di halaman kitab Isra.
+
+#### Isra dan Mi'raj dalam tiga kitab
+
+Semula satu kitab dengan empat kalimat. Sekarang tiga kitab: Isra, Mi'raj, dan shalat lima waktu.
+
+- **Yang digambar di halaman kitabnya:** Ka'bah pada malam hari, pintu batu dengan gelangnya, dan langit berbintang. Ketiganya ilustrasi yang dilukis di perangkat (`src/dunia/halaman.ts`), jadi tidak menambah berkas. Pintunya tanpa kubah, karena kubah yang dikenal sekarang dibangun setelah masa Nabi ﷺ.
+- **Yang tidak digambar:** Rasulullah ﷺ, para nabi, malaikat, Buraq, dan Sidratul Muntaha. Di kalimat tentang Sidratul Muntaha halamannya sengaja kosong, karena haditsnya menyebut tidak ada yang sanggup menggambarkan keindahannya.
+- **Jam mataharinya disederhanakan** dan game menyebutkannya, jadi tidak bisa dipakai untuk menentukan waktu shalat yang sebenarnya. Matahari tidak bisa mundur atau melompati satu waktu. Tanda lengkung di mejanya menunjukkan bayangan yang sudah sepanjang tongkatnya, yaitu awal waktu Asar.
+- **Kemajuan pemain lama ikut dipindahkan.** Nomor bacaan setelah Isra bergeser dua, jadi simpanan di perangkat naik ke versi 2 (`pindahkan` di `src/toko.ts`).
+
+#### Tenda, burung, dan pohon yang tetap ada
+
+- **Tenda.** Tidak ada orang di sana. Tiga hal pertama boleh dikerjakan dalam urutan apa pun, dan pelitanya selalu terakhir supaya tempatnya masih terang. Di setiap langkah narator mengucapkan basmalah dan tulisan Arabnya tampil. Pemain hanya diajak menirukannya, tanpa tombol dan tanpa nilai.
+- **Burung** datang ke pohon kurma setelah pemain selesai menanam, sesuai hadits tentang tanaman yang dimakan burung ([Shahih Muslim 1552](https://shamela.ws/book/1727/3903)).
+- **Pohon yang pernah ditanam tetap ada.** Kalau pemain membuka kebun itu lagi di hari lain, dua pohonnya masih berdiri dan makin tinggi setiap hari sampai berbuah. Harinya dihitung dari tanggal di perangkat. Tidak ada pengingat, dan pohonnya tidak pernah layu kalau pemainnya tidak kembali.
+- **Bukit di belakang jam matahari dan tenda** direndahkan, supaya langitnya kelihatan.
 
 #### Gambar dan orang di Bab 4
 
@@ -214,7 +233,7 @@ Delapan babak tidak lagi satu jalan lurus. Di Bab 1 ada "Di pinggir lembah", di 
 - **Tanahnya dibuat kasar,** berupa pasir dan batu seperti jalan biasa, bukan lantai yang rata.
 - **Berkeliling di sini bukan thawaf.** Game tidak menghitung putaran, tidak memberi hadiah, dan catatannya menjelaskan hal itu.
 
-Di dekat dua belas hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu rumput idzkhir dan pemandangan ciptaan Allah di Bab 1, pohon siwak dan unta musafir di Bab 2, serta batu di kaki gunung dan Gunung Hira di Bab 3. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya. Pohon siwak baru bisa dilihat setelah kisah menggembala, karena haditsnya ([Bukhari 5453](https://shamela.ws/book/1681/8155)) menyebut beliau ﷺ pernah menggembala. Unta musafir terlihat dari samping sampai ke telapak kakinya, karena haditsnya ([Bukhari 2372](https://shamela.ws/book/1681/3763)) menyebutnya sebagai sepatu unta. Batu di kaki gunung ([Muslim 2277](https://shamela.ws/book/1727/5873)) adalah batu biasa tanpa tanda apa pun, dan naratornya menyebutkan itu, supaya tidak disangka batu yang memberi salam. Gunung Hira ([Muslim 2417](https://shamela.ws/book/1727/6182)) dilihat dari lembah, tanpa orang di atasnya.
+Di dekat empat belas hal muncul tombol "Lihat dari dekat": Hajar Aswad, pintu Ka'bah, Hijr, Zamzam, tempat menjemur kurma, dan masjid, lalu rumput idzkhir dan pemandangan ciptaan Allah di Bab 1, pohon siwak dan unta musafir di Bab 2, batu di kaki gunung dan Gunung Hira di Bab 3, serta pohon kurma dan bintang di Bab 4. Kameranya mendekat, narator membacakan satu atau dua kalimat, dan haditsnya tampil. Melihatnya tidak wajib dan tidak mengubah kemajuan. Isinya ada di `src/data/lihat.ts`. Pemandangan ciptaan Allah memakai [QS al-Ghasyiyah 88:17–20](https://quran.com/88/17-20), jadi unta, langit, gunung, dan tanahnya terlihat sekaligus. Ayatnya hanya tampil sebagai teks, dan narator hanya menyampaikan maknanya. Pohon siwak baru bisa dilihat setelah kisah menggembala, karena haditsnya ([Bukhari 5453](https://shamela.ws/book/1681/8155)) menyebut beliau ﷺ pernah menggembala. Unta musafir terlihat dari samping sampai ke telapak kakinya, karena haditsnya ([Bukhari 2372](https://shamela.ws/book/1681/3763)) menyebutnya sebagai sepatu unta. Batu di kaki gunung ([Muslim 2277](https://shamela.ws/book/1727/5873)) adalah batu biasa tanpa tanda apa pun, dan naratornya menyebutkan itu, supaya tidak disangka batu yang memberi salam. Gunung Hira ([Muslim 2417](https://shamela.ws/book/1727/6182)) dilihat dari lembah, tanpa orang di atasnya.
 
 #### Tumbuhan
 
@@ -272,7 +291,7 @@ Studi-studi itu bukan tentang sirah, jadi prototipe ini tetap perlu dicoba langs
 
 ### Suara narator
 
-Teksnya ada di [naskah-narator.md](naskah-narator.md) dan [tambahannya](naskah-narator-bab-3-tambahan.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) dan [tambahannya](naskah-narator-bab-2-tambahan.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 204 berkas: 144 suara narator dan 60 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
+Teksnya ada di [naskah-narator.md](naskah-narator.md) dan [tambahannya](naskah-narator-bab-3-tambahan.md) untuk Bab 3, [naskah-narator-bab-1.md](naskah-narator-bab-1.md) dan [tambahannya](naskah-narator-bab-1-tambahan.md) untuk Bab 1, [naskah-narator-bab-2.md](naskah-narator-bab-2.md) dan [tambahannya](naskah-narator-bab-2-tambahan.md) untuk Bab 2, [naskah-narator-bab-4.md](naskah-narator-bab-4.md) dan [tambahannya](naskah-narator-bab-4-tambahan.md) untuk Bab 4, [naskah-narator-bab-5.md](naskah-narator-bab-5.md) untuk Bab 5 beserta warganya, [naskah-narator-warga.md](naskah-narator-warga.md) untuk warga di jalan, dan [naskah-narator-warga-kegiatan.md](naskah-narator-warga-kegiatan.md) untuk warga yang menemani kegiatan. Rekaman MP3 ditaruh di `src/narasi` dan langsung dipakai. Semua kalimat Bab 1 sampai Bab 5 sudah ada rekamannya, 225 berkas: 165 suara narator dan 60 suara warga. Ucapan warga dikeraskan saat diputar karena rekamannya lebih pelan dari narator, tetapi hanya sejauh puncaknya tidak pecah. Kalau nanti ada kalimat baru yang belum direkam, kalimatnya dibacakan suara bahasa Indonesia bawaan perangkat, atau tampil sebagai teks saja kalau perangkatnya tidak punya suara itu. Petunjuk suara selalu menunggu narator selesai bicara. Ayat Al-Qur'an tidak pernah dibacakan suara mesin.
 
 Narator, angin, dan ketukan memakai satu `AudioContext` di `src/audio.ts`. Safari di iPhone hanya mengizinkan suara yang dibuka lewat sentuhan, sedangkan banyak kalimat muncul karena unta sampai di tujuan. Context cukup dibuka sekali saat menekan "Mulai", lalu semua kalimat boleh berbunyi. Kalau suara terputus karena telepon atau pindah aplikasi, sentuhan berikutnya menyalakannya lagi dan kalimat yang tertunda tetap dibacakan.
 
@@ -402,7 +421,7 @@ Peta satu bab dilihat dari atas, satu gambar per babak, di kelima bab. Dibuka da
 
 - Yang ditandai hanya kitab, tempat, dan unta pemain. Tidak ada tanda untuk Rasulullah ﷺ, keluarga, atau sahabat. Di bawahnya selalu ada tulisan "Gambar ilustrasi, bukan letak dan jarak sebenarnya".
 - Babak yang belum dicapai tetap bisa dilihat, dengan tanda "Belum sampai". Di Madinah, tempat menjemur kurma berganti menjadi masjid setelah kisah pembangunannya tuntas. Begitu juga tumpukan batu di Bab 2, yang berganti menjadi Ka'bah. Di Bab 1 Ka'bah tidak ada di peta, dan makam serta Arafah tidak disebut di peta mana pun.
-- Gambarnya difoto dari dunia 3D-nya sendiri oleh `scripts/foto-denah.mjs`, karena babak yang tidak sedang dimainkan tidak punya dunia untuk difoto di HP. Kedelapan belas gambarnya berjumlah 1,1 MB. Letak tandanya ikut dihitung di sana. Gunung di kejauhan tidak ikut difoto, dan di babak yang luas tanahnya diperluas supaya tepinya tidak kelihatan.
+- Gambarnya difoto dari dunia 3D-nya sendiri oleh `scripts/foto-denah.mjs`, karena babak yang tidak sedang dimainkan tidak punya dunia untuk difoto di HP. Kesembilan belas gambarnya berjumlah 0,9 MB. Letak tandanya ikut dihitung di sana. Gunung di kejauhan tidak ikut difoto, dan di babak yang luas tanahnya diperluas supaya tepinya tidak kelihatan.
 - Kalau bentang alamnya berubah, jalankan `node scripts/foto-denah.mjs`. `tests/denah.test.ts` gagal kalau letak tandanya ketinggalan, tetapi tidak bisa mengenali bangunan atau warna yang berubah.
 - Rumah di peta selalu bernama "Rumah warga", karena tidak ada rumah yang menggambarkan rumah siapa pun di dalam kisah.
 - Bab baru mendapat peta dengan menambahkan nama tempatnya di `src/data/denah.ts`, lalu menjalankan skrip yang sama.
@@ -425,6 +444,7 @@ Kulitnya dihitung sekali oleh `scripts/pahat-unta.mjs` dan disimpan di `src/duni
 - **Batu** di dekat jalan lebih bulat, sedangkan batu yang jauh di gunung dibuat lebih sederhana.
 - **Pohon berduri dan semak** berdaun dari ranting-ranting kecil, bukan gumpalan polos.
 - **Pohon kurma** punya pelepah dengan anak daun, batang beruas bekas pelepah, dan tandan buah. Pohon yang ditanam pemain tumbuh dengan pelepah yang terbuka satu per satu. Pohon di Madinah memakai bentuk yang sama.
+- **Burung, tenda, dan jam matahari** di Bab 4 dibuat dari bentuk sederhana. Burungnya tanpa mata, dan semuanya digambar dengan dua panggilan saja. Cahaya pelitanya bukan sumber cahaya sungguhan, hanya pendar yang mengikuti permukaan pasir, supaya ringan di HP.
 - **Air** di kolam dan mangkuk Bab 4 beriak, memantulkan warna langit, dan berkilau terkena matahari. Riaknya dihitung di kartu grafis, jadi hampir tidak menambah beban. Kolamnya bertepi batu, dangkal di pinggir, dan punya dermaga kayu kecil.
 - **Mangkuk, kendi, tempayan, nampan, dan lentera** dibulatkan. Isi mangkuk bisa berkurang mengikuti lekuk dindingnya.
 - **Bunyi** langkah unta, embikan, tegukan, dan api lentera dihitung di perangkat seperti bunyi ketukan, tanpa berkas dan tanpa nada musik. Langkah unta tidak berbunyi selama kisah diceritakan.
@@ -454,7 +474,7 @@ Game bisa dipasang di layar utama dan dimainkan tanpa internet. Daftar berkasnya
 | Bagian | Cara kerja |
 |---|---|
 | Kode, gaya, font, ikon, dan peta (sekitar 3,1 MB) | Disimpan saat game pertama kali dibuka |
-| Rekaman narator (sekitar 22 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
+| Rekaman narator (sekitar 29 MB) | Disimpan saat diputar, atau sekaligus lewat Pengaturan. Kalau gamenya sudah dipasang, semuanya disimpan sendiri, kecuali HP sedang menghemat kuota |
 | Versi baru | Halaman terbaru didahulukan, dan `sw.js` diminta dengan nomor versinya karena Cloudflare menyimpan berkas itu sampai 4 jam. Kalau internetnya putus atau lebih dari 3,5 detik, dipakai versi yang tersimpan |
 | Android | Pengaturan, lalu "Pasang game". Kalau tombolnya tidak muncul, lewat menu browser |
 | iPhone | Bagikan, lalu Tambah ke Layar Utama. Gamenya perlu dibuka sekali dari ikonnya selagi ada internet, karena simpanannya terpisah dari Safari |
@@ -603,16 +623,16 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 
 ## Hasil uji Bab 1 sampai Bab 5
 
-- 595 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
-- 367 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
+- 651 uji isi, medan, peta, narasi, soal kegiatan, warga, bentuk dan gerak unta, kambing, jejak, dan tekstur lulus.
+- 375 uji permainan otomatis lulus di Chrome dan WebKit. 2 dilewati di WebKit, karena cubitan dan sentuhan dua jari hanya bisa ditiru di Chrome. Tesnya mengetuk dan menggeser di titik yang ditunjuk gambar tangan, di ukuran laptop, HP tegak, dan HP rebah.
 - Tampilan kisah umur 5–7 tahun diperiksa di tiap kalimat: kitab dan nama beliau ﷺ tidak tertutup kartu, unta pemain tidak ikut tersorot, dan kalimat berganti bersama suaranya. Tampilan ini belum dicoba ke anak.
 - Selama analog ditarik ke bawah kameranya tidak berputar, dan kiri atau kanan di analog selalu sama dengan kiri atau kanan di layar, juga saat unta menghadap kamera. Dari punggung unta, ke bawah berarti mundur pelan dan ke samping berarti membelok.
-- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 445 ribu segitiga di ukuran HP. Bab 4 sampai 335 ribu, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
+- Di kelima bab jarak ke tiap kitab dan pergantian babak ikut diuji, begitu juga pembangunan masjid yang bertahap di Bab 5. Beban gambar terberatnya di babak Madinah, sekitar 445 ribu segitiga di ukuran HP. Bab 4 sampai 340 ribu, atau sekitar 360 ribu kalau pohon yang pernah ditanam sudah tumbuh, dan Bab 1 sampai Bab 3 di bawah 340 ribu. Area Ka'bah, kandang, masjid, kolam, dan kebun diuji dengan dikelilingi penuh memakai analog: unta dan kameranya tidak pernah masuk ke bangunan.
 - Semua kitab di kelima bab bisa dicapai hanya dengan mendorong analog lurus ke depan, dan di HP tegak juga hanya dengan mengetuk tempat yang ditunjuk gambar tangan. Analog, tombol aksi, dan teks tidak saling menutupi di lima ukuran layar, dari 320 piksel sampai tablet.
 - Mode tanpa internet diuji di Chrome: game terbuka, bisa dimainkan, dan naratornya bersuara. Pemasangan di iPhone dan Android sungguhan belum dicoba.
 - Aturan suara iPhone hanya ditiru di laptop, jadi perbaikannya masih perlu dipastikan di iPhone sungguhan.
 - Sekitar 60 fps di Chrome otomatis (tanpa jendela) pada MacBook Air, untuk kelima bab. Kecepatan di HP sungguhan belum diukur. Rumah-rumah di Bab 1 dan Bab 2 digabung menjadi beberapa mesh saja, supaya bebannya di HP tidak jauh dari Bab 3.
-- Kode game sekitar 460 kB setelah gzip, termasuk bentuk unta dan kambingnya, dan belum termasuk font dan rekaman suara.
+- Kode game sekitar 500 kB setelah gzip, termasuk bentuk unta dan kambingnya, dan belum termasuk font dan rekaman suara.
 - Kalau browser tidak mendukung WebGL, bacaan tetap bisa dibuka dalam mode baca.
 
 ## Urutan pengerjaan
@@ -625,7 +645,7 @@ Setiap bacaan yang tuntas memasang satu keping berwarna pada bintang bersudut de
 6. ~~Bab 1 dan pilihan bab.~~ Selesai dalam tiga babak, termasuk rekaman naratornya.
 7. ~~Bab 2.~~ Selesai dalam tiga babak, termasuk rekaman naratornya.
 8. ~~Analog, tombol aksi, pengaturan, dan PWA.~~ Selesai, termasuk rekaman naratornya.
-9. ~~Bab 4.~~ Selesai dalam empat babak, termasuk rekaman naratornya.
+9. ~~Bab 4.~~ Selesai dalam lima babak, termasuk rekaman naratornya.
 10. ~~Bab 5.~~ Selesai dalam empat babak, termasuk rekaman suaranya.
 11. Empat bab lainnya dengan pola yang sama.
 12. Uji ulang di iPhone dan Android sungguhan, lalu rilis.

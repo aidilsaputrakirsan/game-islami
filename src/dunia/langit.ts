@@ -82,8 +82,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
       bahanKubah.needsUpdate = true
     },
     gerak(jam: number) { u.jam.value = jam },
-    /** pusat = tengah daerah bayangan, mata = letak kamera. */
-    atur(t: number, pusat: T.Vector3, mata = pusat) {
+    /** pusat = tengah daerah bayangan, mata = letak kamera. mentari = arah mataharinya, kalau pemain sedang menggesernya sendiri. */
+    atur(t: number, pusat: T.Vector3, mata = pusat, mentari: T.Vector3 | null = null) {
       let i = 0
       while (i < KUNCI.length - 2 && t > KUNCI[i + 1].t) i++
       const a = KUNCI[i], b = KUNCI[i + 1], k = jepit((t - a.t) / (b.t - a.t), 0, 1), l = T.MathUtils.lerp
@@ -97,6 +97,8 @@ export function buatLangit(adegan: T.Scene, bayangan: number) {
       u.cakram.value = T.MathUtils.smoothstep(t, 0.5, 0.62)
       const e = l(a.tinggi, b.tinggi, k)
       u.arah.value.set(Math.cos(AZIMUT) * Math.cos(e), Math.sin(e), Math.sin(AZIMUT) * Math.cos(e))
+      // Setelah terbenam, cahayanya kembali dari arah biasanya, supaya tidak datang dari bawah tanah.
+      if (mentari) u.arah.value.lerp(mentari, T.MathUtils.smoothstep(mentari.y, 0.04, 0.3)).normalize()
       surya.color.copy(u.sinar.value)
       surya.intensity = l(a.kuat, b.kuat, k)
       surya.position.copy(pusat).addScaledVector(u.arah.value, 110)

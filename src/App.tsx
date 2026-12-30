@@ -5,13 +5,13 @@ import { type IdNarasi, kalimat, NARASI, teksNarasi } from './data/narasi'
 import type { NomorBab } from './data/bab'
 import { DASAR_UCAPAN } from './data/perjalanan'
 import { SINGGAH } from './data/singgah'
-import type { Adegan, JenisKegiatan } from './data/skema'
+import type { Adegan, GambarHalaman, JenisKegiatan } from './data/skema'
 import { PENDAMPING, SUARA_WARGA } from './data/warga'
 import { Dunia, type Ruang } from './dunia/Dunia'
 import type { Maju } from './dunia/kegiatan'
 import { aturGetar, bisaKunciRebah, getar, layarPenuh, layarSentuh, useTegak } from './layar'
 import { diam, sedangBicara, siapkanNarasi, ucapkan } from './narator'
-import { babKini, bercerita, umurTersedia, useBab, useToko } from './toko'
+import { babKini, bercerita, tanggal, umurPohon, umurTersedia, useBab, useToko } from './toko'
 import { Aksi, Analog } from './ui/Analog'
 import { Bintang } from './ui/Bintang'
 import { Tombol } from './ui/Dialog'
@@ -64,20 +64,21 @@ function Judul({ siap, mulai }: { siap: boolean; mulai: (ulang?: boolean) => voi
 }
 
 /** Bacaan (dari 0) yang langitnya malam di tiap bab. */
-const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7], 5: [1] }
+const MALAM: Partial<Record<NomorBab, number[]>> = { 3: [0], 4: [6, 7, 8, 9], 5: [1] }
 
 /** Teguran untuk barang yang salah. Setelah pemain memperbaikinya, teksnya kembali ke permintaan awal supaya tidak menyuruh hal yang sudah lewat. */
 const TEGURAN = /-(lain|lain-nama|lebih|kurang|berat|cukup|batu|biarkan)$/
 
 /** Kalimat kedua ajakannya, menyusul setelah yang pertama terdengar sampai habis. Kebaikan diatur sendiri, karena kalimatnya menurut umur. */
-const SUSULAN: Partial<Record<JenisKegiatan, IdNarasi>> = { pungut: 'b2-61-kantung-ciri', kembali: 'b2-64-kantung-satu' }
+const SUSULAN: Partial<Record<JenisKegiatan, IdNarasi>> = { pungut: 'b2-61-kantung-ciri', kembali: 'b2-64-kantung-satu', malam: 'b4-73-malam-kantung' }
 
 /** Kemajuan kegiatan: hitungan per barang, atau titik-titik. */
 function Kemajuan({ m }: { m: Maju }) {
   if (m.rincian) return (
-    <ul className="flex flex-wrap justify-center gap-2">
+    // Lebih dari empat dibuat rapat dan satu baris di HP rebah, supaya baris keduanya tidak menutupi kegiatannya.
+    <ul className={`flex flex-wrap justify-center gap-2 ${m.rincian.length > 4 ? 'pendek:w-max pendek:flex-nowrap pendek:gap-1' : ''}`}>
       {m.rincian.map((r) => (
-        <li key={r.nama} className={`rounded-xl px-4 py-2 font-bold tabular-nums ${r.isi === r.butuh ? 'bg-fajar text-diatas-fajar' : 'bg-lembar'}`}>{r.nama} {r.butuh > 1 ? `${r.isi}/${r.butuh}` : r.isi ? '✓' : ''}</li>
+        <li key={r.nama} className={`rounded-xl px-4 py-2 font-bold tabular-nums ${m.rincian!.length > 4 ? 'pendek:px-2 pendek:py-1.5' : ''} ${r.isi === r.butuh ? 'bg-fajar text-diatas-fajar' : 'bg-lembar'}`}>{r.nama} {r.butuh > 1 ? `${r.isi}/${r.butuh}` : r.isi ? '✓' : ''}</li>
       ))}
     </ul>
   )
@@ -146,6 +147,7 @@ export function App() {
         onUcap: (id, lalu) => ucap(id, lalu && (() => { const s = useToko.getState(); if (s.kegiatan && !s.panel) ucap(lalu) })),
         onSikap: (sikap) => useToko.setState({ sikap }),
         onPandangan: gantiPandangan,
+        umurPohon: umurPohon(useToko.getState().tanam),
         onPeta: () => useToko.getState().buka('peta'),
         onKewalahan: (kewalahan) => useToko.setState({ kewalahan }),
         onDekatWarga: (dekatWarga) => {
@@ -180,7 +182,8 @@ export function App() {
           const { kegiatan } = useToko.getState()
           // Orang yang dibantu menanggapinya sendiri, jadi naratornya tidak ikut memuji.
           const alur = kegiatan && SINGGAH[kegiatan], sahut = alur?.sahut
-          if (kegiatan !== 'hening') ucap(sahut ?? '03-bagus')
+          if (kegiatan !== 'hening' && sahut !== null) ucap(sahut ?? '03-bagus')
+          if (kegiatan === 'tanam') useToko.setState((s) => ({ tanam: s.tanam ?? tanggal() }))
           // Pemain diberi waktu melihat hasil pekerjaannya dan mendengar pujiannya sampai habis sebelum haditsnya dibuka.
           const batas = performance.now() + (sahut ? 9000 : 4500)
           const bukaHadits = () => {
@@ -247,9 +250,9 @@ export function App() {
   useEffect(() => dunia.current?.mengamati(melihat ?? (pesan ? 'hasil' : null)), [melihat, pesan])
   useEffect(() => { aturKeras('narator', setelan.narator); aturKeras('alam', setelan.alam); aturGetar(setelan.getar); dunia.current?.aturHemat(setelan.hemat); dunia.current?.aturHalus(setelan.halus); dunia.current?.aturTunggang(setelan.tunggang); dunia.current?.aturKetukJalan(!setelan.analog) }, [setelan])
   useEffect(() => { dunia.current?.angin.nyala(mulai && suara); if (!suara) diam() }, [suara, mulai])
-  useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, selesai, !!pos?.singgah) }, [siap, suara, nomorBab, selesai, pos])
+  useEffect(() => { if (siap && suara) siapkanNarasi(nomorBab, [pos?.kisah ?? bab.tamat, bab.pos[selesai + 1]?.kisah ?? bab.tamat], !!pos?.singgah) }, [siap, suara, nomorBab, selesai, pos, bab])
   useEffect(() => {
-    // Warna panel mengikuti langitnya. Bab 3 dimulai pada malam hari, dan dua bacaan terakhir Bab 4 juga malam.
+    // Warna panel mengikuti langitnya. Bab 3 dimulai pada malam hari, dan empat bacaan terakhir Bab 4 juga malam.
     const pagi = mulai && !(MALAM[nomorBab] ?? []).includes(pindah === 'berangkat' ? selesai - 1 : selesai)
     document.documentElement.dataset.fase = pagi ? 'pagi' : 'malam'
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', pagi ? '#f4f7fa' : '#161d42')
@@ -291,7 +294,7 @@ export function App() {
       usia: kecil ? '31-usia-ajak' : '32-usia-ajak-urutan', jalan: '61-jalan-ajak', cuci: '71-cuci-ajak',
       nasab: kecil ? 'b1-10-nasab-ajak' : 'b1-11-nasab-ajak-nama', lentera: kecil ? 'b1-20-lentera-ajak' : 'b1-21-lentera-ajak-urut', kambing: kecil ? 'b1-30-kambing-ajak' : 'b1-31-kambing-ajak-pilih',
       giring: kecil ? 'b2-10-giring-ajak' : 'b2-11-giring-ajak-sabar', timbang: kecil ? 'b2-20-timbang-ajak' : 'b2-21-timbang-ajak-pas', dinding: kecil ? 'b2-30-dinding-ajak' : 'b2-31-dinding-ajak-pas',
-      bukit: kecil ? 'b4-10-bukit-ajak' : 'b4-11-bukit-ajak-cari', perahu: kecil ? 'b4-30-perahu-ajak' : 'b4-31-perahu-ajak-jalur', air: kecil ? 'b4-40-air-ajak' : 'b4-41-air-ajak-jumlah', tanam: kecil ? 'b4-60-tanam-ajak' : 'b4-61-tanam-ajak-urut',
+      bukit: kecil ? 'b4-10-bukit-ajak' : 'b4-11-bukit-ajak-cari', perahu: kecil ? 'b4-30-perahu-ajak' : 'b4-31-perahu-ajak-jalur', air: kecil ? 'b4-40-air-ajak' : 'b4-41-air-ajak-jumlah', tanam: kecil ? 'b4-60-tanam-ajak' : 'b4-61-tanam-ajak-urut', waktu: 'b4-81-waktu-ajak', malam: 'b4-71-malam-ajak',
       // Mulai Bab 5, tiap kegiatan hanya punya satu ajakan.
       ikat: 'b5-10-ikat-ajak', penanda: 'b5-30-penanda-ajak', teduh: 'b5-50-teduh-ajak', bata: 'b5-60-bata-ajak', bagi: 'b5-70-bagi-ajak',
       // Kantung airnya diturunkan sendiri, jadi tidak ada yang perlu dijelaskan.
@@ -373,13 +376,13 @@ export function App() {
   const bukaTirai = useCallback(() => { useToko.setState({ pindah: null, teks: null }); if (useToko.getState().selesai === 0) pembukaKini.current() }, [])
   const usaiObrolan = useCallback(() => useToko.setState({ obrolan: null }), []), usaiMelihat = useCallback(() => useToko.setState({ melihat: null }), [])
   const usaiPesan = useCallback(() => {
-    const lalu = babKini().pos[useToko.getState().selesai]?.singgah?.lalu
+    const singgah = babKini().pos[useToko.getState().selesai]?.singgah
     // Tanpa tempat singgah, untanya sudah di depan kitab, jadi kisahnya langsung dibuka.
-    useToko.setState({ pesan: false, ...(lalu ? {} : { panel: 'baca' as const }) })
-    if (lalu) ucap(lalu)
+    useToko.setState({ pesan: false, ...(singgah ? {} : { panel: 'baca' as const }) })
+    if (singgah?.lalu) ucap(singgah.lalu)
   }, [ucap])
   const geserTuas = useCallback((a: { x: number; y: number } | null) => dunia.current?.geserTuas(a), [])
-  const sorot = useCallback((a: Adegan | null, ke?: number, ruang?: Ruang) => dunia.current?.sorot(a, ke, ruang), [])
+  const sorot = useCallback((a: Adegan | null, ke?: number, ruang?: Ruang, halaman?: GambarHalaman | null) => dunia.current?.sorot(a, ke, ruang, halaman), [])
   const letakUnta = useCallback(() => dunia.current?.letakUnta ?? null, [])
   const keJudul = useCallback(() => {
     diam()
@@ -391,7 +394,7 @@ export function App() {
   const cari = kegiatan === 'kebaikan' && tingkat !== 'kecil' ? maju?.label : undefined
   const isiPesan = pos?.singgah?.pesan ?? pos?.pesan, dasar = teks ? DASAR_UCAPAN[teks] : undefined
   const bisaSapa = berjalan && !bisaMulai && dekatWarga !== null, bisaLihat = berjalan && !bisaMulai && !bisaSapa && dekatLihat !== null, alur = pos?.kegiatan && SINGGAH[pos.kegiatan], menemani = kegiatan ?? (antar ? alur?.lanjut : null), pendamping = menemani && teks && !cari && SUARA_WARGA.has(teks) ? PENDAMPING[menemani] : undefined
-  const kontrol = analog && berjalan, namaAksi = !pos?.kegiatan || tanpa3d || dikerjakan === selesai ? 'Baca' : pos.singgah ? 'Bantu' : 'Mulai kegiatan'
+  const kontrol = analog && berjalan, namaAksi = !pos?.kegiatan || tanpa3d || dikerjakan === selesai ? 'Baca' : !pos.singgah ? 'Mulai kegiatan' : alur?.lanjut || antar ? 'Bantu' : 'Bereskan'
   // Selama singgah, judulnya tentang singgahannya. Kisah di kitabnya belum dimulai.
   const judul = pos?.singgah && !tanpa3d && dikerjakan !== selesai ? (antar ? pos.singgah.antar : pos.singgah.judul) : pos?.judul
 

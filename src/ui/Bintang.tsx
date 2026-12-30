@@ -1,5 +1,5 @@
 /** Warna keping, seperti ubin zellij. Cukup kontras di panel siang dan malam. */
-export const WARNA_KEPING = ['#2595ab', '#dd9a2b', '#3a9d6e', '#cc583c', '#5a78dc', '#8b6bcf', '#b0507c', '#2f8f96', '#c4704a']
+export const WARNA_KEPING = ['#2595ab', '#dd9a2b', '#3a9d6e', '#cc583c', '#5a78dc', '#8b6bcf', '#b0507c', '#2f8f96', '#c4704a', '#7d9a3f']
 /** Khatam, bintang bersudut delapan: dua persegi yang ditumpuk miring. */
 const KHATAM = Array.from({ length: 16 }, (_, i) => { const r = i % 2 ? 48 * 0.7654 : 48, a = (i * Math.PI) / 8; return `${(Math.sin(a) * r).toFixed(2)},${(-Math.cos(a) * r).toFixed(2)}` }).join(' ')
 

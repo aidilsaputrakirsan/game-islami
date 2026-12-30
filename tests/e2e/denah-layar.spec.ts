@@ -99,6 +99,9 @@ for (const bab of DAFTAR_BAB) test(`Bab ${bab}: di semua ukuran layar petanya ut
           for (const e of nama) for (const k of kitab) if (tindih(kotak(e), kotak(k), 5)) salah.push(`${e.textContent} menutupi ${k.textContent}`)
           for (const e of nama) for (const f of nama) if (e !== f && tindih(kotak(e), kotak(f), 1)) salah.push(`nama bertumpuk: ${e.textContent} dan ${f.textContent}`)
           for (const e of tombol) if (e.scrollWidth > e.clientWidth + 1) salah.push(`tulisan tombol meluber: ${e.textContent}`)
+          const judul = document.createRange(); judul.selectNodeContents(d.querySelector('h2')!)
+          for (const e of tombol) if (tindih(kotak(e), judul.getBoundingClientRect(), 1)) salah.push(`tombol menutupi judul: ${e.textContent}`)
+          for (const e of d.querySelectorAll('p')) if (kotak(e).bottom > innerHeight + 0.5) salah.push(`terpotong di bawah: ${e.textContent}`)
           for (const e of tombol) for (const f of tombol) if (e !== f && tindih(kotak(e), kotak(f), 1)) salah.push(`tombol bertumpuk: ${e.textContent} dan ${f.textContent}`)
           return salah
         })

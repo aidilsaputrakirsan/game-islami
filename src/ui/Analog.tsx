@@ -68,7 +68,7 @@ const Kecil = ({ nama, g, nyala, gaya, f }: { nama: string; g: 'rumput' | 'hati'
  * Tombol di pojok seberang analog. Yang besar mengikuti keadaan: di jalan untuk duduk dan berdiri, di depan kitab untuk memulai.
  * Yang kecil melingkarinya, seperti di kebanyakan game.
  */
-export function Aksi({ ukuran, kiri, sikap, berbeban, ajak, onUtama, onAksi }: { ukuran: Setelan['ukuran']; /** Kelompoknya berada di kiri layar. */ kiri: boolean; sikap: Sikap; /** Untanya membawa barang, jadi tidak bisa berlari. */ berbeban: boolean; /** Nama langkah berikutnya, kalau untanya sudah sampai di kitab di dekat orang yang bisa disapa, atau di dekat sesuatu yang bisa dilihat. */ ajak: 'Mulai kegiatan' | 'Bantu' | 'Baca' | 'Salam' | 'Lihat' | null; onUtama: () => void; onAksi: (a: AksiUnta) => void }) {
+export function Aksi({ ukuran, kiri, sikap, berbeban, ajak, onUtama, onAksi }: { ukuran: Setelan['ukuran']; /** Kelompoknya berada di kiri layar. */ kiri: boolean; sikap: Sikap; /** Untanya membawa barang, jadi tidak bisa berlari. */ berbeban: boolean; /** Nama langkah berikutnya, kalau untanya sudah sampai di kitab di dekat orang yang bisa disapa, atau di dekat sesuatu yang bisa dilihat. */ ajak: 'Mulai kegiatan' | 'Bantu' | 'Bereskan' | 'Baca' | 'Salam' | 'Lihat' | null; onUtama: () => void; onAksi: (a: AksiUnta) => void }) {
   const nama = (ajak === 'Salam' ? 'Beri salam' : ajak === 'Lihat' ? 'Lihat dari dekat' : ajak) ?? (sikap.duduk ? 'Berdiri' : 'Duduk')
   return (
     <div id="kelompok-aksi" className={`grid grid-rows-[var(--k)_var(--m)] gap-1.5 ${kiri ? 'grid-cols-[var(--m)_var(--k)]' : 'grid-cols-[var(--k)_var(--m)]'} ${BESAR[ukuran].aksi}`}>

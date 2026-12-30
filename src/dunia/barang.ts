@@ -210,6 +210,8 @@ export class Tarikan {
     if (i >= 0) this.mau[i] = ketuk || this.mau[i] > 0.3 ? 1 : 0
   }
   tarik(i: number) { this.mau[i] = 1 }
+  /** Benar kalau ujung ini sudah pasti tertarik sampai habis, walaupun masih bergerak. */
+  pasti(i: number) { return this.mau[i] === 1 }
   /** Ujung yang belum ditarik. -1 = sudah semua, atau masih ada yang bergerak. */
   berikut() { return this.mau.some((m, i) => m === 1 && !this.beres[i]) ? -1 : this.mau.findIndex((m) => m < 1) }
   /** Mengembalikan true selama masih ada yang bergerak. */

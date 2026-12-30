@@ -21,4 +21,6 @@ export const DASAR_UCAPAN: Partial<Record<IdNarasi, { label: string; arab?: stri
   '44-naik-pelan': { label: 'Shahih al-Bukhari 2992' },
   '46-turun-ajak': { label: 'Shahih al-Bukhari 2993' },
   '47-tasbih': { label: 'Shahih al-Bukhari 2993', arab: 'سُبْحَانَ اللهِ' },
+  // Diucapkan di setiap langkah membereskan tenda di Bab 4.
+  'b4-72-bismillah': { label: 'Shahih al-Bukhari 3280', arab: 'بِسْمِ اللهِ' },
 }

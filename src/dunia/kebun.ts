@@ -53,7 +53,7 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
   const g = new T.Group(), r = pengacak(benih), daun = matDaun('#7d9c45'), muda = matDaun('#a3c05c'), tangkai = mat('#e2b04a')
   const condong = (r() - 0.5) * 0.5, di = (k: number) => new T.Vector3(condong * k * k * t * 0.32, k * t, 0)
   g.add(batangKurma(di, Math.round(t * 1.9), 0.15, mat('#93714e')))
-  const puncak = di(1), banyak = 14
+  const puncak = di(1), banyak = 14, hinggap: T.Vector3[] = []
   for (let i = 0; i < banyak; i++) {
     // Pelepah: bilah yang melengkung turun, dengan lipatan di tengahnya supaya tampak seperti atap.
     const atas = i % 3 === 0, p = (atas ? 1.5 : 1.95) * (0.9 + r() * 0.25), naik = atas ? 0.95 : 0.46, pos: number[] = []
@@ -67,6 +67,7 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
     o.position.copy(puncak)
     o.rotation.y = (i / banyak) * Math.PI * 2 + r() * 0.3
     g.add(o)
+    if (atas) hinggap.push(new T.Vector3(p * 0.36, p * (naik * 0.36 - 0.85 * 0.36 * 0.36) + 0.05, 0).applyAxisAngle(new T.Vector3(0, 1, 0), o.rotation.y).add(puncak))
   }
   // Tandannya berupa butir-butir di ujung tangkai kuning, sama dengan kurma di keranjang.
   if (berbuah) for (let i = 0; i < 4; i++) {
@@ -80,7 +81,8 @@ export function pohonKurma(t: number, benih: number, berbuah = true) {
       g.add(butirKurma(k + i, ujung.clone().add(new T.Vector3(Math.cos(s) * l, 0.09 - k * 0.032, Math.sin(s) * l)), new T.Vector3(-Math.cos(s) * 0.5, 1, -Math.sin(s) * 0.5), 0.95))
     }
   }
-  return gabung(g)
+  // Titik di atas pelepahnya, tempat burung bisa hinggap.
+  return Object.assign(gabung(g), { userData: { hinggap } })
 }
 
 /** Kurma yang baru ditanam. Mula-mula hanya satu tunas yang tegak, lalu pelepahnya terbuka satu per satu dari dalam. */

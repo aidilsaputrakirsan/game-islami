@@ -59,7 +59,7 @@ test('papan tombol saja cukup: panah untuk berjalan, Enter untuk kegiatan', asyn
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Mimpi yang benar' })).toBeVisible()
 })
 test('hanya versi umur 5–7 tahun yang tampil, dan pemain yang dulu memilih umur lain pindah tanpa kehilangan kemajuan', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('jejak-sirah', JSON.stringify({ state: { bab: 2, kemajuan: { 1: 5, 2: 3 }, suara: false, tingkat: 'besar' }, version: 1 })))
+  await page.addInitScript(() => localStorage.setItem('jejak-sirah', JSON.stringify({ state: { bab: 2, kemajuan: { 1: 5, 2: 3 }, suara: false, tingkat: 'besar' }, version: 2 })))
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Lanjutkan dari bacaan 4' })).toBeVisible()
   await expect(page.locator('input[name=umur]')).toHaveCount(0)

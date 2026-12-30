@@ -137,6 +137,28 @@ const SHAMELA = [
   ['fath-6-136', 1673, 3330, 'المهلب'],
   ['nawawi-2-6', 1711, 250, 'إماطة الأذى'],
   ['muslim-2417', 1727, 6182, '(٢٤١٧)'],
+  // Bab 4: bercerita apa adanya, menanam, membereskan tenda di malam hari, pohon kurma, dan bintang.
+  ['bukhari-6094', 1681, 9128, '٦٠٩٤ - '],
+  ['nawawi-16-160', 1711, 3651, 'حث على تحري الصدق'],
+  ['bukhari-2320', 1681, 3684, '٢٣٢٠ - '],
+  ['burung-muslim-1552', 1727, 3903, 'من غرس هذا النخل'],
+  ['nawawi-10-213', 1711, 2318, 'فضيلة الغرس'],
+  ['muslim-2012', 1727, 5182, '(٢٠١٢)'],
+  ['bukhari-3280', 1681, 5130, '٣٢٨٠ - '],
+  ['nawawi-13-185', 1711, 2993, 'جمل من أنواع الخير'],
+  ['nawawi-13-187', 1711, 2995, 'القناديل المعلقة'],
+  ['fath-6-356', 1673, 3550, 'الإرشاد إلى المصلحة'],
+  ['bukhari-61', 1681, 116, '٦١ - '],
+  // Isra dan Mi'raj, dan waktu shalat. Muslim 162 punya beberapa riwayat, dan yang panjang ini ada di halaman lain.
+  ['isra-muslim-162', 1727, 359, 'أتيت بالبراق'],
+  ['nawawi-2-211', 1711, 455, 'فربطته بالحلقة'],
+  ['bukhari-349', 1681, 597, 'هي خمس وهي خمسون'],
+  ['muslim-612', 1727, 1329, '(٦١٢)'],
+  ['muslim-613', 1727, 1332, 'حين غاب الشفق'],
+  ['nawawi-5-110', 1711, 1053, 'مثله غير الظل الذي يكون عند الزوال'],
+  ['bukhari-528', 1681, 886, '٥٢٨ - '],
+  ['fath-2-11', 1673, 1090, 'وجه التمثيل'],
+  ['fath-2-12', 1673, 1091, 'اجتنبت الكبائر'],
   // Pakaian dan adab sehari-hari, untuk orang-orang di jalan.
   ['bukhari-12', 1681, 27, '١٢ - '],
   ['bukhari-481', 1681, 811, '٤٨١ - '],
@@ -155,7 +177,7 @@ const SHAMELA = [
   ['bukhari-6021', 1681, 9022, '٦٠٢١ - '],
   ['bukhari-6232', 1681, 9331, '٦٢٣٢ - '],
 ]
-const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182, 6048, 6206, 6207, 6468]
+const HADEETHENC = [66303, 66304, 10975, 10859, 6077, 10862, 6219, 11176, 11159, 3410, 3447, 4182, 6048, 6206, 6207, 6468, 5504, 3911, 8925, 10596, 4968]
 // Untuk hadits Muslim yang belum diterjemahkan HadeethEnc. [nomor artikel, hadits yang dikutip, awal kutipan, akhir kutipan]
 const ISLAMQA = [
   [147601, 'Shahih Muslim 1162', 'Diriwayatkan dari Abu Qatadah', '(HR. Muslim, no. 1162)'],
@@ -169,10 +191,14 @@ const HADITHPROPHET = [
   [50606, 1795, 4653, 'من أصلابهم من يعبد الله وحده'],
   [34570, 3907], [34449, 3780],
 ]
+// Untuk Muslim 162 tentang Isra, yang belum ada di tiga situs di atas. [nomor halaman, sisa alamatnya, hadits yang dikutip, potongan teks Arab yang wajib ada, awal kutipan, akhir kutipan]
+const ALMANHAJ = [
+  [2329, 'isra-dan-miraj', 'Shahih Muslim 162', 'فصليت فيه ركعتين', '“Aku diberi Buraq', 'sesuai dengan fithrah'],
+]
 // Bukhari 3906 adalah lanjutan 3905 dari Ibnu Syihab, dan situs ini menerjemahkan keduanya dalam satu halaman bernomor 3905.
 const SEKALIAN = { 34569: { nomor: 3906, isiArab: 'جاءنا رسل كفار قريش' } }
 // [nomor surat, ayat pertama, ayat terakhir]
-const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1], [9, 40, 40], [88, 17, 20]]
+const SURAH = [[96, 1, 5], [74, 1, 5], [93, 6, 11], [26, 214, 214], [17, 1, 1], [9, 40, 40], [88, 17, 20], [6, 97, 97]]
 
 const ambil = async (url) => {
   const r = await fetch(url, { signal: AbortSignal.timeout(25_000), headers: { 'user-agent': 'Mozilla/5.0' } })
@@ -223,6 +249,13 @@ async function islamqa([id, hadits, awal, akhir]) {
   if (a < 0 || b < 0) throw new Error(`Kutipan ${hadits} tidak ditemukan (${url})`)
   await simpan(`islamqa-${id}`, { penerbit: 'Islam Q&A (islamqa.info)', url, takhrij: hadits, teks: t.slice(a, b + akhir.length) })
 }
+async function almanhaj([id, sisa, hadits, isiArab, awal, akhir]) {
+  const url = `https://almanhaj.or.id/${id}-${sisa}.html`
+  const t = polos((await (await ambil(url)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
+  const a = t.indexOf(awal), b = t.indexOf(akhir, a)
+  if (a < 0 || b < 0 || !tanpaHarakat(t).includes(isiArab)) throw new Error(`Kutipan ${hadits} tidak ditemukan (${url})`)
+  await simpan(`almanhaj-${id}`, { penerbit: 'almanhaj.or.id', url, takhrij: hadits, teks: t.slice(a, b + akhir.length) })
+}
 async function hadithprophet([id, nomor, diSitus, isiArab]) {
   const url = `https://hadithprophet.com/Hadith-translation-${id}.html`
   const t = polos((await (await ambil(url)).text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, ' '))
@@ -240,8 +273,8 @@ async function surah([nomor, dari, sampai]) {
     ambil(`https://quranenc.com/api/v1/translation/sura/indonesian_affairs/${nomor}`).then((r) => r.json()),
     ambil('https://quranenc.com/api/v1/translations/list/id').then((r) => r.json()),
   ])
-  // Tanda waqaf di satu sumber diapit spasi, jadi spasi gandanya dirapatkan dulu.
-  const n = (t) => t.replace(/[^\u0621-\u064a\u0671 ]/g, '').replace(/[ىـ]/g, (c) => (c === 'ى' ? 'ي' : '')).replace(/ +/g, ' ').trim()
+  // Tanda waqaf di satu sumber diapit spasi, jadi spasi gandanya dirapatkan dulu. Hamzah panjang di kata seperti al-aayaat ditulis dengan dua kode yang berbeda, padahal hurufnya sama.
+  const n = (t) => t.replace(/\u0623\u0653/g, '\u0627').replace(/[^\u0621-\u064a\u0671 ]/g, '').replace(/[ىـ]/g, (c) => (c === 'ى' ? 'ي' : '')).replace(/ +/g, ' ').trim()
   const ayat = arab.verses.slice(dari - 1, sampai).map((v, i) => {
     const e = enc.result[dari - 1 + i]
     if (n(v.text_uthmani) !== n(e.arabic_text)) throw new Error(`Teks ayat ${v.verse_key} berbeda antar sumber`)
@@ -261,6 +294,7 @@ const tugas = [
   ...SHAMELA.map((t) => [t[0], () => shamela(t)]),
   ...HADEETHENC.map((id) => [`hadeethenc-${id}`, () => hadeethenc(id)]),
   ...ISLAMQA.map((t) => [`islamqa-${t[0]}`, () => islamqa(t)]),
+  ...ALMANHAJ.map((t) => [`almanhaj-${t[0]}`, () => almanhaj(t)]),
   ...HADITHPROPHET.map((t) => [`hadithprophet-${t[0]}`, () => hadithprophet(t)]),
   ...SURAH.map((t) => [`quran-${t[0]}`, () => surah(t)]),
 ].filter(([nama]) => !minta.length || minta.includes(nama))

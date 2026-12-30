@@ -41,10 +41,10 @@ const MIRING = 1.9, MULUT = 0.92
 
 /** Menanam kurma, lalu menunggu. Ini latihan sabar dan berharap, bukan adegan dari hadits. */
 export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
-  const { tempat: { titik, putar }, lubang, alas: alasKebun, tanaman } = ada!.kebun!, kecil = tingkat === 'kecil'
+  const { tempat: { titik, putar }, lubang, alas: alasKebun, tanaman, mulaiMenanam } = ada!.kebun!, kecil = tingkat === 'kecil'
   const URUT: Jenis[] = kecil ? ['biji', 'air'] : ['biji', 'tanah', 'air'], daftar: Jenis[] = kecil ? ['biji', 'air', 'biji', 'air'] : ['air', 'biji', 'tanah', 'biji', 'air', 'tanah']
   let ke = 0, sampai = 0, tumbuh = -1, usai = false
-  tanaman.forEach((o) => o.tumbuh(0))
+  mulaiMenanam()
   const grup = new T.Group(), basah = lubang.map((v, i) => { const o = gundukan(0.46, 60 + i); o.position.copy(v).y += 0.04; o.visible = false; o.receiveShadow = true; grup.add(o); return o })
   const lapori = () => lapor.maju({ isi: sampai, total: daftar.length, rincian: kecil ? undefined : URUT.map((j) => ({ nama: { biji: 'Biji', tanah: 'Tanah', air: 'Air' }[j], isi: barang.semua.filter((b) => b.jenis === j && b.keadaan === 'jadi').length, butuh: 2 })) })
   /** Lubang yang sedang dikerjakan. Satu lubang dituntaskan dulu, baru pindah ke lubang berikutnya. */
@@ -95,7 +95,8 @@ export function tanam({ tingkat, tegak, makkah: ada, lapor }: Ctx): Kegiatan {
     barang,
     parkir: { x: tunggu.x, z: tunggu.z, arah: putar + 2 },
     bingkai: () => (tumbuh < 0 ? menanam : menunggu),
-    kenang: () => menunggu,
+    // Selama pesannya dibacakan, puncak pohon di belakangnya ikut terlihat, karena burungnya hinggap di sana.
+    kenang: () => ({ pusat: titik(0, -2.6, tegak ? 3.2 : 4), dari: arah.clone().setY(0.17), lebar: tegak ? 5.4 : 8.6, tinggi: tegak ? 7.2 : 6 }),
     bantu: 'b4-62-tanam-bantu',
     perbarui(dt, jam) {
       const b = berikut()

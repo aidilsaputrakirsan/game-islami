@@ -275,7 +275,7 @@ test('mengembalikan kantung: dipungut, dicari pemiliknya, lalu dicocokkan menuru
   await bantu.click()
   await expect(nanti).toBeVisible()
   for (let i = 1; i <= 3; i++) { await j.ketuk(await letakBarang(page, 'kantung', 'diam')); await expect.poll(async () => (await misi(page)).diUnta).toBe(i) }
-  await expect(judul).toContainText(isi.antar, { timeout: 12_000 })
+  await expect(judul).toContainText(isi.antar!, { timeout: 12_000 })
   expect(await misi(page)).toMatchObject({ antar: true, diUnta: 3 })
   const sampai = async () => { await page.keyboard.down('ArrowUp'); await expect.poll(async () => (await misi(page)).kegiatan, { timeout: 25_000, intervals: [120] }).toBe('kembali'); await page.keyboard.up('ArrowUp') }
   await sampai()

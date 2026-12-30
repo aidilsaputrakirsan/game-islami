@@ -83,6 +83,8 @@ type Toko = {
   /** Pesan singgahannya sedang dibacakan, sebelum pemain berjalan ke kitabnya. */
   pesan: boolean
   suara: boolean
+  /** Hari pertama pemain menanam kurma di Bab 4, misalnya "2026-12-30". Pohonnya tetap ada, dan lebih tinggi di hari-hari berikutnya. */
+  tanam: string | null
   setelan: Setelan
   /** Gambar halusnya sedang dimatikan sendiri oleh gamenya, karena perangkatnya kewalahan. */
   kewalahan: boolean
@@ -113,13 +115,29 @@ function dariLama(isi: string | null) {
     return JSON.stringify({ state: { bab: s.selesai > 0 ? 3 : 1, kemajuan: { 3: s.selesai }, suara: s.suara, tingkat: s.tingkat }, version: 1 })
   } catch { return null }
 }
+/** Tanggal di perangkat pemain. */
+export const tanggal = (t = new Date()) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+/** Sudah berapa hari sejak kurmanya ditanam. 0 = belum pernah, atau baru hari ini. */
+export function umurPohon(tanam: string | null, kini = tanggal()) {
+  const hari = tanam ? Math.round((Date.parse(kini) - Date.parse(tanam)) / 86_400_000) : 0
+  return hari > 0 ? hari : 0
+}
+/**
+ * Versi 2: di Bab 4, Isra, Mi'raj, dan shalat lima waktu menjadi tiga bacaan, jadi nomor bacaan sesudahnya bergeser dua.
+ * Yang sudah pernah menanam kurma dianggap menanamnya hari ini, karena harinya dulu belum dicatat.
+ */
+export function pindahkan(simpan: unknown, versi: number, kini = tanggal()) {
+  const s = (simpan ?? {}) as { kemajuan?: Record<number, unknown> }, n = Number(s.kemajuan?.[4])
+  if (versi > 1 || !(n > 5)) return s
+  return { ...s, kemajuan: { ...s.kemajuan, 4: n > 6 ? n + 2 : n }, tanam: kini }
+}
 const sah = (bab: NomorBab, n: unknown) => (Number.isInteger(n) ? Math.min(Math.max(n as number, 0), BAB[bab].pos.length) : 0)
 const HENING = { panel: null, kegiatan: null, maju: null, dikerjakan: null, dekat: false, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, antar: false, pesan: false, pindah: null } as const
 
 export const useToko = create<Toko>()(
   persist(
     (set) => ({
-      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, antar: false, pesan: false, suara: true, setelan: SETELAN, kewalahan: false, tanpa3d: false,
+      mulai: false, bab: 1, kemajuan: {}, tingkat: 'kecil', kegiatan: null, maju: null, dikerjakan: null, teks: null, sebagian: null, panel: null, selesai: 0, babak: 0, pindah: null, dekat: false, sikap: { duduk: false, lari: false }, bersiap: false, dekatWarga: null, obrolan: null, dekatLihat: null, melihat: null, antar: false, pesan: false, suara: true, tanam: null, setelan: SETELAN, kewalahan: false, tanpa3d: false,
       masuk: (ulang) => set((s) => {
         const selesai = ulang ? 0 : s.selesai, babak = babakKe(s.bab, selesai)
         // Mengulang bab bisa memindahkan pemain ke babak pertama. Layarnya ditutup dulu selama dunianya diganti.
@@ -138,16 +156,17 @@ export const useToko = create<Toko>()(
     }),
     {
       name: NAMA,
-      version: 1,
+      version: 2,
+      migrate: (s, versi) => pindahkan(s, versi),
       storage: createJSONStorage(() => {
         const l = localStorage
         return { getItem: (k) => l.getItem(k) ?? dariLama(l.getItem(NAMA_LAMA)), setItem: (k, v) => l.setItem(k, v), removeItem: (k) => l.removeItem(k) }
       }),
-      partialize: (s) => ({ bab: s.bab, kemajuan: s.kemajuan, suara: s.suara, tingkat: s.tingkat, setelan: s.setelan }),
+      partialize: (s) => ({ bab: s.bab, kemajuan: s.kemajuan, suara: s.suara, tingkat: s.tingkat, tanam: s.tanam, setelan: s.setelan }),
       merge: (simpan, awal) => {
         const s = (simpan ?? {}) as Partial<Toko>, bab = DAFTAR_BAB.find((b) => b === s.bab) ?? 1
         const kemajuan = Object.fromEntries(DAFTAR_BAB.map((b) => [b, sah(b, s.kemajuan?.[b])])) as Kemajuan
-        return { ...awal, bab, kemajuan, suara: s.suara !== false, setelan: setelanSah(s.setelan), tingkat: umurTersedia().find((t) => t === s.tingkat) ?? 'kecil', selesai: kemajuan[bab] ?? 0, babak: babakKe(bab, kemajuan[bab] ?? 0) }
+        return { ...awal, bab, kemajuan, suara: s.suara !== false, tanam: /^\d{4}-\d\d-\d\d$/.test(s.tanam ?? '') ? s.tanam! : null, setelan: setelanSah(s.setelan), tingkat: umurTersedia().find((t) => t === s.tingkat) ?? 'kecil', selesai: kemajuan[bab] ?? 0, babak: babakKe(bab, kemajuan[bab] ?? 0) }
       },
     },
   ),

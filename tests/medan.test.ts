@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { awalBabak, BAB, babakKe, DAFTAR_BAB, jumlahBabak } from '../src/data/bab'
+import { SINGGAH } from '../src/data/singgah'
 import { MUKA_LAUT } from '../src/dunia/laut'
 import { banyakPohon, batasi, bebas, cabang, diJalur, jalur, lapang, lautan, letakPos, letakSinggah, luar, pakaiMedan, PANJANG, pelataran, terdekat, tinggi } from '../src/dunia/medan'
 import { arahJalan, diKotak, keluarKotak, Peta, SELA, terhalang } from '../src/dunia/peta'
@@ -30,13 +31,14 @@ for (const { nomor, babak, awal, nama } of DUNIA) describe(`medan ${nama}`, () =
     expect(letakPos).toHaveLength((babak + 1 < jumlahBabak(nomor) ? awalBabak(nomor, babak + 1) : BAB[nomor].pos.length) - awal)
     for (const p of letakPos) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar) }
   })
-  it('pos yang bersinggah punya dua tempat di jalan, sebelum kitabnya, dan jauh dari kitab itu', () => {
-    const singgah = BAB[nomor].pos.slice(awal, awal + letakPos.length).flatMap((p, i) => (p.singgah ? [i] : []))
-    expect(letakSinggah).toHaveLength(singgah.length * 2)
+  it('pos yang bersinggah punya tempatnya di jalan, sebelum kitabnya, dan jauh dari kitab itu', () => {
+    const singgah = BAB[nomor].pos.slice(awal, awal + letakPos.length).flatMap((p, i) => (p.singgah ? [i] : [])), diantar = singgah.some((i) => SINGGAH[BAB[nomor].pos[awal + i].kegiatan!]?.lanjut)
+    expect(letakSinggah).toHaveLength(singgah.length * (diantar ? 2 : 1))
     for (const i of singgah) {
       expect(i, 'baru didukung untuk kitab pertama di babaknya').toBe(0)
       const [ambil, antar] = letakSinggah, kitab = letakPos[i]
       for (const p of letakSinggah) { const n = terdekat(p.x, p.z); expect(n.d).toBeLessThanOrEqual(n.lebar); expect(Math.hypot(p.x - kitab.x, p.z - kitab.z)).toBeGreaterThan(20) }
+      if (!antar) { expect(ambil.u).toBeLessThan(kitab.u); expect(Math.hypot(...(['x', 'z'] as const).map((s) => lapang.find((l) => l.nama === 'tenda')![s] - ambil[s])), 'tendanya di samping tempat singgahnya').toBeLessThan(12); continue }
       expect(ambil.u).toBeLessThan(antar.u)
       expect(antar.u).toBeLessThan(kitab.u)
       expect((antar.u - ambil.u) * PANJANG, 'mengantarnya terasa, tetapi tidak lama').toBeGreaterThan(15)
@@ -77,7 +79,7 @@ describe('babak', () => {
     expect(BAB[1].pos.map((_, i) => babakKe(1, i))).toEqual([0, 0, 1, 1, 2])
     expect(BAB[2].pos.map((_, i) => babakKe(2, i))).toEqual([0, 0, 1, 2, 2])
     expect(BAB[3].pos.map((_, i) => babakKe(3, i))).toEqual([0, 0, 0, 0, 1, 1, 1])
-    expect(BAB[4].pos.map((_, i) => babakKe(4, i))).toEqual([0, 0, 1, 1, 1, 2, 3, 3])
+    expect(BAB[4].pos.map((_, i) => babakKe(4, i))).toEqual([0, 0, 1, 1, 1, 2, 3, 3, 3, 4])
     expect(BAB[5].pos.map((_, i) => babakKe(5, i))).toEqual([0, 1, 2, 2, 3, 3, 3])
   })
   it('perjalanan dari satu kitab ke kitab berikutnya terasa seperti perjalanan', () => {

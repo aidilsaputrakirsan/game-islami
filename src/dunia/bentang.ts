@@ -1,4 +1,6 @@
 import * as T from 'three'
+import type { GambarHalaman } from '../data/skema'
+import { lukisHalaman } from './halaman'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { campur, derau, fbm, halus, hash, jepit, pengacak } from './acak'
@@ -471,11 +473,36 @@ export function buatPenanda(x: number, z: number, hadap: number) {
   tambah(new T.BoxGeometry(0.74, 0.62, 0.05), kayu, 0.9, 0, -0.62)
   tambah(new T.BoxGeometry(0.64, 0.05, 0.36), kertas, 1.15, 0.17, 0.42 - 0.95)
   tambah(new T.BoxGeometry(0.64, 0.05, 0.36), kertas, 1.15, -0.17, 0.95 - 0.42)
+  /** Satu gambar yang terbentang di kedua halaman. Dibuat hanya kalau kisahnya punya gambar. */
+  let lembar: T.Group | undefined
+  const bahan = new T.MeshStandardMaterial({ emissive: '#ffffff', emissiveIntensity: 0.5, roughness: 0.9 })
+  const siapkanLembar = () => {
+    const g = new T.Group()
+    // Pembaca datang dari arah -x, jadi atas halamannya ke +x dan kanannya ke +z.
+    for (const s of [-1, 1]) {
+      const geo = new T.PlaneGeometry(0.36, 0.64).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), uv = geo.attributes.uv
+      for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + (s > 0 ? 1 : 0)) / 2)
+      const o = new T.Mesh(geo.translate(0, 0.0275, 0), bahan)
+      o.position.set(0, 1.15, s * 0.17)
+      o.rotation.x = s * (0.42 - 0.95)
+      o.receiveShadow = true
+      g.add(o)
+    }
+    grup.add(g)
+    return g
+  }
   const cincin = new T.Mesh(
     new T.RingGeometry(1.25, 1.42, 40).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: '#ffc27d', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   )
   cincin.position.y = 0.09
   grup.add(cincin)
-  return { grup, cincin }
+  return {
+    grup, cincin,
+    /** Gambar yang tampil di halamannya. null = halamannya kosong. */
+    gambar(apa: GambarHalaman | null) {
+      if (apa) { lembar ??= siapkanLembar(); bahan.map = bahan.emissiveMap = lukisHalaman(apa); bahan.needsUpdate = true }
+      if (lembar) lembar.visible = !!apa
+    },
+  }
 }

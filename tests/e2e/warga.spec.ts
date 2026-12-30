@@ -132,10 +132,10 @@ test('pada malam hari tidak ada siapa-siapa di jalan', async ({ page }) => {
   await datangi(page, 3, 0)
   await expect(salam(page), 'siangnya orangnya ada').toBeVisible()
   // Bab 4 dan Bab 5 punya babak malam sendiri.
-  for (const [bab, no] of [[4, 6], [5, 1]] as const) {
+  for (const [bab, no] of [[4, 6], [4, 9], [5, 1]] as const) {
     await page.evaluate((bab) => (window as any).__toko.setState({ bab }), bab)
     await lompat(page, no)
-    await expect.poll(async () => (await tampak(page)).semua, `Bab ${bab}`).toBe(0)
+    await expect.poll(async () => (await tampak(page)).semua, `Bab ${bab}, bacaan ${no + 1}`).toBe(0)
   }
 })
 test('orang yang menemani kegiatan berdiri di sana, gambarnya hanya tampil kalau suaranya sendiri yang terdengar, dan ia pergi sebelum kisahnya dibacakan', async ({ page }) => {

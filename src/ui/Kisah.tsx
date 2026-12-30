@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { kalimat, NARASI } from '../data/narasi'
-import type { Adegan, Pos } from '../data/skema'
+import type { Adegan, GambarHalaman, Pos } from '../data/skema'
 import type { Ruang } from '../dunia/Dunia'
 import { ceritakan, diam } from '../narator'
 import { useBab, useToko } from '../toko'
@@ -16,7 +16,7 @@ const urutan = (a: Adegan[], n: number) => { let k = 0; while (n - k > 0 && a[n 
  * Tampilan bacaan untuk umur 5–7 tahun: satu kalimat, satu pemandangan.
  * Dunia 3D tetap terlihat. Tombol lanjut baru menyala setelah kisahnya didengar sampai habis. Hadits lengkapnya ada di tombol pendamping.
  */
-export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (a: Adegan | null, ke?: number, ruang?: Ruang) => void }) {
+export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (a: Adegan | null, ke?: number, ruang?: Ruang, halaman?: GambarHalaman | null) => void }) {
   const tuntas = useToko((s) => s.tuntas), selesai = useToko((s) => s.selesai), akhir = selesai + 1 === useBab().pos.length
   const semua = kalimat(p.kisah)
   const [ke, setKe] = useState(0)
@@ -39,7 +39,7 @@ export function Kisah({ p, tutup, sorot }: { p: Pos; tutup: () => void; sorot: (
     return () => diam()
   }, [])
   // Ruang di antara judul dan kartunya ikut dihitung kamera, supaya kitabnya tidak tertutup kisah yang kalimatnya panjang. Dihitung lagi kalau layarnya diputar.
-  useEffect(() => sorot(p.adegan[ke], urutan(p.adegan, ke), { atas: judul.current!.offsetTop + judul.current!.offsetHeight, bawah: kartu.current!.offsetTop }), [p, ke, sorot, layar])
+  useEffect(() => sorot(p.adegan[ke], urutan(p.adegan, ke), { atas: judul.current!.offsetTop + judul.current!.offsetHeight, bawah: kartu.current!.offsetTop }, p.halaman?.[ke]), [p, ke, sorot, layar])
   useEffect(() => { const h = () => setLayar((n) => n + 1); addEventListener('resize', h); return () => removeEventListener('resize', h) }, [])
   useEffect(() => () => sorot(null), [sorot])
   useEffect(() => {

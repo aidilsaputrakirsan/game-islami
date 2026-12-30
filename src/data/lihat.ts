@@ -1,8 +1,8 @@
 import type { IdNarasi } from './narasi'
 import type { Pos } from './skema'
 
-export type IdLihat = 'idzkhir' | 'ciptaan' | 'siwak' | 'unta' | 'batu' | 'hira' | 'hajar' | 'pintu' | 'hijr' | 'zamzam' | 'mirbad' | 'masjid'
-/** Sesuatu di dunia yang bisa dilihat dari dekat. Rumput idzkhir dan pemandangan lembah ada di Bab 1, pohon siwak dan unta musafir di Bab 2, batu gunung dan Gunung Hira di Bab 3, Ka'bah dan sekitarnya di Bab 4 dan Bab 5. Tidak wajib, tanpa pertanyaan, dan tidak mengubah kemajuan. */
+export type IdLihat = 'idzkhir' | 'ciptaan' | 'siwak' | 'unta' | 'batu' | 'hira' | 'kurma' | 'bintang' | 'hajar' | 'pintu' | 'hijr' | 'zamzam' | 'mirbad' | 'masjid'
+/** Sesuatu di dunia yang bisa dilihat dari dekat. Rumput idzkhir dan pemandangan lembah ada di Bab 1, pohon siwak dan unta musafir di Bab 2, batu gunung dan Gunung Hira di Bab 3, Ka'bah dan sekitarnya di Bab 4 dan Bab 5, pohon kurma dan bintang di Bab 4. Tidak wajib, tanpa pertanyaan, dan tidak mengubah kemajuan. */
 export type YangDilihat = {
   judul: string
   ucap: IdNarasi
@@ -26,6 +26,9 @@ export const LIHAT: Record<IdLihat, YangDilihat> = {
   batu: { judul: 'Batu di kaki gunung', ucap: '90-batu', kutipan: { arab: 'إِنِّي لَأَعْرِفُ حَجَرًا بِمَكَّةَ كَانَ يُسَلِّمُ عَلَيَّ قَبْلَ أَنْ أُبْعَثَ', rujukan: { label: 'Shahih Muslim 2277', sumber: 'muslim-2277' } } },
   // Di Shahih al-Bukhari 3675 ada kisah yang mirip di Gunung Uhud. Menurut Ibnu Hajar, kemungkinan besar kejadiannya lebih dari sekali (Fathul Bari 7/38).
   hira: { judul: 'Gunung Hira', ucap: '91-hira', kutipan: { arab: 'اسْكُنْ. حِرَاءُ! فَمَا عَلَيْكَ إِلَّا نَبِيٌّ أَوْ صِدِّيقٌ أَوْ شَهِيدٌ', rujukan: { label: 'Shahih Muslim 2417', sumber: 'muslim-2417' } } },
+  // Keberkahan pohon kurma ada di semua bagiannya dan di semua keadaannya (Fathul Bari 1/145).
+  kurma: { judul: 'Pohon kurma', ucap: 'b4-91-kurma', kutipan: { arab: 'إِنَّ مِنَ الشَّجَرِ شَجَرَةً لَا يَسْقُطُ وَرَقُهَا، وَإِنَّهَا مَثَلُ الْمُسْلِمِ', rujukan: { label: 'Shahih al-Bukhari 61', sumber: 'bukhari-61' } } },
+  bintang: { judul: 'Bintang di malam hari', ucap: 'b4-92-bintang', ayat: 'quran-6' },
   hajar: { judul: 'Hajar Aswad', ucap: 'b5-90-hajar', kutipan: { arab: 'إِنِّي لَأَعْلَمُ أَنَّكَ حَجَرٌ، لَا تَضُرُّ وَلَا تَنْفَعُ، وَلَوْلَا أَنِّي رَأَيْتُ النَّبِيَّ ﷺ اسْتَلَمَكَ مَا اسْتَلَمْتُكَ', rujukan: { label: 'Shahih al-Bukhari 1605', sumber: 'bukhari-1605' } } },
   pintu: { judul: "Pintu Ka'bah", ucap: 'b5-91-pintu', kutipan: { arab: 'فَمَا شَأْنُ بَابِهِ مُرْتَفِعًا؟ قَالَ: فَعَلَ ذَلِكَ قَوْمُكِ لِيُدْخِلُوا مَنْ شَاؤُوا وَيَمْنَعُوا مَنْ شَاؤُوا', rujukan: { label: 'Shahih al-Bukhari 1584', sumber: 'bukhari-1584' } } },
   hijr: { judul: 'Hijr', ucap: 'b5-92-hijr', kutipan: { arab: 'سَأَلْتُ النَّبِيَّ ﷺ عَنِ الْجَدْرِ، أَمِنَ الْبَيْتِ هُوَ؟ قَالَ: نَعَمْ. قُلْتُ: فَمَا لَهُمْ لَمْ يُدْخِلُوهُ فِي الْبَيْتِ؟ قَالَ: إِنَّ قَوْمَكِ قَصَّرَتْ بِهِمُ النَّفَقَةُ', rujukan: { label: 'Shahih al-Bukhari 1584', sumber: 'bukhari-1584' } } },

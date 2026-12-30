@@ -13,7 +13,7 @@ const galat = []
 async function buka(bab, selesai) {
   const p = await (await browser.newContext({ viewport: { width: 1000, height: 700 } })).newPage()
   p.on('pageerror', (e) => galat.push(String(e)))
-  if (bab) await p.addInitScript((s) => localStorage.setItem('jejak-sirah', s), JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara: false, tingkat: 'kecil', setelan: {} }, version: 1 }))
+  if (bab) await p.addInitScript((s) => localStorage.setItem('jejak-sirah', s), JSON.stringify({ state: { bab, kemajuan: { [bab]: selesai }, suara: false, tingkat: 'kecil', setelan: {} }, version: 2 }))
   await p.goto(alamat)
   await p.waitForFunction(() => window.__dunia)
   return p

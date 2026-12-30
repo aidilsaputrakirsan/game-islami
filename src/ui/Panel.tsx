@@ -176,7 +176,7 @@ function Tentang({ tutup }: { tutup: () => void }) {
       <p lang="ar" dir="rtl" className="mt-2 font-arab text-2xl leading-loose">{SALAM_DULU.arab}</p>
       <p className="mt-1 text-base text-samar">{SALAM_DULU.rujukan.label}</p>
       <h3 className="mt-7 font-judul text-xl">Sumber</h3>
-      <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, Syarh Shahih Muslim an-Nawawi, dan Ma Sya'a wa Lam Yatsbut, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com, Islam Q&A, dan hadithprophet.com. Yang terakhir tidak menyebut nama penerjemahnya, jadi hanya dipakai untuk hadits yang belum ada di dua sumber lainnya. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>
+      <p className="mt-2">Teks Arab hadits dari Shahih al-Bukhari cetakan Sulthaniyyah dan Shahih Muslim tahqiq Muhammad Fuad 'Abdul Baqi. Penjelasan ulama dari Fathul Bari, Syarh Shahih Muslim an-Nawawi, dan Ma Sya'a wa Lam Yatsbut, dengan ringkasan bahasa Indonesia buatan tim game. Terjemahan hadits dari HadeethEnc.com, Islam Q&A, almanhaj.or.id, dan hadithprophet.com. Yang terakhir tidak menyebut nama penerjemahnya, jadi hanya dipakai untuk hadits yang belum ada di HadeethEnc.com dan Islam Q&A. Terjemahan ayat dari Kementerian Agama RI lewat QuranEnc.com.</p>
     </Dialog>
   )
 }

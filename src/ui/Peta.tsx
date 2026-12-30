@@ -17,6 +17,7 @@ const IKON: Record<IkonTempat, string> = {
   rumah: 'M3.500 20V8.500h17V20zM3.500 8.500V6h3v2.500M17.500 8.500V6h3v2.500M10 20v-5.500h4V20',
   kandang: 'M5.500 5v15M12 5v15M18.500 5v15M2.500 9.500h19M2.500 15h19',
   tenda: 'M2.500 19.500 12 5l9.500 14.500zM12 5v-2M12 11.500 8.500 19.500M12 11.500l3.500 8',
+  matahari: 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 1 0 0-9M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800',
   kolam: 'M12 6.500c5.500 0 9.500 2.500 9.500 5.500s-4 5.500-9.500 5.500S2.500 15 2.500 12 6.500 6.500 12 6.500M7.500 12q1.500-1.500 3 0t3 0 3 0',
   batu: 'M3 19.500v-6h8.500v6zM12.500 19.500v-6H21v6zM7.500 13V7H16v6z',
   masjid: 'M3 8.500h18M4.500 8.500V20M19.500 8.500V20M9.500 8.500V20M14.500 8.500V20M2.500 20h19',
@@ -78,10 +79,11 @@ export function Peta({ tutup, letak }: { tutup: () => void; letak: () => LetakUn
           </div>
         </div>
         <div className="pendek:flex pendek:min-w-0 pendek:flex-1 pendek:flex-col pendek:justify-center pendek:pt-11">
-          <ol className="flex gap-2 pendek:flex-col pendek:gap-1.5">
+          {/* Lebar tombol mengikuti namanya, supaya lima babak tetap sebaris di HP tersempit tanpa mengecilkan tulisan. Di HP rebah dibagi dua kolom. */}
+          <ol className={`flex pendek:gap-1.5 ${denah.length > 4 ? 'gap-1 sm:gap-2 pendek:grid pendek:grid-cols-2' : 'gap-2 pendek:flex-col'}`}>
             {denah.map((g, i) => (
-              <li key={g.nama} className="min-w-0 flex-1">
-                <button type="button" aria-pressed={i === no} onClick={() => setNo(i)} className={`flex h-full min-h-14 w-full flex-col items-center justify-center rounded-xl px-1 py-1.5 text-base/tight font-bold text-balance pendek:min-h-11 pendek:flex-row pendek:justify-start pendek:gap-3 pendek:px-4 ${i === no ? 'bg-fajar text-diatas-fajar' : `bg-lapis hover:bg-garis ${i > kini ? 'text-samar' : ''}`}`}>
+              <li key={g.nama} className={denah.length > 4 ? 'w-min grow pendek:w-auto' : 'min-w-0 flex-1'}>
+                <button type="button" aria-pressed={i === no} onClick={() => setNo(i)} className={`flex h-full min-h-14 w-full flex-col items-center justify-center rounded-xl py-1.5 text-base/tight font-bold text-balance ${denah.length > 4 ? '' : 'px-1'} pendek:min-h-11 pendek:flex-row pendek:justify-start ${denah.length > 4 ? 'pendek:gap-2 pendek:px-2 pendek:text-left' : 'pendek:gap-3 pendek:px-4'} ${i === no ? 'bg-fajar text-diatas-fajar' : `bg-lapis hover:bg-garis ${i > kini ? 'text-samar' : ''}`}`}>
                   {i === kini ? <Ikon g="unta" /> : <span aria-hidden className="grid h-6 min-w-6 place-items-center">{i + 1}</span>}{g.nama}
                 </button>
               </li>

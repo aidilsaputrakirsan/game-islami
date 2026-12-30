@@ -2,7 +2,7 @@ import letak from '../denah/denah.json'
 import type { NomorBab } from './bab'
 
 /** Gambar kecil di samping nama tempat pada peta. */
-export type IkonTempat = 'kabah' | 'sumur' | 'gua' | 'laut' | 'kurma' | 'masjid' | 'rumah' | 'kandang' | 'tenda' | 'kolam' | 'batu'
+export type IkonTempat = 'kabah' | 'sumur' | 'gua' | 'laut' | 'kurma' | 'masjid' | 'rumah' | 'kandang' | 'tenda' | 'kolam' | 'batu' | 'matahari'
 export type SisiTempat = 'atas' | 'bawah' | 'serong'
 export type Tempat = {
   nama: string
@@ -49,7 +49,8 @@ export const DENAH: Record<NomorBab, Bagian[]> = {
     { nama: "Dekat Ka'bah", tempat: [KABAH, ZAMZAM] },
     { nama: 'Kampung', tempat: [{ nama: 'Kolam', ikon: 'kolam', dari: 'kolam', di: [-20, -4, 0], sisi: 'bawah' }] },
     { nama: 'Kebun', tempat: [{ nama: 'Kebun kurma', ikon: 'kurma', dari: 'kebun', di: [6, 11, 0], sisi: 'bawah' }] },
-    { nama: 'Lembah malam', tempat: [] },
+    { nama: 'Lembah malam', tempat: [{ nama: 'Jam matahari', ikon: 'matahari', dari: 'waktu', di: [0, 0, 2], sisi: 'serong' }] },
+    { nama: 'Tenda', tempat: [{ nama: 'Tendamu', ikon: 'tenda', dari: 'tenda', di: [0, 0, 3], sisi: 'atas' }] },
   ],
   5: [
     { nama: 'Makkah', tempat: [KABAH, ZAMZAM] },

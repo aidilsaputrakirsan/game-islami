@@ -1,6 +1,6 @@
 # Naskah narator: tambahan Bab 4
 
-Naskah ini untuk pengisi suara. Ada 23 kalimat, nomor 235 sampai 257, dan semuanya untuk narator. Isinya sudah disetujui, tetapi belum direkam dan belum dipasang di game.
+Naskah ini untuk pengisi suara. Ada 23 kalimat, nomor 235 sampai 257, dan semuanya untuk narator. Isinya sudah disetujui, sudah direkam, dan sudah dipasang di game.
 
 Isinya kisah Isra dan Mi'raj yang dipecah menjadi tiga kitab, kegiatan mengenal lima waktu shalat, misi membereskan tenda sebelum tidur, dua pesan setelah kegiatan yang sudah ada, dan dua hal yang bisa dilihat dari dekat.
 
@@ -53,8 +53,8 @@ Kisahnya tetap hanya dibacakan, tidak dimainkan. Sebelum kitab ketiga, pemain me
 
 | No | Nama berkas | Teks yang dibaca | Kapan terdengar | Nada |
 |---|---|---|---|---|
-| 246 | `b4-66-babak-malam.mp3` (ganti yang lama) | Hari sudah malam. Kisah-kisah berikutnya juga terjadi pada malam hari. | Awal babak malam | Pelan, tenang |
-| 247 | `b4-70-isra-kisah.mp3` (ganti yang lama) | Pada suatu malam, Allah memperjalankan Rasulullah shallallahu 'alaihi wa sallam dari Masjidil Haram di Makkah ke Masjidil Aqsa di Baitul Maqdis. Beliau mengendarai Buraq, hewan putih yang sekali melangkah bisa sejauh pandangan matanya. Di sana, beliau mengikatnya di gelang yang dulu dipakai para nabi. Lalu beliau masuk ke masjid, dan shalat dua rakaat. | Kitab pertama, "Isra" | Khidmat, bercerita |
+| 246 | `b4-66-babak-malam.mp3` | Hari sudah malam. Kisah-kisah berikutnya juga terjadi pada malam hari. | Awal babak malam | Pelan, tenang |
+| 247 | `b4-70-isra-kisah.mp3` | Pada suatu malam, Allah memperjalankan Rasulullah shallallahu 'alaihi wa sallam dari Masjidil Haram di Makkah ke Masjidil Aqsa di Baitul Maqdis. Beliau mengendarai Buraq, hewan putih yang sekali melangkah bisa sejauh pandangan matanya. Di sana, beliau mengikatnya di gelang yang dulu dipakai para nabi. Lalu beliau masuk ke masjid, dan shalat dua rakaat. | Kitab pertama, "Isra" | Khidmat, bercerita |
 | 248 | `b4-78-miraj-kisah.mp3` | Dari sana, beliau naik ke langit bersama Malaikat Jibril. Di setiap langit, pintunya dibukakan, dan beliau disambut. Beliau bertemu Nabi Adam, Nabi Isa, Nabi Musa, Nabi Ibrahim, dan nabi-nabi yang lain. Lalu beliau sampai di Sidratul Muntaha, pohon yang begitu indah, sampai tidak ada yang bisa menggambarkan keindahannya. | Kitab kedua, "Mi'raj" | Khidmat, kagum |
 | 249 | `b4-81-waktu-ajak.mp3` | Dulu, orang melihat matahari dan bayangan untuk mengetahui waktu shalat. Ayo geser mataharinya, dan lihat bayangan tongkat ini. | Saat untanya sampai di tongkat | Hangat, mengajak |
 | 250 | `b4-82-waktu-bantu.mp3` | Geser mataharinya pelan-pelan, mengikuti garisnya. | Kalau pemain diam cukup lama | Lembut |
@@ -80,7 +80,7 @@ Kalimat ini terdengar kalau pemain menekan tombol "Lihat dari dekat". Tidak waji
 | Bagian | Dalil | Penjelasan ulama |
 |---|---|---|
 | Bercerita apa adanya (235) | [Shahih al-Bukhari 6094](https://shamela.ws/book/1681/9128) dan [Shahih Muslim 2607](https://shamela.ws/book/1727/6572), dari Ibnu Mas'ud: "kejujuran itu menuntun kepada kebaikan dan sesungguhnya kebaikan itu mengantarkan ke surga" ([HadeethEnc 5504](https://hadeethenc.com/id/browse/hadith/5504)) | An-Nawawi: hadits ini mendorong orang untuk bersungguh-sungguh mencari kejujuran, [Syarah 16/160](https://shamela.ws/book/1711/3651) |
-| Tanaman yang dimakan menjadi sedekah (236) | [Shahih al-Bukhari 2320](https://shamela.ws/book/1681/3684), dari Anas, menyebut burung, manusia, dan hewan ([terjemahan](https://hadithprophet.com/Hadith-translation-33105.html)). Juga [Shahih Muslim 1552](https://shamela.ws/book/1727/3900), dari Jabir | An-Nawawi: hadits-hadits ini menunjukkan keutamaan menanam, dan pahalanya terus ada selama tanamannya masih ada, [Syarah 10/213](https://shamela.ws/book/1711/2318) |
+| Tanaman yang dimakan menjadi sedekah (236) | [Shahih al-Bukhari 2320](https://shamela.ws/book/1681/3684), dari Anas, menyebut burung, manusia, dan hewan ([terjemahan](https://hadithprophet.com/Hadith-translation-33105.html)). Juga [Shahih Muslim 1552](https://shamela.ws/book/1727/3900), dari Jabir ([HadeethEnc 3911](https://hadeethenc.com/id/browse/hadith/3911)) | An-Nawawi: hadits-hadits ini menunjukkan keutamaan menanam, dan pahalanya terus ada selama tanamannya masih ada, [Syarah 10/213](https://shamela.ws/book/1711/2318) |
 | Pohon kurma (244) | [Shahih al-Bukhari 61](https://shamela.ws/book/1681/116), dari Ibnu Umar: ada pohon yang daunnya tidak gugur dan menjadi perumpamaan seorang muslim, yaitu pohon kurma ([terjemahan](https://hadithprophet.com/Hadith-translation-31012.html)) | Ibnu Hajar: keberkahan pohon kurma ada di semua bagiannya dan di semua keadaannya, [Fathul Bari 1/145](https://shamela.ws/book/1673/631) |
 | Membereskan tenda (237–243) | [Shahih Muslim 2012](https://shamela.ws/book/1727/5182), dari Jabir: "Tutuplah bejana, ikatlah kantung air, tutuplah pintu-pintu dan padamkanlah lampu" ([HadeethEnc 8925](https://hadeethenc.com/id/browse/hadith/8925)). Di [Shahih al-Bukhari 3280](https://shamela.ws/book/1681/5130), keempatnya disertai perintah menyebut nama Allah | An-Nawawi: hadits ini memuat adab yang mengumpulkan kebaikan akhirat dan dunia, dan ada anjuran berzikir di tempat-tempat itu, [Syarah 13/185](https://shamela.ws/book/1711/2993) |
 | Ranting di atas bejana (240) | Hadits Muslim 2012 yang sama: kalau tidak ada penutup, cukup sebilah kayu yang diletakkan di atasnya sambil menyebut nama Allah | Sama dengan baris di atas |
@@ -108,7 +108,7 @@ Yang bukan dari hadits:
 
 Yang digambar dan yang tidak, di kisah Isra dan Mi'raj:
 
-- **Digambar sebagai ilustrasi di halaman kitab:** Ka'bah pada malam hari, pintu batu dengan gelangnya, langit berbintang, dan lima kedudukan matahari. Pintunya dibuat sederhana dan tanpa kubah, karena kubah emas yang dikenal sekarang dibangun setelah masa Nabi ﷺ.
+- **Digambar sebagai ilustrasi di halaman kitab:** Ka'bah pada malam hari, pintu batu dengan gelangnya, dan langit berbintang. Lima kedudukan matahari digambar di kegiatan waktu shalat, bukan di halaman kitab. Pintunya dibuat sederhana dan tanpa kubah, karena kubah emas yang dikenal sekarang dibangun setelah masa Nabi ﷺ.
 - **Tidak digambar:** Rasulullah ﷺ, para nabi, dan malaikat. Buraq juga tidak digambar, karena haditsnya hanya menyebut warna, ukuran, dan langkahnya. Sidratul Muntaha tidak digambar, karena haditsnya sendiri menyebut tidak ada yang sanggup menggambarkan keindahannya.
 
 Yang sengaja dihindari:

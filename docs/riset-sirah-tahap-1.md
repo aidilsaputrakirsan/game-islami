@@ -21,6 +21,7 @@ Sunnah.com dan Dorar.net menolak akses otomatis. Penolakan itu tidak diakali. Te
 | Shamela: [Bukhari](https://shamela.ws/book/1681), [Muslim](https://shamela.ws/book/1727), [Fathul Bari](https://shamela.ws/book/1673), [Syarh an-Nawawi](https://shamela.ws/book/1711) | Teks Arab, juz, dan halaman | Teks digital dari edisi cetak |
 | [HadeethEnc](https://hadeethenc.com) | Terjemahan Indonesia dan derajat hadits | Teks tidak boleh diubah dan nama situs wajib disebut |
 | [Islam Q&A bahasa Indonesia](https://islamqa.info/id) | Terjemahan Muslim 1162 dan 976, yang belum ada di HadeethEnc | Hanya dipakai kalau artikelnya mengutip hadits Bukhari atau Muslim yang sama |
+| [Almanhaj](https://almanhaj.or.id/2329-isra-dan-miraj.html) | Terjemahan Muslim 162 tentang Isra | Halaman hadits yang sama di Hadits Prophet tidak bisa dibuka. Ukuran Buraq di halaman ini tidak cocok dengan teks Arabnya, jadi bagian itu tidak dikutip |
 | [Hadits Prophet](https://hadithprophet.com) | Terjemahan Bukhari 7, 364, 1590, 1664, 3876, 3887, 3889, dan 4770, serta Muslim 1795, yang belum ada atau tidak lengkap di dua situs di atas | Situsnya tidak menyebut nama penerjemah, jadi hanya dipakai kalau tidak ada pilihan lain. Nomor hadits di halamannya diperiksa otomatis |
 | [QuranEnc](https://quranenc.com) dan [Quran.com](https://quran.com) | Teks ayat dan terjemah Kemenag | Teks Arab kedua sumber sudah dibandingkan dan sama |
 
@@ -146,7 +147,7 @@ Setelah jeda wahyu, turun perintah untuk bangkit memberi peringatan.
 
 Lokasi: Lembah dan bukit batu di sekitar Makkah
 
-Di game, bab ini dipecah menjadi delapan bacaan. Wafatnya Abu Thalib dan Khadijah dijadikan satu. Urutannya mengikuti urutan umum kitab sirah, karena haditsnya tidak selalu menyebut tahun. Angka setelah rujukan adalah juz/halaman.
+Di game, bab ini dipecah menjadi sepuluh bacaan. Wafatnya Abu Thalib dan Khadijah dijadikan satu. Urutannya mengikuti urutan umum kitab sirah, karena haditsnya tidak selalu menyebut tahun. Angka setelah rujukan adalah juz/halaman.
 
 | Bacaan | Hadits utama | Riwayat lain | Penjelasan ulama |
 |---|---|---|---|
@@ -156,14 +157,28 @@ Di game, bab ini dipecah menjadi delapan bacaan. Wafatnya Abu Thalib dan Khadija
 | 4. Boikot kaum Quraisy | [Shahih al-Bukhari 1590](https://shamela.ws/book/1681/2555), 2/148 | - | [Fathul Bari](https://shamela.ws/book/1673/4021), 7/193 |
 | 5. Abu Thalib dan Khadijah | [Shahih al-Bukhari 3884](https://shamela.ws/book/1681/5872), 5/52 | [3883](https://shamela.ws/book/1681/5871), 5/52 dan [3896](https://shamela.ws/book/1681/5889), 5/56 | [al-'Awsyan](https://shamela.ws/book/97932/66), hlm. 67 |
 | 6. Ditolak, tetapi tetap berharap | [Shahih Muslim 1795](https://shamela.ws/book/1727/4594), 3/1420 | [Shahih Muslim 1552](https://shamela.ws/book/1727/3900), 3/1188 | [Fathul Bari](https://shamela.ws/book/1673/3510), 6/316 |
-| 7. Isra dan Mi'raj | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), 5/52 | [Shahih al-Bukhari 3886](https://shamela.ws/book/1681/5876), 5/52 | [Fathul Bari](https://shamela.ws/book/1673/4025), 7/197 |
-| 8. Bai'at Aqabah | [Shahih al-Bukhari 3889](https://shamela.ws/book/1681/5881), 5/54 | - | [Fathul Bari](https://shamela.ws/book/1673/4049), 7/221 |
+| 7. Isra | [Shahih Muslim 162](https://shamela.ws/book/1727/359), 1/145 | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), 5/52 | [Syarh an-Nawawi](https://shamela.ws/book/1711/455), 2/211 |
+| 8. Mi'raj | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), 5/52 | [Shahih Muslim 162](https://shamela.ws/book/1727/359), 1/145 | [Fathul Bari](https://shamela.ws/book/1673/4025), 7/197 |
+| 9. Shalat lima waktu | [Shahih al-Bukhari 3887](https://shamela.ws/book/1681/5878), 5/52 | Bukhari [349](https://shamela.ws/book/1681/597), 1/78 dan [3886](https://shamela.ws/book/1681/5876), 5/52, serta Muslim [612](https://shamela.ws/book/1727/1329), 1/427 dan [613](https://shamela.ws/book/1727/1332), 1/428 | [Syarh an-Nawawi](https://shamela.ws/book/1711/1053), 5/110 |
+| 10. Bai'at Aqabah | [Shahih al-Bukhari 3889](https://shamela.ws/book/1681/5881), 5/54 | - | [Fathul Bari](https://shamela.ws/book/1673/4049), 7/221 |
 
 Hal yang sengaja dijaga di bab ini:
 
 - **Habasyah:** Abu Musa berlayar dari Yaman, bukan dari Makkah. Game menyebutkannya, supaya hadits perahu tidak disangka cerita rombongan pertama. Ucapan Asma' di Bukhari 4230 tentang "disakiti dan takut" berbicara tentang keadaan di Habasyah. Karena itu, keadaan di Makkah dirujuk ke Bukhari 3905.
 - **Boikot:** Ibnu Hajar menjelaskan bahwa al-Bukhari tidak mendapati rincian kisahnya yang shahih menurut syaratnya. Lama boikot dan kisah lembaran yang dimakan rayap tidak diceritakan.
+- **Isra dan Mi'raj:** banyaknya pengurangan shalat dan urutan nabi di tiap langit sedikit berbeda antarriwayat, jadi angkanya tidak disebut. Tanggalnya diperselisihkan, dan juga tidak disebut. Riwayat Syarik tidak dipakai, karena an-Nawawi menjelaskan ada beberapa kekeliruan di dalamnya ([2/209](https://shamela.ws/book/1711/453)).
 - **Penolakan:** haditsnya menyebut "hari Aqabah", tetapi yang dimaksud adalah peristiwa Thaif bersama kaum Tsaqif, bukan Bai'at Aqabah.
+
+Hadits di luar kisahnya, untuk pesan setelah kegiatan dan yang bisa dilihat dari dekat:
+
+| Dipakai di | Hadits atau ayat | Terjemahan | Penjelasan ulama |
+|---|---|---|---|
+| Setelah naik ke bukit | [Shahih al-Bukhari 6094](https://shamela.ws/book/1681/9128), 8/25 | [HadeethEnc 5504](https://hadeethenc.com/id/browse/hadith/5504) | [Syarh an-Nawawi](https://shamela.ws/book/1711/3651), 16/160 |
+| Setelah menanam kurma | [Shahih Muslim 1552](https://shamela.ws/book/1727/3903), 3/1189, juga [Shahih al-Bukhari 2320](https://shamela.ws/book/1681/3684), 3/103 | [HadeethEnc 3911](https://hadeethenc.com/id/browse/hadith/3911) | [Syarh an-Nawawi](https://shamela.ws/book/1711/2318), 10/213 |
+| Setelah jam matahari | [Shahih al-Bukhari 528](https://shamela.ws/book/1681/886), 1/112 | [HadeethEnc 4968](https://hadeethenc.com/id/browse/hadith/4968) | Fathul Bari [2/11](https://shamela.ws/book/1673/1090) dan [2/12](https://shamela.ws/book/1673/1091) |
+| Setelah membereskan tenda | [Shahih Muslim 2012](https://shamela.ws/book/1727/5182), 3/1594, juga [Shahih al-Bukhari 3280](https://shamela.ws/book/1681/5130), 4/123 | [HadeethEnc 8925](https://hadeethenc.com/id/browse/hadith/8925) | Syarh an-Nawawi [13/185](https://shamela.ws/book/1711/2993) dan [13/187](https://shamela.ws/book/1711/2995), Fathul Bari [6/356](https://shamela.ws/book/1673/3550) |
+| Pohon kurma | [Shahih al-Bukhari 61](https://shamela.ws/book/1681/116), 1/22 | - | - |
+| Bintang | QS al-An'am 97 | [QuranEnc](https://quranenc.com/id/browse/indonesian_affairs/6) | - |
 
 **15. Seruan di Bukit Shafa** ([Bukhari 4770](https://shamela.ws/book/1681/7043), juz 6 hlm. 111; Muslim 208)  
 Beliau ﷺ naik ke Shafa dan memanggil suku-suku Quraisy.

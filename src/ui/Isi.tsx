@@ -18,7 +18,7 @@ const Arab = ({ children, kecil }: { children: string; kecil?: boolean }) => (
 )
 
 /** Nama penerbit terjemahan menurut awalan nama berkas sumbernya. */
-const PENERBIT: Record<string, string> = { hadeethenc: 'HadeethEnc.com', islamqa: 'Islam Q&A (islamqa.info)', hadithprophet: 'hadithprophet.com' }
+const PENERBIT: Record<string, string> = { hadeethenc: 'HadeethEnc.com', islamqa: 'Islam Q&A (islamqa.info)', hadithprophet: 'hadithprophet.com', almanhaj: 'almanhaj.or.id' }
 
 export function KutipanUtama({ p, tanpaArab }: { p: Pick<Pos, 'kutipan' | 'terjemah' | 'jugaDi' | 'status'>; tanpaArab?: boolean }) {
   return (

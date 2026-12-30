@@ -187,6 +187,7 @@ export const NARASI = {
   'b4-12-bukit-bantu': 'Geser jarimu ke atas, pelan-pelan.',
   'b4-13-bukit-cari': 'Sekarang lembahnya terlihat. Ketuk apa saja yang kamu temukan di bawah sana.',
   'b4-14-bukit-kisah': 'Suatu hari, Rasulullah ﷺ naik ke Bukit Shafa dan memanggil orang-orang Quraisy. Beliau bertanya, kalau beliau mengabarkan ada pasukan berkuda di lembah, apakah mereka percaya. Mereka menjawab, ya, karena beliau selalu jujur. Lalu beliau memperingatkan mereka tentang azab Allah yang keras.',
+  'b4-15-jujur': 'Dari atas bukit tadi, kamu melihat banyak hal. Kalau bercerita kepada teman, ceritakan apa adanya, ya. Rasulullah ﷺ mengajarkan, kejujuran membawa kepada kebaikan, dan kebaikan membawa ke surga.',
 
   'b4-20-dibela-kisah': 'Ketika Rasulullah ﷺ sedang shalat, seorang musuh datang dan menyakiti beliau. Abu Bakar segera datang menolong, dan mendorong orang itu menjauh. Abu Bakar menegur mereka, mengapa beliau disakiti hanya karena berkata, Tuhanku adalah Allah.',
   'b4-21-babak-kampung': 'Kaum muslimin di Makkah diganggu dan disakiti. Ayo berjalan ke perkampungan, dan dengarkan kisah mereka.',
@@ -212,13 +213,36 @@ export const NARASI = {
   'b4-63-tanam-lain': 'Belum waktunya. Bijinya dulu, lalu tanah, lalu air.',
   'b4-64-tanam-tumbuh': 'Pohon tidak langsung tinggi. Kita menunggu dengan sabar, sambil berharap kepada Allah.',
   'b4-65-tanam-kisah': 'Suatu hari, Rasulullah ﷺ ditolak oleh orang-orang yang beliau ajak, dan beliau sangat sedih. Malaikat penjaga gunung menawarkan untuk menghukum mereka. Tetapi beliau tidak mau. Rasulullah ﷺ berharap, kelak anak cucu mereka menyembah Allah.',
-  'b4-66-babak-malam': 'Hari sudah malam. Dua kisah berikutnya juga terjadi pada malam hari.',
+  'b4-67-tanam-sedekah': 'Lihat, burung-burung datang ke pohon kurma. Rasulullah ﷺ mengajarkan, kalau tanaman seorang muslim dimakan orang, burung, atau hewan, itu menjadi sedekah baginya.',
+  'b4-66-babak-malam': 'Hari sudah malam. Kisah-kisah berikutnya juga terjadi pada malam hari.',
 
-  'b4-70-isra-kisah': 'Pada suatu malam, Allah memperjalankan Rasulullah ﷺ dari Makkah ke Baitul Maqdis. Lalu beliau naik ke langit bersama Malaikat Jibril. Di sana, Allah mewajibkan shalat lima waktu. Karena itu, setiap hari kita shalat lima kali.',
+  'b4-70-isra-kisah': 'Pada suatu malam, Allah memperjalankan Rasulullah ﷺ dari Masjidil Haram di Makkah ke Masjidil Aqsa di Baitul Maqdis. Beliau mengendarai Buraq, hewan putih yang sekali melangkah bisa sejauh pandangan matanya. Di sana, beliau mengikatnya di gelang yang dulu dipakai para nabi. Lalu beliau masuk ke masjid, dan shalat dua rakaat.',
+  'b4-78-miraj-kisah': 'Dari sana, beliau naik ke langit bersama Malaikat Jibril. Di setiap langit, pintunya dibukakan, dan beliau disambut. Beliau bertemu Nabi Adam, Nabi Isa, Nabi Musa, Nabi Ibrahim, dan nabi-nabi yang lain. Lalu beliau sampai di Sidratul Muntaha, pohon yang begitu indah, sampai tidak ada yang bisa menggambarkan keindahannya.',
+  'b4-81-waktu-ajak': 'Dulu, orang melihat matahari dan bayangan untuk mengetahui waktu shalat. Ayo geser mataharinya, dan lihat bayangan tongkat ini.',
+  'b4-82-waktu-bantu': 'Geser mataharinya pelan-pelan, mengikuti garisnya.',
+  'b4-83-subuh': 'Fajar sudah terbit. Ini waktu Subuh.',
+  'b4-84-zuhur': 'Matahari sudah condong dari tengah langit. Ini waktu Zuhur.',
+  'b4-85-asar': 'Bayangan tongkatnya sudah sepanjang tongkatnya. Ini waktu Asar.',
+  'b4-86-magrib': 'Matahari sudah terbenam. Ini waktu Magrib.',
+  'b4-87-isya': 'Cahaya merah di langit sudah hilang. Ini waktu Isya.',
+  'b4-88-waktu-pesan': 'Rasulullah ﷺ mengumpamakan shalat lima waktu seperti mandi lima kali sehari, di sungai di depan rumah. Tidak ada kotoran yang tersisa. Begitulah Allah menghapus kesalahan dengan shalat.',
+  'b4-89-shalat-kisah': 'Pada malam itu, Allah mewajibkan shalat lima puluh kali sehari. Nabi Musa menyarankan beliau untuk memohon keringanan. Beliau memohon berkali-kali, sampai menjadi lima waktu, dan pahalanya tetap seperti lima puluh. Ketika orang Quraisy tidak percaya, Allah memperlihatkan Baitul Maqdis kepada beliau, sehingga beliau bisa menjelaskannya.',
 
   'b4-80-aqabah-kisah': 'Suatu malam, orang-orang dari Madinah menemui Rasulullah ﷺ di Aqabah. Mereka berjanji setia kepada Islam. Sejak itu, Islam semakin tersebar. Kelak, beliau hijrah ke kota mereka.',
+  // Membereskan tenda sebelum kisah Bai'at Aqabah. "Bismillah" diputar di setiap langkahnya.
+  'b4-71-malam-ajak': 'Kita berhenti sebentar di tendamu. Sebelum beristirahat, ayo kita bereskan. Setiap mengerjakan satu hal, ucapkan bismillah, ya.',
+  'b4-72-bismillah': 'Bismillah.',
+  'b4-73-malam-kantung': 'Mulut kantung airnya masih terbuka. Tarik talinya supaya terikat.',
+  'b4-74-malam-bejana': 'Bejana ini tidak ada tutupnya. Tidak apa-apa, letakkan saja ranting ini di atasnya.',
+  'b4-75-malam-pintu': 'Pintu tendanya masih terbuka. Geser kainnya sampai tertutup.',
+  'b4-76-malam-pelita': 'Semuanya sudah rapi. Sekarang, padamkan pelitanya.',
+  'b4-77-malam-pesan': 'Lihat, bintangnya semakin jelas. Rasulullah ﷺ mengajarkan, kalau malam tiba, tutuplah pintu, ikat kantung air, tutup wadah air, dan padamkan lampu, sambil menyebut nama Allah.',
 
   'b4-90-tamat': 'Alhamdulillah, perjalanan kita di Bab Dakwah di Makkah sudah selesai. Semoga kita bisa meneladani kesabaran Rasulullah ﷺ.',
+
+  // Yang bisa dilihat dari dekat di Bab 4. Dasarnya ada di data/lihat.ts.
+  'b4-91-kurma': 'Ini pohon kurma. Daunnya tidak gugur, dan banyak manfaatnya. Rasulullah ﷺ mengumpamakan seorang muslim seperti pohon ini.',
+  'b4-92-bintang': 'Dulu, orang yang berjalan di malam hari melihat bintang untuk mengetahui arah. Allah menjadikan bintang-bintang sebagai petunjuk di darat dan di laut.',
 
   'b5-01-mulai': 'Assalamu\'alaikum. Kali ini jalannya panjang, dari bukit batu, menyusuri tepi laut, sampai ke kebun kurma. Kita akan mendengar kisah hijrah Rasulullah ﷺ dari Makkah ke Madinah. Ketuk jalannya, dan untamu akan berjalan ke sana.',
 

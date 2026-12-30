@@ -12,6 +12,8 @@ const berkas = (n: string) => new URL(`../data/sumber/${n}.json`, import.meta.ur
 const baca = (n: string) => JSON.parse(readFileSync(berkas(n), 'utf8'))
 // NFC menyamakan urutan kode syaddah dan harakat. Huruf dan harakatnya sendiri tetap wajib sama.
 const rapi = (t: string) => t.normalize('NFC').replace(/[⦗(][\d٠-٩]+[⦘)]/g, '').replace(/\s+/g, ' ').trim()
+/** Satu nomor di edisi cetaknya bisa memuat beberapa riwayat di halaman yang berbeda. Berkasnya dibedakan dengan awalan, misalnya isra-muslim-162. */
+const SHAHIHAIN = /^([a-z]+-)?(bukhari|muslim)-\d+$/
 const tanpaHarakat = (t: string) => rapi(t).replace(/[\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, '')
 
 it('daftar bab lengkap dari 1 sampai 9, dan judul bab yang belum dibuat sama dengan risetnya', () => {
@@ -35,7 +37,7 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         expect(rapi(baca(p.kutipan.rujukan.sumber).teks)).toContain(rapi(p.kutipan.arab))
       })
       it('hadits utamanya dari Shahih al-Bukhari atau Shahih Muslim', () => {
-        expect(p.kutipan.rujukan.sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+        expect(p.kutipan.rujukan.sumber).toMatch(SHAHIHAIN)
       })
       it('terjemahan sama persis dengan penerbitnya, dan haditsnya shahih', () => {
         const s = baca(p.terjemah.sumber)
@@ -57,7 +59,7 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
       const pesan = p.singgah?.pesan ?? p.pesan
       if (pesan) it(`pesan "${pesan.judul}": haditsnya dari Bukhari atau Muslim, dan semua kutipannya ada di sumbernya`, () => {
         expect(p.singgah && p.pesan, 'pesannya hanya satu').toBeFalsy()
-        expect(pesan.kutipan.rujukan.sumber).toMatch(/^(bukhari|muslim)-\d+$/)
+        expect(pesan.kutipan.rujukan.sumber).toMatch(SHAHIHAIN)
         expect(rapi(baca(pesan.kutipan.rujukan.sumber).teks)).toContain(rapi(pesan.kutipan.arab))
         expect(rapi(baca(pesan.terjemah.sumber).teks)).toContain(rapi(pesan.terjemah.teks))
         for (const k of pesan.ulama) expect(tanpaHarakat(baca(k.rujukan.sumber).teks), k.rujukan.label).toContain(tanpaHarakat(k.arab))
@@ -78,6 +80,8 @@ for (const bab of Object.values(BAB)) describe(`isi Bab ${bab.nomor}`, () => {
         expect(p.adegan).toHaveLength(n)
         if (p.adegan.includes('karya')) expect(p.kegiatan, 'hasil kegiatan hanya ada di pos yang punya kegiatan').toBeDefined()
         if (p.adegan.includes('gunung')) expect(bab.nomor).toBe(3)
+        // Gambar di halaman kitab hanya dipakai kalau halamannya memang sedang disorot.
+        if (p.halaman) { expect(p.halaman).toHaveLength(n); p.halaman.forEach((h, i) => { if (h) expect(p.adegan[i], `kalimat ${i + 1}`).toBe('lembaran') }) }
         const rekaman = new URL(`../src/narasi/${p.kisah}.mp3`, import.meta.url)
         // Kisah yang belum direkam dibacakan per kalimat oleh suara perangkat, jadi belum ada jeda yang bisa diukur.
         if (!existsSync(rekaman)) return expect(jeda, 'jeda diukur dari rekaman yang sudah ada').toBeUndefined()
@@ -114,5 +118,22 @@ describe('kalimat narator di tengah perjalanan', () => {
     // Zikirnya ditulis Arab juga. Ajakannya sendiri bukan zikir.
     expect(DASAR_UCAPAN[t.ucap]!.arab).toBeUndefined()
     expect(DASAR_UCAPAN[t.lalu]!.arab).toMatch(/^(اللهُ أَكْبَرُ|سُبْحَانَ اللهِ)$/)
+  })
+})
+
+describe('Isra dan Mi\'raj', () => {
+  const [isra, miraj, shalat] = BAB[4].pos.slice(6, 9)
+  it('dipecah menjadi tiga kitab yang berurutan di babak malam', () => {
+    expect([isra, miraj, shalat].map((p) => p.id)).toEqual(['isra', 'miraj', 'shalat-lima-waktu'])
+    expect(BAB[4].babak!.map((b) => b.dari)).toContain(6)
+  })
+  it('Buraq, Sidratul Muntaha, para nabi, dan malaikat tidak digambar', () => {
+    for (const p of [isra, miraj, shalat]) kalimat(p.kisah).forEach((k, i) => { if (/Buraq|Sidratul|Nabi |Malaikat|Jibril/.test(k) && p.halaman?.[i]) expect(p.halaman[i], k).toBe('bintang') })
+    const sidrah = kalimat(miraj.kisah).findIndex((k) => k.includes('Sidratul Muntaha'))
+    expect(miraj.halaman![sidrah]).toBeNull()
+  })
+  it('basmalah di kegiatan malam punya dasar dan tulisan Arabnya', () => {
+    expect(DASAR_UCAPAN['b4-72-bismillah']).toEqual({ label: 'Shahih al-Bukhari 3280', arab: 'بِسْمِ اللهِ' })
+    expect(JSON.stringify(BAB[4].pos[9])).toContain('bukhari-3280')
   })
 })
